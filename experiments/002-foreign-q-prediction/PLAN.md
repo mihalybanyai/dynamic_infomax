@@ -21,7 +21,7 @@ is measured (§2.4).
 ## Method
 
 Algorithm in spec §4, sweep design in §5.4, report in §6. Seed `20260601`, one child stream
-per cell, cells in a fixed lexicographic order (§5.4). Entry point `run.py`, not yet written.
+per cell, cells in a fixed lexicographic order (§5.4). Entry point `run.py`, <span style="color: red">tier 0 written</span>.
 
 ### Priority tiers
 
@@ -65,13 +65,54 @@ threads.
    earlier runs recorded; an unmeasured cell counts as the heaviest measured one. Thin points
    within a cell are not split across workers.
 2. **A persistent build cache keyed by `σ/√N`**, which twin cells and the mis-budgeted `p*`
-   share: not implemented (deferred until the code is stable; MB).
+   share: <span style="color: red">implemented for the tests (docs DD-B1, 2026-11-27); `run.py` does not use it yet.
+   Its labels and validity are under *Caches and reuse*.</span>
 3. **Robustness cells score a subset of rows**: in tier 2 above.
 4. **Draws raised only where a gap's sign is unresolved**: §5.4's 500 → 2000 rule.
 5. **Scoring `R_N` alone** where a tier needs only it, and a memo of thin points' marginals:
    done; tier 0 had paid about three times its cost at thin points.
 6. **Cheaper thin points**: the bell-shaped per-point estimate costs 1.8–3.5 s at `D = 7`;
    not yet profiled.
+
+### Caches and reuse
+
+<span style="color: red">Every value read back instead of recomputed carries a label saying what produced it, and is
+reused only while the label matches what would produce it now. Anything else is recomputed,
+or its reuse is recorded as a decision next to the value.</span>
+
+<span style="color: red">**The label.** Each stored value carries:</span>
+
+- <span style="color: red">`src_hash`: a hash of the contents of every `src/infomax/*.py` (`buildcache.source_hash`), which
+  sees uncommitted edits as well as committed ones;</span>
+- <span style="color: red">`git_head` and `git_dirty`, so that a reader can find the code;</span>
+- <span style="color: red">the versions of numpy, scipy and numba, and the thread settings (`OMP_NUM_THREADS`, …,
+  numba's thread count), since the thread count changes the last bits of a sum;</span>
+- <span style="color: red">the value's own arguments: the model's key, budget, tolerances, seed or seed stream, draws;</span>
+- <span style="color: red">`created`, and the seconds the computation took.</span>
+
+<span style="color: red">**Validity.** A value is valid when its `src_hash`, versions, threads and arguments all equal the
+current ones. Any edit to any module invalidates every value, whether or not it touches the
+value's code path: that is conservative, and it is what makes a match safe to trust. A value
+can be kept across a mismatch only by a **pin**, a note stored with the value that names who
+decided, when, why the change cannot move it, and the `src_hash` it is pinned to. A pinned
+value stays labelled with the code that computed it, and every output drawn from it says so.</span>
+
+<span style="color: red">**The stores.**</span>
+
+| <span style="color: red">Store</span> | <span style="color: red">What, where</span> | <span style="color: red">Label</span> | <span style="color: red">On a mismatch</span> | <span style="color: red">Status</span> |
+|---|---|---|---|---|
+| <span style="color: red">In-process memos</span> | <span style="color: red">`pstar._BUILD_CACHE`, `plat._BUILD_CACHE`, priors' node caches, the thin-point memo; in memory</span> | <span style="color: red">the arguments; the code cannot change within a process</span> | <span style="color: red">cannot happen</span> | <span style="color: red">done</span> |
+| <span style="color: red">Build cache (docs DD-B1)</span> | <span style="color: red">`p*`, `p_lat`, the sampled Jeffreys arrays, pickled in `.cache/builds/<kind>-<digest>.pkl`; on with `INFOMAX_BUILD_CACHE`</span> | <span style="color: red">the digest of the whole label; a readable `<kind>-<digest>.json` beside each entry with the label's fields</span> | <span style="color: red">a different digest: recomputed and stored beside the old entry</span> | <span style="color: red">cache done; the readable label and a listing (`python -m infomax.buildcache`: valid, stale, size) to do</span> |
+| <span style="color: red">Eye test's extended rows</span> | <span style="color: red">`I` and `B` at `D = 5, 7, 11`, in `tests/figures/002_foreign_q_prediction/eyetest_am_fig5_extended.json`, committed</span> | <span style="color: red">per `D`: the label above</span> | <span style="color: red">the script prints the rows that are stale and the command that recomputes them, and the figure marks them, unless pinned</span> | <span style="color: red">to do; the rows of 2026-11-26/27 carry no label yet and are pinned (below)</span> |
+| <span style="color: red">`run.py`'s cell outputs</span> | <span style="color: red">one JSON per cell under `output/<run>/cells/`; a run skips a cell whose file exists</span> | <span style="color: red">per cell: the label, beside the run's `provenance.json`</span> | <span style="color: red">recomputed; `--force` recomputes every cell, and no flag reuses a stale one</span> | <span style="color: red">to do: cells now carry no code label, so a run after a code change mixes old and new cells</span> |
+| <span style="color: red">`run.py`'s recorded peaks</span> | <span style="color: red">`peak_rss_mb` in earlier cell outputs, read by the scheduler</span> | <span style="color: red">the cell output's label</span> | <span style="color: red">still used: a peak only orders and admits cells, it never enters a result; a stale peak only makes the schedule conservative</span> | <span style="color: red">done; the peaks recorded before DD-K4 are high</span> |
+| <span style="color: red">AtomicPriors.jl fixtures</span> | <span style="color: red">frozen references under `tests/fixtures/atomicpriors/`</span> | <span style="color: red">their own metadata (Julia, package and commit versions, DD-J1–J3)</span> | <span style="color: red">regenerated only on purpose: they check the code, so they must not follow it</span> | <span style="color: red">done</span> |
+
+<span style="color: red">**The current pin.** The eye test's rows at `D = 5, 7, 11` were recorded at `7bb6e2c`, `ddcae39` and
+`0fc45e6` respectively, and are reused after the implementation red-team's edits (MB,
+2026-11-27). Of those edits, only F2's round cap (12 to 24) lies on their path, through the
+atomic path's solves, and it moves a result only where a solve needed more than 12 rounds,
+which the old code did not record. The figure states the commits its rows come from.</span>
 
 ## Success criteria
 
