@@ -30,6 +30,8 @@ class PLatResult:
     conditional_capacity: float
     lower_bound: float
     upper_bound: float
+    converged: bool = True  # False when the solver's round cap ended the solve (DD-S1)
+    max_violation: float = 0.0  # max f - lambda over the candidates when it ended
 
 
 def _objectives(model: Model, cand: np.ndarray, M: int):
@@ -73,7 +75,17 @@ def build_plat(
     hit = _BUILD_CACHE.get(key)
     if hit is not None:
         return hit
-    result = _build_plat(model, M, spacing, candidates, tol)
+    import warnings
+
+    from infomax import buildcache, capacity
+
+    def on_hit(r: PLatResult) -> None:
+        if not r.converged:
+            warnings.warn(f"p_lat (cached): its solve stopped at the round cap unconverged, largest violation "
+                          f"{r.max_violation:.3g} nats (DD-S1)", UserWarning, stacklevel=3)
+
+    disk_key = (key[:-1], buildcache.array_key(candidates), capacity.ROUND_CAP)
+    result = buildcache.cached("plat", disk_key, lambda: _build_plat(model, M, spacing, candidates, tol), on_hit=on_hit)
     if len(_BUILD_CACHE) > 32:
         _BUILD_CACHE.clear()
     _BUILD_CACHE[key] = result
@@ -104,9 +116,10 @@ def _build_plat(model: Model, M: int, spacing: float, candidates, tol: float) ->
         Y = model.y(cand)
         initial = _initial_support(Y / (model.sigma / np.sqrt(model.N + M)))
     sol = solve_capacity(obj, fast=fast, initial=initial, tol=tol)
-    upper = float(np.max(sol.f_all))
+    upper = float(np.max(sol.f_all[np.isfinite(sol.f_all)]))
     prior = DiscretePrior("p_lat", cand, sol.masses)
-    return PLatResult(prior=prior, conditional_capacity=sol.value, lower_bound=sol.value, upper_bound=max(upper, sol.value))
+    return PLatResult(prior=prior, conditional_capacity=sol.value, lower_bound=sol.value, upper_bound=max(upper, sol.value),
+                      converged=sol.converged, max_violation=sol.max_violation)
 
 
 def conditional_divergence(result: PLatResult, model: Model, theta: np.ndarray, *, M: int = 1) -> np.ndarray:

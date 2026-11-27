@@ -2,8 +2,7 @@
 
 `p_LN`: each log decay time normal with `(theta_bar, tau) = (0, 1)`, as A&M, sorted.
 `p_LN^*`: the member of the same family whose `(theta_bar, tau)` maximise
-`I_pi(Theta; X_{1:N})`, found by Nelder–Mead with common random numbers. Stubs until the
-implementation stage.
+`I_pi(Theta; X_{1:N})`, found by Nelder–Mead with common random numbers.
 """
 from __future__ import annotations
 
@@ -91,13 +90,29 @@ class TunedLogNormal:
     information: float
 
 
+def search_information(model: Model, theta_bar: float, tau: float, *, rng: np.random.Generator, n: int = 4096) -> float:
+    """The information `p_LN^*`'s search maximises (§4.2, DD-L1). Up to `GRID_MAX_D` it is
+    `mutual_information` of the log-normal on its grid. Above, where the log-normal is a cloud
+    of its draws, it is the information of the plain cloud's mixture, which uses the same
+    draws in every trial: the routed marginal reseeds its per-point estimates with every
+    datum, and at `D = 6` moved the objective by 1.2e-3 nats for a step of 1e-6 in `tau`,
+    against Nelder–Mead's `fatol` of 1e-5 (red team F6)."""
+    from infomax.score import mutual_information
+
+    prior = build_pln(model, theta_bar, tau)
+    if hasattr(prior, "per_point_log_marginal"):
+        prior = prior.cloud()
+    return mutual_information(prior, model, rng=rng, n=n)
+
+
 def build_pln_star(model: Model, rng: np.random.Generator, *, n: int = 4096) -> TunedLogNormal:
     """`p_LN^*`, the budget-tuned log-normal (§4.2).
 
-    Nelder–Mead over `(theta_bar, log tau)` from A&M's `(0, 1)`, maximising the Monte-Carlo
-    information of `infomax.score.mutual_information` with common random numbers: one
-    generator state, drawn once from `rng`, is reused for every trial, so the objective is
-    a smooth function of the parameters (DD-L1)."""
+    Nelder–Mead over `(theta_bar, log tau)` from A&M's `(0, 1)`, maximising
+    `search_information` with common random numbers: one generator state, drawn once from
+    `rng`, is reused for every trial, so the objective is a smooth function of the parameters
+    (DD-L1). Above `GRID_MAX_D` the reported information is the routed one, on the same
+    draws."""
     import scipy.optimize
 
     from infomax.score import mutual_information
@@ -106,8 +121,7 @@ def build_pln_star(model: Model, rng: np.random.Generator, *, n: int = 4096) -> 
 
     def neg_info(params):
         bar, log_tau = params
-        prior = build_pln(model, bar, float(np.exp(log_tau)))
-        return -mutual_information(prior, model, rng=np.random.default_rng(seed), n=n)
+        return -search_information(model, bar, float(np.exp(log_tau)), rng=np.random.default_rng(seed), n=n)
 
     res = scipy.optimize.minimize(
         neg_info, x0=np.array([0.0, 0.0]), method="Nelder-Mead",
@@ -116,4 +130,7 @@ def build_pln_star(model: Model, rng: np.random.Generator, *, n: int = 4096) -> 
     bar, tau = float(res.x[0]), float(np.exp(res.x[1]))
     prior = build_pln(model, bar, tau)
     prior.name = "p_LN^*"
-    return TunedLogNormal(prior=prior, theta_bar=bar, tau=tau, information=float(-res.fun))
+    information = float(-res.fun)
+    if hasattr(prior, "per_point_log_marginal"):
+        information = mutual_information(prior, model, rng=np.random.default_rng(seed), n=n)
+    return TunedLogNormal(prior=prior, theta_bar=bar, tau=tau, information=information)

@@ -19,10 +19,13 @@ budgets `N + M` and `N` (§4.2). The solver (design decision DD-S1) runs
 3. a sweep over every candidate: those with `f_c > lambda + add_tol` join the support,
    and steps 2–3 repeat until none does.
 
-At the end `max_c f_c - lambda`, the Csiszár gap over the candidates, is below `add_tol`.
+At the end `max_c f_c - lambda`, the Csiszár gap over the candidates, is below `add_tol`,
+unless the round cap stops the solve first (`ROUND_CAP` beyond one-dimensional data). The
+solution says which: `converged`, and `max_violation`, the gap it ends with (DD-S1).
 """
 from __future__ import annotations
 
+import warnings
 from dataclasses import dataclass
 
 import numpy as np
@@ -121,15 +124,15 @@ class DifferenceObjective:
         if self.b is None:
             return fa, ja
         fb, jb = self.b.f_and_jac(S, w)
-        return fa - fb, ja - jb
+        return _difference(fa, fb), ja - jb
 
     def f(self, states, S, w, **kw):
         out = self.a.f(states, S, w, **kw)
-        return out if self.b is None else out - self.b.f(states, S, w, **kw)
+        return out if self.b is None else _difference(out, self.b.f(states, S, w, **kw))
 
     def f_S(self, S, w):
         out = self.a.f_S(S, w)
-        return out if self.b is None else out - self.b.f_S(S, w)
+        return out if self.b is None else _difference(out, self.b.f_S(S, w))
 
     def cheap_f(self, S, w):
         out = self.a.cheap_f(S, w)
@@ -195,6 +198,33 @@ class CapacitySolution:
     f_all: np.ndarray
     n_outer: int
     support_residual: float = 0.0
+    converged: bool = True
+    max_violation: float = 0.0
+
+
+ROUND_CAP: int = 24
+"""Outer rounds after which a solve beyond one-dimensional data stops, converged or not, and
+says so (DD-S1). Was 12, which stopped three of five instrumented builds short of the rule;
+in a trace the cone `D = 4` `p_lat` converged in 24 rounds, the cheap cell's `p*_{10N}` in 14
+and the cone `D = 4` `p*` in 15 (red team F2, MB, 2026-11-27)."""
+
+
+def _wdot(w: np.ndarray, f: np.ndarray) -> float:
+    """`w @ f` with `f` taken as 0 where `w` is exactly 0. A zero-weight entrant whose
+    neighbours all carry zero weight has `f = +inf` (its mixture is empty in the table), and
+    `0 * inf` would make `lambda` NaN (red team F2). Wherever `f` is finite this is the plain
+    `w @ f`, bit for bit; negative trial weights in the line search keep their terms (dropping
+    them changed the solve: exp-decay `D = 3` ran 24 rounds unconverged, 2026-11-27)."""
+    return float(w @ np.where(w == 0, 0.0, f))
+
+
+def _difference(a: np.ndarray, b: np.ndarray) -> np.ndarray:
+    """`a - b` for `p_lat`'s difference of divergences, with `inf - inf` (an entrant not yet
+    weighted, empty in both tables) taken as `+inf`: an atom that wants weight."""
+    with np.errstate(invalid="ignore"):
+        d = np.asarray(a, dtype=float) - np.asarray(b, dtype=float)
+    d[np.isnan(d) & np.isinf(a)] = np.inf
+    return d
 
 
 MU_FLOOR = 1e-5
@@ -220,17 +250,17 @@ def _newton(obj, S: np.ndarray, w: np.ndarray, *, tol: float, max_iter: int = 40
     prec = getattr(obj, "precision", 0.0)
     tol = max(tol, prec)
     f, J = obj.f_and_jac(S, w)
-    I = float(w @ f)
+    I = _wdot(w, f)
     mu_floor = getattr(obj, "mu_floor", MU_FLOOR)
     mu = mu_floor
     stall = 0
     for _ in range(max_iter):
-        lam = float(w @ f)
+        lam = _wdot(w, f)
         out = (w <= 1e-300) & (f <= lam)
         if np.any(out) and np.sum(~out) >= 1:
             S, w = S[~out], w[~out]
             f, J = obj.f_and_jac(S, w)
-            lam = float(w @ f)
+            lam = _wdot(w, f)
         active = w > 1e-300
         if float(np.max(np.abs(f[active] - lam))) < tol and not np.any(f[~active] > lam + tol):
             break
@@ -295,17 +325,17 @@ def _newton(obj, S: np.ndarray, w: np.ndarray, *, tol: float, max_iter: int = 40
         mu = max(mu / 10.0, mu_floor)
         gain = I_try - I
         w = w_try
-        lam = float(w @ f_try)
+        lam = _wdot(w, f_try)
         # an atom at zero stays free only while its f exceeds lambda
         drop = (w <= 1e-300) & (f_try <= lam)
         dropped = bool(np.any(drop) and np.sum(~drop) >= 1)
         if dropped:
             S, w = S[~drop], w[~drop] / w[~drop].sum()
         f, J = obj.f_and_jac(S, w)
-        I = float(w @ f)
+        I = _wdot(w, f)
         if not dropped and gain < 1e-15 * max(1.0, abs(I)):
             break
-    lam = float(w @ f)
+    lam = _wdot(w, f)
     return S, w, lam, f
 
 
@@ -360,9 +390,10 @@ def solve_capacity(
         # of the split between them ill-determined and irrelevant to I)
         add_tol = max(add_tol, 1e-3)
         support_tol = 2e-3
-        max_outer = min(max_outer, 12)
+        max_outer = min(max_outer, ROUND_CAP)
     lam_prev = -np.inf
     final_resid = np.inf
+    converged = False
     S = np.arange(n) if initial is None else np.unique(np.asarray(initial, dtype=int))
     w = np.full(S.size, 1.0 / S.size)
     # 1. warm start on the cheap objective
@@ -420,6 +451,7 @@ def solve_capacity(
         )
         lam_prev = lam
         if viol.size == 0 and support_ok:
+            converged = True
             break
         if viol.size == 0:
             # Newton stalled on the support: a few BA steps there, then Newton again
@@ -436,5 +468,11 @@ def solve_capacity(
         S, w = S[srt], w[srt]
     masses = np.zeros(n)
     masses[S] = w
+    finite = f_all[np.isfinite(f_all)]
+    max_violation = float(finite.max() - lam) if finite.size else float("nan")
+    if not converged:
+        warnings.warn(
+            f"solve_capacity stopped at the round cap ({max_outer} rounds) unconverged: largest "
+            f"violation {max_violation:.3g} nats (DD-S1)", UserWarning, stacklevel=2)
     return CapacitySolution(masses=masses, value=lam, f_all=f_all, n_outer=outer + 1,
-                            support_residual=final_resid)
+                            support_residual=final_resid, converged=converged, max_violation=max_violation)

@@ -219,16 +219,23 @@ def marginal_mismatch(model: Model, nature: tuple, prior, *, S_q: int, rng: np.r
     return float(d.mean()), _mcse(d)
 
 
-def per_state_redundancy(prior, model: Model, theta: np.ndarray, *, rng: np.random.Generator | None = None, n_x: int = 64) -> np.ndarray:
+def per_state_redundancy(prior, model: Model, theta: np.ndarray, *, rng: np.random.Generator | None = None, n_x: int = 64,
+                         nature_model: Model | None = None) -> np.ndarray:
     """`R_N^theta(pi) = D_KL(p(xbar|theta) || m_pi)` per state (§3.2, §4.5).
 
     Discrete priors (and clouds): the deterministic quadrature of `infomax.mixture`
     (Gauss–Hermite in the span of the nearby atoms; exact in 1-D), whatever `n_x` and
-    `rng` (DD-K1). Continuous priors: Monte Carlo over `n_x` draws of `xbar` per state."""
+    `rng` (DD-K1). Continuous priors, sampled ones included: Monte Carlo over `n_x` draws of
+    `xbar` per state, one block of `n_x` noise vectors per state from `rng`, through the
+    prior's own `log_marginal`, which for a sampled prior is the routed marginal of §4.4.
+    The plain cloud overstated a sampled `p_J`'s loss by 0.28 nats near the no-decay corner
+    at `D = 4` (red team F5)."""
+    from infomax.sampled import SampledPrior
+
     theta = np.atleast_2d(np.asarray(theta, dtype=float))
     s = model.sigma_eff
-    Yt = model.y(theta)
-    if isinstance(prior, DiscretePrior):
+    Yt = (model if nature_model is None else nature_model).y(theta)  # nested states: the D_max cone (m2)
+    if isinstance(prior, DiscretePrior) and not isinstance(prior, SampledPrior):
         keep = prior.weights > 0
         return kl_to_mixture(Yt, model.y(prior.atoms[keep]), prior.log_weights[keep], s)
     rng = np.random.default_rng(20261125) if rng is None else rng

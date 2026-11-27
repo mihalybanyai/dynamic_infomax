@@ -52,11 +52,20 @@ MAX_ROUNDS: int = 15
 FINAL_ESS_SHARE: float = 0.5
 FINAL_REDRAWS: int = 3
 JEFFREYS_SAMPLED_FROM_D: int = 4
+"""Exp-decay `p_J` is sampled from this `D` (its grid misses 5% of the mass at `D = 4`)."""
 JEFFREYS_ANNEAL_BELOW: float = 0.02
 """A Jeffreys build whose last importance-sampling round keeps less than this share effective
 is redone by annealing from the first law (`_anneal_jeffreys`): at `D = 11` importance
 sampling kept 0.1-0.2% (2026-11-26)."""
-"""Exp-decay `p_J` is sampled from this `D` (its grid misses 5% of the mass at `D = 4`)."""
+JEFFREYS_MIN_INSIDE: int = 1000
+"""A Jeffreys build raises when fewer of its first law's draws than this fall inside `Theta`
+(of `N_ROUND` for importance sampling, of `N_CLOUD` for annealing). The law is truncated to
+`Theta`'s range, so this guards the construction itself: untruncated on the matched box, 59
+of 20000 fell inside at `D = 6` and `log Z` came out 6 nats off (red team F3, 2026-11-27)."""
+JEFFREYS_WARN_ESS: float = 20.0
+"""A Jeffreys cloud warns when it keeps fewer effective draws than this: `1 / sum w^2`, and for
+an annealed cloud of equal weights its number of distinct particles (DD-Q4; red team m8). At
+`D = 7` one build kept 15 effective draws and said nothing (2026-11-26)."""
 GRID_MAX_D: int = 5
 """Exp-decay product laws (`p_U`, `p_LN`) keep their grids up to this `D` (843k nodes at `D = 5`)."""
 N_PROPOSAL: int = 1000
@@ -612,22 +621,34 @@ def _kde_logpdf(x: np.ndarray, centres: np.ndarray, w: np.ndarray, bw: np.ndarra
     return out
 
 
-def build_sampled_jeffreys(model: Model, *, anneal: bool | None = None) -> SampledPrior:
-    """Exp-decay Jeffreys by adaptive importance sampling (§4.2): a cloud of `N_CLOUD`
-    weighted draws in ordered `xi`, its normaliser over ordered `xi` and that estimate's
-    standard error. `anneal=None` anneals from the first law only when importance sampling
-    keeps less than `JEFFREYS_ANNEAL_BELOW` effective; `True` always anneals (T4 checks the
-    annealed build at `D = 7`, where brute force is a reference)."""
-    if model.family != "exp_decay":
-        raise ValueError("the sampled Jeffreys path is exp-decay's (§4.2)")
+def _sampled_jeffreys_arrays(model: Model, anneal: bool | None):
+    """The sampled Jeffreys build's arrays: ordered atoms, weights, `log Z` over ordered `xi`
+    and its standard error (`build_sampled_jeffreys`, which caches them, DD-B1)."""
     D = model.D
     rng = np.random.default_rng(SAMPLED_SEED + D)
     lo, hi = np.asarray(model.box.low, float), np.asarray(model.box.high, float)
     mu0, sd0 = 0.8, 1.5
-    log_q0 = lambda th: np.sum(scipy.stats.t.logpdf(th, T_DF, mu0, sd0), axis=-1)  # noqa: E731
+    with np.errstate(divide="ignore"):
+        th_lo, th_hi = -np.log(-np.log(lo)), -np.log(-np.log(hi))  # Theta's range in log time
+    if np.all(np.isinf(th_lo)) and np.all(np.isinf(th_hi)):
+        # the whole manifold: the untruncated law, exactly as before
+        log_q0 = lambda th: np.sum(scipy.stats.t.logpdf(th, T_DF, mu0, sd0), axis=-1)  # noqa: E731
 
-    def draw_q0(n):
-        return mu0 + sd0 * rng.standard_t(T_DF, size=(n, D))
+        def draw_q0(n):
+            return mu0 + sd0 * rng.standard_t(T_DF, size=(n, D))
+    else:
+        # a finite range, as on the matched box: each log time's t truncated to it (red team F3)
+        law = scipy.stats.t(T_DF, mu0, sd0)
+        c_lo, c_hi = law.cdf(th_lo), law.cdf(th_hi)
+        log_mass = np.log(c_hi - c_lo)
+
+        def log_q0(th):
+            inside = np.all((th >= th_lo) & (th <= th_hi), axis=-1)
+            out = np.sum(law.logpdf(th) - log_mass, axis=-1)
+            return np.where(inside, out, -np.inf)
+
+        def draw_q0(n):
+            return law.ppf(c_lo + (c_hi - c_lo) * rng.uniform(size=(n, D)))
 
     def xi_of(th):
         return np.exp(-np.exp(-th))
@@ -665,6 +686,8 @@ def build_sampled_jeffreys(model: Model, *, anneal: bool | None = None) -> Sampl
     for rnd in range(MAX_ROUNDS):
         th, log_q = one_round(N_ROUND, cloud, w)
         lw, log_z, _ = weigh(th, log_q)
+        if rnd == 0:
+            _require_inside(int(np.isfinite(lw).sum()), N_ROUND, D)
         w = np.exp(lw - lw.max())
         w /= w.sum()
         cloud = th
@@ -693,12 +716,42 @@ def build_sampled_jeffreys(model: Model, *, anneal: bool | None = None) -> Sampl
         atoms, log_z_ordered, se = _anneal_jeffreys(model, log_q0, draw_q0, lo, hi, rng)
         weights = np.full(len(atoms), 1.0 / len(atoms))
 
+    return atoms, weights, log_z_ordered, se
+
+
+def build_sampled_jeffreys(model: Model, *, anneal: bool | None = None) -> SampledPrior:
+    """Exp-decay Jeffreys by adaptive importance sampling (§4.2): a cloud of `N_CLOUD`
+    weighted draws in ordered `xi`, its normaliser over ordered `xi` and that estimate's
+    standard error. `anneal=None` anneals from the first law only when importance sampling
+    keeps less than `JEFFREYS_ANNEAL_BELOW` effective; `True` always anneals (T4 checks the
+    annealed build at `D = 7`, where brute force is a reference)."""
+    if model.family != "exp_decay":
+        raise ValueError("the sampled Jeffreys path is exp-decay's (§4.2)")
+    from infomax import buildcache
+
+    D = model.D
+    lo, hi = np.asarray(model.box.low, float), np.asarray(model.box.high, float)
+    key = (_model_key(model), round(float(model.sigma_eff), 14), anneal, JEFFREYS_MIN_INSIDE)
+    atoms, weights, log_z_ordered, se = buildcache.cached("jeffreys", key, lambda: _sampled_jeffreys_arrays(model, anneal))
+
     def log_density(xi):
         out = _log_sqrt_det_g(model, xi) - log_z_ordered
         out[~(np.all((xi >= lo) & (xi <= hi), axis=1) & np.all(np.diff(xi, axis=1) >= 0, axis=1))] = -np.inf
         return out
 
+    effective = min(1.0 / float(np.sum(weights**2)), float(len(np.unique(atoms, axis=0))))
+    if effective < JEFFREYS_WARN_ESS:
+        warnings.warn(f"p_J at D = {D}: the cloud keeps only {effective:.0f} effective draws of {len(atoms)} "
+                      "(DD-Q4)", UserWarning, stacklevel=2)
     return SampledPrior("p_J", model, atoms, weights, log_density, log_normaliser=log_z_ordered, log_normaliser_se=se)
+
+
+def _require_inside(n_inside: int, n_drawn: int, D: int) -> None:
+    """Raise when too few of the first law's draws fall inside `Theta` (red team F3; Rule 1 of
+    `skills/write-implementation.md`): a build on a handful of points is not Jeffreys."""
+    if n_inside < JEFFREYS_MIN_INSIDE:
+        raise ValueError(f"p_J at D = {D}: only {n_inside} of {n_drawn} first-law draws fall inside Theta "
+                         f"(at least {JEFFREYS_MIN_INSIDE} needed, DD-Q4)")
 
 
 def _anneal_jeffreys(model: Model, log_q0, draw_q0, lo: np.ndarray, hi: np.ndarray,
@@ -726,6 +779,7 @@ def _anneal_jeffreys(model: Model, log_q0, draw_q0, lo: np.ndarray, hi: np.ndarr
     u = _u_of_theta(draw_q0(N_CLOUD))
     lt, lb = parts(u)
     ok = np.isfinite(lt) & np.isfinite(lb)
+    _require_inside(int(ok.sum()), N_CLOUD, D)
     u, lt, lb = u[ok], lt[ok], lb[ok]
     n = len(u)
     beta, log_z, var, scale = 0.0, 0.0, 0.0, 2.38 / np.sqrt(D)

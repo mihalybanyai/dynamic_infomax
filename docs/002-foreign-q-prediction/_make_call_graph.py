@@ -13,8 +13,12 @@ code2flow traces calls by name. It misses most calls through an instance, such a
 edge for every package import behind which code2flow traced no call. Matching by name
 also invents calls: every `rng.uniform(...)` is taken for spec 000's `GridPrior.uniform`
 and `set.add` for `pstar._Net.add`. Cross-module edges into those two (`MISRESOLVED`) are
-dropped; checked against the imports on 2026-11-27, they were the only false ones.
-Re-run when `src/infomax/` changes.
+dropped; checked against the imports on 2026-11-27, they were the only false cross-module
+ones. The function graph keeps code2flow's within-module errors: false self-loops (for
+example `DifferenceObjective.f`, `.f_S`, `.f_and_jac`, `.cheap_f` and `KernelTable.__new__`
+calling themselves, since each calls the same-named method of another object) and missing
+edges (`DifferenceObjective` to `GaussianObjective` and `BinomialObjective`, reached through
+its attributes; red team m13). Re-run when `src/infomax/` changes.
 
 Usage:
     uv run python docs/002-foreign-q-prediction/_make_call_graph.py [--functions]

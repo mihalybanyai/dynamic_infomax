@@ -109,6 +109,9 @@ class VertexNature(PriorBase):
     def __init__(self, model: Model) -> None:
         if model.family != "hypercone" or model.fixed is not None:
             raise ValueError("the vertex nature lives in the full hypercone")
+        from infomax.models import require_curvature_range
+
+        require_curvature_range(model)  # before the face quadrature is sized (red team F7)
         self.name = "stress:vertex"
         self.model = model
         self._cache: dict = {}
@@ -204,16 +207,37 @@ class VertexNature(PriorBase):
 
 
 class QbarPrior(PriorBase):
-    """`q̄`: the equal-weight mixture of one cell's rows; not itself a row (§4.2, §2.5)."""
+    """`q̄`: the equal-weight mixture of one cell's rows; not itself a row (§4.2, §2.5).
 
-    def __init__(self, rows: list[tuple]) -> None:
+    In a nested hypercone cell the nested rows are natures on the `D_max` cone, so `q̄` needs
+    that `nature_model` (red team m1): its marginal takes each nested row's on the `D_max`
+    model, and it samples on that cone, own rows' draws carrying the agent's fixed
+    coordinates. The agent's model comes from `agent_model`, or from an own row's prior."""
+
+    def __init__(self, rows: list[tuple], nature_model: Model | None = None, agent_model: Model | None = None) -> None:
         self.name = "q̄"
         self.rows = list(rows)
+        self.nature_model = nature_model
+        if agent_model is None:
+            agent_model = next((arg.model for kind, arg in self.rows
+                                if kind == "own" and isinstance(getattr(arg, "model", None), Model)), None)
+        self.agent_model = agent_model
+
+    def _row_model(self, model: Model, row: tuple) -> Model:
+        if row[0] == "nested" and model.family == "hypercone":
+            if self.nature_model is None:
+                raise ValueError("q̄ with a nested hypercone row needs the nature's model: build_qbar(rows, nature_model=)")
+            return self.nature_model
+        return model
 
     def _row_objects(self, model: Model):
-        return [nature_prior(model, row) for row in self.rows]
+        return [(nature_prior(self._row_model(model, row), row), self._row_model(model, row)) for row in self.rows]
 
     def sample(self, n: int, rng: np.random.Generator, model: Model | None = None) -> np.ndarray:
+        """Draws on the nature's space: the `D_max` cone when `nature_model` is given (own
+        rows' draws then carry the agent's fixed coordinates), else `model`'s."""
+        target = self.nature_model if self.nature_model is not None else model
+        agent = self.agent_model if self.agent_model is not None else model
         pick = rng.integers(0, len(self.rows), size=n)
         out = None
         for r, row in enumerate(self.rows):
@@ -224,24 +248,28 @@ class QbarPrior(PriorBase):
             if row[0] == "own":
                 th = row[1].sample(k, rng)
             else:
-                if model is None:
+                if target is None and agent is None:
                     raise ValueError("q̄ with a nested or stress row needs the model to sample")
-                th = nature_prior(model, row).sample(k, rng)
+                th = nature_prior(self._row_model(agent if agent is not None else target, row), row).sample(k, rng)
+            if target is not None and th.shape[1] < target.D:
+                if agent is None or agent.fixed is None:
+                    raise ValueError("q̄ needs the agent's submodel to embed its own rows' draws in the D_max cone")
+                th = np.concatenate([th, np.broadcast_to(agent.fixed, (k, agent.fixed.size))], axis=1)
             if out is None:
                 out = np.empty((n, th.shape[1]))
             out[sel] = th
         return out
 
     def _lmn(self, model: Model, x: np.ndarray, s: float) -> np.ndarray:
-        each = np.stack([obj._lmn(model, x, s) for obj in self._row_objects(model)])
+        each = np.stack([obj._lmn(m, x, s) for obj, m in self._row_objects(model)])
         return scipy.special.logsumexp(each, axis=0) - np.log(len(self.rows))
 
     def posterior_predictive_moments(self, model: Model, xbar: np.ndarray):
         xbar = np.atleast_2d(xbar)
         objs = self._row_objects(model)
-        lm = np.stack([o.log_marginal(model, xbar) for o in objs])  # (R, n)
+        lm = np.stack([o.log_marginal(m, xbar) for o, m in objs])  # (R, n)
         pw = np.exp(lm - scipy.special.logsumexp(lm, axis=0))
-        mus, covs = zip(*[o.posterior_predictive_moments(model, xbar) for o in objs])
+        mus, covs = zip(*[o.posterior_predictive_moments(m, xbar) for o, m in objs])
         mus, covs = np.stack(mus), np.stack(covs)  # (R, n, m), (R, n, m, m)
         mu = np.einsum("rn,rnm->nm", pw, mus)
         d = mus - mu[None]
@@ -255,6 +283,10 @@ def nature_prior(model: Model, nature: tuple):
     if kind == "own":
         return arg
     if kind == "nested":
+        if model.family == "hypercone" and model.fixed is not None:
+            # it would silently pin the ignored coordinates at the agent's 1/2 (red team m1, m2)
+            raise ValueError("a nested hypercone nature lives on the D_max cone: build it on the nature's model, "
+                             "not on the agent's submodel")
         if arg in ("thin", "thick"):
             return _uniform_half(model, arg)
         if arg == "few_rates":
@@ -301,9 +333,10 @@ def submodel_floor(model_max: Model, D: int, theta: np.ndarray) -> np.ndarray:
     return model_max.N * np.sum(d * d, axis=-1) / (2.0 * model_max.sigma**2)
 
 
-def build_qbar(rows: list[tuple]):
-    """`q̄`: the equal-weight mixture of one cell's rows; not itself a row (§4.2, §2.5)."""
-    return QbarPrior(rows)
+def build_qbar(rows: list[tuple], nature_model: Model | None = None, agent_model: Model | None = None):
+    """`q̄`: the equal-weight mixture of one cell's rows; not itself a row (§4.2, §2.5). A
+    nested hypercone cell passes its `D_max` model as `nature_model` (red team m1)."""
+    return QbarPrior(rows, nature_model=nature_model, agent_model=agent_model)
 
 
 def cell_rows(model: Model, cast: dict) -> list[tuple]:

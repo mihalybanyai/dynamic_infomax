@@ -83,12 +83,21 @@ def build_jeffreys(model, *, quadrature_points: int | None = None):
 
         return ConeProductPrior("p_J", model, log_pdf1, sample1)
 
-    if model.D > 8:
-        raise NotImplementedError("Jeffreys above D = 8 needs extended precision (AtomicPriors.jl, OQ-1)")
+    if model.family == "hypercone":
+        from infomax.models import require_curvature_range
 
-    def log_root_det(theta):
-        g = model.fim(theta)
-        sign, logdet = np.linalg.slogdet(g)
-        return np.where(sign > 0, 0.5 * logdet, -np.inf)
+        require_curvature_range(model)  # the curvature cells: 2 <= D <= 4 (red team F7)
+
+        def log_root_det(theta):
+            g = model.fim(theta)
+            sign, logdet = np.linalg.slogdet(g)
+            return np.where(sign > 0, 0.5 * logdet, -np.inf)
+    else:
+        # exp-decay's grid (D <= 3, or asked for): the stable Newton-basis form the sampled path
+        # uses; the direct slogdet was -inf at a triple near-coincidence (red team m3)
+        from infomax.sampled import _log_sqrt_det_g
+
+        def log_root_det(theta):
+            return _log_sqrt_det_g(model, np.asarray(theta, dtype=float))
 
     return GridPrior002("p_J", model, log_root_det, normaliser_points=quadrature_points)

@@ -13,10 +13,13 @@ Two things live here.
    With `x = y_0 + s z` and `delta_j = (Y_j - y_0)/s`,
    `f = E_z[-log sum_j w_j exp(-|delta_j|^2/2 + z . delta_j)]`, which depends on `z` only
    through its projection on the span of the nearby `delta_j`. The expectation is taken
-   over that span (design decision DD-K1): Gauss–Hermite nodes when the span is
-   one-dimensional, otherwise a scrambled Sobol point set in the span's first
-   coordinates, with antithetic pairs. Atoms farther than `CUTOFF` noise units are
-   dropped (their terms are below `exp(-CUTOFF^2/2 + 3 CUTOFF)` at three-sigma `z`).
+   over that span (design decision DD-K1): a Gauss–Hermite tensor rule on the leading one
+   to three directions of the span (48, 20^2 or 10^3 nodes; 96 in one dimension), plus the
+   exact second-order term of the remaining directions, `-1/2` times the variance of their
+   components under the posterior over neighbours; directions below `RES_REL` of the
+   leading one are dropped. A scrambled Sobol set with antithetic pairs is kept only as
+   the `method="sobol"` reference. Atoms farther than `CUTOFF` noise units are dropped
+   (their terms are below `exp(-CUTOFF^2/2 + 3 CUTOFF)` at three-sigma `z`).
    The estimator is deterministic for a fixed `seed`, so the solvers that use it are
    deterministic (`skills/manage-randomness.md`, rule 7).
 """
@@ -102,12 +105,13 @@ def _rows_lse(G, xx, yy, logw, inv2s2):
 
 
 def mixture_logpdf(
-    x: np.ndarray, Y: np.ndarray, logw: np.ndarray, s: float, *, chunk: int = 32_000_000
+    x: np.ndarray, Y: np.ndarray, logw: np.ndarray, s: float, *, chunk: int = 4_000_000
 ) -> np.ndarray:
     """`log sum_j w_j N(x_i; Y_j, s^2 1)` for each row `x_i`, shape (n,).
 
     The cross term `x . Y` is a BLAS product, the log-sum-exp a compiled multi-core loop
-    (DD-K3), in row chunks of at most `chunk` entries. Precision: the squared distances
+    (DD-K3), in row chunks of at most `chunk` entries (4e6: at 500 data on 280,800 nodes, 0.7 s
+    and 126 MB against 2.9 s and 590 MB at 32e6, bit-identical, DD-K4). Precision: the squared distances
     come from the expansion `|x|^2 - 2 x.Y + |Y|^2`, exact to about `1e-16 |x|^2`."""
     x = np.atleast_2d(np.asarray(x, dtype=float))
     Y = np.atleast_2d(np.asarray(Y, dtype=float))
@@ -294,8 +298,9 @@ class SobolKernelTable:
                 per_state.append((js, np.tile(-0.5 * d2[None, :], (1, 1)), np.ones(1), None))
                 continue
             _, sv, vt = np.linalg.svd(delta[big], full_matrices=False)
-            # residual directions below RES_REL of the leading one move each exponent by
-            # under RES_REL * CUTOFF noise units and are dropped (DD-K1)
+            # residual directions below RES_REL of the leading one are dropped (DD-K1): each
+            # dropped component of an exponent is at most RES_REL * sv[0] noise units, and the
+            # leading singular value sv[0] grows like sqrt(neighbours) * CUTOFF (red team F9)
             rank = int(np.sum(sv > (1e-10 if method == "sobol" else RES_REL) * sv[0]))
             Q = vt[:rank].T
             c = delta @ Q

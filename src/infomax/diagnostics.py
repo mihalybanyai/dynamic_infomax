@@ -56,21 +56,59 @@ def hypercone_jeffreys_mean(x1: float, D: int, W: float, sigma: float = 1.0) -> 
     return float(p @ t)
 
 
-def beyond_cap(R_mean: float, R_mcse: float, C_N: float, capacity_gap: float) -> bool:
-    """The label of §3.7: `R - C_N` exceeds its Monte-Carlo error plus the capacity gap."""
-    return bool((R_mean - C_N) > (R_mcse + capacity_gap))
+CAP_SIGMAS: float = 4.0
+"""Monte-Carlo errors by which `R - C_N` must exceed the capacity gap for the label of §3.7.
+At one error the label fired on `p*` itself in about one run of six (red team F1, MB)."""
+
+N_FACE_STATES: int = 4096
+"""Face states in the capacity gap's default sample. At exp-decay `D = 3` the largest excess,
++0.024 nats, turned up among 3000 face states and not among 256 (2026-11-27)."""
+
+
+def beyond_cap(R_mean: float, R_mcse: float, C_N: float, capacity_gap: float, *, inside: bool = True,
+               is_pstar: bool = False) -> bool:
+    """The label of §3.7 and §4.5: on a row whose nature lies inside the agent's `Theta`, and
+    for `pi != p*`, `R - C_N` exceeds `CAP_SIGMAS` Monte-Carlo errors plus the capacity gap,
+    floored at 0. Outside `Theta` (the hypercone's nested rows) (3.1.1) does not hold and no
+    cell is labelled; `p*` cannot exceed its own cap, so it is never labelled."""
+    if not inside or is_pstar:
+        return False
+    return bool((R_mean - C_N) > (CAP_SIGMAS * R_mcse + max(float(capacity_gap), 0.0)))
+
+
+def cap_marks(R_mean: dict, R_mcse: dict, C_N: float, capacity_gap: float, *, inside: bool,
+              pstar: str = "p*") -> tuple[dict, float | None]:
+    """One row's labels `beyond_cap[pi]` (§6.3) and `pstar_cap_excess`, `R(p*) - C_N`, the
+    check on the gap that replaces `p*`'s own label (§4.5). The excess is `None` when the row
+    scores no `p*`."""
+    labels = {name: beyond_cap(R_mean[name], R_mcse[name], C_N, capacity_gap, inside=inside, is_pstar=name == pstar)
+              for name in R_mean}
+    excess = float(R_mean[pstar] - C_N) if pstar in R_mean else None
+    return labels, excess
 
 
 def capacity_gap(
-    pstar_result, model: Model, rng: np.random.Generator, *, n: int = 256, states: np.ndarray | None = None
+    pstar_result, model: Model, rng: np.random.Generator, *, n: int = 256, n_face: int = N_FACE_STATES,
+    states: np.ndarray | None = None,
 ) -> float:
-    """Largest `R_N^theta(p*) - C_N` over random states off the candidate set (§4.5, T3)."""
+    """The candidate set's capacity gap (§4.5, T3): the largest `R_N^theta(p*) - C_N` over
+    states off the set, `n` interior and `n_face` on faces of `Theta`, or over `states` when
+    given, floored at 0. Interior states alone miss the faces, where the excess lives: at
+    exp-decay `D = 3` they gave -0.0009 nats against +0.024 on faces (red team F1)."""
+    from infomax.pstar import _random_face_states
     from infomax.score import per_state_redundancy
 
     if states is None:
-        states = model.box.sample_uniform(n, rng)
+        states = np.concatenate([model.box.sample_uniform(n, rng), _random_face_states(model, n_face, rng)])
     b = per_state_redundancy(pstar_result.prior, model, states, rng=rng) - pstar_result.capacity
-    return float(np.max(b))
+    return max(float(np.max(b)), 0.0)
+
+
+def row_inside_theta(model: Model, nature: tuple) -> bool:
+    """Whether a row's nature lies inside the agent's `Theta`, where (3.1.1) bounds `p*`: every
+    row except the hypercone's nested natures, whose states live on the `D_max` cone outside
+    the agent's submodel (§3.2). Exp-decay's few-rates nature lies on a face, inside."""
+    return not (nature[0] == "nested" and model.family == "hypercone")
 
 
 @dataclass(frozen=True)
@@ -90,20 +128,28 @@ def failure_map_point(mismatch: dict, prior_name: str, own_prior: str | None, fl
     return FailureMapPoint(breadth=float(floor / capacity), best_rival=best, gap_to_rival=float(mismatch[prior_name] - best))
 
 
-def mass_near(prior, model: Model, theta: np.ndarray) -> np.ndarray:
-    """`pi(A(theta))`: the prior's mass within one noise unit of `y(theta)` at budget `N`."""
+def mass_near(prior, model: Model, theta: np.ndarray, *, nature_model: Model | None = None) -> np.ndarray:
+    """`pi(A(theta))`: the prior's mass within one noise unit of `y(theta)` at budget `N`.
+    For a nested hypercone nature `theta` lives on the `D_max` cone, `nature_model`, whose
+    predictions share the agent's data space (red team m2)."""
     theta = np.atleast_2d(np.asarray(theta, dtype=float))
-    return prior.mass_within(model, model.y(theta), model.sigma_eff)
+    y = (model if nature_model is None else nature_model).y(theta)
+    return prior.mass_within(model, y, model.sigma_eff)
 
 
-def covered_fraction(model: Model, nature: tuple, C_N: float, rng: np.random.Generator, *, K: int = 200, J: int = 64) -> float:
-    """`covered_J`: the share of `K` draws with `R_N^theta(p_J) <= C_N` (§4.5)."""
+def covered_fraction(model: Model, nature: tuple, C_N: float, rng: np.random.Generator, *, K: int = 200, J: int = 64,
+                     nature_model: Model | None = None, p_J=None) -> float:
+    """`covered_J`: the share of `K` draws with `R_N^theta(p_J) <= C_N` (§4.5). A nested
+    hypercone nature is drawn on its `D_max` model, `nature_model` (red team m2); an
+    already built `p_J` saves rebuilding Jeffreys, 20-75 s when sampled."""
     from infomax.jeffreys import build_jeffreys
     from infomax.qfamily import sample_nature
     from infomax.score import per_state_redundancy
 
-    theta, _ = sample_nature(model, nature, K, rng)
-    loss = per_state_redundancy(build_jeffreys(model), model, theta, rng=rng, n_x=J)
+    nm = model if nature_model is None else nature_model
+    theta, _ = sample_nature(nm, nature, K, rng)
+    p_J = build_jeffreys(model) if p_J is None else p_J
+    loss = per_state_redundancy(p_J, model, theta, rng=rng, n_x=J, nature_model=nature_model)
     return float(np.mean(loss <= C_N))
 
 

@@ -18,12 +18,16 @@ models, the cast of priors, the natures, the two scores and the diagnostics, in
 | `ba.py` | §4.6 | spec 000's loop, now also with an injected per-cell divergence |
 | `pstar.py`, `plat.py`, `pproj.py`, `pref.py`, `plognormal.py`, `jeffreys.py` | §4.2 | the cast |
 | `sampled.py` (new) | §4.2, §4.4 | continuous priors carried as clouds of draws; the routed per-point marginal (OQ-13, OQ-14) |
+| `buildcache.py` (new) | — | the on-disk cache of deterministic builds (DD-B1) |
 | `qfamily.py` | §4.3 | the natures, `q̄`, a cell's rows |
 | `score.py` | §2.1, §4.4 | `score_cell`, floors, mismatches, per-state redundancy, information |
 | `diagnostics.py` | §2.4, §3.2, §3.3, §4.5 | the split (3.3.1), the cap label, failure maps, row summaries, widths |
 
-Four modules are new beyond the list in spec §4.6: `mixture.py`, `quadrature.py`,
-`capacity.py` and `sampled.py`. They hold machinery that several of §4.6's modules share.
+Six modules are new beyond the list in spec §4.6: `mixture.py`, `quadrature.py`,
+`capacity.py`, `sampled.py`, `priors002.py` and `buildcache.py`. They hold machinery that
+several of §4.6's modules share. The edits §4.6 lists for spec 000's `prior.py`, `atoms.py`
+and `likelihood.py` were not made: spec 002's prior interface is `priors002.py`, and spec
+000's modules are unchanged (red team m12).
 
 ## Call graph
 
@@ -35,12 +39,13 @@ calls through an instance: `score.score_cell` reaches the priors' methods throug
 objects it is given, and `score → priors002` shows only as an import. Matching by name also
 took `rng.uniform` for spec 000's `GridPrior.uniform` and `set.add` for `pstar._Net.add`;
 those edges are dropped (checked against the imports, 2026-11-27). The function-level graph,
-234 functions and 343 calls, is in [`call_graph_functions.md`](call_graph_functions.md).
+248 functions and 370 calls, is in [`call_graph_functions.md`](call_graph_functions.md).
 
 ```mermaid
 flowchart LR
     atoms["atoms.py"]
     ba["ba.py"]
+    buildcache["buildcache.py"]
     capacity["capacity.py"]
     diagnostics["diagnostics.py"]
     jeffreys["jeffreys.py"]
@@ -65,22 +70,22 @@ flowchart LR
     diagnostics -->|1| mixture
     diagnostics -->|11| models
     diagnostics -->|1| priors002
-    diagnostics -->|2| pstar
+    diagnostics -->|3| pstar
     diagnostics -->|1| qfamily
     diagnostics -->|1| sampled
     diagnostics -->|6| score
-    jeffreys -->|4| models
+    jeffreys -->|5| models
     jeffreys -->|2| priors002
     jeffreys -->|1| quadrature
-    jeffreys -->|1| sampled
+    jeffreys -->|2| sampled
     plat -->|13| capacity
     plat -->|2| mixture
     plat -->|5| models
     plat -->|2| priors002
     plat -->|2| pstar
     plognormal -->|3| priors002
-    plognormal -->|1| sampled
-    plognormal -->|1| score
+    plognormal -->|2| sampled
+    plognormal -->|2| score
     pproj -->|1| jeffreys
     pproj -->|4| mixture
     pproj -->|12| models
@@ -88,7 +93,7 @@ flowchart LR
     pproj -->|2| priors002
     pproj -->|1| pstar
     pref -->|2| jeffreys
-    pref -->|4| models
+    pref -->|5| models
     pref -->|6| priors002
     pref -->|1| quadrature
     pref -->|1| sampled
@@ -99,11 +104,11 @@ flowchart LR
     pstar -->|8| models
     pstar -->|3| priors002
     qfamily -->|2| mixture
-    qfamily -->|6| models
+    qfamily -->|7| models
     qfamily -->|2| priors002
     sampled -->|7| mixture
     sampled -->|7| models
-    sampled -->|2| priors002
+    sampled -->|3| priors002
     score -->|1| diagnostics
     score -->|12| mixture
     score -->|8| models
@@ -112,13 +117,14 @@ flowchart LR
     plognormal -.->|import| models
     pstar -.->|import| mixture
     score -.->|import| priors002
+    score -.->|import| sampled
 ```
 
 ## Data flow through `score_cell`
 
 Shapes through one cell of the scores (§2.1, §4.4), on the default path, where `N` draws
 reach the agent as their mean `x̄` at `σ_eff = σ/√N`. `S_q` is the number of draws (500 in
-experiment 002's tier 0), `m` the data dimension (26 in exp-decay, `D` in the hypercone),
+experiment 002's tier 0), `m` the data dimension (26 in exp-decay; `D` in the hypercone, and `D_max = 26` in its nested cells, whose agents share the `D_max` cone's data space),
 and `n_π` the size of prior `π`'s representation: its atoms (`p*`), grid nodes (280,800 for
 `p_U` at exp-decay `D = 4`) or a cloud of 20,000 draws (`p_J` from `D = 4`). Every prior is
 scored on the same draws (common random numbers). With `scores=("R",)` the one-step branch
@@ -229,7 +235,9 @@ On fixed data, the moments and masses of `p_U` and sampled `p_J` at `D = 4`, `p_
 `D = 3`, `p*` at `D = 2` and the cone's `p_U` at `D = 6` are bit-identical to the unbatched
 code (2026-11-27). Neither method is on the eye test's path: run with both made to raise,
 the eye test's computation completes at `D = 1`–4, and its other calls do not reach them.
-`sq_dists`, which the solver's warm start (DD-K2) uses, is unchanged.
+`sq_dists`, which the solver's warm start (DD-K2) uses, is unchanged. `mixture_logpdf`'s row
+chunks went from `32·10^6` to `4·10^6` entries: at 500 data on the same nodes, 0.7 s and 126 MB
+against 2.9 s and 590 MB, bit-identical (2026-11-27).
 
 **DD-C1 — The candidate set.** (`pstar.candidate_set`.) The spec cites AtomicPriors.jl's
 `mitchell` sampler for a net with points at most 0.5 Fisher lengths apart, seeded with the
@@ -244,13 +252,15 @@ Sizes at spacing 0.5: 10 candidates in the 1-D cone of Fisher length 3, and 1624
 cheap cell (Fisher volume 147). The cone's tip (`theta_1 = 0`) is a candidate, and
 `det g = 0` there (see *Testing notes*, T13(d)).
 
-**DD-C2 — Atoms of `p*`.** (`pstar.merge_atoms`.) Supported candidates whose predictions
-lie within 1 noise unit of each other (single linkage) merge into one atom. It sits at
-their mass-weighted centroid in `theta` (a convex combination, so it stays ordered and in
-the box). The weights are then re-solved on the merged atoms, and `C_N` is the
-information of that prior. This is spec 000's runs of adjacent cells, in `D` dimensions.
-`PStarResult.masses` keeps the unmerged weights over the candidates, which T16(c) and
-T19(a) compare.
+**DD-C2 — `p*` is the candidate-set solution, unmerged.** (`pstar._build_pstar`.) The prior
+is the supported candidates with their solved weights, and `C_N` is the solver's value.
+Merging supported candidates within a noise unit into one atom, as spec 000 merged
+adjacent cells, moved mass by up to a net spacing and broke the equalizer by several
+`1e-2` nats, so it was dropped, and `merge_atoms` with it (red team F8; MB, 2026-11-27).
+`pstar_n_atoms` (§6.3) counts the supported candidates. With about five net points per atom
+spacing it measures the net as much as `p*`: 104 at the cheap cell, against 84 atoms merged
+at 0.75 noise units and 64 at 1. `PStarResult.masses` keeps the weights over every
+candidate, which T16(c) and T19(a) compare.
 
 **DD-S1 — The solver.** (`capacity.solve_capacity`; its stopping rule accepted by MB,
 2026-11-26, and stated in spec §4.2.) Spec 000's overrelaxed
@@ -285,14 +295,30 @@ immaterial to `I`. So violations below `1e-3` nats are not chased, and the equal
 the support is accepted at `2e-3` nats once `I` has stopped rising (`< 1e-7` per round).
 At the cheap cell this gives `C_N = 3.09795` nats (A&M: 4.47 bits = 3.10 nats). An
 independent 8192-point Sobol estimate puts the support within `[-3e-4, +1.3e-4]` of
-`C_N`, and every candidate below `C_N + 1e-3`. The solve takes 35 s. **This is a
-deviation from the build's `tol = 1e-8` default (spec §4.2 pseudocode) and needs your
-review.** The two-sided bound of `p_lat` is affected the same way: T16(b) holds it to
-`1e-6` in 1-D and to this `1e-3` beyond (MB, 2026-11-26).
+`C_N`, and every candidate below `C_N + 1e-3`. The solve takes 35 s. MB accepted the rule
+(2026-11-26), and spec §4.2 states it. `p_lat`'s two-sided bound follows it: T16(b) holds
+it to `1e-6` in 1-D and `2e-3` beyond, the equalizer's acceptance (MB, 2026-11-27).
+
+Round cap. Beyond one-dimensional data a solve stops after `ROUND_CAP = 24` outer rounds,
+converged or not, and says so: `CapacitySolution`, `PStarResult` and `PLatResult` carry
+`converged` and `max_violation`, the largest `f − λ` over the candidates when it ended. A
+solve stopped by the cap warns, a cached one warns again on reading (DD-B1), and experiment
+002 records both per row (§6.1). The cap was 12 and silent, and three of five instrumented
+builds stopped there (red team F2). In a trace (2026-11-27) the cone `D = 4` `p*`, the
+cheap cell's `p*_{10N}` and T8's cone `p_lat` converged by rounds 15, 14 and 24, and their
+capacities moved by at most 4e-5 nats after round 12. MB chose 24. A zero-weight entrant
+whose neighbours in the kernel table all carry zero weight gets `f = +inf`; `λ = w · f` takes
+`f` as 0 where `w` is exactly 0 (`capacity._wdot`), which is the plain product wherever `f` is
+finite, and `p_lat`'s `inf − inf` is taken as `+inf`
+(`capacity._difference`), so neither turns NaN. The red team proposed building the
+neighbour lists from positive-weight atoms instead, which would drop the entrants' Jacobian
+columns that Newton needs to give them weight. The 32-entrant comparison above was made on
+solves stopped by the old cap and has not been redone on converged ones.
 
 **DD-Q1 — Exp-decay quadrature.** (`quadrature.exp_decay_grid`.) In `xi` the diagonal of
 the metric is separable and the same on every axis. Each axis is cut into cells of equal
-arc length: 0.3 noise units at `D ≤ 2` and 0.6 beyond. Each cell has two Gauss–Legendre
+arc length: 0.3 noise units at `D ≤ 2` and 0.6 at `D = 3, 4` (`ARC_CELL_BY_D`); `D = 5` starts at
+0.3 and is coarsened to the cap of `2·10^6` nodes. Each cell has two Gauss–Legendre
 nodes per axis. Cells with tied indices are the ordered region's boundary: each holds
 `1/g!` of its box, and its nodes are sorted into the ordered region. One node per cell is
 not used. In a tied cell the sorted single node lies on the diagonal, where Jeffreys'
@@ -325,11 +351,17 @@ with a normalised log density.
 - *Jeffreys' sampler.* Adaptive importance sampling in unordered log decay times. Round 0
   draws Student-t log times (3 degrees of freedom, location 0.8, scale 1.5); later rounds
   draw from Scott-bandwidth Gaussian kernels around the previous weighted cloud, with 10% of
-  round 0's law. Each round has 8000 draws. It stops once `log Z` varies by less than 0.02
-  nats over three rounds, and a last round of 20000 draws gives the cloud, `log_normaliser`
+  round 0's law. Each round has 8000 draws. It stops once `log Z` has a standard deviation
+  below 0.02 nats over its last three rounds, and a last round of 20000 draws gives the cloud, `log_normaliser`
   and its standard error. A last round below half the adaptive rounds' median effective
   sample share is redrawn, at most three times; then the build raises. Seed
-  `SAMPLED_SEED + D`. A build that stays collapsed or ends below `JEFFREYS_ANNEAL_BELOW = 2%`
+  `SAMPLED_SEED + D`. Where `Θ`'s range in log time is finite, as on the matched box
+  (`[0, log 5]`), each log time's t is truncated to it; on the whole manifold the law and
+  its draws are unchanged. Untruncated on the matched box, 59 of 20000 draws fell inside `Θ`
+  at `D = 6` and `log Z` came out 6 nats off, silently (red team F3). A build whose first
+  round puts fewer than `JEFFREYS_MIN_INSIDE = 1000` draws inside `Θ` now raises, and a final
+  cloud with fewer than `JEFFREYS_WARN_ESS = 20` effective draws (`1 / Σ w²`, or for an
+  annealed cloud its distinct particles) warns (m8). A build that stays collapsed or ends below `JEFFREYS_ANNEAL_BELOW = 2%`
   anneals instead (`_anneal_jeffreys`). It tempers 20000 first-law particles in
   `u = (theta_(1), log gaps)` toward Jeffreys, keeping 80% effective per step, with 10
   random-walk moves per step; `log Z` is the sum of the steps' log mean incremental weights.
@@ -350,8 +382,9 @@ with a normalised log density.
   Student-t core (5 degrees of freedom, scale 1.5) plus a wide part (scale 3, 20%),
   symmetrised over permutations within blocks of near-equal mode coordinates (at most 7!).
   It takes 1000 draws per point, seeded by the point's bytes. `variant=1` (3 degrees of
-  freedom, core 2) is T4's second version. Above `D = 5` it warns, and it warns when fewer
-  than 20 draws are effective. `cloud()` gives the plain cloud, which screens in
+  freedom, core 2) is T4's second version. Above `D = 5` it warns. Where it keeps fewer than
+  50 draws effective, the routed marginal hands the point to the annealed estimate below
+  (an earlier draft said it warned below 20; red team m8). `cloud()` gives the plain cloud, which screens in
   `worst_case_bias_pressure`.
 - *Annealed* (`annealed_log_marginal`). Where the bell-shaped estimate keeps fewer than
   `ANNEAL_BELOW = 50` effective draws, `_lmn` uses a sequential Monte Carlo sampler. 2000
@@ -414,7 +447,10 @@ relabelling of `psi` cancels. Along a curve, `n` follows from the integrating fa
 of the sloppy direction's normal covector, `d log a / ds = v_1 · grad phi` (`phi` the
 stiff eigenvector's angle, in log decay times), and `n = a / sqrt(lambda_1)`. Curves are
 traced in log decay times on `[-4, 9]` (beyond it a rate is frozen or gone at every
-observation time). They are seeded on the diagonal and on three lines inside the domain,
+observation time), cut to `Θ`'s range (`_theta_range`): on the matched box they end at its
+edges, so `L` and `G` are the box's and the prior is the box model's own. The field had
+ignored the box, and was identical on both (red team F4). Where the range is narrower than
+`[-4, 9]` the seed lines' offsets scale with it; on the whole manifold nothing changes. They are seeded on the diagonal and on three lines inside the domain,
 and the field is interpolated linearly in log decay times. So the density does not
 depend on the transversal by construction (T15(e) then checks the relabelling, not a
 numerical coincidence). The transversal enters `ranking_coordinate`: a curve's label is
@@ -422,16 +458,26 @@ where it crosses the transversal segment in `xi`. A curve that misses the segmen
 parameter of the segment's point closest to it. That fallback is not a coordinate in the
 strict sense, and the spec does not say what the transversal must cross.
 
-**DD-R2 — The warped cone's `p_ref`.** (`pref._cone_pref_with_curvature`.) Each
+**DD-R2 — The warped cone's `p_ref`.** (`pref._cone_pref_with_curvature`.) It, curvature-on
+`p_J` and the vertex nature run at `2 ≤ D ≤ 4` only and refuse other `D`
+(`models.CURVATURE_D_RANGE`, `require_curvature_range`; spec §4.2, §5.4). At `D = 5` the vertex
+nature would put `80^(D−1)` nodes on each face, about 5 GB, and curvature-on `p_J` is a box
+grid that outgrows memory; at `D = 1` the warp is the identity, and `p_ref` crashed on an
+empty stack (red team F7). Each
 cross-section is integrated by Gauss–Legendre at the `theta_1` nodes of the cone rule.
 The normaliser and the exponent are interpolated in `theta_1`, the normaliser as its
 smooth remainder after removing `(D-1) log r(theta_1)`, which is singular at the tip.
 
 **DD-L1 — `p_LN^*`'s search.** (`plognormal.build_pln_star`.) Nelder–Mead over
 `(theta_bar, log tau)` from A&M's `(0, 1)`. The information is the Monte Carlo of
-`score.mutual_information` (4096 draws, the marginal by quadrature), with one seed drawn
-once from `rng` and reused for every trial. The objective is then a smooth function of
-the parameters (common random numbers, §4.2).
+`score.mutual_information` (4096 draws, the marginal by quadrature up to `D = 5`), with one
+seed drawn once from `rng` and reused for every trial. The objective is then a smooth
+function of the parameters (common random numbers, §4.2). Above `GRID_MAX_D = 5`, where
+`p_LN` is a cloud, the routed marginal reseeds its per-point estimates with every datum,
+which broke the common random numbers: at `D = 6` a step of 1e-6 in `tau` moved the
+objective by 1.2e-3 nats, against `fatol = 1e-5`. There the search maximises
+`search_information`, the plain cloud's mixture over the same draws in every trial, and
+the reported information is the routed one (red team F6).
 
 **DD-N1 — Natures as priors.** (`qfamily.nature_prior`.) Each nature is an object with
 the cast's interface. The cone's halves and interior are `ConeProductPrior`s, so their
@@ -449,8 +495,17 @@ posterior predictive is computed for every prior from two marginals by the ident
 
 **DD-SC2 — Information estimates.** (`score.mutual_information`.) With one-dimensional
 data, deterministic `H(m) - H(noise)` on a fine `x` grid. Discrete priors with at most 600
-atoms use `sum w f` with DD-K1's estimator. Larger clouds and continuous priors use Monte
-Carlo over 4096 draws from the prior's own sampler.
+atoms, clouds aside, use `sum w f` with DD-K1's estimator. Every cloud, whatever its size,
+and every continuous prior use Monte Carlo over 4096 draws from the prior's own sampler
+(red team m9).
+
+**DD-SC3 — Per-state losses of sampled priors.** (`score.per_state_redundancy`.) A sampled
+prior takes the Monte-Carlo branch with its routed `log_marginal` (§4.4), not the plain
+cloud's quadrature, which overstated `p_J`'s loss by 0.28 nats near the no-decay corner at
+`D = 4` (red team F5); one block of `n_x` noise vectors is drawn per state. `covered_J`,
+`mass_bound_gap` and `bias_pressure` inherit it. The eye test's screen still uses the plain
+cloud (`prior.cloud()`), and its refinement the routed marginal (DD-E1). `nature_model`
+gives the predictions of states on the `D_max` cone for a nested nature (m2).
 
 **DD-E1 — The eye test's bias-pressure band.** (`diagnostics.worst_case_bias_pressure`;
 spec §5.3, §5.3.1 as revised 2026-11-25.) A&M's `B = max_theta b(theta)` does not say over
@@ -467,13 +522,29 @@ A first band, from states at least one Fisher length from every face, was droppe
 empty at `D ≥ 3`: every candidate lies within 0.58 (`D = 3`) or 0.39 (`D = 4`) noise units
 of a face, because the irrelevant directions are thinner than the noise.
 
+For discrete priors and clouds the screen's and the refinement's draws (64 and 512) are not
+used: DD-K1's estimator is deterministic, so the refinement recomputes the screen's values
+(red team m10).
+
 **DD-S2 — Builds are memoised within a process.** (`pstar._BUILD_CACHE`,
 `plat._BUILD_CACHE`.) `p*` and `p_lat` are deterministic functions of their arguments, so
 a repeated build (`build_cast` in many tests, `p*` and its copies) returns the stored
 result. `p*`'s key uses the effective noise `sigma/sqrt(budget)`, on which the reduced
 build alone depends, so the cheap cell's `p*_{10N}` and its twin's `p*_{40}` share one build.
-The memo lives in memory only; a cache that survives the process is left for later, when
-the code is stable.
+The memo lives in memory; DD-B1 adds one on disk.
+
+**DD-B1 — Builds cached on disk.** (`infomax.buildcache`, `INFOMAX_BUILD_CACHE`.) With the
+variable set to a directory, `p*` (both paths), `p_lat` and the sampled Jeffreys prior's
+arrays are computed once and read back by any later process: pytest workers, later runs,
+experiment cells. The key holds the build's arguments, a hash of every `src/infomax/*.py`,
+the numpy, scipy and numba versions and the thread settings, so a cached result is the one a
+fresh build would return, bit for bit, and any code change invalidates every entry. Files
+are written atomically. The tests set it to `.cache/builds` (gitignored) unless it is set,
+and turn it off where they monkeypatch a constant the key does not hold; `run.py` does not
+set it yet. On a hit an unconverged `p*` or `p_lat` warns again, and Jeffreys' sparse-cloud
+check runs on every call. A net that outgrew `10^6` points is remembered through the atomic
+result it fell back to (DD-A1). `p_proj` and `p_LN^*`, which take a generator, and the cheap
+grid priors are not cached.
 
 **DD-A1 — The atomic path.** (`pstar._build_pstar_atomic`, `build_pstar(method="atomic")`.)
 The adaptive pool of spec §4.2. Each round: `400 D` states on random faces, without listing
@@ -486,8 +557,19 @@ thinned to `POOL_SEPARATION = 0.25` noise units, keeping the support, and solved
 `solve_capacity` from the support. It stops at the first round, from the third on, that
 adds no atom and raises `C` by less than `1e-4` nats (at most 15 rounds). The pool's draws
 use `NET_SEED + 1`, so builds are deterministic. `method="auto"` falls back to it when the
-candidate set passes `10^6` points. The result records `rounds` and `max_violation`, the
-largest `f − C` over the last pool (§6.1).
+candidate set passes `10^6` points. The result records `rounds`, `max_violation`, the largest
+`f − C` over the last pool, and `converged`, false when the pool's 15 rounds or the
+solver's cap ended it, which warns (§6.1).
+
+`D_switch`, the largest `D` whose candidate set stays under `10^6` points, depends on the
+cell's `σ_eff`, so it is not a constant. At the base cells the nets hold 3632, 4634 and
+5871 candidates at exp-decay `D = 3, 4, 5`, so the default path builds `p*` at `D = 5`
+(`C_N = 3.3250`, direct Monte Carlo 3.3237 ± 0.0026, in 17 s), and 4046, 13,347 and 67,033
+in the cone at `D = 4, 5, 6`, so its net passes `10^6` from about `D = 8` [guess] (red team
+m14). The net is grown before the switch is known, so a net bound to fail costs its growth
+once per commit: the build cache remembers the outcome (DD-B1). Choosing the path from an
+estimate of the net's size was not done, since it would change which algorithm computes
+`p*` near the switch.
 
 Thinning matters: without it the first round at `D = 2` took 20 minutes, since near-duplicate
 states stall the Newton step (DD-S1); with it the build takes 2–3 minutes. At `D = 2` the pool
@@ -683,12 +765,13 @@ is approved, at the human's request).
   near 0.001 everywhere. Its two kernel variants agree (T4) because both take their centres
   from the cloud. At `D = 3` the plain cloud overshot `p_LN` by 54 nats near the corner and
   about 4 on faces with a fast and slow rate, and `p_J` by 0.15–0.28. The scores
-  (`score.log_marginal`) use the plain cloud everywhere; the per-point estimate runs only
-  inside `worst_case_bias_pressure`. New test,
+  (`score.log_marginal`) used the plain cloud everywhere then; the per-point estimate ran only
+  inside `worst_case_bias_pressure` (superseded: the scores route thin points, §4.4). New test,
   `test_t7a_sampled_marginal_matches_the_grid_at_thin_states`: at `D = 3`, within 0.1 nats of
   the grid at five thin states and a typical one. The grid agrees there with one of half its
   cell length within 0.03 nats, but not at the corner itself (0.11–0.16), which is left out.
-  It fails for both priors until OQ-14 is resolved (2026-11-26).
+  It failed for both priors before the routed marginal, and passes since (superseded,
+  2026-11-26).
 - **OQ-14's per-point estimate, tested** (2026-11-26).
   - *`D = 3`, against a grid of half the default cell length.* The estimate is within
     0.011 nats (`p_LN`) and 0.034 (`p_J`, at the exact corner) at seven states, with
@@ -792,3 +875,13 @@ is approved, at the human's request).
     T22(a) on every row 961 s, and in the fast suite T22(a)'s diagonal 698 s and T1(e)
     501 s, against 0.7 s for T1(e) in the first run (`762eae0`). Spec 000's suite takes
     100–250 s per test under three workers. These are the first targets for speed-ups.
+- **Implementation red-team pass, Stage 3d** (2026-11-27). Before the code changed, 19 of the
+  new fast tests failed as intended and 11 passed (`86f4f79`). T13(e) at `D = 5` must not run
+  on code without the refusal: it builds the vertex nature's ~5 GB of face nodes, and a first
+  pre-fix run stalled on it until stopped. After the edits, 93 new and exposed fast tests
+  passed, yet the eye test's rerun warned that exp-decay `p*` at `D = 3` stopped at the round
+  cap, 0.0094 nats short. The first NaN guard had summed `λ` over positive weights only, and
+  the Newton line search evaluates trial weights that can be negative, so its path changed:
+  24 rounds and `C_N = 3.22644` against 7 rounds and 3.226953 before. The guard now zeroes
+  `f` only where `w` is exactly 0, which leaves every finite product as it was, and `D = 3`
+  converges again in 7 rounds to 3.226953. No test caught it; the cap's new warning did.

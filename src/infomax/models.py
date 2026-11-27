@@ -250,6 +250,20 @@ def _cone_box(D: int, W: float) -> ParameterSet:
     return ParameterSet(low, high, False)
 
 
+CURVATURE_D_RANGE: tuple[int, int] = (2, 4)
+"""`D` at which the curvature cells run (spec §4.2, §5.4). Beyond, the vertex nature's
+quadrature (`80^(D-1)` nodes per face, about 5 GB at `D = 5`) and curvature-on Jeffreys (a box
+grid) outgrow the machine; at `D = 1` the warp is the identity (red team F7)."""
+
+
+def require_curvature_range(model: "Model") -> None:
+    """Raise unless a curvature-on model lies in `CURVATURE_D_RANGE` (Rule 1 of
+    `skills/write-implementation.md`: refuse before allocating, not after)."""
+    lo, hi = CURVATURE_D_RANGE
+    if model.curvature != 1.0 and not lo <= model.D <= hi:
+        raise ValueError(f"the curvature cells run at {lo} ≤ D ≤ {hi} only (spec §4.2, §5.4); this model has D = {model.D}")
+
+
 def build_model(
     family: str,
     D: int,

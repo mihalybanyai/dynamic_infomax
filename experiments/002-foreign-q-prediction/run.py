@@ -136,7 +136,7 @@ def _pairs(d: dict) -> dict:
 def run_cell(cell: Cell, seed: np.random.SeedSequence, S_q: int) -> dict:
     """One cell: build tier 0's cast, score every row on `R_N`, return its rows and timings."""
     warnings.simplefilter("ignore")
-    from infomax.diagnostics import beyond_cap, capacity_gap, row_summaries
+    from infomax.diagnostics import cap_marks, capacity_gap, row_inside_theta, row_summaries
     from infomax.qfamily import cell_rows
     from infomax.score import score_cell
 
@@ -156,6 +156,7 @@ def run_cell(cell: Cell, seed: np.random.SeedSequence, S_q: int) -> dict:
                         nature_model=model_max if nested else None)
         own = names[id(row[1])] if row[0] == "own" else None
         summ = row_summaries(sc.draws_R, {}, own_prior=own)
+        labels, cap_excess = cap_marks(sc.R_mean, sc.R_mcse, pstar.capacity, gap, inside=row_inside_theta(model, row))
         out.append({
             # key (§6.3)
             "model": model.family, "D": cell.D, "sigma": float(model.sigma), "N": int(model.N),
@@ -169,7 +170,7 @@ def run_cell(cell: Cell, seed: np.random.SeedSequence, S_q: int) -> dict:
             # mismatches and marks
             "floor_R": sc.floor_R, "floor_r": None, "mismatch_R": sc.mismatch_R, "mismatch_R_mcse": sc.mismatch_R_mcse,
             "mismatch_r": None, "C_N": float(pstar.capacity), "capacity_gap": gap,
-            "beyond_cap": {n: beyond_cap(sc.R_mean[n], sc.R_mcse[n], pstar.capacity, gap) for n in cast},
+            "beyond_cap": labels, "pstar_cap_excess": cap_excess,
             "relatives_world": summ.relatives_world, "floor_sub": sc.floor_sub,
             # row summaries (R only in tier 0)
             "gap_J": _pairs(summ.gap_J), "gap_pi": _pairs(summ.gap_pi), "gap_pair": _pairs(summ.gap_pair),
@@ -179,6 +180,8 @@ def run_cell(cell: Cell, seed: np.random.SeedSequence, S_q: int) -> dict:
             # prior side
             "I_pstar": float(pstar.capacity / np.log(2)), "pstar_n_atoms": int(np.sum(pstar.prior.weights > 0)),
             "pstar_method": getattr(pstar, "method", None),
+            # warnings are silenced in the workers, so the solve's convergence is recorded (§6.1)
+            "pstar_converged": bool(pstar.converged), "pstar_max_violation": float(pstar.max_violation),
             # provenance
             "S_q": S_q, "seed_stream": {"cell": cell.name, "row": k}, "tier": 0,
         })

@@ -8,24 +8,25 @@ per `workflows/implement-spec.md`. Design decisions are in
 
 | File | Status | Last-passing commit |
 |------|--------|---------------------|
-| src/infomax/models.py | done | 88a8b84 |
-| src/infomax/mixture.py | done | 88a8b84 |
+| src/infomax/models.py | pending-tests | 88a8b84 |
+| src/infomax/mixture.py | pending-tests | 88a8b84 |
 | src/infomax/quadrature.py | done | 88a8b84 |
 | src/infomax/priors002.py | done | 88a8b84 |
 | src/infomax/ba.py | done | 88a8b84 |
-| src/infomax/capacity.py | done | 88a8b84 |
-| src/infomax/pstar.py | done | 88a8b84 |
-| src/infomax/plat.py | done | 88a8b84 |
+| src/infomax/capacity.py | pending-tests | 88a8b84 |
+| src/infomax/pstar.py | pending-tests | 88a8b84 |
+| src/infomax/plat.py | pending-tests | 88a8b84 |
 | src/infomax/pproj.py | done | 88a8b84 |
-| src/infomax/pref.py | done | 88a8b84 |
-| src/infomax/plognormal.py | done | 88a8b84 |
-| src/infomax/jeffreys.py | done | 88a8b84 |
-| src/infomax/sampled.py | done | 88a8b84 |
-| src/infomax/qfamily.py | done | 88a8b84 |
-| src/infomax/score.py | done | 88a8b84 |
-| src/infomax/diagnostics.py | done | 88a8b84 |
+| src/infomax/pref.py | pending-tests | 88a8b84 |
+| src/infomax/plognormal.py | pending-tests | 88a8b84 |
+| src/infomax/jeffreys.py | pending-tests | 88a8b84 |
+| src/infomax/sampled.py | pending-tests | 88a8b84 |
+| src/infomax/qfamily.py | pending-tests | 88a8b84 |
+| src/infomax/score.py | pending-tests | 88a8b84 |
+| src/infomax/buildcache.py | pending-tests | (none yet) |
+| src/infomax/diagnostics.py | pending-tests | 88a8b84 |
 | tests/fixtures/atomicpriors/generate.jl | done | 88a8b84 |
-| experiments/002-foreign-q-prediction/run.py | tier 0 written (cells in parallel, `R_N` only); later tiers, figures and report pending | (none yet) |
+| experiments/002-foreign-q-prediction/run.py | tier 0 written (cells in parallel, `R_N` only; the cap label and convergence per row since the implementation red-team); later tiers, figures and report pending | (none yet) |
 
 ## Test status
 
@@ -159,7 +160,7 @@ cell is recorded in the docs' Testing notes (*Stage 3*).
 
 | Eye test | Status | Figure path |
 |----------|--------|-------------|
-| A&M Fig. 5, default run `D <= 4` (band for `B`, §5.3 as revised) | passed (MB, 2026-11-25; redrawn on the corrected Jeffreys density and re-approved with the extended run, MB, 2026-11-27) | tests/figures/002_foreign_q_prediction/eyetest_am_fig5.png |
+| A&M Fig. 5, default run `D <= 4` (band for `B`, §5.3 as revised) | passed (MB, 2026-11-27, implementation red-team Stage 3d): rerun on the fixed code in 274 s with no solver warning, pixel-identical to the figure approved 2026-11-27; `D = 5, 7, 11` redrawn from their saved rows, pinned (PLAN, *Caches and reuse*; MB) | tests/figures/002_foreign_q_prediction/eyetest_am_fig5.png |
 | A&M Fig. 5, extended run `D in {5, 7, 11}` | passed (MB, 2026-11-27): `D ≤ 11` on the corrected Jeffreys density (stable determinant, annealed build at `D = 11`) and the routed marginal, with the IR-2 speed-ups (`D = 5` in 611 s, `D = 7` in 2729 s, 2026-11-26; `D = 11` in 3321 s, 2026-11-27). `I` in bits for `p*`, `p_J`, `p_LN`: 4.80, 2.30, 2.52 at `D = 5` (A&M 4.76, 2.29, 2.53); 4.86, 1.68, 2.29 at `D = 7` (4.86, 1.71, 2.25); 4.90, 1.08, 1.93 at `D = 11` (4.91, 1.19, 1.87). A&M's `B` bounds lie inside our bands at every extended `D` (`D = 11`: `p_J` 6.5–295 bits against 250–280, `p_LN` 8.0–118 against 80–91) | tests/figures/002_foreign_q_prediction/eyetest_am_fig5.png |
 | Komaki Fig. 1 (binomial `p_lat`) | passed (MB, 2026-11-25) | tests/figures/002_foreign_q_prediction/eyetest_komaki_fig1.png |
 

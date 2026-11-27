@@ -18,6 +18,7 @@ with the step scaled by the local Fisher metric. The construction is determinist
 from __future__ import annotations
 
 import dataclasses
+import warnings
 from dataclasses import dataclass
 from itertools import product
 
@@ -45,7 +46,8 @@ class PStarResult:
     budget: float
     support_residual: float = 0.0
     rounds: int = 0  # atomic path: pool rounds
-    max_violation: float = 0.0  # atomic path: max f - C over the last pool (provenance, §6.1)
+    max_violation: float = 0.0  # max f - C over the candidates (atomic path: its last pool); §6.1
+    converged: bool = True  # False when the solver's round cap, or the pool's, ended the build (DD-S1)
 
 
 # ---------------------------------------------------------------------------
@@ -256,44 +258,6 @@ def candidate_set(model: Model, spacing: float = 0.5, *, max_points: int = 10**6
 
 
 # ---------------------------------------------------------------------------
-# Atoms
-# ---------------------------------------------------------------------------
-
-
-def merge_atoms(Yhat: np.ndarray, theta: np.ndarray, masses: np.ndarray, *, link: float = 0.75, floor: float = 1e-10):
-    """Clusters of supported candidates whose predictions lie within `link` noise units of
-    each other (single linkage; neighbours in the net are at most 0.5 apart) become one atom
-    with the cluster's total mass, placed at its heaviest member (DD-C2; spec 000's runs of
-    adjacent cells, in `D` dimensions). The heaviest member, unlike a centroid, stays on
-    the net and on its face of `Theta`, where `p*` puts atoms."""
-    keep = np.flatnonzero(masses > floor)
-    if keep.size == 0:
-        raise ValueError("no supported candidates")
-    tree = cKDTree(Yhat[keep])
-    pairs = tree.query_pairs(r=link, output_type="ndarray")
-    parent = np.arange(keep.size)
-
-    def find(i):
-        while parent[i] != i:
-            parent[i] = parent[parent[i]]
-            i = parent[i]
-        return i
-
-    for a, b in pairs:
-        ra, rb = find(a), find(b)
-        if ra != rb:
-            parent[ra] = rb
-    roots = np.array([find(i) for i in range(keep.size)])
-    atoms, weights = [], []
-    for root in np.unique(roots):
-        members = keep[roots == root]
-        w = masses[members]
-        atoms.append(theta[members[np.argmax(w)]])
-        weights.append(w.sum())
-    return np.array(atoms), np.array(weights)
-
-
-# ---------------------------------------------------------------------------
 # The build
 # ---------------------------------------------------------------------------
 
@@ -356,15 +320,28 @@ def build_pstar(
     hit = _BUILD_CACHE.get(key)
     if hit is not None:
         return hit if hit.budget == M else dataclasses.replace(hit, budget=M)
-    if method == "atomic":
-        result = _build_pstar_atomic(model, M, tol)
-    else:
+    from infomax import buildcache, capacity
+
+    def compute() -> PStarResult:
+        if method == "atomic":
+            return _build_pstar_atomic(model, M, tol)
         try:
-            result = _build_pstar(model, M, spacing, candidates, literal_nfold, tol)
+            return _build_pstar(model, M, spacing, candidates, literal_nfold, tol)
         except RuntimeError:
             if method != "auto" or candidates is not None or literal_nfold:
                 raise
-            result = _build_pstar_atomic(model, M, tol)  # beyond D_switch (§4.2, OQ-1)
+            # beyond D_switch (§4.2, OQ-1); the cache also remembers that the net outgrew it
+            return _build_pstar_atomic(model, M, tol)
+
+    def on_hit(r: PStarResult) -> None:
+        if not r.converged:
+            warnings.warn(f"p* (cached): its solve stopped at the round cap unconverged, largest violation "
+                          f"{r.max_violation:.3g} nats (DD-S1)", UserWarning, stacklevel=3)
+
+    disk_key = (key[:-1], buildcache.array_key(candidates), capacity.ROUND_CAP)
+    result = buildcache.cached("pstar", disk_key, compute, on_hit=on_hit)
+    if result.budget != M:
+        result = dataclasses.replace(result, budget=M)
     if len(_BUILD_CACHE) > 64:
         _BUILD_CACHE.clear()
     _BUILD_CACHE[key] = result
@@ -385,15 +362,15 @@ def _build_pstar(model: Model, M: float, spacing: float, candidates, literal_nfo
     fast = None if Y.shape[1] == 1 else GaussianObjective(Y, s, fast=True)
     initial = None if cands.shape[0] <= 600 else _initial_support(Y / s)
     sol = solve_capacity(obj, fast=fast, initial=initial, tol=tol)
-    # The prior is the converged candidate-set solution itself (DD-C2): merging adjacent
-    # supported candidates into one atom moves mass by up to a net spacing and breaks the
-    # equalizer by several 1e-2 nats; `merge_atoms` gives the atoms for reporting.
+    # The prior is the candidate-set solution itself, unmerged (DD-C2): merging adjacent
+    # supported candidates into one atom moved mass by up to a net spacing and broke the
+    # equalizer by several 1e-2 nats.
     keep = sol.masses > 0
     prior = DiscretePrior(f"p*[{M:g}]", cands[keep], sol.masses[keep])
     capacity = float(sol.value)
     return PStarResult(
         prior=prior, capacity=capacity, candidates=cands, masses=sol.masses, method="candidates", budget=M,
-        support_residual=sol.support_residual,
+        support_residual=sol.support_residual, max_violation=sol.max_violation, converged=sol.converged,
     )
 
 
@@ -482,6 +459,7 @@ def _build_pstar_atomic(model: Model, M: float, tol: float) -> PStarResult:
     rng = np.random.default_rng(NET_SEED + 1)
     D = model.D
     support, w, lam_prev, sol, pool, added = np.empty((0, D)), np.empty(0), -np.inf, None, None, 0
+    pool_done = False
     for rnd in range(POOL_MAX_ROUNDS):
         fresh = np.concatenate([
             _random_face_states(model_b, POOL_FACE_PER_D * D, rng),
@@ -506,13 +484,16 @@ def _build_pstar_atomic(model: Model, M: float, tol: float) -> PStarResult:
             added = len(new_support)
         support, w = new_support, sol.masses[on] / sol.masses[on].sum()
         if rnd >= 2 and added == 0 and sol.value - lam_prev < 1e-4:
+            pool_done = True
             break
         lam_prev = sol.value
+    if not pool_done:
+        warnings.warn(f"the atomic path stopped after {POOL_MAX_ROUNDS} pool rounds unconverged (DD-A1)", UserWarning, stacklevel=2)
     prior = DiscretePrior(f"p*[{M:g}]", support, w)
     masses = np.zeros(len(pool))
     masses[on] = w
     return PStarResult(
         prior=prior, capacity=float(sol.value), candidates=pool, masses=masses, method="atomic", budget=M,
         support_residual=sol.support_residual, rounds=rnd + 1,
-        max_violation=float(np.max(sol.f_all) - sol.value),
+        max_violation=sol.max_violation, converged=pool_done and sol.converged,
     )

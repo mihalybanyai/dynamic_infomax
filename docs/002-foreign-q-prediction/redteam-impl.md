@@ -74,6 +74,20 @@ That `p_lat` solve also lost a round to a NaN. `KernelTable` takes each state's 
 > 14 and 24; the 32-entrant timing comparison redone on converged solves). Routed `[test-gap]` to
 > `invoke-red-team-on-tests.md`: T16(b) at T8's cone cell, and a check that the suite's solves
 > converge. Spec edits: fa30a3b. Tests: 86f4f79.
+>
+> 3c, done differently: the NaN is guarded where it arises, not by building the neighbour
+> lists from positive-weight atoms, which would drop the entrants' Jacobian columns that
+> Newton needs to give them weight. `λ` sums over atoms with weight, and `p_lat`'s
+> `inf − inf` is taken as `+inf` (`capacity._wdot`, `_difference`; DD-S1). The 32-entrant
+> timing comparison is not redone yet.
+>
+> 3d, correction of the 3c edit: the first guard summed `λ` over positive weights only, which
+> changed the Newton line search (it evaluates negative trial weights): exp-decay `p*` at
+> `D = 3` ran 24 rounds unconverged, 0.0094 nats short, against 7 rounds before. The eye
+> test's rerun showed it through the new cap warning; no test did. The guard now zeroes `f`
+> only where `w` is exactly 0, the plain product wherever `f` is finite, and `D = 3`
+> converges in 7 rounds to `C_N = 3.226953` as before. A test that `p*` converges at `D = 3`
+> would have caught it: for MB to decide.
 
 ---
 
@@ -258,6 +272,13 @@ That `p_lat` solve also lost a round to a NaN. `KernelTable` takes each state's 
 > - m14 — docs: DD-A1 states `D_switch` per family; code: the net's size is estimated before it is
 >   grown, so a doomed net falls back to the atomic path at once. Routed to experiment 002:
 >   `PLAN.md`'s tier-2 costing, which assumes the atomic path at `D = 5` (handoff). Tests: 86f4f79.
+>
+> 3c, done differently: m8's sentence was about the per-point estimate, which the routed
+> marginal already replaces below 50 effective draws, so the sentence is corrected; the
+> warning went on the Jeffreys cloud, where the D = 7 and F3 collapses were silent. m14:
+> the net's size is not estimated before growing, since choosing the path from an
+> estimate would change which algorithm computes `p*` near the switch; the build cache
+> remembers a net that outgrew `10^6` points instead (DD-A1, DD-B1).
 
 ## What the implementation gets right
 

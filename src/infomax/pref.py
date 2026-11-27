@@ -3,7 +3,7 @@
 `p_U` is uniform on `Theta` in its own coordinates (in `xi` in exp-decay). `p_ref` is
 the ranked reference prior: `p_U` in the cones with the curvature knob off; otherwise
 the two-group Berger–Bernardo formula of `[^3-schur]` by quadrature, once per ranking
-in exp-decay. Stubs until the implementation stage.
+in exp-decay.
 """
 from __future__ import annotations
 
@@ -118,6 +118,17 @@ THETA_RANGE: tuple[float, float] = (-4.0, 9.0)
 observation time: the integral curves are traced inside this range (DD-R1)."""
 
 
+def _theta_range(model: Model) -> tuple[float, float]:
+    """Log decay times inside which the integral curves are traced: `THETA_RANGE`, cut to the
+    model's `Theta` (the matched box spans `[0, log 5]`). Curves are clipped to `Theta` before
+    their lengths are taken, so the matched box's prior is its own Berger–Bernardo prior, not
+    the whole manifold's (red team F4). On the whole manifold the range is `THETA_RANGE`."""
+    with np.errstate(divide="ignore"):
+        b_lo = float(-np.log(-np.log(float(model.box.low[0]))))
+        b_hi = float(-np.log(-np.log(float(model.box.high[0]))))
+    return max(THETA_RANGE[0], b_lo), min(THETA_RANGE[1], b_hi)
+
+
 def _xi_of(theta):
     return np.exp(-np.exp(-np.asarray(theta, float)))
 
@@ -154,12 +165,13 @@ def _grad_phi(model: Model, th: np.ndarray, h: float = 1e-5) -> np.ndarray:
     return out
 
 
-def _trace(model: Model, seeds: np.ndarray, *, h: float = 0.02, max_steps: int = 1500):
+def _trace(model: Model, seeds: np.ndarray, *, h: float = 0.02, max_steps: int = 1500,
+           bounds: tuple[float, float] | None = None):
     """Integral curves of the sloppy eigenvector field through each seed (log-time
-    coordinates), both ways, until the diagonal or `THETA_RANGE`. Returns, per seed, the
+    coordinates), both ways, until the diagonal or `bounds` (`_theta_range`). Returns, per seed, the
     positions and the running `log a` (the integrating factor, `d log a/ds = v_1 . grad phi`)
     and eigenvalues along the curve, ordered from one end to the other."""
-    lo, hi = THETA_RANGE
+    lo, hi = _theta_range(model) if bounds is None else bounds
 
     def direction(th, prev):
         phi, _, _ = _eig(_g_theta(model, th))
@@ -230,10 +242,12 @@ class _StiffestField:
     def __init__(self, model: Model) -> None:
         from scipy.interpolate import LinearNDInterpolator, NearestNDInterpolator
 
-        lo, hi = THETA_RANGE
+        lo, hi = self._bounds = _theta_range(model)
         c = np.linspace(lo + 0.05, hi - 0.05, 160)
         seeds = [np.column_stack([c - 1e-3, c + 1e-3])]
-        for off in (1.5, 4.0, 8.0):
+        width = hi - lo
+        offsets = (1.5, 4.0, 8.0) if width >= THETA_RANGE[1] - THETA_RANGE[0] else tuple(f * width for f in (0.15, 0.4, 0.8))
+        for off in offsets:
             cc = c[(c + off) < hi]
             seeds.append(np.column_stack([cc, cc + off]))
         seeds = np.concatenate(seeds)
@@ -250,7 +264,7 @@ class _StiffestField:
         self._near = NearestNDInterpolator(P, V)
 
     def __call__(self, xi: np.ndarray) -> np.ndarray:
-        th = np.clip(_theta_of(xi), THETA_RANGE[0], THETA_RANGE[1])
+        th = np.clip(_theta_of(xi), self._bounds[0], self._bounds[1])
         out = self._lin(th)
         bad = ~np.isfinite(out)
         if np.any(bad):
@@ -336,7 +350,8 @@ def ranking_coordinate(
         raise ValueError("stiffest first is defined at D = 2 only")
     tr = DEFAULT_TRANSVERSAL if transversal is None else np.asarray(transversal, float)
     p0, p1 = tr[0], tr[1]
-    seeds = np.clip(_theta_of(theta), THETA_RANGE[0] + 1e-3, THETA_RANGE[1] - 1e-3)
+    lo, hi = _theta_range(model)
+    seeds = np.clip(_theta_of(theta), lo + 1e-3, hi - 1e-3)
     seeds[:, 1] = np.maximum(seeds[:, 1], seeds[:, 0] + 2e-6)
     out = np.empty(theta.shape[0])
     d = p1 - p0
@@ -364,9 +379,11 @@ def _cone_pref_with_curvature(model: Model):
     """Berger–Bernardo with `theta_1` first and the cross-section as the rest, by
     quadrature over each cross-section (`[^3-schur]`); `norm(theta_1)` and the exponent are
     interpolated in `theta_1` between Gauss–Legendre nodes."""
+    from infomax.models import require_curvature_range
     from infomax.priors002 import GridPrior002
     from infomax.quadrature import cone_theta1_rule
 
+    require_curvature_range(model)  # 2 <= D <= 4; at D = 1 this crashed on an empty stack (red team F7)
     D = model.D
     t1, _ = cone_theta1_rule(model.W, model.sigma_eff, q=4, cell=0.5)
     gx, gw = np.polynomial.legendre.leggauss(2)
