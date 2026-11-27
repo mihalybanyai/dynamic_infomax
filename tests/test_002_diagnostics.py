@@ -185,6 +185,29 @@ def test_t21a_mass_bound_in_the_hypercone(D):
     _check_mass_bound(model, priors, np.random.default_rng(20261189))
 
 
+@pytest.mark.slow
+def test_t21a_mass_bound_with_a_sampled_prior():
+    """T21(a) (red team F5) for a sampled prior, `p_J` at exp-decay `D = 4`. Its per-state
+    loss must go through the routed marginal of §4.4, not the plain cloud, which overstated
+    it by 0.28 ± 0.03 nats near the no-decay corner (2026-11-27). `per_state_redundancy`
+    draws one block of `n_x` noise vectors per state from its `rng` (`score.py`), so the test
+    rebuilds those draws and requires the same mean of `log p(x|theta) - log m(x)` with the
+    prior's own (routed) `log_marginal`: a paired check, since unpaired estimates carry about
+    0.1 nats of noise each."""
+    from infomax.mixture import log_normal_iso
+
+    model = cheap_model(D=4)
+    p_J = build_jeffreys(model)
+    assert hasattr(p_J, "per_point_log_marginal"), "p_J should be the sampled prior at D = 4"
+    _check_mass_bound(model, {"p_J": p_J}, np.random.default_rng(20261603))
+    state = np.array([[0.97, 0.98, 0.99, 1.0]])
+    got = per_state_redundancy(p_J, model, state, rng=np.random.default_rng(20261604), n_x=600)[0]
+    y = model.y(state)[0]
+    x = y + model.sigma_eff * np.random.default_rng(20261604).standard_normal((600, y.size))
+    want = float(np.mean(log_normal_iso(x, y, model.sigma_eff) - p_J.log_marginal(model, x)))
+    assert abs(got - want) <= 1e-9, (got, want)
+
+
 def test_t21a_mass_near_is_a_sum_of_weights():
     """T21(a) (m8): for a discrete prior `pi(A(theta))` is the total weight of the atoms whose
     predictions lie within one noise unit of `y(theta)` at budget `N`,
@@ -326,13 +349,55 @@ def test_t22a_split_on_every_row(cell_def):
 
 
 @pytest.mark.parametrize(
-    "R, se, C_N, gap, expected",
-    [(5.0, 0.1, 4.0, 0.2, True), (4.25, 0.1, 4.0, 0.2, False), (3.0, 0.1, 4.0, 0.2, False), (4.31, 0.1, 4.0, 0.2, True)],
+    "R, se, C_N, gap, inside, expected",
+    [
+        (5.0, 0.1, 4.0, 0.2, True, True),
+        (4.25, 0.1, 4.0, 0.2, True, False),
+        (3.0, 0.1, 4.0, 0.2, True, False),
+        (4.31, 0.1, 4.0, 0.2, True, False),  # labelled at one error, not at four (red team F1)
+        (4.61, 0.1, 4.0, 0.2, True, True),  # just beyond four errors plus the gap
+        (4.39, 0.1, 4.0, -0.5, True, False),  # a negative gap is floored at 0, not subtracted
+        (5.0, 0.1, 4.0, 0.2, False, False),  # outside the agent's Theta: no label
+    ],
 )
-def test_t22b_beyond_cap_label(R, se, C_N, gap, expected):
-    """T22(b): a cell is beyond the cap exactly when `R - C_N` exceeds its Monte-Carlo error
-    plus the candidate set's capacity gap (§3.7, §4.5, F5). No other mark is made."""
-    assert beyond_cap(R, se, C_N, gap) is expected
+def test_t22b_beyond_cap_label(R, se, C_N, gap, inside, expected):
+    """T22(b) (red team F1): on a row whose nature lies inside the agent's `Theta`, a cell is
+    beyond the cap for `pi != p*` exactly when `R - C_N` exceeds four Monte-Carlo errors plus
+    the capacity gap, floored at 0 (§3.7, §4.5). Outside `Theta`, where (3.1.1) does not
+    hold, no cell is labelled. No other mark is made."""
+    assert beyond_cap(R, se, C_N, gap, inside=inside) is expected
+
+
+def test_t22b_cap_marks_never_label_pstar():
+    """T22(b) (F1): `p*` is never labelled, whatever its estimate, since by (3.1.1) it cannot
+    exceed its own cap; its excess `R(p*) - C_N` is recorded instead, as `pstar_cap_excess`
+    (§6.3), a check on the gap. On a row outside the agent's `Theta` nothing is labelled, and
+    the excess is still recorded."""
+    from infomax.diagnostics import cap_marks
+
+    R = {"p*": 4.9, "p_J": 5.0, "p_U": 4.1}
+    se = {name: 0.1 for name in R}
+    labels, excess = cap_marks(R, se, 4.0, 0.2, inside=True)
+    assert labels == {"p*": False, "p_J": True, "p_U": False}
+    assert excess == pytest.approx(0.9)
+    labels, excess = cap_marks(R, se, 4.0, 0.2, inside=False)
+    assert not any(labels.values()) and excess == pytest.approx(0.9)
+
+
+def test_t22b_capacity_gap_takes_face_states():
+    """T22(b) (F1): the capacity gap is the largest `R_N^theta(p*) - C_N` over face states as
+    well as interior ones, floored at 0. At exp-decay `D = 3` the interior's largest excess
+    is about -0.0009 nats, while face states reach about +0.024, found among 3000 of
+    `pstar._random_face_states` but not among 256 (measured 2026-11-27). So the default gap
+    must exceed 0.01, and the gap over given states is their largest excess floored at 0."""
+    model = cheap_model(D=3)
+    res = build_pstar(model)
+    gap = capacity_gap(res, model, np.random.default_rng(20261600))
+    assert gap > 0.01, gap
+    interior = model.box.sample_uniform(256, np.random.default_rng(20261601))
+    excess = per_state_redundancy(res.prior, model, interior) - res.capacity
+    on_given = capacity_gap(res, model, np.random.default_rng(20261602), states=interior)
+    assert on_given == pytest.approx(max(float(np.max(excess)), 0.0), abs=1e-12)
 
 
 def test_t22b_capacity_gap_and_capacity():

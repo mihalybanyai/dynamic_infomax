@@ -248,6 +248,54 @@ def test_t14f_qbar_is_the_average_of_the_rows():
     assert owns == {id(prior) for prior in cast.values()}, "every prior of the cast has its own world"
 
 
+def _nested_cell():
+    """A nested hypercone cell as experiment 002 builds one: the `D_max` cone at fall-off 0.5,
+    and an agent on its submodel at `D = 2` (the ignored coordinates fixed at 1/2)."""
+    model_max = build_model("hypercone", D_MAX, m=26, sigma=1.0, N=1, W=50.0, falloff=0.5)
+    return model_max, submodel(model_max, 2)
+
+
+def test_t14f_qbar_nested_rows_live_on_the_nature_model():
+    """T14 (red team m1): in a nested hypercone cell, `q̄`'s nested rows are the natures on
+    the `D_max` cone, not on the agent's submodel, where their ignored coordinates would sit
+    at 1/2 instead of being uniform. So `log m_q̄` is the log of the mean of the rows' own
+    marginals, each nested one on the `D_max` model, and `q̄` samples on that cone: own rows'
+    draws carry the submodel's fixed coordinates, nested rows' draws do not. Sampling it
+    used to raise a shape error (own rows `D` columns, nested rows 26)."""
+    rng = np.random.default_rng(20261608)
+    model_max, agent = _nested_cell()
+    cast = {"p_U": build_uniform(agent), "p_J": build_jeffreys(agent)}
+    rows = cell_rows(agent, cast)
+    assert {arg for kind, arg in rows if kind == "nested"} == {"thin", "thick"}
+    qbar = build_qbar(rows, nature_model=model_max)
+    theta, _ = sample_nature(model_max, ("nested", "thin"), 50, rng)
+    y = model_max.y(theta)
+    xbar = y + agent.sigma_eff * rng.standard_normal(y.shape)
+    each = np.stack([
+        nature_log_marginal(model_max if kind == "nested" else agent, (kind, arg), xbar) for kind, arg in rows
+    ])
+    expected = np.logaddexp.reduce(each, axis=0) - np.log(len(rows))
+    np.testing.assert_allclose(qbar.log_marginal(agent, xbar), expected, rtol=1e-10)
+    draws = qbar.sample(400, rng)
+    assert draws.shape == (400, D_MAX)
+    assert np.all(model_max.box.contains(draws))
+    pinned = np.all(draws[:, 2:] == 0.5, axis=1)
+    assert 0 < pinned.sum() < draws.shape[0], "own rows embed the fixed coordinates, nested rows do not"
+
+
+def test_t14j_nested_nature_refuses_the_agent_submodel():
+    """T14 (red team m1, m2; `skills/write-implementation.md`, Rule 1): a nested hypercone
+    nature lives on the `D_max` cone. Built on the agent's submodel it would silently pin the
+    ignored coordinates at 1/2, as `q̄`, `covered_fraction` and `mass_near` did, so it
+    raises instead. On the `D_max` model it builds."""
+    from infomax.qfamily import nature_prior
+
+    model_max, agent = _nested_cell()
+    with pytest.raises(ValueError, match="nature's model"):
+        nature_prior(agent, ("nested", "thin"))
+    nature_prior(model_max, ("nested", "thin"))
+
+
 # ---------------------------------------------------------------------------
 # T14(g)–(i) — question 3's floors and scoring (F4)
 # ---------------------------------------------------------------------------

@@ -265,3 +265,30 @@ def test_t13d_curvature_off_is_identity():
     r = theta[:, 0] / bent.W
     unwarped = np.column_stack([theta[:, 0], r * theta[:, 1], r * bent.falloff * theta[:, 2]])
     np.testing.assert_allclose(bent.y(theta), unwarped, rtol=1e-12, atol=1e-14)
+
+
+@pytest.mark.parametrize("D", [1, 5])
+def test_t13e_curvature_cells_refuse_d_outside_2_to_4(D):
+    """T13(e) (red team F7; `skills/write-implementation.md`, Rule 1): the curvature cells run
+    at `2 <= D <= 4` only (§4.2, §5.4). Outside that range each of their builders refuses
+    with a clear error: the vertex nature, which at `D = 5` would put `80^(D-1)` nodes on each
+    face (about 5 GB) and run the machine out of memory; Jeffreys with curvature on, a box
+    grid that outgrows memory above `D = 4`; and the reference prior, which crashed at `D = 1`
+    on an empty stack. The model itself is allowed to refuse too."""
+    from infomax.jeffreys import build_jeffreys
+    from infomax.pref import build_pref
+    from infomax.qfamily import nature_prior
+
+    try:
+        model = build_model(D=D, **CURVATURE_CELL, curvature=0.5)
+    except ValueError as err:
+        assert "2 ≤ D ≤ 4" in str(err)
+        return
+    builders = {
+        "vertex nature": lambda: nature_prior(model, ("stress", "vertex")).nodes(model, model.sigma_eff),
+        "p_J": lambda: build_jeffreys(model),
+        "p_ref": lambda: build_pref(model),
+    }
+    for name, build in builders.items():
+        with pytest.raises(ValueError, match="2 ≤ D ≤ 4"):
+            build()

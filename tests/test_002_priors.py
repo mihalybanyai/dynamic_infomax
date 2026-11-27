@@ -85,6 +85,27 @@ def test_t3_pstar_equalizer():
     np.testing.assert_allclose(mutual_information(res.prior, model, rng=rng), res.capacity, rtol=1e-3)
 
 
+def test_t3_solver_reports_convergence(monkeypatch):
+    """T3 (red team F2): a `p*` build reports whether its solve converged, and its largest
+    remaining violation, `max_c f_c - C_N` over the candidates. At the cheap cell the solve
+    converges in 7 rounds (2026-11-27), within the rule of §4.2: off the support below
+    `1e-3`, on it below `2e-3`. Cut to one round, it must say so, and warn: the 12-round cap
+    it replaces stopped three of five instrumented builds without a word."""
+    import infomax.capacity as capacity
+    import infomax.pstar as pstar
+
+    model = cheap_model()
+    res = build_pstar(model)
+    assert res.converged
+    assert 0.0 <= res.max_violation <= 2e-3, res.max_violation
+    monkeypatch.setattr(capacity, "ROUND_CAP", 1)
+    monkeypatch.setattr(pstar, "_BUILD_CACHE", {})
+    with pytest.warns(UserWarning, match="round cap"):
+        cut = build_pstar(model)
+    assert not cut.converged
+    assert cut.max_violation > 1e-3, cut.max_violation
+
+
 # ---------------------------------------------------------------------------
 # P4 / T4 — Jeffreys, and the uniform prior's absolute density
 # ---------------------------------------------------------------------------
@@ -241,6 +262,80 @@ def test_t4_annealed_jeffreys_normaliser_matches_brute_force():
     log_z = lv.max() + np.log(r.mean()) - math.lgamma(8)
     se = r.std() / (r.mean() * np.sqrt(r.size))
     assert abs(p_J.log_normaliser - log_z) <= 3 * np.hypot(se, max(p_J.log_normaliser_se, 0.03)), (p_J.log_normaliser, log_z, se)
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("D", [4, 5, 6, 7])
+def test_t4_sampled_jeffreys_normaliser_on_the_matched_box(D):
+    """T4 (red team F3): on exp-decay's matched box, the sampled `p_J`'s `log Z` agrees with
+    brute force over `2e6` uniform ordered draws in the box within three combined standard
+    errors, and keeps at least 1% of its draws effective. Brute force: `log Z = log mean
+    sqrt(det g) + D log(hi - lo) - log D!`. Untruncated, the first law left 59 of 20000 draws
+    inside the box at `D = 6` and a `log Z` 6 nats off (2026-11-27)."""
+    from infomax.sampled import _log_sqrt_det_g
+
+    model = cheap_model(D=D, box="matched")
+    lo, hi = float(model.box.low[0]), float(model.box.high[0])
+    p_J = build_jeffreys(model)
+    assert hasattr(p_J, "per_point_log_marginal"), "p_J should be the sampled prior from D = 4"
+    rng = np.random.default_rng(20261605)
+    lv = np.concatenate([
+        _log_sqrt_det_g(model, lo + (hi - lo) * np.sort(rng.uniform(size=(100_000, D)), axis=-1)) for _ in range(20)
+    ])
+    r = np.exp(lv - lv.max())
+    log_z = lv.max() + np.log(r.mean()) + D * np.log(hi - lo) - math.lgamma(D + 1)
+    se = r.std() / (r.mean() * np.sqrt(r.size))
+    assert abs(p_J.log_normaliser - log_z) <= 3 * np.hypot(se, p_J.log_normaliser_se), (p_J.log_normaliser, log_z, se)
+    assert p_J.ess / p_J.weights.size >= 0.01, p_J.ess
+
+
+def test_t4_sampled_jeffreys_refuses_a_start_outside_theta(monkeypatch):
+    """T4 (F3; `skills/write-implementation.md`, Rule 1): a Jeffreys build whose first round
+    puts too few draws inside `Theta` raises instead of returning a cloud of a few points.
+    With the threshold raised above the cloud's size, every build must refuse, which checks
+    that the guard is wired in."""
+    import infomax.sampled as sampled
+
+    monkeypatch.setattr(sampled, "JEFFREYS_MIN_INSIDE", sampled.N_CLOUD + 1)
+    with pytest.raises(ValueError, match="inside"):
+        sampled.build_sampled_jeffreys(cheap_model(D=4, box="matched"))
+
+
+def test_t4_sparse_cloud_warns(monkeypatch):
+    """T4 (red team m8; Rule 1): a Jeffreys cloud with fewer than `JEFFREYS_WARN_ESS`
+    effective draws warns, as DD-Q4 says. At `D = 7` the default seed's build once kept 15
+    effective draws of 20000 and said nothing (2026-11-26). With the threshold raised above
+    the cloud's size, the build must warn."""
+    import infomax.sampled as sampled
+
+    monkeypatch.setattr(sampled, "JEFFREYS_WARN_ESS", float(sampled.N_CLOUD + 1))
+    with pytest.warns(UserWarning, match="effective"):
+        sampled.build_sampled_jeffreys(cheap_model(D=4))
+
+
+@pytest.mark.parametrize("D", [2, 3])
+def test_t4_grid_jeffreys_density_matches_high_precision(D):
+    """T4 (red team m3): exp-decay's grid Jeffreys at `D <= 3` evaluates `sqrt det g` with the
+    same stable form as the sampled path, so its unnormalised log density matches 80-digit
+    arithmetic within 1e-3 nats, at typical states, near the no-decay corner, where rates
+    nearly coincide and, at `D = 3`, where all three do. The direct `slogdet` gave `-inf` at a
+    triple near-coincidence whose true value is -39.70, and was 9.1e-3 off at
+    (0.999, 0.9995, 0.9999) (2026-11-27)."""
+    model = cheap_model(D=D)
+    p_J = build_jeffreys(model)
+    rng = np.random.default_rng(20261606 + D)
+    typical = np.sort(rng.uniform(0.02, 0.98, size=(4, D)), axis=-1)
+    near_corner = np.sort(1.0 - 10 ** rng.uniform(-4, -1, size=(3, D)), axis=-1)
+    close = np.sort(rng.uniform(0.1, 0.9, size=(3, D)), axis=-1)
+    close[:, 1] = close[:, 0] * (1 + 1e-3)
+    xi = [typical, near_corner, np.sort(close, axis=-1)]
+    if D == 3:
+        a = 0.4
+        xi.append(np.array([[a, a * (1 + 1e-3), a * (1 + 2e-3)], [0.999, 0.9995, 0.9999]]))
+    xi = np.concatenate(xi)
+    want = np.array([_log_sqrt_det_g_decimal(model, row) for row in xi])
+    got = p_J.log_density(xi) + p_J.log_normaliser
+    np.testing.assert_allclose(got, want, rtol=0, atol=1e-3)
 
 
 @pytest.mark.slow
@@ -421,11 +516,13 @@ def test_t15b_c_cone_pref_is_uniform(taper):
         np.testing.assert_allclose(build_jeffreys(model).log_density(theta), p_U.log_density(theta), rtol=1e-6)
 
 
-def test_t15d_exp_decay_rankings_normalise_and_differ():
+@pytest.mark.parametrize("box", ["full", "matched"])
+def test_t15d_exp_decay_rankings_normalise_and_differ(box):
     """T15(d): in exp-decay each ranking's `p_ref` normalises, and the slowest-first,
-    fastest-first and (at `D = 2`) stiffest-first priors differ pairwise (§3.5, OQ-8)."""
+    fastest-first and (at `D = 2`) stiffest-first priors differ pairwise (§3.5, OQ-8), on
+    the whole manifold and on the matched box (red team F4)."""
     rng = np.random.default_rng(20261139)
-    model = cheap_model(D=2)
+    model = cheap_model(D=2, box=box)
     theta = model.box.sample_uniform(100_000, rng)
     log_u = build_uniform(model).log_density(theta)
     dens = {}
@@ -438,7 +535,7 @@ def test_t15d_exp_decay_rankings_normalise_and_differ():
         assert np.max(np.abs(dens[a] - dens[b])) > 1e-2, f"{a} and {b} give the same prior"
 
 
-def _berger_bernardo_log_density(x1: float, x2: float, ranking: str) -> float:
+def _berger_bernardo_log_density(x1: float, x2: float, ranking: str, lo_box: float = 0.0, hi_box: float = 1.0) -> float:
     """`log p_ref` at `D = 2` in exp-decay, up to a constant, from the formula of
     `[^3-schur]` by nested 1-D quadratures. Slowest first ranks `xi_2` (`psi`) with
     `lambda = xi_1` on `[0, psi]`; fastest first ranks `xi_1` with `lambda = xi_2` on
@@ -448,7 +545,7 @@ def _berger_bernardo_log_density(x1: float, x2: float, ranking: str) -> float:
     if ranking == "slowest":
         psi, lam = x2, x1
         root_g = lambda t: math.sqrt(_exp_decay_metric_parts(t, psi)[0])
-        lo, hi = 0.0, psi
+        lo, hi = lo_box, psi
 
         def half_log_schur(t):
             g11, g12, g22 = _exp_decay_metric_parts(t, psi)
@@ -456,7 +553,7 @@ def _berger_bernardo_log_density(x1: float, x2: float, ranking: str) -> float:
     else:
         psi, lam = x1, x2
         root_g = lambda t: math.sqrt(_exp_decay_metric_parts(psi, t)[2])
-        lo, hi = psi, 1.0
+        lo, hi = psi, hi_box
 
         def half_log_schur(t):
             g11, g12, g22 = _exp_decay_metric_parts(psi, t)
@@ -467,37 +564,63 @@ def _berger_bernardo_log_density(x1: float, x2: float, ranking: str) -> float:
     return math.log(root_g(lam)) - math.log(norm) + log_marginal
 
 
+@pytest.mark.parametrize("box", ["full", "matched"])
 @pytest.mark.parametrize("ranking", ["slowest", "fastest"])
-def test_t15d_exp_decay_pref_matches_the_berger_bernardo_formula(ranking):
+def test_t15d_exp_decay_pref_matches_the_berger_bernardo_formula(ranking, box):
     """T15(d) (F3): at `D = 2` each ranking's `p_ref` follows the Berger–Bernardo formula of
     `[^3-schur]`, computed in the test by nested quadratures, at a few states. Log-density
     differences are compared, so the normaliser (pinned by the test above and by `p_U`'s
     absolute density) drops out. Any normalised density, Jeffreys among them, passed the
     normalise-and-differ check; this also pins which ranking is which. Tolerance 5e-3
-    (auto-chosen)."""
-    model = cheap_model(D=2)
-    pts = np.array([[0.2, 0.6], [0.4, 0.8], [0.5, 0.9], [0.3, 0.5], [0.1, 0.95]])
-    want = np.array([_berger_bernardo_log_density(a, b, ranking) for a, b in pts])
+    (auto-chosen). On the matched box the nuisance ranges end at the box's edges (red team
+    F4)."""
+    model = cheap_model(D=2, box=box)
+    lo, hi = float(model.box.low[0]), float(model.box.high[0])
+    if box == "full":
+        pts = np.array([[0.2, 0.6], [0.4, 0.8], [0.5, 0.9], [0.3, 0.5], [0.1, 0.95]])
+    else:
+        pts = np.array([[0.40, 0.60], [0.45, 0.80], [0.50, 0.70], [0.38, 0.50], [0.60, 0.81]])
+    want = np.array([_berger_bernardo_log_density(a, b, ranking, lo, hi) for a, b in pts])
     got = build_pref(model, ranking).log_density(pts)
     np.testing.assert_allclose(got - got[0], want - want[0], atol=5e-3)
 
 
-def test_t15e_stiffest_ranking_ignores_transversal():
+@pytest.mark.parametrize("box", ["full", "matched"])
+def test_t15e_stiffest_ranking_ignores_transversal(box):
     """T15(e): at `D = 2` the stiffest-first `p_ref` does not depend on the transversal from
     which its coordinate is traced (`[^4-stiff]`: a reference prior ignores how its
     interest parameter is labelled), while the traced coordinate itself does (F3), so a
-    build that ignores `transversal` fails."""
+    build that ignores `transversal` fails. On the whole manifold and on the matched box
+    (red team F4)."""
     rng = np.random.default_rng(20261140)
-    model = cheap_model(D=2)
+    model = cheap_model(D=2, box=box)
     theta = model.box.sample_uniform(200, rng)
-    t_a = np.array([[0.1, 0.9], [0.9, 0.95]])
-    t_b = np.array([[0.05, 0.5], [0.5, 0.99]])
+    if box == "full":
+        t_a = np.array([[0.1, 0.9], [0.9, 0.95]])
+        t_b = np.array([[0.05, 0.5], [0.5, 0.99]])
+    else:
+        t_a = np.array([[0.40, 0.75], [0.70, 0.80]])
+        t_b = np.array([[0.38, 0.55], [0.55, 0.81]])
     a = build_pref(model, "stiffest", transversal=t_a)
     b = build_pref(model, "stiffest", transversal=t_b)
     np.testing.assert_allclose(a.log_density(theta), b.log_density(theta), rtol=1e-3)
     psi_a = ranking_coordinate(model, "stiffest", theta, transversal=t_a)
     psi_b = ranking_coordinate(model, "stiffest", theta, transversal=t_b)
     assert np.max(np.abs(psi_a - psi_b)) > 1e-3, "the traced coordinate ignores the transversal"
+
+
+def test_t15e_stiffest_ranking_on_the_matched_box_is_its_own():
+    """T15(e) (red team F4): on the matched box the stiffest-first `p_ref` is the box model's
+    own Berger–Bernardo prior, its curves clipped to `Theta`, not the whole manifold's
+    renormalised to the box. A build that ignores the box (the field was identical on both,
+    2026-11-27) gives a constant log-density ratio between the two over the box's states;
+    the box's own prior does not."""
+    rng = np.random.default_rng(20261607)
+    matched = cheap_model(D=2, box="matched")
+    theta = matched.box.sample_uniform(2000, rng)
+    own = build_pref(matched, "stiffest").log_density(theta)
+    whole = build_pref(cheap_model(D=2), "stiffest").log_density(theta)
+    assert np.std(own - whole) > 1e-3, "the matched box's stiffest-first prior is the whole manifold's"
 
 
 def test_t15f_cone_pref_with_curvature():
@@ -540,6 +663,18 @@ def test_t16a_b_plat_conditional_equalizer_and_bounds(where, N):
     assert np.max(off) <= res.conditional_capacity + EQUALIZER_SLACK
     gap_tol = PLAT_GAP_EXACT if where == "cone-1d" else PLAT_GAP_QUADRATURE
     assert res.upper_bound - res.lower_bound <= gap_tol + 1e-12
+    assert res.lower_bound <= res.conditional_capacity <= res.upper_bound
+
+
+@pytest.mark.slow
+def test_t16b_two_sided_bound_at_the_cone_cell():
+    """T16(b) (red team F2) at T8's cone cell, `D = 4`, whose `p_lat` solve is the suite's
+    slowest: it converges within the solver's 24-round cap (in a trace it needed 24 rounds,
+    2026-11-27) and reports so, and the two-sided bound closes to the rule §5.2 gives T16(b)
+    beyond one-dimensional data. At the old 12-round cap the bound stayed open at 5.8e-3."""
+    res = build_plat(cone_model(4))
+    assert res.converged
+    assert res.upper_bound - res.lower_bound <= PLAT_GAP_QUADRATURE + 1e-12, res.upper_bound - res.lower_bound
     assert res.lower_bound <= res.conditional_capacity <= res.upper_bound
 
 
@@ -695,16 +830,27 @@ def test_t23_tuned_lognormal_information_order(cell):
     assert tuned.information <= build_pstar(model).capacity + INFO_SLACK
 
 
-@pytest.mark.parametrize("cell", list(CHEAP_CELLS.values()), ids=list(CHEAP_CELLS))
+@pytest.mark.parametrize(
+    "cell",
+    [*CHEAP_CELLS.values(), pytest.param({**CHEAP_CELLS["N=1"], "D": 6}, marks=pytest.mark.slow)],
+    ids=[*CHEAP_CELLS, "D=6"],
+)
 def test_t23_tuned_lognormal_is_a_local_maximum(cell):
     """T23(b): at the returned `(theta_bar, tau)`, `I` does not increase along a small step in
-    either parameter (common random numbers), at the cheap cell and its twin (F9). Catches
-    `I` estimated at the wrong noise."""
+    either parameter (common random numbers), at the cheap cell and its twin (F9), and at
+    exp-decay `D = 6` (red team F6). There `p_LN` is a cloud of draws, and the search runs on
+    the cloud's mixture (§4.2), so the steps are taken on the search's own objective,
+    `plognormal.search_information`, which equals `mutual_information` up to `D = 5`. The
+    routed marginal reseeds its per-point estimates with every datum, which moved the
+    objective by 1.2e-3 nats for a step of 1e-6 in `tau` at `D = 6` (2026-11-27). Catches `I`
+    estimated at the wrong noise, or a search that stops on noise."""
+    from infomax.plognormal import search_information
+
     model = cheap_model_at(cell)
     tuned = build_pln_star(model, np.random.default_rng(20261216))
 
     def info(theta_bar, tau):
-        return mutual_information(build_pln(model, theta_bar, tau), model, rng=np.random.default_rng(20261217))
+        return search_information(model, theta_bar, tau, rng=np.random.default_rng(20261217))
 
     best = info(tuned.theta_bar, tuned.tau)
     for d_bar, d_tau in ((0.1, 0), (-0.1, 0), (0, 0.1), (0, -0.1)):
