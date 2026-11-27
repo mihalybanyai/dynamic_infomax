@@ -885,3 +885,20 @@ is approved, at the human's request).
   24 rounds and `C_N = 3.22644` against 7 rounds and 3.226953 before. The guard now zeroes
   `f` only where `w` is exactly 0, which leaves every finite product as it was, and `D = 3`
   converges again in 7 rounds to 3.226953. No test caught it; the cap's new warning did.
+- **Implementation red-team pass, the suites at `c742a06`** (2026-11-27/28). Fast: 236 passed
+  in 32 min (53 at `88a8b84`); slow: 35 passed in 1 h 58 min; three workers each, peaks at most
+  1.4 GB. Open, each for MB:
+  - *Three builds stop unconverged*, now that they say so: `p*` at the cone `D = 6` (T21(a),
+    24 rounds, 0.0053 nats short), a `p*` in the cone cell's cast (T8; 24 rounds, 0.0156 nats
+    short; most likely `p*_{10N}`, not identified [guess]), and the atomic path at `D = 7`
+    (T12(f), its 15 pool rounds used up). All three tests pass. The 12-round cap had stopped
+    the first two earlier, without a word.
+  - *T9 at `D = 4` took 5910 s* (369 s at `88a8b84`). It computes `B(p_J)` with
+    `bias_pressure` over all 4634 candidate states, and since F5 a sampled prior's per-state
+    loss goes through the routed marginal, so every thin state costs a per-point estimate.
+    The eye test reads `B` with the cloud as a screen and the routed marginal on the highest
+    states only (DD-E1).
+  - *Concurrent duplicate builds*: the cone cell's `p_lat` (about 15 min) was built by T8 and
+    T16(b) at the same time, and the cheap cell's cast by three fast tests at once (about 13
+    min each), because the disk cache serves a build only once it is finished. A lock per key
+    would let the second process wait instead.
