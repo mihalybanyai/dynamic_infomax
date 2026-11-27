@@ -41,7 +41,7 @@ The documentation mostly tracks the code: both call graphs regenerate edge for e
 > sentence on the label, and §6.3 (the definition, and a column for the check). Code (3c):
 > `diagnostics.beyond_cap` (4 MCSE, inside `Θ` only, never `p*`), `capacity_gap` (face states,
 > floor at 0), `run.py` (the check column). Routed `[test-gap]` to `invoke-red-team-on-tests.md`:
-> T22(b)'s cases encode the one-MCSE margin, and `(4.31, 0.1, 4.0, 0.2)` flips under four. Spec edits: fa30a3b.
+> T22(b)'s cases encode the one-MCSE margin, and `(4.31, 0.1, 4.0, 0.2)` flips under four. Spec edits: fa30a3b. Tests: 86f4f79.
 
 ---
 
@@ -73,7 +73,7 @@ That `p_lat` solve also lost a round to a NaN. `KernelTable` takes each state's 
 > the reporting, the per-round trace of 2026-11-27: the three capped builds converged by rounds 15,
 > 14 and 24; the 32-entrant timing comparison redone on converged solves). Routed `[test-gap]` to
 > `invoke-red-team-on-tests.md`: T16(b) at T8's cone cell, and a check that the suite's solves
-> converge. Spec edits: fa30a3b.
+> converge. Spec edits: fa30a3b. Tests: 86f4f79.
 
 ---
 
@@ -95,7 +95,7 @@ That `p_lat` solve also lost a round to a NaN. `KernelTable` takes each state's 
 > `_anneal_jeffreys` raise when too few first-law draws start inside `Θ` (1000 of 20,000 proposed,
 > a design decision for DD-Q4). Spec (3b): §4.2's description of the first law says it is truncated
 > to `Θ`. Docs: DD-Q4. The new test, T4's brute-force normaliser on the matched box at `D = 4`–7,
-> is routed `[test-gap]` to `invoke-red-team-on-tests.md`: this workflow does not edit tests. Spec edits: fa30a3b.
+> is routed `[test-gap]` to `invoke-red-team-on-tests.md`: this workflow does not edit tests. Spec edits: fa30a3b. Tests: 86f4f79.
 
 ---
 
@@ -113,7 +113,7 @@ That `p_lat` solve also lost a round to a NaN. `KernelTable` takes each state's 
 
 > C: To apply. Code (3c): `_StiffestField` clips each curve to `Θ` in log decay time before
 > computing `L` and `G` (`pref.py`). Docs: the `p_ref` design entry. Routed `[test-gap]` to
-> `invoke-red-team-on-tests.md`: T15(d) and T15(e) on the matched box.
+> `invoke-red-team-on-tests.md`: T15(d) and T15(e) on the matched box. Tests: 86f4f79.
 
 ---
 
@@ -133,7 +133,7 @@ That `p_lat` solve also lost a round to a NaN. `KernelTable` takes each state's 
 > `log_marginal` with `n_x` draws of `x̄`, as `worst_case_bias_pressure`'s refinement does; every
 > caller (`covered_fraction`, `bias_pressure`, the mass bound) then uses the routed marginal. Docs:
 > the per-state redundancy entry. Routed `[test-gap]` to `invoke-red-team-on-tests.md`: T21(a)
-> with a sampled prior.
+> with a sampled prior. Tests: 86f4f79.
 
 ---
 
@@ -154,7 +154,7 @@ That `p_lat` solve also lost a round to a NaN. `KernelTable` takes each state's 
 > and the final `I` comes from the routed marginal. Spec (3b): §4.2's `p_LN^*` paragraph says so,
 > replacing its stale clause "above `D_switch`, from AtomicPriors.jl's `mutual` of a weighted
 > sample", which OQ-1 and OQ-7 already ruled out. Docs: DD-L1. Routed `[test-gap]` to
-> `invoke-red-team-on-tests.md`: T23(b) at `D = 6`. Spec edits: fa30a3b.
+> `invoke-red-team-on-tests.md`: T23(b) at `D = 6`. Spec edits: fa30a3b. Tests: 86f4f79.
 
 ---
 
@@ -178,7 +178,7 @@ That `p_lat` solve also lost a round to a NaN. `KernelTable` takes each state's 
 > `p*`, as MB recalls). Spec (3b): §4.2's coverage table and §5.4's curvature knob state
 > `2 ≤ D ≤ 4` for the curvature cells. Code (3c): `VertexNature`, curvature-on `build_jeffreys` and
 > `_cone_pref_with_curvature` raise a clear error outside `2 ≤ D ≤ 4`, replacing the stale
-> AtomicPriors.jl message. Docs: the README's coverage statement and the curvature entries. Spec edits: fa30a3b.
+> AtomicPriors.jl message. Docs: the README's coverage statement and the curvature entries. Spec edits: fa30a3b. Tests: 86f4f79.
 
 ---
 
@@ -257,7 +257,7 @@ That `p_lat` solve also lost a round to a NaN. `KernelTable` takes each state's 
 >   and names the false self-loops and missing edges; rerun, `call_graph_functions.md` regenerated.
 > - m14 — docs: DD-A1 states `D_switch` per family; code: the net's size is estimated before it is
 >   grown, so a doomed net falls back to the atomic path at once. Routed to experiment 002:
->   `PLAN.md`'s tier-2 costing, which assumes the atomic path at `D = 5` (handoff).
+>   `PLAN.md`'s tier-2 costing, which assumes the atomic path at `D = 5` (handoff). Tests: 86f4f79.
 
 ## What the implementation gets right
 
