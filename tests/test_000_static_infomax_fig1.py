@@ -27,6 +27,29 @@ from infomax.jeffreys import jeffreys_bernoulli_cdf
 from infomax.likelihood import binomial_log_likelihood, cell_centred_grid
 
 
+_SOLVES: dict = {}
+
+
+def _solve(log_likelihood: np.ndarray, theta_grid: np.ndarray):
+    """`blahut_arimoto(log_likelihood, theta_grid)`, solved once per process for identical
+    arguments. Eight tests make exactly this call at each `m`, and the solver is
+    deterministic, so sharing the result changes nothing a test sees; at `m = 100` one solve
+    takes about 100 s (2026-11-27). The shared result's arrays are made read-only, so a test
+    that modified them would raise instead of corrupting the next one."""
+    import hashlib
+
+    key = (log_likelihood.shape, hashlib.sha1(np.ascontiguousarray(log_likelihood).tobytes()).hexdigest(),
+           hashlib.sha1(np.ascontiguousarray(theta_grid).tobytes()).hexdigest())
+    hit = _SOLVES.get(key)
+    if hit is None:
+        hit = blahut_arimoto(log_likelihood, theta_grid)
+        for value in (*vars(hit).values(), *vars(hit.prior).values()):
+            if isinstance(value, np.ndarray):
+                value.setflags(write=False)
+        _SOLVES[key] = hit
+    return hit
+
+
 # ---------------------------------------------------------------------------
 # Constants (spec §3.1, §3.6, §4)
 # ---------------------------------------------------------------------------
@@ -194,7 +217,7 @@ def test_t2_fkl_flatness_on_support(
     floating-point slack `abs(MI*) * 1e-8 + 1e-12` (post-F10 — symmetric
     with the on-support tolerance, scales with MI* ~ log(m+1)).
     """
-    result = blahut_arimoto(log_likelihood, theta_grid)
+    result = _solve(log_likelihood, theta_grid)
     p_thresh = 1.0 / (10 * n_theta)
     masses = result.prior.masses()
     on_support = masses > p_thresh
@@ -222,7 +245,7 @@ def test_t2b_support_has_at_least_two_cells(
     trivially (one cell, scalar f_KL flat against itself). Asserting
     `|support| ≥ 2` rules that mode out and dissolves F3.
     """
-    result = blahut_arimoto(log_likelihood, theta_grid)
+    result = _solve(log_likelihood, theta_grid)
     p_thresh = 1.0 / (10 * n_theta)
     n_support = int(np.sum(result.prior.masses() > p_thresh))
     assert n_support >= 2, (
@@ -246,7 +269,7 @@ def test_t2c_init_invariance(
     perturbation = np.clip(perturbation, 0.1, None)
     init = perturbation / perturbation.sum()
 
-    result_uniform = blahut_arimoto(log_likelihood, theta_grid)
+    result_uniform = _solve(log_likelihood, theta_grid)
     result_perturbed = blahut_arimoto(log_likelihood, theta_grid, init=init)
     assert abs(result_uniform.mi - result_perturbed.mi) < 1e-6, (
         f"init-dependent MI at m={m}: uniform={result_uniform.mi:.9f}, "
@@ -264,7 +287,7 @@ def test_t3_capacity_bound(
     count, so the bound holds whenever the math holds. Independent of
     the §3.5 atom-extraction heuristic.
     """
-    result = blahut_arimoto(log_likelihood, theta_grid)
+    result = _solve(log_likelihood, theta_grid)
     k_upper = count_support(result.prior, floor=K_UPPER_FLOOR)
     assert k_upper >= 1, "no support cells above the K_upper floor"
     assert result.mi <= np.log(k_upper) + 1e-10, (
@@ -284,7 +307,7 @@ def test_t3b_output_alphabet_bound(
     Catches a fabricated-large `result.mi` that T3 (with K_upper ~ N_θ)
     would let through.
     """
-    result = blahut_arimoto(log_likelihood, theta_grid)
+    result = _solve(log_likelihood, theta_grid)
     assert result.mi <= np.log(m + 1) + 1e-10, (
         f"MI* = {result.mi:.6f} exceeds log(m+1) = {np.log(m + 1):.6f} at m={m}"
     )
@@ -404,7 +427,7 @@ def test_t6_ba_monotonicity(
     likelihood matrix), and `history[-1] == result.mi` to ~1e-12.
     Together these rule out fabricated monotone-but-arbitrary histories.
     """
-    result = blahut_arimoto(log_likelihood, theta_grid)
+    result = _solve(log_likelihood, theta_grid)
     history = np.asarray(result.mi_history, dtype=float)
     assert history.size >= 2, "mi_history too short to test monotonicity"
     diffs = np.diff(history)
@@ -487,7 +510,7 @@ def test_t8_reflection_symmetry(
     that breaks symmetry (asymmetric numerical drift, off-by-one
     indexing) passes T1's per-side checks but fails here at m > 1.
     """
-    result = blahut_arimoto(log_likelihood, theta_grid)
+    result = _solve(log_likelihood, theta_grid)
     masses = result.prior.masses()
     assert np.allclose(masses, masses[::-1], atol=1e-8), (
         f"prior not θ↔1−θ symmetric at m={m}: "
@@ -533,7 +556,7 @@ def test_t10_mi_fkl_self_consistency(
     than the other two. Tolerance ~1e-12: recomputation uses the same
     precision and arithmetic structure as the loop.
     """
-    result = blahut_arimoto(log_likelihood, theta_grid)
+    result = _solve(log_likelihood, theta_grid)
     masses = result.prior.masses()
     f_kl_indep, mi_indep = _compute_fkl_and_mi(masses, log_likelihood)
     assert abs(result.mi - mi_indep) < 1e-12, (

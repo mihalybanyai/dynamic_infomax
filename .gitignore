@@ -63,3 +63,4 @@ resources/notebooks/*.jpg
 resources/notebooks/*.jpeg
 resources/notebooks/*.png
 resources/notebooks/*.pdf
+.cache/
