@@ -67,11 +67,12 @@ PLAT_GAP_EXACT: float = 1e-6
 """T16(b): nats within which `p_lat`'s two-sided bound closes where the divergences are
 exact (one-dimensional data)."""
 
-PLAT_GAP_QUADRATURE: float = 1e-3
-"""T16(b) beyond one-dimensional data: the solver's stopping rule, violations below 1e-3
-nats not chased (docs DD-S1, open thread for MB). The divergences there carry quadrature
-error of a few 1e-4 nats, so a tighter gap would chase the estimator's error. At the cheap
-cell the gap is 9.3e-4 (MB, 2026-11-26)."""
+PLAT_GAP_QUADRATURE: float = 2e-3
+"""T16(b) beyond one-dimensional data: the rule on which the solver accepts the equalizer on
+the support (spec §4.2, docs DD-S1); violations off it below 1e-3 nats are not chased. The
+divergences there carry quadrature error of a few 1e-4 nats, so a tighter gap would chase
+the estimator's error. The gap is 9.3e-4 at the cheap cell (2026-11-26) and 1.39e-3 at the
+cone cell after 24 rounds (2026-11-27); 2e-3 (MB, 2026-11-27)."""
 
 # T12's tolerances and cells, fixed by spec §5.5 before the fixtures exist (F7); the
 # fixtures carry values and metadata only. Auto-chosen in the spec; MB to confirm.

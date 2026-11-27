@@ -8,7 +8,7 @@
 | [2. Objective](#2-objective) | reviewed | 261127 |
 | [3. The case for transfer (and how it could fail)](#3-the-case-for-transfer-and-how-it-could-fail) | reviewed | 261127 |
 | [4. Algorithm](#4-algorithm) | reviewed | 261127 |
-| [5. Properties to verify](#5-properties-to-verify) | reviewed | 261127 |
+| [5. Properties to verify](#5-properties-to-verify) | draft | 261127 |
 | [6. Report](#6-report) | reviewed | 261127 |
 | [7. Open questions](#7-open-questions) | reviewed | 261127 |
 | [8. References](#8-references) | reviewed | 261121 |
@@ -1941,7 +1941,7 @@ transversals agrees pointwise within quadrature tolerance (`[^4-stiff]`). (d) an
 
 **T16 — `p_lat`.** (a) At convergence the per-cell one-step divergence
 `f^{(N+1)} − f^{(N)}` is within tolerance of the conditional capacity on `supp p_lat`, and
-below it elsewhere. (b) The two-sided bound of §4.2 closes below tolerance: `10^{-6}` nats with one-dimensional data, where the divergences are exact, and the solver's `10^{-3}` beyond (docs DD-S1); also at T8's cone cell, `D = 4`, whose build converges within the solver's 24-round cap (F2). (c) At `N = 0`
+below it elsewhere. (b) The two-sided bound of §4.2 closes below tolerance: `10^{-6}` nats with one-dimensional data, where the divergences are exact, and <span style="color: red">`2·10^{-3}` beyond, the rule on which §4.2's solver accepts the equalizer on the support</span> (docs DD-S1); also at T8's cone cell, `D = 4`, whose build converges within the solver's 24-round cap (F2). (c) At `N = 0`
 the build equals `p*` at budget 1 on the same candidate set. Catches swapped noise levels or a
 wrong difference of divergences.
 
@@ -4180,3 +4180,11 @@ red; §5 is back to draft, and the tests are written after MB's re-review.
   nature's model and the refusal of the agent's submodel (T14; m1, m2); the Jeffreys build's
   refusal of a start outside `Θ` and its warning below 20 effective draws (T4; F3, m8); the
   curvature cells' refusal outside `2 ≤ D ≤ 4` (T13(e); F7). MB may strike any of them.
+
+### 2026-11-27 — Correction (§5.2; T16(b)'s tolerance beyond one dimension)
+
+T16(b) closed `p_lat`'s two-sided bound to `10^{-3}` beyond 1-D, but §4.2's solver accepts the
+equalizer on the support at `2·10^{-3}`. At T8's cone cell the converged build (24 rounds)
+leaves the bound open at `1.39·10^{-3}` (trace, 2026-11-27), so the new cone case would fail a
+correct solve. The tolerance is `2·10^{-3}` (MB). Downstream: `PLAT_GAP_QUADRATURE` in
+`tests/spec002_common.py`. §5 back to draft.
