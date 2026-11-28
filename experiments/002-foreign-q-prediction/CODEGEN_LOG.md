@@ -26,7 +26,7 @@ per `workflows/implement-spec.md`. Design decisions are in
 | src/infomax/buildcache.py | done | c742a06 |
 | src/infomax/diagnostics.py | done | c742a06 |
 | tests/fixtures/atomicpriors/generate.jl | done | 88a8b84 |
-| experiments/002-foreign-q-prediction/run.py | tier 0 written (cells in parallel, `R_N` only; the cap label and convergence per row since the implementation red-team); later tiers, figures and report pending | (none yet) |
+| experiments/002-foreign-q-prediction/run.py | tier 0 written (cells in parallel, `R_N` only; the cap label and convergence per row since the implementation red-team; each cell labelled and reused only on a match, PLAN *Caches and reuse*, 2026-11-28); later tiers, figures and report pending | (none yet; `tests/test_002_runner.py` passes on the uncommitted change) |
 
 ## Test status
 
@@ -100,6 +100,7 @@ cell is recorded in the docs' Testing notes (*Stage 3*).
 | `test_002_natures.py::test_t14i_nested_cell_is_one_nature_for_every_agent` | 1 | passing | c742a06 |
 | `test_002_pipeline.py::test_t10_seed_determinism` | 1 | passing | c742a06 |
 | `test_002_pipeline.py::test_t10_scoring_R_alone_leaves_R_unchanged` | 1 | passing (alone, 2026-11-26) | c742a06 |
+| `test_002_runner.py` (experiment 002's runner: labels and reuse) | 14 | passing (alone, 2026-11-28) | (uncommitted) |
 | `test_002_pipeline.py::test_t2_pipeline_pJ_equals_pU` | 4 | passing | c742a06 |
 | `test_002_priors.py::test_t11_nml_normaliser_in_the_1d_cone` | 1 | passing | c742a06 |
 | `test_002_priors.py::test_t11_pproj_cloud_is_slab_and_spike_in_the_1d_cone` | 1 | passing | c742a06 |

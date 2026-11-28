@@ -20,10 +20,20 @@ marginals are seeded by the point, so results do not depend on the number of wor
 order in which cells finish.
 
 Output, under `--out` (default `experiments/002-foreign-q-prediction/output/tier0`):
-`cells/<cell>.json`, written as each cell finishes, so a run resumes; `results_table.json`,
-one row per cell and nature with §6.3's fields for tier 0 (fields needing later tiers or
-extra computation are null: the `r_N` scores, `covered_J`, `mass_bound_gap`, `joint_width2`,
-the failure-map fields and the prior side other than `I_pstar`); `provenance.json`.
+`cells/<cell>.json`, written as each cell finishes; `results_table.json`, one row per cell and
+nature with §6.3's fields for tier 0 (fields needing later tiers or extra computation are
+null: the `r_N` scores, `covered_J`, `mass_bound_gap`, `joint_width2`, the failure-map fields
+and the prior side other than `I_pstar`); `provenance.json`.
+
+Reuse (`PLAN.md`, *Caches and reuse*). Each cell file carries a label: the package's source
+hash, this file's hash, the git head, the versions, the thread settings, the cell's arguments
+(model, draws, seed stream), when it was made and how long it took. A run reuses a cell only
+when the label's validity fields (`LABEL_VALIDITY`) equal the current ones, so a resumed run
+skips the cells an interruption left finished, and recomputes every cell after any edit to
+`src/infomax/` or to this file. An unlabelled, stale or unreadable cell is recomputed and
+overwritten; `--force` recomputes every cell, and no flag reuses a stale one. The table takes
+only cells whose labels match the run's, and the run exits with status 1 if any chosen cell
+is left out. Recorded peaks, which only order the schedule, are read from any cell file.
 
 Usage:
     uv run python experiments/002-foreign-q-prediction/run.py [--workers 0] [--mem-gb 0] [--S_q 500]
@@ -58,6 +68,7 @@ for _var in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "VECL
     os.environ[_var] = str(_THREADS)
 
 import argparse  # noqa: E402
+import hashlib  # noqa: E402
 import json  # noqa: E402
 import platform  # noqa: E402
 import resource  # noqa: E402
@@ -66,12 +77,14 @@ import time  # noqa: E402
 import warnings  # noqa: E402
 from concurrent.futures import ProcessPoolExecutor, as_completed  # noqa: E402
 from dataclasses import dataclass  # noqa: E402
+from datetime import datetime  # noqa: E402
 from importlib import metadata  # noqa: E402
 from pathlib import Path  # noqa: E402
 
 import numpy as np  # noqa: E402
 
-ROOT = Path(__file__).resolve().parents[2]
+RUNNER = Path(__file__).resolve()
+ROOT = RUNNER.parents[2]
 SEED = 20260601
 """The experiment seed (spec §5.4)."""
 S_Q = 500
@@ -99,16 +112,130 @@ def tier0_cells() -> list[Cell]:
     return sorted(cells, key=lambda c: (c.family, c.variant, c.D))
 
 
-def _models(cell: Cell):
-    from infomax.models import build_model, submodel
+def cell_seeds(cells: list[Cell]) -> dict[str, np.random.SeedSequence]:
+    """One child stream of the experiment seed per cell, by the cell's place in `cells`."""
+    return dict(zip((c.name for c in cells), np.random.SeedSequence(SEED).spawn(len(cells))))
+
+
+def model_args(cell: Cell) -> dict:
+    """`build_model`'s arguments for the cell; for a nested cell, those of the `D_max` cone
+    and the agent's `submodel` dimension."""
+    if cell.family == "exp_decay":
+        return {"family": "exp_decay", "D": cell.D, "m": 26, "sigma": 0.1, "N": 1}
+    if cell.variant == "base":
+        return {"family": "hypercone", "D": cell.D, "m": 26, "sigma": 1.0, "N": 1, "W": 50.0}
     from infomax.qfamily import D_MAX
 
-    if cell.family == "exp_decay":
-        return build_model("exp_decay", cell.D, m=26, sigma=0.1, N=1), None
-    if cell.variant == "base":
-        return build_model("hypercone", cell.D, m=26, sigma=1.0, N=1, W=50.0), None
-    model_max = build_model("hypercone", D_MAX, m=26, sigma=1.0, N=1, W=50.0, falloff=0.5)
-    return submodel(model_max, cell.D), model_max
+    return {"family": "hypercone", "D": D_MAX, "m": 26, "sigma": 1.0, "N": 1, "W": 50.0, "falloff": 0.5,
+            "submodel": cell.D}
+
+
+def _models(cell: Cell):
+    from infomax.models import build_model, submodel
+
+    kw = model_args(cell)
+    family, D, sub = kw.pop("family"), kw.pop("D"), kw.pop("submodel", None)
+    model = build_model(family, D, **kw)
+    return (model, None) if sub is None else (submodel(model, sub), model)
+
+
+LABEL_VALIDITY: tuple[str, ...] = ("src_hash", "runner_hash", "packages", "threads", "args")
+"""The label's fields a reused cell must match (PLAN, *Caches and reuse*). The rest (git head,
+dirty flag, creation time, seconds) help a reader find the code; the two hashes decide whether
+it is the same code."""
+
+
+def _packages() -> dict:
+    pkgs = {}
+    for name in ("numpy", "scipy", "numba"):
+        try:
+            pkgs[name] = metadata.version(name)
+        except metadata.PackageNotFoundError:
+            pkgs[name] = None
+    return pkgs
+
+
+def code_label() -> dict:
+    """The code and environment part of a cell's label, as this process sees them: the hash
+    of every `src/infomax/*.py` (`buildcache.source_hash`, which sees uncommitted edits), the
+    hash of this file (it fixes the cells, the cast and the rows), the git head and whether
+    either is dirty, the versions, and the thread settings (they change the last bits of a
+    sum)."""
+    import numba
+
+    from infomax.buildcache import THREAD_VARS, source_hash
+
+    return {
+        "src_hash": source_hash(),
+        "runner_hash": hashlib.sha256(RUNNER.read_bytes()).hexdigest(),
+        "git_head": _git("rev-parse", "HEAD"),
+        "git_dirty": bool(_git("status", "--porcelain", "--", "src/infomax", str(RUNNER.relative_to(ROOT)))),
+        "packages": _packages(),
+        "threads": {**{v: os.environ.get(v, "") for v in THREAD_VARS}, "numba": int(numba.get_num_threads())},
+    }
+
+
+def cell_label(cell: Cell, seed: np.random.SeedSequence, S_q: int, *, code: dict | None = None) -> dict:
+    """A cell's label before it runs: `code_label()` (or `code`, computed once by the caller)
+    and the cell's arguments. The worker adds `created` and `seconds`."""
+    code = code_label() if code is None else code
+    return {**code, "args": {"cell": cell.name, "model": model_args(cell), "S_q": int(S_q),
+                             "seed": {"entropy": int(seed.entropy), "spawn_key": [int(k) for k in seed.spawn_key]}}}
+
+
+def label_mismatch(saved, current: dict) -> list[str]:
+    """The validity fields on which `saved` differs from `current` (compared as JSON, as they
+    are stored); `["label"]` when `saved` is no label."""
+    if not isinstance(saved, dict):
+        return ["label"]
+    saved, current = json.loads(json.dumps(saved)), json.loads(json.dumps(current))
+    return [f for f in LABEL_VALIDITY if saved.get(f) != current.get(f)]
+
+
+def cell_path(cells_dir: Path, cell: Cell) -> Path:
+    return cells_dir / f"{cell.name.replace('/', '__')}.json"
+
+
+def _read_cell(cells_dir: Path, cell: Cell, label: dict) -> tuple[dict | None, list[str]]:
+    """A cell's stored result and why it cannot be reused (empty when it can)."""
+    path = cell_path(cells_dir, cell)
+    if not path.exists():
+        return None, ["missing"]
+    try:
+        res = json.loads(path.read_text())
+    except (OSError, ValueError):
+        return None, ["unreadable"]
+    return res, label_mismatch(res.get("label") if isinstance(res, dict) else None, label)
+
+
+def plan_cells(chosen: list[Cell], cells_dir: Path, labels: dict, force: bool) -> tuple[list[Cell], dict]:
+    """The cells to compute: missing ones, and those whose stored label does not match
+    `labels` (all of them under `force`). Returns them in `chosen`'s order, and for each stale
+    or unreadable one the fields that failed."""
+    todo, stale = [], {}
+    for c in chosen:
+        if force:
+            todo.append(c)
+            continue
+        _, why = _read_cell(cells_dir, c, labels[c.name])
+        if why:
+            todo.append(c)
+            if why != ["missing"]:
+                stale[c.name] = why
+    return todo, stale
+
+
+def collect(chosen: list[Cell], cells_dir: Path, labels: dict) -> tuple[list[dict], dict]:
+    """The stored results of the chosen cells whose labels match `labels`, in `chosen`'s
+    order, and for every other chosen cell why it is left out."""
+    results, excluded = [], {}
+    for c in chosen:
+        res, why = _read_cell(cells_dir, c, labels[c.name])
+        if why:
+            excluded[c.name] = why
+        else:
+            results.append(res)
+    return results, excluded
 
 
 def _tier0_cast(model) -> tuple[dict, object]:
@@ -134,8 +261,11 @@ def _pairs(d: dict) -> dict:
 
 
 def run_cell(cell: Cell, seed: np.random.SeedSequence, S_q: int) -> dict:
-    """One cell: build tier 0's cast, score every row on `R_N`, return its rows and timings."""
+    """One cell: build tier 0's cast, score every row on `R_N`, return its rows, timings and
+    label. The label is taken here, before the package's modules load, so it names the code
+    and the threads this worker computed with."""
     warnings.simplefilter("ignore")
+    label = cell_label(cell, seed, S_q)
     from infomax.diagnostics import cap_marks, capacity_gap, row_inside_theta, row_summaries
     from infomax.qfamily import cell_rows
     from infomax.score import score_cell
@@ -186,8 +316,11 @@ def run_cell(cell: Cell, seed: np.random.SeedSequence, S_q: int) -> dict:
             "S_q": S_q, "seed_stream": {"cell": cell.name, "row": k}, "tier": 0,
         })
     rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss  # bytes on macOS
-    return {"cell": cell.name, "rows": out, "seconds": time.perf_counter() - start, "build_seconds": t_build,
-            "peak_rss_mb": rss / 2**20 if sys.platform == "darwin" else rss / 2**10, "pid": os.getpid()}
+    seconds = time.perf_counter() - start
+    label.update(created=datetime.now().astimezone().isoformat(timespec="seconds"), seconds=seconds)
+    return {"cell": cell.name, "rows": out, "seconds": seconds, "build_seconds": t_build,
+            "peak_rss_mb": rss / 2**20 if sys.platform == "darwin" else rss / 2**10, "pid": os.getpid(),
+            "label": label}
 
 
 def _git(*args: str) -> str:
@@ -197,19 +330,18 @@ def _git(*args: str) -> str:
         return ""
 
 
-def provenance(args, timings: dict, wall: float) -> dict:
-    """§6.1's provenance (`skills/manage-randomness.md`, rule 4)."""
-    pkgs = {}
-    for name in ("numpy", "scipy", "numba"):
-        try:
-            pkgs[name] = metadata.version(name)
-        except metadata.PackageNotFoundError:
-            pkgs[name] = None
+def provenance(args, code: dict, timings: dict, wall: float) -> dict:
+    """§6.1's provenance (`skills/manage-randomness.md`, rule 4). `code` is the run's
+    `code_label()`, which every cell in the table matches; `timings` holds each cell's own
+    git head and creation time, since a reused cell may come from an earlier commit with the
+    same code."""
     return {
-        "git_head": _git("rev-parse", "HEAD"), "git_dirty": bool(_git("status", "--porcelain", "--", "src", "experiments")),
+        "git_head": code["git_head"], "git_dirty": code["git_dirty"],
+        "src_hash": code["src_hash"], "runner_hash": code["runner_hash"],
         "src_tree": _git("rev-parse", "HEAD:src/infomax"),
         "spec_commit": _git("log", "-1", "--format=%H", "--", "specs/002-foreign-q-prediction.md"),
-        "packages": pkgs, "python": platform.python_version(), "platform": platform.platform(),
+        "packages": code["packages"], "threads": code["threads"],
+        "python": platform.python_version(), "platform": platform.platform(),
         "cpu_count": os.cpu_count(), "workers": args.workers or max(1, (os.cpu_count() or 1) // max(1, args.threads)),
         "threads_per_worker": _THREADS, "physical_memory_mb": physical_memory_mb(), "mem_gb": args.mem_gb,
         "seed": SEED, "S_q": args.S_q, "tier": 0, "wall_seconds": wall, "cells": timings,
@@ -273,16 +405,23 @@ def main() -> None:
     ap.add_argument("--S_q", type=int, default=S_Q)
     ap.add_argument("--cells", default="", help="comma-separated cell names; default: all of tier 0")
     ap.add_argument("--out", default=str(ROOT / "experiments/002-foreign-q-prediction/output/tier0"))
-    ap.add_argument("--force", action="store_true", help="recompute cells whose output exists")
+    ap.add_argument("--force", action="store_true", help="recompute every chosen cell, even one whose label matches")
     args = ap.parse_args()
     out = Path(args.out)
-    (out / "cells").mkdir(parents=True, exist_ok=True)
+    cells_dir = out / "cells"
+    cells_dir.mkdir(parents=True, exist_ok=True)
 
     cells = tier0_cells()
-    seeds = dict(zip((c.name for c in cells), np.random.SeedSequence(SEED).spawn(len(cells))))
+    seeds = cell_seeds(cells)
     chosen = [c for c in cells if not args.cells or c.name in set(args.cells.split(","))]
-    todo = [c for c in chosen if args.force or not (out / "cells" / f"{c.name.replace('/', '__')}.json").exists()]
-    print(f"tier 0: {len(chosen)} cells chosen, {len(todo)} to run, {_THREADS} threads per cell", flush=True)
+    code = code_label()
+    labels = {c.name: cell_label(c, seeds[c.name], args.S_q, code=code) for c in chosen}
+    todo, stale = plan_cells(chosen, cells_dir, labels, args.force)
+    print(f"tier 0: {len(chosen)} cells chosen, {len(todo)} to run, {len(chosen) - len(todo)} reused, "
+          f"{_THREADS} threads per cell; src {code['src_hash'][:12]}, runner {code['runner_hash'][:12]}, "
+          f"git {code['git_head'][:7]}{' (dirty)' if code['git_dirty'] else ''}", flush=True)
+    for name, why in stale.items():
+        print(f"  {name}: stored cell not reusable ({', '.join(why)}), recomputed", flush=True)
 
     start = time.perf_counter()
     import multiprocessing as mp
@@ -312,26 +451,36 @@ def main() -> None:
         return h, res
 
     def _save(res):
-        (out / "cells" / f"{res['cell'].replace('/', '__')}.json").write_text(json.dumps(res, indent=1, default=float))
+        path = cell_path(cells_dir, next(c for c in chosen if c.name == res["cell"]))
+        tmp = path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(res, indent=1, default=float))
+        os.replace(tmp, path)  # an interrupted write leaves the old file or the new one, never half
         print(f"{res['cell']}: {res['seconds']:.0f} s (build {res['build_seconds']:.0f} s), "
               f"{len(res['rows'])} rows, peak {res['peak_rss_mb']:.0f} MB", flush=True)
         done_out.append(res)
 
     schedule(todo, expected, budget, workers, submit, wait_one)
     pool.shutdown()
-    results = []
     wall = time.perf_counter() - start
 
+    # the table takes only cells whose labels match this run's, so it never mixes code
+    # versions, even if the code was edited while the run went on
+    results, excluded = collect(chosen, cells_dir, labels)
     rows, timings = [], {}
-    for c in chosen:
-        path = out / "cells" / f"{c.name.replace('/', '__')}.json"
-        if path.exists():
-            res = json.loads(path.read_text())
-            rows += res["rows"]
-            timings[c.name] = {k: res[k] for k in ("seconds", "build_seconds", "peak_rss_mb")}
+    for res in results:
+        rows += res["rows"]
+        timings[res["cell"]] = {**{k: res[k] for k in ("seconds", "build_seconds", "peak_rss_mb")},
+                                **{k: res["label"][k] for k in ("git_head", "git_dirty", "created")}}
     (out / "results_table.json").write_text(json.dumps(rows, indent=1, default=float))
-    (out / "provenance.json").write_text(json.dumps(provenance(args, timings, wall), indent=1))
-    print(f"wrote {len(rows)} rows to {out / 'results_table.json'} in {wall:.0f} s", flush=True)
+    prov = provenance(args, code, timings, wall)
+    prov["excluded"] = excluded
+    (out / "provenance.json").write_text(json.dumps(prov, indent=1))
+    print(f"wrote {len(rows)} rows from {len(results)} cells to {out / 'results_table.json'} in {wall:.0f} s",
+          flush=True)
+    if excluded:
+        for name, why in excluded.items():
+            print(f"  NOT IN THE TABLE: {name} ({', '.join(why)})", flush=True)
+        sys.exit(1)
 
 
 if __name__ == "__main__":
