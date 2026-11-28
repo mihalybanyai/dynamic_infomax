@@ -128,7 +128,7 @@ experiment 002's tier 0), `m` the data dimension (26 in exp-decay; `D` in the hy
 and `n_π` the size of prior `π`'s representation: its atoms (`p*`), grid nodes (280,800 for
 `p_U` at exp-decay `D = 4`) or a cloud of 20,000 draws (`p_J` from `D = 4`). Every prior is
 scored on the same draws (common random numbers). With `scores=("R",)` the one-step branch
-is skipped.
+is skipped, and with `split=False` §3.3's split (tier 0 uses both, MB, 2026-11-28).
 
 ```mermaid
 flowchart TB
@@ -224,8 +224,8 @@ solver's first Blahut–Arimoto pass runs on `-log sum_j w_j exp(-|y_i - y_j|^2 
 within 1.25 noise units). Only the starting support comes from it.
 
 **DD-K4 — Posterior moments and masses in batches.** (`priors002.PriorBase.posterior_predictive_moments`,
-`.mass_within`, `ROW_BATCH_ENTRIES`.) §3.3's split runs in every `score_cell`, tier 0
-included. It formed the posterior weights of all the data at once: about 51 bytes per
+`.mass_within`, `ROW_BATCH_ENTRIES`.) §3.3's split ran in every `score_cell`, tier 0
+included (since 2026-11-28 tier 0 skips it, `split=False`). It formed the posterior weights of all the data at once: about 51 bytes per
 (datum, node) in temporaries, 1.4 GB for 100 data on the 280,800 nodes of `p_U` at
 exp-decay `D = 4`, and about 7 GB extrapolated to tier 0's 500. The weights are now formed
 for at most `4·10^6` (datum, node) pairs at a time, and the node predictions come from the

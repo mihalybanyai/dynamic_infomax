@@ -96,6 +96,7 @@ def score_cell(
     literal_nfold: bool = False,
     nature_model: Model | None = None,
     scores: tuple[str, ...] = ("R", "r"),
+    split: bool = True,
 ) -> CellScores:
     """Score every prior in `priors` on one cell, under common random numbers (§4.4).
 
@@ -104,6 +105,9 @@ def score_cell(
     `scores=("R",)` skips the one-step score: no predictive is evaluated, and the `r` fields
     are empty dicts with `floor_r` NaN. The draws, `x'` included, are the same either way, so
     `R` is identical whichever scores are asked for (experiment 002, tier 0).
+    `split=False` skips §3.3's split, which reads no draws, and leaves `mean_shift` and
+    `spread_mismatch` as `None`: the split decomposes `r_N`'s mismatch, and tier 0 scores
+    `R_N` alone (MB, 2026-11-28).
     """
     from infomax.diagnostics import gaussian_kl_split
     from infomax.qfamily import nature_prior, submodel_floor
@@ -151,24 +155,26 @@ def score_cell(
             out["r_mean"][name], out["r_mcse"][name] = float(dr.mean()), _mcse(dr)
             out["mm_r"][name], out["mm_r_se"][name] = float(mr.mean()), _mcse(mr)
 
-    # §3.3's split, against the row's matched predictive
-    shift, spread = {}, {}
-    try:
-        q_obj_m = nature[1] if nature[0] == "own" else q_obj
-        mu_q, S_q_cov = q_obj_m.posterior_predictive_moments(nm if nature[0] != "own" else model, xbar)
-        mom = {}
-        for name, prior in priors.items():
-            key = id(prior)
-            if key not in mom:
-                mom[key] = (mu_q, S_q_cov) if prior is q_obj_m else prior.posterior_predictive_moments(model, xbar)
-            mu_p, S_p = mom[key]
-            a = np.empty(xbar.shape[0])
-            b = np.empty(xbar.shape[0])
-            for i in range(xbar.shape[0]):
-                a[i], b[i] = gaussian_kl_split(mu_q[i], S_q_cov[i], mu_p[i], S_p[i])
-            shift[name], spread[name] = float(a.mean()), float(b.mean())
-    except NotImplementedError:
-        shift, spread = None, None
+    # §3.3's split, against the row's matched predictive (skipped with `split=False`)
+    shift, spread = None, None
+    if split:
+        shift, spread = {}, {}
+        try:
+            q_obj_m = nature[1] if nature[0] == "own" else q_obj
+            mu_q, S_q_cov = q_obj_m.posterior_predictive_moments(nm if nature[0] != "own" else model, xbar)
+            mom = {}
+            for name, prior in priors.items():
+                key = id(prior)
+                if key not in mom:
+                    mom[key] = (mu_q, S_q_cov) if prior is q_obj_m else prior.posterior_predictive_moments(model, xbar)
+                mu_p, S_p = mom[key]
+                a = np.empty(xbar.shape[0])
+                b = np.empty(xbar.shape[0])
+                for i in range(xbar.shape[0]):
+                    a[i], b[i] = gaussian_kl_split(mu_q[i], S_q_cov[i], mu_p[i], S_p[i])
+                shift[name], spread[name] = float(a.mean()), float(b.mean())
+        except NotImplementedError:
+            shift, spread = None, None
 
     floor_sub = None
     if nature[0] == "nested" and nm.family == "hypercone" and model.fixed is not None:

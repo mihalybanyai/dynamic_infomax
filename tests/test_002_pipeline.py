@@ -86,3 +86,29 @@ def test_t10_scoring_R_alone_leaves_R_unchanged():
     fresh = sampled_from(grid, m3, "p_LN").log_marginal(m3, x)
     np.testing.assert_array_equal(first, again)
     np.testing.assert_array_equal(first, fresh)
+
+
+def test_t10_skipping_the_split_leaves_scores_unchanged():
+    """T10 (experiment 002, tier 0): skipping §3.3's split (`split=False`) changes no score.
+    Two rows are scored in turn on one cast, as a tier-0 cell does, so a prior's caches,
+    filled by one row's split and read by the next row's scores, cannot move a number either.
+    The split's fields are then empty, and present otherwise."""
+    model = cheap_model()
+
+    def cast():
+        return {"p_U": build_uniform(model), "p_J": build_jeffreys(model)}
+
+    def score(priors, split):
+        return [score_cell(model, priors, ("own", priors[own]), S_q=100, rng=np.random.default_rng(20261343 + k),
+                           split=split)
+                for k, own in enumerate(("p_U", "p_J"))]
+
+    with_split, without = score(cast(), True), score(cast(), False)
+    for a, b in zip(with_split, without):
+        assert a.mean_shift is not None and a.spread_mismatch is not None
+        assert b.mean_shift is None and b.spread_mismatch is None
+        assert a.floor_R == b.floor_R and a.floor_r == b.floor_r
+        for name in a.R_mean:
+            np.testing.assert_array_equal(a.draws_R[name], b.draws_R[name])
+            np.testing.assert_array_equal(a.draws_r[name], b.draws_r[name])
+            assert a.mismatch_R[name] == b.mismatch_R[name] and a.mismatch_r[name] == b.mismatch_r[name]

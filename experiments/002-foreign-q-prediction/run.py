@@ -5,7 +5,9 @@ Tier 0 is §3.7's verdict on `R_N`. Its cast is `p*`, `p_J`, `p_U` and, in exp-d
 Its cells are the base cells of both families (exp-decay at `sigma = 0.1`, `N = 1`, the whole
 manifold; the hypercone at `sigma = 1`, `N = 1`, `W = 50`, taper on, `phi = 1`, `kappa = 1`) and
 the submodel agents of the `D_max = 26` cone at fall-off 0.5, which see the nested natures,
-each at `D = 1`-4. Every row of a cell (`qfamily.cell_rows`) is scored on `R_N` alone.
+each at `D = 1`-4. Every row of a cell (`qfamily.cell_rows`) is scored on `R_N` alone, and §3.3's
+split is skipped: it decomposes the mismatch of `r_N`, which tier 0 does not score (MB,
+2026-11-28).
 
 Cells run in worker processes, a fresh one per cell, scheduled under a memory budget (largest
 expected peak first, each started when it fits; expected peaks come from earlier runs' records
@@ -22,8 +24,9 @@ order in which cells finish.
 Output, under `--out` (default `experiments/002-foreign-q-prediction/output/tier0`):
 `cells/<cell>.json`, written as each cell finishes; `results_table.json`, one row per cell and
 nature with §6.3's fields for tier 0 (fields needing later tiers or extra computation are
-null: the `r_N` scores, `covered_J`, `mass_bound_gap`, `joint_width2`, the failure-map fields
-and the prior side other than `I_pstar`); `provenance.json`.
+null: the `r_N` scores, `mean_shift` and `spread_mismatch`, `covered_J`, `mass_bound_gap`,
+`joint_width2`, the failure-map fields and the prior side other than `I_pstar`);
+`provenance.json`.
 
 Reuse (`PLAN.md`, *Caches and reuse*). Each cell file carries a label: the package's source
 hash, this file's hash, the git head, the versions, the thread settings, the cell's arguments
@@ -283,7 +286,7 @@ def run_cell(cell: Cell, seed: np.random.SeedSequence, S_q: int) -> dict:
     for k, row in enumerate(rows):
         nested = row[0] == "nested" and model.family == "hypercone"
         sc = score_cell(model, cast, row, S_q=S_q, rng=np.random.default_rng(row_seeds[k]), scores=("R",),
-                        nature_model=model_max if nested else None)
+                        split=False, nature_model=model_max if nested else None)
         own = names[id(row[1])] if row[0] == "own" else None
         summ = row_summaries(sc.draws_R, {}, own_prior=own)
         labels, cap_excess = cap_marks(sc.R_mean, sc.R_mcse, pstar.capacity, gap, inside=row_inside_theta(model, row))
@@ -304,8 +307,8 @@ def run_cell(cell: Cell, seed: np.random.SeedSequence, S_q: int) -> dict:
             "relatives_world": summ.relatives_world, "floor_sub": sc.floor_sub,
             # row summaries (R only in tier 0)
             "gap_J": _pairs(summ.gap_J), "gap_pi": _pairs(summ.gap_pi), "gap_pair": _pairs(summ.gap_pair),
-            # diagnostics computed with the scores; the rest later
-            "mean_shift": sc.mean_shift, "spread_mismatch": sc.spread_mismatch, "covered_J": None,
+            # diagnostics: §3.3's split decomposes r_N's mismatch, so it waits for r_N (MB, 2026-11-28)
+            "mean_shift": None, "spread_mismatch": None, "covered_J": None,
             "mass_bound_gap": None, "joint_width2": None, "breadth": None, "best_rival": None, "gap_rival": None,
             # prior side
             "I_pstar": float(pstar.capacity / np.log(2)), "pstar_n_atoms": int(np.sum(pstar.prior.weights > 0)),

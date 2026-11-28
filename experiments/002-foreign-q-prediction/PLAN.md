@@ -34,7 +34,10 @@ Each tier adds to the one before. The report states which tier each claim rests 
 | **2** | Whether the verdict survives the knobs | + `p_ref`, once per ranking | both | every row on tier 0's cells; the round robin of tier 0's cast on the others | the rest of §5.4's one-knob variations (`σ`, `N`, box, taper, fall-off); `D ≥ 5` on the atomic path; more draws where a gap's sign is unresolved |
 
 The diagnostics of §6.1 (decomposition, calibration, mass bound, insurance) are computed on
-whatever cells a tier builds; they need no cells of their own.
+whatever cells a tier builds; they need no cells of their own. <span style="color: red">The exception is §3.3's split
+(the decomposition), which tier 0 skips (MB, 2026-11-28): it decomposes the mismatch of `r_N`,
+which tier 0 does not score, and at exp-decay `D = 4` it took about 23 s of a row's 33 s
+(`p_U` and `p_LN` 11 s each). It comes with `r_N`.</span>
 
 ### Cost and run order
 
