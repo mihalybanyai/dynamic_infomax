@@ -18,7 +18,7 @@ models, the cast of priors, the natures, the two scores and the diagnostics, in
 | `ba.py` | §4.6 | spec 000's loop, now also with an injected per-cell divergence |
 | `pstar.py`, `plat.py`, `pproj.py`, `pref.py`, `plognormal.py`, `jeffreys.py` | §4.2 | the cast |
 | `sampled.py` (new) | §4.2, §4.4 | continuous priors carried as clouds of draws; the routed per-point marginal (OQ-13, OQ-14) |
-| `buildcache.py` (new) | — | the on-disk cache of deterministic builds (DD-B1) |
+| `buildcache.py` (new) | — | the on-disk cache of deterministic builds, with labels, a lock per key and a listing (DD-B1) |
 | `qfamily.py` | §4.3 | the natures, `q̄`, a cell's rows |
 | `score.py` | §2.1, §4.4 | `score_cell`, floors, mismatches, per-state redundancy, information |
 | `diagnostics.py` | §2.4, §3.2, §3.3, §4.5 | the split (3.3.1), the cap label, failure maps, row summaries, widths |
@@ -556,9 +556,15 @@ arrays are computed once and read back by any later process: pytest workers, lat
 experiment cells. The key holds the build's arguments, a hash of every `src/infomax/*.py`,
 the numpy, scipy and numba versions and the thread settings, so a cached result is the one a
 fresh build would return, bit for bit, and any code change invalidates every entry. Files
-are written atomically. The tests set it to `.cache/builds` (gitignored) unless it is set,
-and turn it off where they monkeypatch a constant the key does not hold; `run.py` does not
-set it yet. On a hit an unconverged `p*` or `p_lat` warns again, and Jeffreys' sparse-cloud
+are written atomically. Each entry has a readable label beside it (`<kind>-<digest>.json`: the
+key, source hash, versions, threads, git head, when and how long), and a lock per key, so a
+process asking for a build that another is computing waits and reads its result; no cached
+build asks for another, so the locks cannot deadlock. `python -m infomax.buildcache [DIR]`
+lists the entries as valid, stale or unlabelled (2026-11-28; `tests/test_buildcache.py`). The
+tests set it to `.cache/builds` (gitignored) unless it is set, and turn it off where they
+monkeypatch a constant the key does not hold; experiment 002's `run.py` sets it to the same
+directory unless told otherwise (`--no-build-cache`), and records per build whether it was
+read back. On a hit an unconverged `p*` or `p_lat` warns again, and Jeffreys' sparse-cloud
 check runs on every call. A net that outgrew `10^6` points is remembered through the atomic
 result it fell back to (DD-A1). `p_proj` and `p_LN^*`, which take a generator, and the cheap
 grid priors are not cached.
