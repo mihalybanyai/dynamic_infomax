@@ -11,7 +11,7 @@ per `workflows/implement-spec.md`. Design decisions are in
 | src/infomax/models.py | done | c742a06 |
 | src/infomax/mixture.py | done | c742a06 |
 | src/infomax/quadrature.py | done | 88a8b84 |
-| src/infomax/priors002.py | done | 88a8b84 |
+| src/infomax/priors002.py | done (the cone's truncated-normal moments vectorised, DD-K5, 2026-11-28; `tests/test_002_numerics.py` passes on the uncommitted change) | 88a8b84 |
 | src/infomax/ba.py | done | 88a8b84 |
 | src/infomax/capacity.py | done | c742a06 |
 | src/infomax/pstar.py | done | c742a06 |
@@ -23,10 +23,10 @@ per `workflows/implement-spec.md`. Design decisions are in
 | src/infomax/sampled.py | done | c742a06 |
 | src/infomax/qfamily.py | done | c742a06 |
 | src/infomax/score.py | done (`split=False` added 2026-11-28; T10 and the runner tests pass on the uncommitted change) | c742a06 |
-| src/infomax/buildcache.py | done | c742a06 |
+| src/infomax/buildcache.py | done (labels, a lock per key and the listing, 2026-11-28; `tests/test_buildcache.py` passes on the uncommitted change) | c742a06 |
 | src/infomax/diagnostics.py | done | c742a06 |
 | tests/fixtures/atomicpriors/generate.jl | done | 88a8b84 |
-| experiments/002-foreign-q-prediction/run.py | tier 0 written (cells in parallel, `R_N` only, §3.3's split skipped; the cap label and convergence per row since the implementation red-team; each cell labelled and reused only on a match, PLAN *Caches and reuse*, 2026-11-28); later tiers, figures and report pending | (none yet; `tests/test_002_runner.py` passes on the uncommitted change) |
+| experiments/002-foreign-q-prediction/run.py | tier 0 written (cells in parallel, `R_N` only, §3.3's split skipped; the cap label and convergence per row since the implementation red-team; each cell labelled and reused only on a match, PLAN *Caches and reuse*, 2026-11-28; the build cache on and every build's convergence and cache use recorded, 2026-11-28); later tiers, figures and report pending | (none yet; `tests/test_002_runner.py` passes on the uncommitted change) |
 | experiments/002-foreign-q-prediction/report.py | partial (2026-11-28): §6.4's items 1–4, 9 and 10 from tier 0, items 5–8 marked pending; `figures/mismatch_vs_D.png` and the per-nature heat maps `figures/mismatch_by_nature.png`; `tests/test_002_report.py` passes on the uncommitted change | (none yet) |
 
 ## Test status
@@ -50,6 +50,11 @@ eye test reran pixel-identical and passed (MB). Every code file edited in Stage 
 `c742a06`. Three builds warned that they stopped unconverged, and T9 at `D = 4` took 5910 s;
 see docs, Testing notes. A solver warning in T8's cone
 cell is recorded in the docs' Testing notes (*Stage 3*).
+
+After the vectorised cone moments (DD-K5) and the build cache's labels and lock (DD-B1),
+uncommitted (2026-11-28): fast suite 278 passed in 27 min, three workers, the cache cold under
+the new source hash (`runs/fast_suite_src-batch.log`); T21(a)'s divide-by-zero warning is the
+one the suites showed at `c742a06` and `88a8b84`. The slow suite was not rerun.
 
 | Test | Cases | Status | Last-passing commit |
 |---|---|---|---|

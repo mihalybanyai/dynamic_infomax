@@ -70,6 +70,16 @@ _THREADS = _argv_int(sys.argv[1:], "--threads", THREADS_DEFAULT)
 for _var in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "VECLIB_MAXIMUM_THREADS", "NUMBA_NUM_THREADS"):
     os.environ[_var] = str(_THREADS)
 
+DEFAULT_BUILD_CACHE = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+                                   ".cache", "builds")
+"""The build cache (`infomax.buildcache`, docs DD-B1) the workers share, unless
+`INFOMAX_BUILD_CACHE` says otherwise or `--no-build-cache` turns it off. A hit is the build a
+fresh one would return, bit for bit, so no cell's result depends on it."""
+if "--no-build-cache" in sys.argv[1:]:
+    os.environ["INFOMAX_BUILD_CACHE"] = ""
+else:
+    os.environ.setdefault("INFOMAX_BUILD_CACHE", DEFAULT_BUILD_CACHE)
+
 import argparse  # noqa: E402
 import hashlib  # noqa: E402
 import json  # noqa: E402
@@ -175,6 +185,7 @@ def code_label() -> dict:
         "git_dirty": bool(_git("status", "--porcelain", "--", "src/infomax", str(RUNNER.relative_to(ROOT)))),
         "packages": _packages(),
         "threads": {**{v: os.environ.get(v, "") for v in THREAD_VARS}, "numba": int(numba.get_num_threads())},
+        "build_cache": os.environ.get("INFOMAX_BUILD_CACHE", ""),
     }
 
 
@@ -241,16 +252,43 @@ def collect(chosen: list[Cell], cells_dir: Path, labels: dict) -> tuple[list[dic
     return results, excluded
 
 
-def _tier0_cast(model) -> tuple[dict, object]:
+def record_build(builds: dict, name: str, build):
+    """`build()`, with a record of it in `builds[name]` (spec §6.1): its seconds; whether it
+    came from the build cache (`hit`, `miss`, `not cached` for a build the cache does not
+    hold, `off`); and, for a solver's result, whether it converged, its largest remaining
+    violation, its path and pool rounds. Workers silence warnings, so this record is how an
+    unconverged build reaches the table."""
+    from infomax import buildcache
+
+    n0 = len(buildcache.EVENTS)
+    start = time.perf_counter()
+    res = build()
+    events = buildcache.EVENTS[n0:]
+    if buildcache.cache_dir() is None:
+        use = "off"
+    elif not events:
+        use = "not cached"
+    else:
+        use = "hit" if all(e["hit"] for e in events) else "miss"
+    rec = {"seconds": time.perf_counter() - start, "cache": use}
+    for attr, cast in (("converged", bool), ("max_violation", float), ("method", str), ("rounds", int)):
+        if hasattr(res, attr):
+            rec[attr] = cast(getattr(res, attr))
+    builds[name] = rec
+    return res
+
+
+def _tier0_cast(model, builds: dict) -> tuple[dict, object]:
     from infomax.jeffreys import build_jeffreys
     from infomax.plognormal import build_pln
     from infomax.pref import build_uniform
     from infomax.pstar import build_pstar
 
-    pstar = build_pstar(model)
-    cast = {"p*": pstar.prior, "p_J": build_jeffreys(model), "p_U": build_uniform(model)}
+    pstar = record_build(builds, "p*", lambda: build_pstar(model))
+    cast = {"p*": pstar.prior, "p_J": record_build(builds, "p_J", lambda: build_jeffreys(model)),
+            "p_U": record_build(builds, "p_U", lambda: build_uniform(model))}
     if model.family == "exp_decay":
-        cast["p_LN"] = build_pln(model)
+        cast["p_LN"] = record_build(builds, "p_LN", lambda: build_pln(model))
     return cast, pstar
 
 
@@ -276,7 +314,8 @@ def run_cell(cell: Cell, seed: np.random.SeedSequence, S_q: int) -> dict:
     start = time.perf_counter()
     cast_seed, gap_seed, rows_seed = seed.spawn(3)
     model, model_max = _models(cell)
-    cast, pstar = _tier0_cast(model)  # tier 0's builders take no generator (fixed seeds)
+    builds: dict = {}
+    cast, pstar = _tier0_cast(model, builds)  # tier 0's builders take no generator (fixed seeds)
     t_build = time.perf_counter() - start
     gap = capacity_gap(pstar, model, np.random.default_rng(gap_seed))
     names = {id(p): n for n, p in cast.items()}
@@ -315,6 +354,7 @@ def run_cell(cell: Cell, seed: np.random.SeedSequence, S_q: int) -> dict:
             "pstar_method": getattr(pstar, "method", None),
             # warnings are silenced in the workers, so the solve's convergence is recorded (§6.1)
             "pstar_converged": bool(pstar.converged), "pstar_max_violation": float(pstar.max_violation),
+            "builds": builds,
             # provenance
             "S_q": S_q, "seed_stream": {"cell": cell.name, "row": k}, "tier": 0,
         })
@@ -323,7 +363,7 @@ def run_cell(cell: Cell, seed: np.random.SeedSequence, S_q: int) -> dict:
     label.update(created=datetime.now().astimezone().isoformat(timespec="seconds"), seconds=seconds)
     return {"cell": cell.name, "rows": out, "seconds": seconds, "build_seconds": t_build,
             "peak_rss_mb": rss / 2**20 if sys.platform == "darwin" else rss / 2**10, "pid": os.getpid(),
-            "label": label}
+            "builds": builds, "label": label}
 
 
 def _git(*args: str) -> str:
@@ -343,7 +383,7 @@ def provenance(args, code: dict, timings: dict, wall: float) -> dict:
         "src_hash": code["src_hash"], "runner_hash": code["runner_hash"],
         "src_tree": _git("rev-parse", "HEAD:src/infomax"),
         "spec_commit": _git("log", "-1", "--format=%H", "--", "specs/002-foreign-q-prediction.md"),
-        "packages": code["packages"], "threads": code["threads"],
+        "packages": code["packages"], "threads": code["threads"], "build_cache": code["build_cache"],
         "python": platform.python_version(), "platform": platform.platform(),
         "cpu_count": os.cpu_count(), "workers": args.workers or max(1, (os.cpu_count() or 1) // max(1, args.threads)),
         "threads_per_worker": _THREADS, "physical_memory_mb": physical_memory_mb(), "mem_gb": args.mem_gb,
@@ -409,6 +449,8 @@ def main() -> None:
     ap.add_argument("--cells", default="", help="comma-separated cell names; default: all of tier 0")
     ap.add_argument("--out", default=str(ROOT / "experiments/002-foreign-q-prediction/output/tier0"))
     ap.add_argument("--force", action="store_true", help="recompute every chosen cell, even one whose label matches")
+    ap.add_argument("--no-build-cache", action="store_true",
+                    help=f"build every prior afresh (default: the build cache at {DEFAULT_BUILD_CACHE})")
     args = ap.parse_args()
     out = Path(args.out)
     cells_dir = out / "cells"
@@ -473,7 +515,8 @@ def main() -> None:
     for res in results:
         rows += res["rows"]
         timings[res["cell"]] = {**{k: res[k] for k in ("seconds", "build_seconds", "peak_rss_mb")},
-                                **{k: res["label"][k] for k in ("git_head", "git_dirty", "created")}}
+                                **{k: res["label"][k] for k in ("git_head", "git_dirty", "created")},
+                                "builds": res.get("builds")}
     (out / "results_table.json").write_text(json.dumps(rows, indent=1, default=float))
     prov = provenance(args, code, timings, wall)
     prov["excluded"] = excluded

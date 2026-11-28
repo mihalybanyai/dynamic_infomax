@@ -68,7 +68,8 @@ threads.
    earlier runs recorded; an unmeasured cell counts as the heaviest measured one. Thin points
    within a cell are not split across workers.
 2. **A persistent build cache keyed by `σ/√N`**, which twin cells and the mis-budgeted `p*`
-   share: implemented for the tests (docs DD-B1, 2026-11-27); `run.py` does not use it yet.
+   share: implemented for the tests (docs DD-B1, 2026-11-27), on in `run.py` since 2026-11-28,
+   with a lock per key so that concurrent cells wait for one build instead of duplicating it.
    Its labels and validity are under *Caches and reuse*.
 3. **Robustness cells score a subset of rows**: in tier 2 above.
 4. **Draws raised only where a gap's sign is unresolved**: §5.4's 500 → 2000 rule.
@@ -107,7 +108,7 @@ value stays labelled with the code that computed it, and every output drawn from
 | Store | What, where | Label | On a mismatch | Status |
 |---|---|---|---|---|
 | In-process memos | `pstar._BUILD_CACHE`, `plat._BUILD_CACHE`, priors' node caches, the thin-point memo; in memory | the arguments; the code cannot change within a process | cannot happen | done |
-| Build cache (docs DD-B1) | `p*`, `p_lat`, the sampled Jeffreys arrays, pickled in `.cache/builds/<kind>-<digest>.pkl`; on with `INFOMAX_BUILD_CACHE` | the digest of the whole label; a readable `<kind>-<digest>.json` beside each entry with the label's fields | a different digest: recomputed and stored beside the old entry | cache done; the readable label and a listing (`python -m infomax.buildcache`: valid, stale, size) to do |
+| Build cache (docs DD-B1) | `p*`, `p_lat`, the sampled Jeffreys arrays, pickled in `.cache/builds/<kind>-<digest>.pkl`; on with `INFOMAX_BUILD_CACHE` | the digest of the whole label; a readable `<kind>-<digest>.json` beside each entry with the label's fields | a different digest: recomputed and stored beside the old entry | done: the readable label, a lock per key and the listing (`python -m infomax.buildcache`: valid, stale, size) since 2026-11-28; on in `run.py`, which records per build whether it was read back |
 | Eye test's extended rows | `I` and `B` at `D = 5, 7, 11`, in `tests/figures/002_foreign_q_prediction/eyetest_am_fig5_extended.json`, committed | per `D`: the label above | the script prints the rows that are stale and the command that recomputes them, and the figure marks them, unless pinned | to do; the rows of 2026-11-26/27 carry no label yet and are pinned (below) |
 | `run.py`'s cell outputs | one JSON per cell under `output/<run>/cells/`; a run skips a cell whose label matches | per cell: the label, `runner_hash` included; `provenance.json` holds the run's, and each cell's git head and date | recomputed and overwritten; `--force` recomputes every cell, and no flag reuses a stale one; the table takes only matching cells, and the run exits with status 1 if a chosen cell is left out | done (2026-11-28, `tests/test_002_runner.py`); a cell written before carries no label and is recomputed |
 | `run.py`'s recorded peaks | `peak_rss_mb` in earlier cell outputs, read by the scheduler | the cell output's label | still used: a peak only orders and admits cells, it never enters a result; a stale peak only makes the schedule conservative | done; the peaks recorded before DD-K4 are high |

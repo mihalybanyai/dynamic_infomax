@@ -21,7 +21,8 @@ import numba  # noqa: F401  loaded before the runner sets thread variables (rest
 import numpy as np
 import pytest
 
-from infomax.buildcache import THREAD_VARS, source_hash
+from infomax import buildcache
+from infomax.buildcache import CACHE_ENV, THREAD_VARS, source_hash
 
 RUN_PY = Path(__file__).resolve().parents[1] / "experiments" / "002-foreign-q-prediction" / "run.py"
 
@@ -30,7 +31,7 @@ RUN_PY = Path(__file__).resolve().parents[1] / "experiments" / "002-foreign-q-pr
 def run():
     """The runner as a module. Importing it sets the thread variables for its workers; they
     are restored at once, since the build cache's key reads them in this process."""
-    saved = {v: os.environ.get(v) for v in THREAD_VARS}
+    saved = {v: os.environ.get(v) for v in (*THREAD_VARS, CACHE_ENV)}
     spec = importlib.util.spec_from_file_location("exp002_run", RUN_PY)
     mod = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = mod  # dataclasses look their module up there
@@ -168,3 +169,45 @@ def test_seed_streams_fixed(run):
     ref = np.random.SeedSequence(run.SEED).spawn(len(cells))
     for c, s in zip(cells, ref):
         assert seeds[c.name].spawn_key == s.spawn_key and seeds[c.name].entropy == run.SEED
+
+
+class _Built:
+    """A stand-in for a solver's result."""
+
+    def __init__(self, **kw):
+        self.__dict__.update(kw)
+
+
+def test_build_record_keeps_convergence_and_cache_use(run, monkeypatch, tmp_path):
+    """Every build of a cell is recorded (spec §6.1): its seconds, whether it came from the
+    build cache, and for a solver's result whether it converged and how far it ended from
+    the equalizer. Workers silence warnings, so this record is how an unconverged build
+    reaches the table."""
+    monkeypatch.setattr(buildcache, "EVENTS", [])
+    monkeypatch.setenv(CACHE_ENV, str(tmp_path))
+    builds: dict = {}
+    res = run.record_build(builds, "p*_10N", lambda: _Built(converged=False, max_violation=0.0156, method="candidates",
+                                                             rounds=0, prior="P"))
+    assert res.prior == "P"
+    rec = builds["p*_10N"]
+    assert rec["converged"] is False and rec["max_violation"] == pytest.approx(0.0156)
+    assert rec["method"] == "candidates" and rec["cache"] == "not cached" and rec["seconds"] >= 0
+
+    def from_cache():
+        buildcache.EVENTS.append({"kind": "pstar", "digest": "d", "hit": True, "seconds": 0.0})
+        return _Built(converged=True, max_violation=0.0)
+
+    run.record_build(builds, "p*", from_cache)
+    assert builds["p*"]["cache"] == "hit" and builds["p*"]["converged"] is True
+    run.record_build(builds, "p_U", lambda: object())
+    assert set(builds["p_U"]) == {"seconds", "cache"}
+    monkeypatch.setenv(CACHE_ENV, "")
+    run.record_build(builds, "p_J", lambda: object())
+    assert builds["p_J"]["cache"] == "off"
+
+
+def test_build_cache_is_on_by_default(run):
+    """The runner turns the build cache on, at `.cache/builds`, unless told otherwise; a hit is
+    bit-identical to a fresh build (DD-B1), so the cell's label does not depend on it."""
+    assert run.DEFAULT_BUILD_CACHE.endswith(os.path.join(".cache", "builds"))
+    assert "build_cache" not in run.LABEL_VALIDITY
