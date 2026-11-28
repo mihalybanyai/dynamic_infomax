@@ -122,6 +122,18 @@ def _cells(rows: list[dict]) -> dict:
     return out
 
 
+def _cells_provenance(prov: dict) -> str:
+    """A sentence on where the cells were computed, when that differs from the run's head: a
+    reused cell may come from an earlier commit, or uncommitted code, with the same source
+    and runner hashes (its label says so)."""
+    heads = {(c.get("git_head", "")[:7], bool(c.get("git_dirty"))) for c in prov.get("cells", {}).values()}
+    if heads == {(prov["git_head"][:7], bool(prov["git_dirty"]))}:
+        return ""
+    where = ", ".join(f"`{h}`" + (" with uncommitted changes" if d else "") for h, d in sorted(heads))
+    return (f" Its cells were computed at {where}, under the same source and runner hashes as `{prov['git_head'][:7]}`, "
+            "so the code is the same (`run.py`, *Reuse*).")
+
+
 def pending_items_markdown() -> str:
     def why(s: str) -> str:
         s = s[len("pending: "):]
@@ -308,8 +320,10 @@ def build_report(rows: list[dict], prov: dict, table_dir: str, check: list[dict]
     w(f"**Status.** Partial: tier 0 of [`PLAN.md`](PLAN.md), §3.7's verdict on `R_N` with `p*`, `p_J`, `p_U` and, in "
       f"exp-decay, `p_LN`, at `D = 1`–4 and {S_q} draws per row. Items 5–8 of spec §6.4 wait for later tiers. Generated "
       f"by `report.py` from `{table_dir}` (git `{prov['git_head'][:7]}`{', dirty' if prov['git_dirty'] else ''}, "
-      f"source hash `{prov['src_hash'][:12]}`, seed {prov['seed']}, {prov['wall_seconds']:.0f} s on "
-      f"{prov['cpu_count']} cores); the tables are gitignored, and the run regenerates them.\n")
+      f"source hash `{prov['src_hash'][:12]}`, seed {prov['seed']}; its cells took "
+      f"{sum(c['seconds'] for c in prov['cells'].values()):.0f} s of compute in all); the tables are gitignored, "
+      "and the run regenerates them."
+      + _cells_provenance(prov) + "\n")
     w(f"**Claims.** Away from both their homes, `p*` beats [Jeffreys]({G}#jeffreys-prior) beyond two errors in "
       f"{n_ahead} of {n_all} rows at `D ≥ 2`, and loses in {len(behind)}: " + _grouped(behind)
       + f". In exp-decay the uniform in ξ, which takes its coordinates from the task, is the best prior away from "
