@@ -8,7 +8,7 @@
 | [2. Objective](#2-objective) | reviewed | 261127 |
 | [3. The case for transfer (and how it could fail)](#3-the-case-for-transfer-and-how-it-could-fail) | reviewed | 261127 |
 | [4. Algorithm](#4-algorithm) | reviewed | 261127 |
-| [5. Properties to verify](#5-properties-to-verify) | draft | 261127 |
+| [5. Properties to verify](#5-properties-to-verify) | reviewed | 261128 |
 | [6. Report](#6-report) | reviewed | 261127 |
 | [7. Open questions](#7-open-questions) | reviewed | 261127 |
 | [8. References](#8-references) | reviewed | 261121 |
