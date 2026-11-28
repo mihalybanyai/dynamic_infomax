@@ -239,6 +239,23 @@ the eye test's computation completes at `D = 1`–4, and its other calls do not 
 chunks went from `32·10^6` to `4·10^6` entries: at 500 data on the same nodes, 0.7 s and 126 MB
 against 2.9 s and 590 MB, bit-identical (2026-11-27).
 
+**DD-K5 — The cone's posterior moments, vectorised.** (`priors002._truncated_gauss_moments`.)
+Given `θ_1`, each cross-section prediction `y_μ` of a cone prior with a uniform cross-section
+is uniform on `[0, a]`, `a = r φ^{μ−2}`, so its posterior given `x_μ` is the normal `N(x_μ, s²)`
+truncated to `[0, a]`; the moments of §3.3's split are a sum over the `θ_1` rule of these
+(DD-K4). `scipy.stats.truncnorm.stats` computed them one scalar at a time: 103 s of a nested
+row's 103.5 s at 500 draws (2026-11-28), most of tier 0's time with the split on. It was also
+wrong on slices far narrower than the noise, with variances off by up to `1.5·10^5` relative and
+some negative, against a dense sum on the slice. Its replacement is vectorised over the slices:
+the closed form, reflected into the half where `log(Φ(β) − Φ(α))` and the ratios `φ/Z` stay in
+range, for slices at least 0.5 noise units wide; a 16-point Gauss–Legendre rule with its nodes
+on the slice itself for narrower ones, where the closed form's variance cancels. Both agree with
+the dense sum to about `10^-9` (`tests/test_002_numerics.py`); far outside the slice, 30 noise
+units out, the closed form's variance keeps about eight digits, a region the draws do not
+reach. The nested row's moments now take 0.49 s. Exp-decay's grid priors keep DD-K4's loop:
+chunked matrix products over the nodes gave 1.8× (11.8 to 6.4 s at `D = 4`, agreeing to
+`10^-12`), not worth the code.
+
 **DD-C1 — The candidate set.** (`pstar.candidate_set`.) The spec cites AtomicPriors.jl's
 `mitchell` sampler for a net with points at most 0.5 Fisher lengths apart, seeded with the
 faces of `Theta`. Implemented as a Poisson-disk net (Bridson's algorithm) in prediction

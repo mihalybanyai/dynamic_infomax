@@ -605,18 +605,46 @@ def log_diff_ndtr(u: np.ndarray, l: np.ndarray) -> np.ndarray:
     return out
 
 
+_GL_X, _GL_W = np.polynomial.legendre.leggauss(16)
+_TN_NARROW: float = 0.5
+"""Slices narrower than this many noise units take the Gauss–Legendre branch of
+`_truncated_gauss_moments`: there the closed form's variance, a difference of terms of order
+`x^2/s^2`, cancels down to `(a/s)^2/12` (docs DD-K5)."""
+
+
 def _truncated_gauss_moments(x: float, a: np.ndarray, s: float) -> tuple[np.ndarray, np.ndarray]:
     """Mean and variance of `y` uniform on `[0, a]` given `x = y + N(0, s^2)`: the normal
-    `N(x, s^2)` truncated to `[0, a]`."""
+    `N(x, s^2)` truncated to `[0, a]`, vectorised over `a` (docs DD-K5).
+
+    In standard units `z = (y - x)/s` the slice is `[al, be] = [-x/s, (a - x)/s]`. A slice
+    at least `_TN_NARROW` wide takes the closed form, reflected into the half where
+    `al + be >= 0` so that `log(Phi(be) - Phi(al))` and the ratios `phi/Z` stay in range; a
+    narrower one a 16-point Gauss–Legendre rule on the slice, centred before the variance is
+    taken. Both agree with a dense sum on the slice to about 1e-9 (tests/test_002_numerics.py).
+    `scipy.stats.truncnorm.stats`, used before, looped over scalars and returned wrong
+    variances, some negative, on slices below about 1e-2 noise units."""
     a = np.asarray(a, dtype=float)
+    x = float(x)
     mean = np.empty(a.shape)
     var = np.empty(a.shape)
-    small = a < 1e-6 * s
-    mean[small] = 0.5 * a[small]
-    var[small] = a[small] ** 2 / 12.0
-    big = ~small
-    if np.any(big):
-        lo, hi = (0.0 - x) / s, (a[big] - x) / s
-        m_, v_ = scipy.stats.truncnorm.stats(lo, hi, loc=x, scale=s, moments="mv")
-        mean[big], var[big] = m_, v_
+    narrow = a / s < _TN_NARROW
+    if np.any(narrow):  # nodes on the slice itself, so the mean never cancels against x
+        y = 0.5 * a[narrow, None] * (1.0 + _GL_X[None, :])
+        lw = -0.5 * ((y - x) / s) ** 2
+        w = _GL_W[None, :] * np.exp(lw - lw.max(axis=1, keepdims=True))
+        w /= w.sum(axis=1, keepdims=True)
+        m_ = np.sum(w * y, axis=1)
+        mean[narrow] = m_
+        var[narrow] = np.sum(w * (y - m_[:, None]) ** 2, axis=1)
+    wide = ~narrow
+    if np.any(wide):
+        lo, hi = np.full(int(wide.sum()), -x / s), (a[wide] - x) / s
+        flip = lo + hi < 0
+        l2, h2 = np.where(flip, -hi, lo), np.where(flip, -lo, hi)
+        lz = log_diff_ndtr(h2, l2)
+        pa = np.exp(-0.5 * l2**2 - 0.5 * np.log(2 * np.pi) - lz)
+        pb = np.exp(-0.5 * h2**2 - 0.5 * np.log(2 * np.pi) - lz)
+        m_ = pa - pb
+        var[wide] = s**2 * (1.0 + l2 * pa - h2 * pb - m_**2)
+        mean[wide] = x + s * np.where(flip, -m_, m_)
     return mean, var
