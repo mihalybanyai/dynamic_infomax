@@ -297,26 +297,12 @@ def collect(chosen: list[Cell], cells_dir: Path, labels: dict) -> tuple[list[dic
     return results, excluded
 
 
-def tier_rows(model, cast: dict) -> list[tuple]:
-    """A cell's rows: `qfamily.cell_rows`, without the smooth-interior stress nature where the
-    curvature knob is on. Its floor under the warp is not computed, and the base cones already
-    place a nature in the bulk (spec §5.4, MB, 2026-11-29). The runner applies the rule so that
-    the build cache, keyed on the package's sources, keeps its entries; `cell_rows` should take
-    it over at the next edit to the package."""
-    from infomax.qfamily import cell_rows
-
-    rows = cell_rows(model, cast)
-    if float(getattr(model, "curvature", 1.0)) != 1.0:
-        rows = [r for r in rows if r != ("stress", "interior")]
-    return rows
-
-
 def record_build(builds: dict, name: str, build):
     """`build()`, with a record of it in `builds[name]` (spec §6.1): its seconds; whether it
     came from the build cache (`hit`, `miss`, `not cached` for a build the cache does not
     hold, `off`); and, for a solver's result, whether it converged, its largest remaining
-    violation, its path and pool rounds. Workers silence warnings, so this record is how an
-    unconverged build reaches the table."""
+    violation, its path and pool rounds. This record is how an unconverged build reaches the
+    table; the warning it raised is also recorded with the cell (`run_cell`)."""
     from infomax import buildcache
 
     n0 = len(buildcache.EVENTS)
@@ -388,14 +374,33 @@ def _pairs(d: dict) -> dict:
     return out
 
 
+def warning_records(caught) -> list[dict]:
+    """The warnings a cell raised, each distinct message once, with its category and count."""
+    seen: dict = {}
+    for w in caught:
+        key = (w.category.__name__, str(w.message))
+        seen[key] = seen.get(key, 0) + 1
+    return [{"category": c, "message": m, "count": n} for (c, m), n in seen.items()]
+
+
 def run_cell(cell: Cell, seed: np.random.SeedSequence, S_q: int, tier: int = 0) -> dict:
+    """One cell (`_run_cell`), with the warnings it raised recorded in its result's
+    `warnings`, not discarded (IR-3)."""
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        out = _run_cell(cell, seed, S_q, tier)
+    out["warnings"] = warning_records(caught)
+    return out
+
+
+def _run_cell(cell: Cell, seed: np.random.SeedSequence, S_q: int, tier: int = 0) -> dict:
     """One cell: build the tier's cast, score every row (`R_N` in tier 0; `R_N`, `r_N` and
     §3.3's split from tier 1), return its rows, timings and label. The label is taken here,
     before the package's modules load, so it names the code and the threads this worker
     computed with."""
-    warnings.simplefilter("ignore")
     label = cell_label(cell, seed, S_q, tier=tier)
     from infomax.diagnostics import cap_marks, capacity_gap, row_inside_theta, row_summaries
+    from infomax.qfamily import cell_rows
     from infomax.score import score_cell
 
     start = time.perf_counter()
@@ -408,7 +413,7 @@ def run_cell(cell: Cell, seed: np.random.SeedSequence, S_q: int, tier: int = 0) 
     t_build = time.perf_counter() - start
     gap = capacity_gap(pstar, model, np.random.default_rng(gap_seed))
     names = {id(p): n for n, p in cast.items()}
-    rows = tier_rows(model, cast)
+    rows = cell_rows(model, cast)
     row_seeds = rows_seed.spawn(len(rows))
     out = []
     for k, row in enumerate(rows):

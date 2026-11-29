@@ -111,12 +111,9 @@ PIN_REASON = ("Provisional (MB, 2026-11-29): kept across the fix to the solver's
 def pin_passed(run, results: Path) -> None:
     """Pin provisionally the `p*`-type builds whose check passed, reading each back from the
     build cache to find its entry; `p_lat`'s builds wait for the fix."""
-    import warnings
-
     from infomax import buildcache
     from infomax.pstar import build_pstar
 
-    warnings.simplefilter("ignore")
     rows = [json.loads(line) for line in results.read_text().splitlines() if line.strip()]
     d = buildcache.cache_dir()
     pinned = 0
@@ -152,14 +149,11 @@ def main() -> None:
     if args.pin:
         pin_passed(run, Path(args.out))
         return
-    import warnings
-
     import numpy as np  # noqa: F401  (after run.py set the thread counts)
 
     from infomax.plat import build_plat
     from infomax.pstar import build_pstar
 
-    warnings.simplefilter("ignore")
     cells = [c for c in run.tier_cells(1) if not args.cells or c.name in set(args.cells.split(","))]
     with open(args.out, "a") as log:
         for cell in cells:

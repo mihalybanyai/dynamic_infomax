@@ -342,17 +342,18 @@ def build_qbar(rows: list[tuple], nature_model: Model | None = None, agent_model
 def cell_rows(model: Model, cast: dict) -> list[tuple]:
     """The rows (natures) of a cell whose agent model is `model` (§2.3, §4.3): the own
     world of every prior in `cast` except `q̄`, which is not a row; few rates in exp-decay;
-    in the hypercone the interior stress nature, and the vertex one with curvature on. The
-    hypercone's nested halves are rows only of a submodel agent's cell, whose nature model
-    is the `D_max` cone."""
+    in the hypercone the interior stress nature with the curvature knob off and the vertex
+    one with it on: under the warp the interior's floor is not computed, and the base cones
+    already place a nature in the bulk (spec §5.4, MB, 2026-11-29). The hypercone's nested
+    halves are rows only of a submodel agent's cell, whose nature model is the `D_max` cone."""
     rows = [("own", p) for p in cast.values() if not isinstance(p, QbarPrior)]
     if model.family == "exp_decay":
         rows.append(("nested", "few_rates"))
     elif model.family == "hypercone":
         if model.fixed is not None:
             rows += [("nested", "thin"), ("nested", "thick")]
-        else:
+        elif model.curvature == 1.0:
             rows.append(("stress", "interior"))
-            if model.curvature != 1.0:
-                rows.append(("stress", "vertex"))
+        else:
+            rows.append(("stress", "vertex"))
     return rows

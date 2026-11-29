@@ -311,9 +311,25 @@ def test_curvature_cells_drop_the_interior_row(run):
     curvature knob off, since its floor under the warp is not computed; the vertex nature only
     with it on. The base cones keep the interior row; tier 0's cells are unchanged."""
     from infomax.models import build_model
+    from infomax.qfamily import cell_rows
 
     cast = {"p*": object(), "p_J": object()}
     curv = build_model("hypercone", 2, m=26, sigma=0.1, N=1, W=5.0, falloff=0.05, curvature=0.5)
     base = build_model("hypercone", 2, m=26, sigma=1.0, N=1, W=50.0)
-    assert ("stress", "vertex") in run.tier_rows(curv, cast) and ("stress", "interior") not in run.tier_rows(curv, cast)
-    assert ("stress", "interior") in run.tier_rows(base, cast) and ("stress", "vertex") not in run.tier_rows(base, cast)
+    assert ("stress", "vertex") in cell_rows(curv, cast) and ("stress", "interior") not in cell_rows(curv, cast)
+    assert ("stress", "interior") in cell_rows(base, cast) and ("stress", "vertex") not in cell_rows(base, cast)
+
+
+def test_a_cell_records_its_warnings(run):
+    """IR-3: a worker records the warnings a cell raises instead of discarding them, each
+    distinct message once with its category and count."""
+    import warnings
+
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        for _ in range(3):
+            warnings.warn("solve stopped at the round cap", UserWarning)
+        warnings.warn("overflow in exp", RuntimeWarning)
+    assert run.warning_records(caught) == [
+        {"category": "UserWarning", "message": "solve stopped at the round cap", "count": 3},
+        {"category": "RuntimeWarning", "message": "overflow in exp", "count": 1}]
