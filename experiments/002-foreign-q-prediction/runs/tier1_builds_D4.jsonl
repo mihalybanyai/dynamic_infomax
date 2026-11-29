@@ -1,0 +1,13 @@
+{"cell": "hypercone/nested/D4", "build": "p*_10N", "seconds": 300.34587404108606, "cache": "miss", "converged": true, "max_violation": 0.0009791366893763254, "method": "candidates", "rounds": 0, "atoms": 648, "peak_rss_mb": 513.34375}
+{"cell": "hypercone/base/D4", "build": "p_lat", "seconds": 1862.0279841672163, "cache": "miss", "converged": true, "max_violation": 0.0017425191479636393, "atoms": 336, "peak_rss_mb": 186.578125}
+{"cell": "exp_decay/base/D4", "build": "p_lat", "seconds": 474.8933244999498, "cache": "miss", "converged": true, "max_violation": 0.0009602294108955745, "atoms": 355, "peak_rss_mb": 467.78125}
+{"cell": "hypercone/nested/D4", "build": "p_lat", "seconds": 670.624393750215, "cache": "miss", "converged": true, "max_violation": 0.0017409607154906803, "atoms": 185, "peak_rss_mb": 279.453125}
+{"cell": "hypercone/base/D4", "build": "p*_N/10", "seconds": 95.4386265410576, "cache": "miss", "converged": true, "max_violation": 0.0008531365585584538, "method": "candidates", "rounds": 0, "atoms": 67, "peak_rss_mb": 196.46875}
+{"cell": "exp_decay/base/D4", "build": "p*_N/10", "seconds": 4.136963415890932, "cache": "miss", "converged": true, "max_violation": 0.0005163555384710694, "method": "candidates", "rounds": 0, "atoms": 18, "peak_rss_mb": 242.625}
+{"cell": "hypercone/nested/D4", "build": "p*_N/10", "seconds": 1.4383470839820802, "cache": "miss", "converged": true, "max_violation": 0.00024180393064932026, "method": "candidates", "rounds": 0, "atoms": 17, "peak_rss_mb": 210.4375}
+{"cell": "hypercone/base/D4", "build": "p_proj", "seconds": 11.449903874890879, "cache": "not cached", "rounds": 6, "atoms": 8000, "peak_rss_mb": 341.265625}
+{"cell": "exp_decay/base/D4", "build": "p_proj", "seconds": 42.76433387491852, "cache": "hit", "rounds": 9, "atoms": 8000, "peak_rss_mb": 440.859375}
+{"cell": "hypercone/nested/D4", "build": "p_proj", "seconds": 13.572988874977455, "cache": "not cached", "rounds": 6, "atoms": 8000, "peak_rss_mb": 395.90625}
+{"cell": "exp_decay/base/D4", "build": "p*_10N", "seconds": 3856.0821482499596, "cache": "miss", "converged": false, "max_violation": 0.006866048945236791, "method": "candidates", "rounds": 0, "atoms": 1333, "peak_rss_mb": 574.390625}
+{"cell": "exp_decay/base/D4", "build": "p_LN^*", "seconds": 335.1278203330003, "cache": "not cached", "peak_rss_mb": 608.90625}
+{"cell": "hypercone/base/D4", "build": "p*_10N", "seconds": 4424.917554499814, "cache": "miss", "converged": false, "max_violation": 0.015559382423193213, "method": "candidates", "rounds": 0, "atoms": 1135, "peak_rss_mb": 650.46875}
