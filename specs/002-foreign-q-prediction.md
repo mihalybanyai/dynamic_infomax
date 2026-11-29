@@ -1954,7 +1954,7 @@ transversals agrees pointwise within quadrature tolerance (`[^4-stiff]`). (d) an
 
 **T16 — `p_lat`.** (a) At convergence the per-cell one-step divergence
 `f^{(N+1)} − f^{(N)}` is within tolerance of the conditional capacity on `supp p_lat`, and
-below it elsewhere. (b) The two-sided bound of §4.2 closes below tolerance: `10^{-6}` nats with one-dimensional data, where the divergences are exact, and <span style="color: red">`2·10^{-3}` beyond, the rule on which §4.2's solver accepts the equalizer on the support</span> (docs DD-S1); also at T8's cone cell, `D = 4`, whose build converges within the solver's 24-round cap (F2). (c) At `N = 0`
+below it elsewhere. (b) The two-sided bound of §4.2 closes below tolerance: `10^{-6}` nats with one-dimensional data, where the divergences are exact, and <span style="color: red">`2·10^{-3}` beyond, the rule on which §4.2's solver accepts the equalizer on the support</span> (docs DD-S1); also at T8's cone cell, `D = 4` (F2), <span style="color: red">where the solve may stop at the solver's 24-round cap, and then says so; its certificate (§6.5) passes either way (MB, 2026-11-29)</span>. (c) At `N = 0`
 the build equals `p*` at budget 1 on the same candidate set. Catches swapped noise levels or a
 wrong difference of divergences.
 
@@ -4257,3 +4257,13 @@ reading: its criterion leaves almost free how little mass a disfavoured region k
 (`[^2-plat-R]`). Decided with MB: `p_lat` is computed on `R_N` (it costs nothing beyond its
 `r_N`) but neither shown nor read there; the report drops its `R_N` column, which also kept the
 `R_N` colour scale from being set by its losses. In red; §2 back to draft.
+
+### 2026-11-29 — Correction (§5.2; T16(b) at the cone cell)
+
+T16(b) at T8's cone cell said the build converges within the solver's 24-round cap. That held
+in the 2026-11-27 trace by the last round. After the solver's boundary fix (docs DD-S1,
+*Entrants*) the build stops at the cap 1.45·10^{-3} nats short, three candidates above the
+10^{-3} at which violations are chased, with the two-sided bound inside its `2·10^{-3}` and the
+certificate passed. Decided with MB: the property is the bound, so T16(b) accepts a stop at the
+cap that the build reports, and checks the certificate; the cap stays at 24, which keeps every
+cached build. In red; §5 stays draft.
