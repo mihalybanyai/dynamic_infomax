@@ -60,6 +60,16 @@ blue scale spreads the bulk, above it a log red scale holds the few large losses
 PROTAGONISTS = ("p*", "p_lat", "p_proj", "p_LN^*")
 RELATIVES = ("p*_N/10", "p*_10N", "p_lat", "p_proj", "p_LN^*")
 PAIRS = (("p*", "p_lat"), ("p*", "p_proj"), ("p_lat", "p_proj"), ("p*", "p_LN^*"))
+NOT_READ: frozenset = frozenset({("p_lat", "R")})
+"""`(prior, score)` pairs the report neither shows nor reads; the table keeps them (spec §2.2,
+MB, 2026-11-29). `p_lat` is read on `r_N` only: its criterion fixes where its mass goes but
+hardly how little a disfavoured region keeps, so its `R_N` there is the solver's, not the
+latent-information principle's, and its losses would set the `R_N` colour scale."""
+
+
+def shown(p: str, S: str) -> bool:
+    """Whether the report shows and reads prior `p` on score `S` (`NOT_READ`)."""
+    return (p, S) not in NOT_READ
 """The protagonist pairs of §2.4 (`row_summaries`)."""
 
 KINDS = {
@@ -246,8 +256,15 @@ def best_away(row: dict) -> str:
 
 # ----------------------------------------------------------------------------- helpers
 
-def _priors(rows: list[dict]) -> list[str]:
-    return [p for p in PRIOR_ORDER if any(p in r["mismatch_R"] for r in rows)]
+def _priors(rows: list[dict], S: str | None = None) -> list[str]:
+    """The cast present in `rows`, in `PRIOR_ORDER`; with a score `S`, those shown on it."""
+    return [p for p in PRIOR_ORDER if (S is None or shown(p, S)) and any(p in r["mismatch_R"] for r in rows)]
+
+
+def _vmax(rows: list[dict], S: str) -> float:
+    """The largest mismatch away from home among the priors shown on `S`: the top of the
+    colour scale."""
+    return max(v for r in rows for p, v in r[f"mismatch_{S}"].items() if p != r["nature"] and shown(p, S))
 
 
 def _scores(rows: list[dict]) -> list[str]:
@@ -366,10 +383,10 @@ def figure_mismatch_by_nature(rows: list[dict], path: Path, kind: str, S: str = 
     from matplotlib.patches import Rectangle
 
     cells = _cells(rows)
-    vmax = max(v for r in rows for p, v in r[f"mismatch_{S}"].items() if p != r["nature"])
+    vmax = _vmax(rows, S)
     natures = _nature_order({n for D in cells[kind] for n in cells[kind][D]})
     Ds = sorted(cells[kind])
-    ps = _priors([r for r in rows if kind_of(r) == kind])
+    ps = _priors([r for r in rows if kind_of(r) == kind], S)
     xs, x, prev = [], 0.0, None
     for p in ps:
         g = next(k for k, v in PRIOR_GROUPS.items() if p in v)
@@ -456,7 +473,7 @@ def figure_mismatch_vs_D(rows: list[dict], path: Path) -> None:
         for ax, (kind, nat, title) in zip(axes[i], panels):
             Ds = sorted(D for D in cells[kind] if nat in cells[kind][D])
             track = [cells[kind][D][nat] for D in Ds]
-            series = [p for p in _priors(track) if p in STYLE]
+            series = [p for p in _priors(track, S) if p in STYLE]
             for k, p in enumerate(series):
                 c, mk, ls = STYLE[p]
                 dx = 0.07 * (k - (len(series) - 1) / 2)  # dodge, so that coinciding points stay visible
@@ -584,7 +601,7 @@ def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | No
       f"{sum(c['seconds'] for c in prov['cells'].values()) / 3600:.1f} h of compute); the tables are gitignored, "
       "and the run regenerates them." + _cells_provenance(prov) + "\n")
     claims = []
-    for p in prots:
+    for p in [p for p in prots if shown(p, "R")]:
         c = pooled(rd[(p, "R")])
         claims.append(f"`{p}` in {c['ahead']} of {sum(c.values())} rows")
     w("**Claims** (a scan of rows at `D ≥ 2` where neither prior is at home; the verdict per group is in item 10). "
@@ -620,7 +637,9 @@ def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | No
       "away from home in the row; yellow, within two errors of it; green, the best prior without privileged "
       "information where a privileged one is the lowest. † marks a mismatch beyond the cap (spec §3.7: `p*` wins "
       "that cell by theorem, and its size is the finding); the hypercone's nested natures lie outside the agent's "
-      "`Θ` and carry none. `q̄`, the reference for the column summaries (§2.5), and the failure maps join later.\n")
+      "`Θ` and carry none. `q̄`, the reference for the column summaries (§2.5), and the failure maps join later. "
+      "`p_lat` is shown on `r_N` only, the score it is built for: on `R_N` its losses where it keeps little mass are "
+      "set by the solver, not by its criterion (spec §2.2), and the table keeps them.\n")
     for kind in kinds:
         main = kind in MAIN_KINDS
         if not main:
@@ -635,8 +654,8 @@ def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | No
             w("</details>\n")
     w("<details><summary>Tables of mismatches</summary>\n")
     for kind in kinds:
-        ps = _priors([r for r in rows if kind_of(r) == kind])
         for S in Ss:
+            ps = _priors([r for r in rows if kind_of(r) == kind], S)
             w(f"**{KINDS[kind]}, {SCORE_NAME[S]}.**\n")
             w("| `D` | nature | " + " | ".join(f"`{p}`" for p in ps) + " | `C_N` |")
             w("|---|---|" + "---|" * len(ps) + "---|")
@@ -663,7 +682,7 @@ def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | No
     w("| prior | " + " | ".join(f"{SCORE_NAME[S]}: ahead / tie / behind" for S in Ss) + " |")
     w("|---|" + "---|" * len(Ss))
     for p in prots:
-        w(f"| `{p}` | " + " | ".join(_abt(pooled(rd[(p, S)])) for S in Ss) + " |")
+        w(f"| `{p}` | " + " | ".join(_abt(pooled(rd[(p, S)])) if shown(p, S) else "not read" for S in Ss) + " |")
     w("")
     if tier >= 1:
         w("**Whose lead is it** (spec §3.4, §3.6 point 2): the pairwise gaps, `S(first) − S(second)`, ahead meaning "
@@ -672,7 +691,8 @@ def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | No
         w("|---|" + "---|" * len(Ss))
         for a, b in PAIRS:
             if a in prots and b in prots:
-                w(f"| `{a}` vs `{b}` | " + " | ".join(_abt(pooled(pair_readings(rows, a, b, S, viol))) for S in Ss) + " |")
+                w(f"| `{a}` vs `{b}` | " + " | ".join(_abt(pooled(pair_readings(rows, a, b, S, viol)))
+                                                      if shown(a, S) and shown(b, S) else "not read" for S in Ss) + " |")
         w("")
     w("**The exchange** (spec §2.4): what the first prior loses in the second's world minus what the second loses in "
       "the first's; negative, the first loses less away. Cells at `D ≥ 2` by reading.\n")
@@ -683,6 +703,9 @@ def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | No
     for a, b in xpairs:
         cols = []
         for S in Ss:
+            if not (shown(a, S) and shown(b, S)):
+                cols.append("not read")
+                continue
             c = Counter()
             for kind in kinds:
                 for D in sorted(cells[kind]):
@@ -698,14 +721,15 @@ def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | No
     w(f"`Δ^pi`, the gap to the best privileged-information prior other than the row's own (`p_U`, `p_LN`; spec §2.4, "
       f"[deployable prior]({G}#deployable-prior)). ‡: a gap §5.4 would rerun at more draws.\n")
     for S in Ss:
+        pS = [p for p in prots if shown(p, S)]
         w(f"**{SCORE_NAME[S]}.**\n")
-        w("| cell | nature | " + " | ".join(f"`Δ^J({p})`" for p in prots) + " | `Δ^pi(p*)` |")
-        w("|---|---|" + "---|" * (len(prots) + 1))
+        w("| cell | nature | " + " | ".join(f"`Δ^J({p})`" for p in pS) + " | `Δ^pi(p*)` |")
+        w("|---|---|" + "---|" * (len(pS) + 1))
         for kind in kinds:
             for D in sorted(cells[kind]):
                 for nat, r in cells[kind][D].items():
                     out = []
-                    for p in prots:
+                    for p in pS:
                         g = (r["gap_J"].get(p) or {}).get(S)
                         if not g or nat == p:
                             out.append("—")
@@ -739,6 +763,9 @@ def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | No
         for p in [p for p in prots if p in track[min(track)]["mismatch_R"]]:
             out = []
             for S in Ss:
+                if not shown(p, S):
+                    out.append("not read")
+                    continue
                 m, se = trend_gap(track, p, "p_J", S)
                 v = read(m, se)
                 out.append(f"{_pm(m, se)} {'supported' if v == 'ahead' else ('refuted' if v == 'behind' else 'tie')}")
@@ -746,8 +773,8 @@ def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | No
     w("")
     w("<details><summary>The nested natures' mismatches</summary>\n")
     for nat, track in tracks.items():
-        ps = [p for p in _priors(list(track.values())) if p in STYLE]
         for S in Ss:
+            ps = [p for p in _priors(list(track.values()), S) if p in STYLE]
             w(f"**{nat}, {SCORE_NAME[S]}.**\n")
             extra_col = S == "R" and nat in NESTED_HALVES
             w("| `D` | " + " | ".join(f"`{p}`" for p in ps) + (" | `p_J`, θ1 alone" if extra_col else "") + " | `floor_sub` |")
@@ -833,7 +860,7 @@ def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | No
     def verdict_table(S: str) -> None:
         w("| prior | group | " + " | ".join(SHORT[k] for k in kinds) + " |")
         w("|---|---|" + "---|" * len(kinds))
-        for p in prots:
+        for p in [p for p in prots if shown(p, S)]:
             groups = sorted({k[1] for k in rd[(p, S)] if k[2] == "D≥2"},
                             key=lambda g: (g != "round robin", g != "worlds of p* and its relatives", g))
             for g in groups:

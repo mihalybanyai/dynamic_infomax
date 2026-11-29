@@ -147,3 +147,17 @@ def test_prior_readings_skip_home_and_jeffreys(rep):
 def test_tier1_fills_items_6_and_8(rep):
     text = rep.pending_items_markdown(tier=1)
     assert "## 5. " in text and "## 7. " in text and "## 6. " not in text and "## 8. " not in text
+
+
+def test_plat_is_neither_shown_nor_read_on_R(rep):
+    """Spec §2.2 (MB, 2026-11-29): `p_lat` is read on `r_N` only. Its criterion fixes where its
+    mass goes but hardly how little a disfavoured region keeps, so its `R_N` there is the
+    solver's, not the principle's: the report leaves it out of every `R_N` figure, table and
+    reading, and out of the `R_N` colour scale, which its losses would otherwise set."""
+    assert not rep.shown("p_lat", "R") and rep.shown("p_lat", "r") and rep.shown("p*", "R")
+    rows = [_row("hypercone/base/D3", "p_J", {"p*": 0.4, "p_lat": 21.0, "p_J": 0.0}, {"p*": 0.05, "p_lat": 0.5, "p_J": 0.0},
+                 mismatch_r={"p*": 0.1, "p_lat": 0.05, "p_J": 0.0}, mismatch_r_mcse={"p*": 0.01, "p_lat": 0.01, "p_J": 0.0})]
+    assert "p_lat" not in rep._priors(rows, "R") and "p_lat" in rep._priors(rows, "r")
+    assert "p_lat" in rep._priors(rows)  # the table keeps it
+    assert rep._vmax(rows, "R") == pytest.approx(0.4)
+    assert rep._vmax(rows, "r") == pytest.approx(0.1)
