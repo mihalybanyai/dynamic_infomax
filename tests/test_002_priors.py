@@ -669,13 +669,22 @@ def test_t16a_b_plat_conditional_equalizer_and_bounds(where, N):
 @pytest.mark.slow
 def test_t16b_two_sided_bound_at_the_cone_cell():
     """T16(b) (red team F2) at T8's cone cell, `D = 4`, whose `p_lat` solve is the suite's
-    slowest: it converges within the solver's 24-round cap (in a trace it needed 24 rounds,
-    2026-11-27) and reports so, and the two-sided bound closes to the rule §5.2 gives T16(b)
-    beyond one-dimensional data. At the old 12-round cap the bound stayed open at 5.8e-3."""
-    res = build_plat(cone_model(4))
-    assert res.converged
+    slowest: the two-sided bound closes to the rule §5.2 gives T16(b) beyond one-dimensional
+    data, and the build's certificate passed. The solve may stop at the 24-round cap, and must
+    then say so (MB, 2026-11-29): it converged in the last of 24 rounds on 2026-11-27, and since
+    the boundary fix stops there 1.45e-3 nats short, inside the gap. At the old 12-round cap the
+    bound stayed open at 5.8e-3."""
+    import warnings
+
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        res = build_plat(cone_model(4))  # a cached build warns again on reading (DD-B1)
+    assert not [w for w in caught if issubclass(w.category, RuntimeWarning)], caught  # IR-3
+    if not res.converged:
+        assert any("round cap" in str(w.message) for w in caught), [str(w.message) for w in caught]
     assert res.upper_bound - res.lower_bound <= PLAT_GAP_QUADRATURE + 1e-12, res.upper_bound - res.lower_bound
     assert res.lower_bound <= res.conditional_capacity <= res.upper_bound
+    assert res.certificate is not None and res.certificate["passed"], res.certificate
 
 
 @pytest.mark.parametrize("where", ["cone-1d", "cheap"])
