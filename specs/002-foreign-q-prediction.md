@@ -5,7 +5,7 @@
 | [0. Context](#0-context) | reviewed | 261121 |
 | [1. Setup](#1-setup) | reviewed | 261121 |
 | [1.2 Generative model](#12-generative-model) | reviewed | 261124 |
-| [2. Objective](#2-objective) | reviewed | 261127 |
+| [2. Objective](#2-objective) | draft | 261129 |
 | [3. The case for transfer (and how it could fail)](#3-the-case-for-transfer-and-how-it-could-fail) | reviewed | 261127 |
 | [4. Algorithm](#4-algorithm) | reviewed | 261127 |
 | [5. Properties to verify](#5-properties-to-verify) | draft | 261129 |
@@ -726,7 +726,10 @@ the one it is minimax for, and away on the other.
 different windows of the learning curve: observations `1…N`, and observation `N+1` after
 `N` ([`literature/komaki-school.md`](../literature/komaki-school.md)). `p_lat` is built by a
 Blahut–Arimoto variant whose update uses the difference of the per-`θ` divergences at
-budgets `N+1` and `N` ([§4.2](#42-prior-construction)).
+budgets `N+1` and `N` ([§4.2](#42-prior-construction)). <span style="color: red">`p_lat` is read on `r_N` alone: on `R_N` it is
+computed but neither shown nor read (MB, 2026-11-29). Its criterion places its mass where one
+more observation teaches most, and leaves almost free how little the other regions keep, so
+its `R_N` there measures the solver, not the principle[^2-plat-R].</span>
 
 **Mis-budgeted `p*`.** They measure what knowing the budget is worth, for agents that
 commit to one prior. An agent that may instead mix the priors built for many budgets
@@ -752,6 +755,16 @@ So the sign of the budget's value is a result, like every summary of
 the fine side.
 
 [^2-reduced]: The number comes from the reduced cone, which ignores what the cross-section's data say about `θ_1`, and at `N = 16` the cross-section is resolved beyond `θ_1 = W/4` ([§1.2](#12-generative-model)). To the order of Fisher information this loses nothing: whatever the cross-section, the information left for `θ_1` is `σ^{-2}` (`[^3-schur]`), as in the reduced model. Beyond that order the effect is unchecked [guess]; the full cone at `D = 26` would settle it.
+
+[^2-plat-R]: Why [guess]: in the difference of divergences at budgets `N+1` and `N`, a region's
+    log mass enters both terms and cancels, up to the overlap between regions. What was shown
+    (2026-11-29), in the cone at `D = 3` (`N = 1`, `W = 50`): the build keeps `2.3e-9` of its
+    mass in the 15% of the axis next to the vertex, where its `R_N` is 21 nats against `p*`'s
+    2.6. Tilting its weights smoothly along `θ_1` by `e^{±10}` changes its own objective by
+    under 0.01 nats, its certificate (§6.5) still passing, while its `R_N` near the vertex
+    ranges from 14 to 29 nats; the same tilt breaks `p*`'s equalizer by 4–9 nats. Moving a
+    tenth of its mass to the vertex costs it 18% of its objective: where the mass goes is the
+    criterion's, how little the rest keeps is not.
 
 ### 2.3 The natures
 
@@ -2133,7 +2146,7 @@ Under `experiments/002-foreign-q-prediction/`:
   exp-decay, for `p*`, `p_J`, `p_LN`, `p_LN^*` and `p_proj`; the `p_proj` curve
   reproduces Quinn's Fig. 12, which shows whether `I_{p_proj}` tracks `I_{p*}` (T11 asserts only `I_{p_proj} ≤ C_N`).
 - `figures/mismatch_table.png` — the table of [§2.3](#23-the-natures) as a heat map, one
-  panel per model, `D` and score: natures in rows, priors in columns. Cells beyond the cap and the worlds of `p*`'s relatives are labelled ([§3.7](#37-falsification)); the margins carry each column's
+  panel per model, `D` and score: natures in rows, priors in columns<span style="color: red">, `p_lat`'s only on `r_N` ([§2.2](#22-the-cast))</span>. Cells beyond the cap and the worlds of `p*`'s relatives are labelled ([§3.7](#37-falsification)); the margins carry each column's
   largest and mean mismatch, with `q̄`'s mean as the reference
   ([§2.4](#24-what-is-reported-and-what-cannot-be-asserted),
   [§2.5](#25-controls-the-ceiling-and-self-sampling)).
@@ -4235,3 +4248,12 @@ nothing; the cone's data space has `D` dimensions. It now names the reasons that
 models: the upper bound ignores the noise's overlap, the lower one halves the squared
 distances and loses `(d/2)(1 − log 2)` nats, and for `p_lat` at `N = 1` the lower bound's
 distance terms cancel. §6 stays draft.
+
+### 2026-11-29 — Clarification (§2.2, §6.1; `p_lat` read on `r_N` alone)
+
+Tier 1 found `p_lat` 8–10 nats behind on `R_N` on the cone's thin nested nature, with builds
+that passed their checks. A tilt of a fixed build's weights showed why its `R_N` carries no
+reading: its criterion leaves almost free how little mass a disfavoured region keeps
+(`[^2-plat-R]`). Decided with MB: `p_lat` is computed on `R_N` (it costs nothing beyond its
+`r_N`) but neither shown nor read there; the report drops its `R_N` column, which also kept the
+`R_N` colour scale from being set by its losses. In red; §2 back to draft.
