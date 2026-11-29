@@ -100,3 +100,26 @@ def test_cone_moments_match_the_scipy_route(monkeypatch):
             mu_old, cov_old = prior.posterior_predictive_moments(model, xbar)
         np.testing.assert_allclose(mu_new, mu_old, rtol=0, atol=1e-10)
         np.testing.assert_allclose(cov_new, cov_old, rtol=0, atol=1e-8)
+
+
+# --------------------------------------------------------------------------- IR-3 in the solver
+
+def test_weighted_dot_raises_on_a_weighted_infinity():
+    """`_wdot` sums the objective over positive weights only, and an infinite objective at a
+    weighted atom is a bug, not a value (IR-3)."""
+    from infomax.capacity import _wdot
+
+    assert _wdot(np.array([0.5, 0.5, 0.0]), np.array([1.0, 3.0, np.inf])) == 2.0
+    with pytest.raises(FloatingPointError):
+        _wdot(np.array([0.5, 0.5]), np.array([1.0, np.inf]))
+
+
+def test_difference_keeps_infinity_a_flag_and_raises_on_nan():
+    """`p_lat`'s difference of divergences: an entrant empty in both tables is flagged `+inf`
+    (it wants weight; only comparisons and masked sums see it); a NaN raises."""
+    from infomax.capacity import _difference
+
+    d = _difference(np.array([1.0, np.inf]), np.array([0.25, np.inf]))
+    assert d[0] == 0.75 and d[1] == np.inf
+    with pytest.raises(FloatingPointError):
+        _difference(np.array([np.nan]), np.array([0.0]))

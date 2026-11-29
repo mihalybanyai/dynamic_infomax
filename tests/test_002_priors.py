@@ -855,3 +855,31 @@ def test_t23_tuned_lognormal_is_a_local_maximum(cell):
     best = info(tuned.theta_bar, tuned.tau)
     for d_bar, d_tau in ((0.1, 0), (-0.1, 0), (0, 0.1), (0, -0.1)):
         assert info(tuned.theta_bar + d_bar, tuned.tau + d_tau) <= best + INFO_SLACK
+
+
+
+def test_plat_square_cone_D3_converges_and_covers_every_candidate():
+    """Regression (IR-3, 2026-11-29): `p_lat` at the square cone `D = 3` reported convergence
+    with 320 candidates uncovered and 14 nats of violation. Entrants with no weighted
+    neighbour had an infinite objective that stalled every Newton step, and the stopping rule
+    did not look at the support's weightless members. Now the solve must converge within the
+    acceptance, and the independent check of `verify_builds.py` must find no candidate whose
+    objective exceeds the value."""
+    import importlib.util
+    import sys
+    from math import sqrt
+    from pathlib import Path
+
+    from infomax.plat import build_plat
+
+    model = cone_model(3)
+    res = build_plat(model)
+    assert res.converged and res.max_violation <= 2e-3
+    path = Path(__file__).resolve().parents[1] / "experiments" / "002-foreign-q-prediction" / "verify_builds.py"
+    spec = importlib.util.spec_from_file_location("exp002_verify_t16", path)
+    vb = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = vb
+    spec.loader.exec_module(vb)
+    out = vb.check(model, res.prior.atoms, res.prior.weights, res.conditional_capacity,
+                   [model.sigma / sqrt(model.N + 1), model.sigma / sqrt(model.N)])
+    assert out["passed"], out

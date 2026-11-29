@@ -29,6 +29,7 @@ import warnings
 from dataclasses import dataclass
 
 import numpy as np
+import scipy.linalg
 import scipy.special
 import scipy.stats
 from scipy.spatial import cKDTree
@@ -210,20 +211,30 @@ and the cone `D = 4` `p*` in 15 (red team F2, MB, 2026-11-27)."""
 
 
 def _wdot(w: np.ndarray, f: np.ndarray) -> float:
-    """`w @ f` with `f` taken as 0 where `w` is exactly 0. A zero-weight entrant whose
-    neighbours all carry zero weight has `f = +inf` (its mixture is empty in the table), and
-    `0 * inf` would make `lambda` NaN (red team F2). Wherever `f` is finite this is the plain
-    `w @ f`, bit for bit; negative trial weights in the line search keep their terms (dropping
-    them changed the solve: exp-decay `D = 3` ran 24 rounds unconverged, 2026-11-27)."""
-    return float(w @ np.where(w == 0, 0.0, f))
+    """`sum w f` over the atoms with positive weight (IR-3). A weightless member of the
+    support may carry the flag `f = +inf` (no weighted neighbour in its table, see
+    `_difference`); it is masked here, never multiplied. An infinite or NaN objective at a
+    weighted atom is impossible for a sound objective, since the atom's own kernel term is
+    finite, so it raises."""
+    pos = w > 0
+    fp = f[pos]
+    if not np.all(np.isfinite(fp)):
+        raise FloatingPointError(f"capacity: {int(np.sum(~np.isfinite(fp)))} weighted atoms with a non-finite objective")
+    return float(w[pos] @ fp)
 
 
 def _difference(a: np.ndarray, b: np.ndarray) -> np.ndarray:
-    """`a - b` for `p_lat`'s difference of divergences, with `inf - inf` (an entrant not yet
-    weighted, empty in both tables) taken as `+inf`: an atom that wants weight."""
-    with np.errstate(invalid="ignore"):
-        d = np.asarray(a, dtype=float) - np.asarray(b, dtype=float)
-    d[np.isnan(d) & np.isinf(a)] = np.inf
+    """`a - b` for `p_lat`'s difference of divergences, on the finite entries only (IR-3).
+    A state with no weighted neighbour in the tables has `+inf` in both; its difference is the
+    flag `+inf` (it wants weight), which only comparisons and `_wdot`'s mask see, and which
+    `_newton` keeps out of its linear system. A NaN, or an infinity in one table only, raises."""
+    a, b = np.asarray(a, dtype=float), np.asarray(b, dtype=float)
+    fin = np.isfinite(a) & np.isfinite(b)
+    flag = (a == np.inf) & (b == np.inf)
+    if not np.all(fin | flag):
+        raise FloatingPointError("capacity: a NaN, or an infinity in one divergence only, in p_lat's difference")
+    d = np.full(a.shape, np.inf)
+    d[fin] = a[fin] - b[fin]
     return d
 
 
@@ -233,6 +244,31 @@ MU_FLOOR = 1e-5
 rounding-level differences in the divergences sent the steps in different directions and
 the solve stalled. `1e-5` was the fastest robust value at the cheap cell (`1e-6`: 9.3 s,
 `1e-5`: 6.8 s, `1e-4`: 16.8 s and a residual of 2e-3)."""
+
+
+ENTRANT_WEIGHT: float = 1e-12
+"""An entrant joins the support with this weight relative to the largest, the floor `_ba_on`
+uses, not with weight 0: a weightless entrant with no weighted neighbour has an empty
+mixture in the kernel table and an infinite objective, which stalled every Newton step on
+`p_lat` at the square cone `D = 3`, while the stopping rule did not look at the support's
+weightless members, and the solve reported convergence with 320 candidates uncovered
+(2026-11-29, IR-3)."""
+
+
+def _drop_flagged(obj, S, w, f, J):
+    """Keep weightless members flagged `f = +inf` out of Newton's system (IR-3): such a member
+    has no weighted neighbour, so its row of the system is not defined. It leaves the support
+    here; if it still violates, the outer sweep finds it and it re-enters with
+    `ENTRANT_WEIGHT`. A weighted atom with a non-finite objective raises."""
+    bad = ~np.isfinite(f)
+    if not np.any(bad):
+        return S, w, f, J
+    if np.any(w[bad] > 0) or np.any(np.isnan(f)):
+        raise FloatingPointError("capacity: a weighted atom, or a NaN, with a non-finite objective in Newton's system")
+    keep = ~bad
+    S, w = S[keep], w[keep] / w[keep].sum()
+    f, J = obj.f_and_jac(S, w)
+    return S, w, f, J
 
 
 def _newton(obj, S: np.ndarray, w: np.ndarray, *, tol: float, max_iter: int = 40):
@@ -250,6 +286,7 @@ def _newton(obj, S: np.ndarray, w: np.ndarray, *, tol: float, max_iter: int = 40
     prec = getattr(obj, "precision", 0.0)
     tol = max(tol, prec)
     f, J = obj.f_and_jac(S, w)
+    S, w, f, J = _drop_flagged(obj, S, w, f, J)
     I = _wdot(w, f)
     mu_floor = getattr(obj, "mu_floor", MU_FLOOR)
     mu = mu_floor
@@ -276,10 +313,10 @@ def _newton(obj, S: np.ndarray, w: np.ndarray, *, tol: float, max_iter: int = 40
             A[:kf, kf] = 1.0
             A[kf, :kf] = 1.0
             rhs = np.concatenate([-(f[idx] - lam), [0.0]])
-            try:
-                sol = np.linalg.solve(A, rhs)[:kf]
-            except np.linalg.LinAlgError:
-                sol = np.linalg.lstsq(A, rhs, rcond=1e-14)[0][:kf]
+            try:  # scipy.linalg checks its inputs are finite (IR-3)
+                sol = scipy.linalg.solve(A, rhs)[:kf]
+            except scipy.linalg.LinAlgError:
+                sol = scipy.linalg.lstsq(A, rhs, cond=1e-14)[0][:kf]
             dw = np.zeros(k)
             dw[idx] = sol
             pinned = (w <= 1e-300) & (dw < 0)
@@ -332,6 +369,7 @@ def _newton(obj, S: np.ndarray, w: np.ndarray, *, tol: float, max_iter: int = 40
         if dropped:
             S, w = S[~drop], w[~drop] / w[~drop].sum()
         f, J = obj.f_and_jac(S, w)
+        S, w, f, J = _drop_flagged(obj, S, w, f, J)
         I = _wdot(w, f)
         if not dropped and gain < 1e-15 * max(1.0, abs(I)):
             break
@@ -418,6 +456,11 @@ def solve_capacity(
                 break
             w = _ba_on(obj, S, w, cheap=False, iters=30)
             S, w, lam, f_S = _newton(obj, S, w, tol=tol_round)
+        # weightless members leave the support before the sweep, so that none can violate
+        # unseen inside it; any that still violate are found below and re-enter seeded
+        pos = w > 0
+        if not np.all(pos):
+            S, w, f_S = S[pos], w[pos] / w[pos].sum(), f_S[pos]
         # 3. sweep every candidate: the Jensen bound first, then the fast objective, then
         # the accurate one only where a violation is still possible
         f_all = np.full(n, -np.inf)
@@ -442,6 +485,8 @@ def solve_capacity(
                     check = check[f_fast > lam + add_tol - 0.02]
                 if check.size:
                     f_all[check] = obj.f(check, S, w)
+        if not np.all(np.isfinite(f_all)):  # every support weight is positive, so none can be empty (IR-3)
+            raise FloatingPointError(f"capacity: {int(np.sum(~np.isfinite(f_all)))} candidates with a non-finite objective")
         viol = np.setdiff1d(np.flatnonzero(f_all > lam + add_tol), S)
         act = w > 0
         resid = float(np.max(np.abs(f_S[act] - lam)))
@@ -462,14 +507,13 @@ def solve_capacity(
         order = viol[np.argsort(-f_all[viol])]
         add = _separated(obj, order, min_sep=2.0, cap=32)
         S = np.concatenate([S, add])
-        w = np.concatenate([w, np.zeros(add.size)])
+        w = np.concatenate([w, np.full(add.size, ENTRANT_WEIGHT * w.max())])
         w /= w.sum()
         srt = np.argsort(S)
         S, w = S[srt], w[srt]
     masses = np.zeros(n)
     masses[S] = w
-    finite = f_all[np.isfinite(f_all)]
-    max_violation = float(finite.max() - lam) if finite.size else float("nan")
+    max_violation = float(np.max(f_all) - lam)
     if not converged:
         warnings.warn(
             f"solve_capacity stopped at the round cap ({max_outer} rounds) unconverged: largest "
