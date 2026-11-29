@@ -2247,7 +2247,7 @@ Computed and not kept in the table: the per-draw score arrays, the candidate set
 - **On failure.** <span style="color: red">The build raises: it is not cached, and no row is scored on it. Passed or not, the result goes with the build into `provenance.json` (§6.1): the worst excess and its error, the number of candidates beyond the margin, and the seconds.</span>
 - **Not covered.** <span style="color: red">The samplers of `p_proj` and Jeffreys: no cheap condition independent of the sampler has been found for them.</span>
 
-[^6-cert]: Measured on tier 1's builds from before the fix (2026-11-29). At 32 draws the falsely converged build fails, 48 candidates at 73 nats, and four sound builds pass, the largest (247 000 candidates, `p*_{10N}` at the cone `D = 4`) in 99 s against 950 s at 256 draws. At 16 draws the errors are too noisy, and sound builds fail at 0.5–0.6 nats. The floor of 1 nat leaves a factor of three over the sound builds' worst excess at 32 draws, 0.32 nats. The variational bounds `−log Σ_j w_j e^{−|y_c−y_j|²/2s²} ≥ f_c ≥ −log Σ_j w_j e^{−|y_c−y_j|²/4s²} − (d/2)(1 − log 2)` were tried first, to spare the Monte Carlo; in the `d = 26` data dimensions they lie several nats apart, and on the false build they neither passed nor failed a single candidate.
+[^6-cert]: Measured on tier 1's builds from before the fix (2026-11-29). At 32 draws the falsely converged build fails, 48 candidates at 73 nats, and four sound builds pass, the largest (247 000 candidates, `p*_{10N}` at the cone `D = 4`) in 99 s against 950 s at 256 draws. At 16 draws the errors are too noisy, and sound builds fail at 0.5–0.6 nats. The floor of 1 nat leaves a factor of three over the sound builds' worst excess at 32 draws, 0.32 nats. The variational bounds `−log Σ_j w_j e^{−|y_c−y_j|²/2s²} ≥ f_c ≥ −log Σ_j w_j e^{−|y_c−y_j|²/4s²} − (d/2)(1 − log 2)` were tried first, to spare the Monte Carlo, and decided almost nothing. The upper bound drops the overlap of the noise between neighbouring atoms, and the lower one halves the squared distances and loses `(d/2)(1 − log 2)` nats, 4 in exp-decay's `d = 26` data dimensions. For `p_lat`'s difference of divergences at `N = 1` the lower bound is the constant `−(d/2)(1 − log 2)`, since its distance terms at `σ/√2` and the upper bound's at `σ` cancel. On the false build they neither passed nor failed a single candidate.
 
 ## 7. Open questions
 
@@ -4227,3 +4227,11 @@ failures (AGENTS.md, *Certificates*). §6.5 states it; §6.1 records it in `prov
 §6.4's item 9 reports it. Cheap variational bounds were tried first and decided nothing; 32
 Monte-Carlo draws catch the false build at a tenth of the first check's cost (`[^6-cert]`). In
 red; §6 back to draft.
+
+### 2026-11-29 — Correction (`[^6-cert]`; why the cheap bounds fail)
+
+The footnote gave exp-decay's 26 data dimensions as the reason the variational bounds decide
+nothing; the cone's data space has `D` dimensions. It now names the reasons that hold in both
+models: the upper bound ignores the noise's overlap, the lower one halves the squared
+distances and loses `(d/2)(1 − log 2)` nats, and for `p_lat` at `N = 1` the lower bound's
+distance terms cancel. §6 stays draft.
