@@ -1,51 +1,101 @@
-"""Experiment 002's report: `REPORT.md` from the runner's tables (spec §6.4). Tier 0 so far.
+"""Experiment 002's report: `REPORT.md` from the runner's tables (spec §6.4), tiers 0 and 1.
 
 Reads `results_table.json` and `provenance.json` from a run's output directory (by default
-`output/tier0_S2000`, tier 0 at 2000 draws per row), and optionally a second run of the same
-cells as a cross-check (`--check`, by default `output/tier0`, at 500). Writes `REPORT.md`
-and `figures/mismatch_vs_D.png` beside this file. Items of §6.4 that tier 0 does not fill are
-kept in place and marked with the tier that fills them.
+the highest tier run, `output/tier1`), and earlier runs of the same cells as checks
+(`--check`). Writes `REPORT.md` and its figures beside this file. Items of §6.4 that the
+tier does not fill are kept in place and marked with the tier that fills them.
+
+Readings (PLAN.md): a gap is a lead beyond `Z_READ` Monte-Carlo errors (§3.7 fixes no
+multiple; MB to confirm), widened by the remaining violation of every unconverged build it
+involves (MB, 2026-11-29). Counts over rows are a scan; §3.7's verdict is read per group.
 
 Usage:
-    uv run python experiments/002-foreign-q-prediction/report.py [--table DIR] [--check DIR]
+    uv run python experiments/002-foreign-q-prediction/report.py [--table DIR] [--check DIR,DIR]
 """
 from __future__ import annotations
 
 import argparse
 import json
-from collections import defaultdict
+from collections import Counter, defaultdict
 from math import log, sqrt
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+G = "../../GLOSSARY.md"
 Z_READ = 2.0
 """§3.7's "beyond Monte-Carlo error", read as more than two errors. §3.7 fixes no multiple;
 this is Claude's reading, for MB to confirm."""
 W_CONE = 50.0
-"""The cone's base width `W` in tier 0's cells (`run.py`)."""
+"""The cone's base width `W` in the base and nested cells (`run.py`)."""
 
 ITEMS: list[tuple[str, str]] = [
     ("The A&M Fig. 5 reproduction, with the eye-test approval note", "tier 0"),
-    ("The table of mismatches", "tier 0, without `q̄` and the failure maps"),
-    ("Along the rows: gaps and the exchange", "tier 0, `R_N` only"),
-    ("Across `D`: the nested natures", "tier 0, one box, without the joint width"),
-    ("The insurance reading and the tightness of the mass bound", "pending: `covered_J` and `mass_bound_gap` are not computed in tier 0"),
+    ("The table of mismatches", "without `q̄` and the failure maps"),
+    ("Along the rows: gaps and the exchange", ""),
+    ("Across `D`: the nested natures", "one box, without the joint width"),
+    ("The insurance reading and the tightness of the mass bound", "pending: `covered_J` and `mass_bound_gap` are not computed by the runner yet"),
     ("The value of knowing the budget", "pending: tier 1 (`p*_{N/10}`, `p*_{10N}`, `p_LN^*`)"),
     ("Budget against ordering", "pending: tier 2 (`p_ref`)"),
     ("The two terms of §3.3 and the calibration histogram", "pending: with `r_N` (tier 1); tier 0 skips the split (MB, 2026-11-28)"),
     ("Test results", "pointer"),
-    ("Notes", "tier 0"),
+    ("Notes", ""),
 ]
-"""§6.4's ten items, in order, with what this report holds of each."""
+"""§6.4's ten items, in order, with what a tier-0 report holds of each; tier 1 fills 6 and 8."""
+
+TIER1_FILLS = (6, 8)
+
+PRIOR_GROUPS: dict[str, tuple[str, ...]] = {
+    "budget-conscious": ("p*", "p*_N/10", "p*_10N", "p_lat", "p_proj", "p_LN^*"),
+    "Jeffreys": ("p_J",),
+    "privileged information": ("p_U", "p_LN"),
+}
+"""The cast in three groups (MB, 2026-11-29): the budget-conscious priors, Jeffreys on its own,
+and the privileged-information priors (spec §2.2). Every table and figure keeps this order."""
+PRIOR_ORDER = tuple(p for g in PRIOR_GROUPS.values() for p in g)
+PRIVILEGED = PRIOR_GROUPS["privileged information"]
+CUT = {"R": 3.0, "r": 0.75}
+"""Where the heat maps turn from blue to red (nats), near the 90th percentile of the
+mismatches away from home in tier 1 (3.07 on `R_N`, 0.70 on `r_N`): below it a square-root
+blue scale spreads the bulk, above it a log red scale holds the few large losses."""
+PROTAGONISTS = ("p*", "p_lat", "p_proj", "p_LN^*")
+RELATIVES = ("p*_N/10", "p*_10N", "p_lat", "p_proj", "p_LN^*")
+PAIRS = (("p*", "p_lat"), ("p*", "p_proj"), ("p_lat", "p_proj"), ("p*", "p_LN^*"))
+"""The protagonist pairs of §2.4 (`row_summaries`)."""
+
+KINDS = {
+    "exp_decay/base": "Exp-decay, base cell",
+    "exp_decay/twin": "Exp-decay, twin cell (`N = 4`)",
+    "hypercone/base": "Square cone, base cell",
+    "hypercone/twin": "Square cone, twin cell (`N = 4`)",
+    "hypercone/nested": "Cone at fall-off 0.5 (the nested natures' cells)",
+    "hypercone/curv0.5": "Curvature cell, κ = ½",
+    "hypercone/curv0.25": "Curvature cell, κ = ¼",
+}
+SHORT = {"exp_decay/base": "exp-decay", "exp_decay/twin": "exp-decay twin", "hypercone/base": "square cone",
+         "hypercone/twin": "square-cone twin", "hypercone/nested": "fall-off cone", "hypercone/curv0.5": "curvature ½",
+         "hypercone/curv0.25": "curvature ¼"}
+MAIN_KINDS = ("exp_decay/base", "hypercone/base", "hypercone/nested")
+NESTED_HALVES = {"nested:thin": (0.0, W_CONE / 2), "nested:thick": (W_CONE / 2, W_CONE)}
+SCORE_NAME = {"R": "`R_N`", "r": "`r_N`"}
+
+
+# ----------------------------------------------------------------------------- readings
+
+def read(m: float, se: float, extra: float = 0.0) -> str:
+    """`ahead` (negative gap) or `behind` beyond `Z_READ` errors plus `extra` (the remaining
+    violation of the unconverged builds the gap involves); `tie` otherwise."""
+    if m < -(Z_READ * se + extra):
+        return "ahead"
+    if m > Z_READ * se + extra:
+        return "behind"
+    return "tie"
 
 
 def verdict(m: float, se: float) -> str:
-    """`ahead` (negative gap) or `behind` beyond `Z_READ` errors; `tie` otherwise."""
-    if se > 0 and m / se < -Z_READ:
-        return "ahead"
-    if se > 0 and m / se > Z_READ:
-        return "behind"
-    return "tie"
+    """`read` with no unconverged build involved."""
+    if se <= 0:
+        return "tie"
+    return read(m, se)
 
 
 def escalate(m: float, se: float) -> bool:
@@ -53,21 +103,47 @@ def escalate(m: float, se: float) -> bool:
     return se > abs(m) / 10
 
 
-def exchange(world: dict, a: str, b: str) -> tuple[float, float]:
-    """§2.4's exchange on `R_N` in one cell: what `a` loses in `b`'s world minus what `b`
-    loses in `a`'s. `world` maps a nature's name to its row."""
-    x, y = world[b], world[a]
-    m = x["mismatch_R"][a] - y["mismatch_R"][b]
-    return m, sqrt(x["mismatch_R_mcse"][a] ** 2 + y["mismatch_R_mcse"][b] ** 2)
+ACCEPT = 2e-3
+"""The solver's acceptance on the equalizer beyond one dimension (spec §4.2, DD-S1), nats."""
 
 
-def trend_gap(track: dict, a: str, b: str) -> tuple[float, float]:
+def _unconverged(b: dict) -> bool:
+    return b.get("converged") is False or float(b.get("max_violation", 0.0)) > ACCEPT
+
+
+def violations(prov: dict) -> dict:
+    """`(cell, prior) -> remaining violation` for every build that stopped unconverged, by its
+    flag or by a violation above the solver's acceptance whatever the flag says."""
+    return {(c, n): float(b["max_violation"]) for c, cell in prov.get("cells", {}).items()
+            for n, b in (cell.get("builds") or {}).items() if "max_violation" in b and _unconverged(b)}
+
+
+def suspect_builds(prov: dict) -> list[tuple[str, str, float]]:
+    """Builds whose flag says converged while their violation exceeds the acceptance: a flag
+    that contradicts its own record, which the report names first."""
+    return sorted((c, n, float(b["max_violation"])) for c, cell in prov.get("cells", {}).items()
+                  for n, b in (cell.get("builds") or {}).items()
+                  if b.get("converged") is True and float(b.get("max_violation", 0.0)) > ACCEPT)
+
+
+def mm(r: dict, S: str) -> tuple[dict, dict]:
+    return r[f"mismatch_{S}"], r[f"mismatch_{S}_mcse"]
+
+
+def exchange(world: dict, a: str, b: str, S: str = "R") -> tuple[float, float]:
+    """§2.4's exchange in one cell: what `a` loses in `b`'s world minus what `b` loses in
+    `a`'s. `world` maps a nature's name to its row."""
+    (xa, sa), (yb, sb) = mm(world[b], S), mm(world[a], S)
+    return xa[a] - yb[b], sqrt(sa[a] ** 2 + sb[b] ** 2)
+
+
+def trend_gap(track: dict, a: str, b: str, S: str = "R") -> tuple[float, float]:
     """On one nested nature, `a`'s rise in mismatch from the smallest `D` to the largest
     minus `b`'s, with its error. `track` maps `D` to the row."""
     lo, hi = track[min(track)], track[max(track)]
-    m = (hi["mismatch_R"][a] - lo["mismatch_R"][a]) - (hi["mismatch_R"][b] - lo["mismatch_R"][b])
-    se = sqrt(sum(r["mismatch_R_mcse"][p] ** 2 for r in (lo, hi) for p in (a, b)))
-    return m, se
+    (ml, sl), (mh, sh) = mm(lo, S), mm(hi, S)
+    m = (mh[a] - ml[a]) - (mh[b] - ml[b])
+    return m, sqrt(sl[a] ** 2 + sl[b] ** 2 + sh[a] ** 2 + sh[b] ** 2)
 
 
 def theta1_kl(a: float, b: float, D: int, W: float = W_CONE) -> float:
@@ -81,9 +157,6 @@ def theta1_kl(a: float, b: float, D: int, W: float = W_CONE) -> float:
     return -log(b - a) - log(D) - (D - 1) * e_log + D * log(W)
 
 
-NESTED_HALVES = {"nested:thin": (0.0, W_CONE / 2), "nested:thick": (W_CONE / 2, W_CONE)}
-
-
 def cell_of(r: dict) -> str:
     return r["seed_stream"]["cell"]
 
@@ -92,21 +165,93 @@ def kind_of(r: dict) -> str:
     return cell_of(r).rsplit("/", 1)[0]
 
 
-KINDS = {"exp_decay/base": "Exp-decay, base cell", "hypercone/base": "Square cone, base cell",
-         "hypercone/nested": "Cone at fall-off 0.5 (the nested natures' cells)"}
-SHORT = {"exp_decay/base": "exp-decay", "hypercone/base": "square cone", "hypercone/nested": "fall-off cone"}
+def band(r: dict) -> str:
+    return "D=1" if r["D"] == 1 else "D≥2"
 
 
-def _grouped(items: list[tuple[str, str, int]]) -> str:
-    """`(kind, group, D)` triples as "kind, group, `D = 2, 3`; ..."."""
-    by: dict = defaultdict(list)
-    for kind, g, D in items:
-        by[(kind, g)].append(D)
-    return "; ".join(f"{SHORT[k]}, {g}, `D = {', '.join(map(str, sorted(Ds)))}`" for (k, g), Ds in by.items())
+def group_of(r: dict) -> str:
+    """§3.7's groups of rows: the round robin, with the worlds of `p*` and its relatives as a
+    group of their own; the nested natures; the stress natures."""
+    n = r["nature"]
+    if n.startswith("nested:"):
+        return n.split(":", 1)[1].replace("_", " ") + " (nested)"
+    if n.startswith("stress:"):
+        return n.split(":", 1)[1] + " (stress)"
+    if n == "p*" or n in RELATIVES:
+        return "worlds of p* and its relatives"
+    return "round robin"
 
+
+def _blank() -> dict:
+    return {"ahead": 0, "tie": 0, "behind": 0}
+
+
+def prior_readings(rows: list[dict], prior: str, S: str, viol: dict) -> dict:
+    """`prior`'s gap to Jeffreys on score `S` in every row where neither is at home, read per
+    `(cell kind, group, D band)`."""
+    out: dict = defaultdict(_blank)
+    for r in rows:
+        g = (r.get("gap_J", {}).get(prior) or {}).get(S)
+        if not g or r["nature"] == prior:
+            continue
+        out[(kind_of(r), group_of(r), band(r))][read(g[0], g[1], viol.get((cell_of(r), prior), 0.0))] += 1
+    return out
+
+
+def pair_readings(rows: list[dict], a: str, b: str, S: str, viol: dict) -> dict:
+    """`S(a) − S(b)` per `(cell kind, group, D band)`, where neither is at home."""
+    out: dict = defaultdict(_blank)
+    for r in rows:
+        g = (r.get("gap_pair", {}).get(f"{a}|{b}") or {}).get(S)
+        if not g or r["nature"] in (a, b):
+            continue
+        extra = viol.get((cell_of(r), a), 0.0) + viol.get((cell_of(r), b), 0.0)
+        out[(kind_of(r), group_of(r), band(r))][read(g[0], g[1], extra)] += 1
+    return out
+
+
+BUDGET_GAPS = {"gap_coarse": ("p*_N/10", "`p*` − `p*_{N/10}`"), "gap_fine": ("p*_10N", "`p*` − `p*_{10N}`")}
+
+
+def budget_readings(rows: list[dict], key: str, S: str, viol: dict) -> dict:
+    """`p*` against a mis-budgeted copy (`gap_coarse`, `gap_fine`) per `(cell kind, group, D
+    band)`, outside the worlds of `p*` and its two copies."""
+    other = BUDGET_GAPS[key][0]
+    out: dict = defaultdict(_blank)
+    for r in rows:
+        g = (r.get(key) or {}).get(S)
+        if not g or r["nature"] in ("p*", "p*_N/10", "p*_10N"):
+            continue
+        extra = viol.get((cell_of(r), "p*"), 0.0) + viol.get((cell_of(r), other), 0.0)
+        out[(kind_of(r), group_of(r), band(r))][read(g[0], g[1], extra)] += 1
+    return out
+
+
+def pooled(rd: dict, b: str = "D≥2") -> dict:
+    c = Counter()
+    for k, v in rd.items():
+        if k[2] == b:
+            c.update(v)
+    return {"ahead": c["ahead"], "tie": c["tie"], "behind": c["behind"]}
+
+
+def _abt(c: dict) -> str:
+    return f"{c['ahead']} / {c['tie']} / {c['behind']}"
+
+
+def best_away(row: dict) -> str:
+    m = {p: v for p, v in row["mismatch_R"].items() if p != row["nature"]}
+    return min(m, key=m.get)
+
+
+# ----------------------------------------------------------------------------- helpers
 
 def _priors(rows: list[dict]) -> list[str]:
-    return [p for p in ("p*", "p_J", "p_U", "p_LN") if p in rows[0]["mismatch_R"]]
+    return [p for p in PRIOR_ORDER if any(p in r["mismatch_R"] for r in rows)]
+
+
+def _scores(rows: list[dict]) -> list[str]:
+    return ["R"] + (["r"] if any(r.get("r_mean") for r in rows) else [])
 
 
 def _pm(m: float, se: float, nd: int = 2) -> str:
@@ -122,6 +267,21 @@ def _cells(rows: list[dict]) -> dict:
     return out
 
 
+def _kinds(rows: list[dict]) -> list[str]:
+    present = {kind_of(r) for r in rows}
+    return [k for k in KINDS if k in present]
+
+
+def _slug(kind: str) -> str:
+    return kind.replace("/", "_").replace(".", "")
+
+
+def heatmap_file(kind: str, S: str) -> str:
+    """The heat map's file name; the score is spelt out, since `r` and `R` name one file on a
+    case-insensitive file system (macOS)."""
+    return f"mismatch_{'cumulative' if S == 'R' else 'one_step'}_{_slug(kind)}.png"
+
+
 def _cells_provenance(prov: dict) -> str:
     """A sentence on where the cells were computed, when that differs from the run's head: a
     reused cell may come from an earlier commit, or uncommitted code, with the same source
@@ -134,432 +294,634 @@ def _cells_provenance(prov: dict) -> str:
             "so the code is the same (`run.py`, *Reuse*).")
 
 
-def pending_items_markdown() -> str:
+def pending_items_markdown(tier: int = 0) -> str:
     def why(s: str) -> str:
         s = s[len("pending: "):]
         return s[0].upper() + s[1:]
 
-    return "\n".join(f"## {k}. {t}\n\nPending. {why(s)}.\n" for k, (t, s) in enumerate(ITEMS, 1) if s.startswith("pending"))
+    return "\n".join(f"## {k}. {t}\n\nPending. {why(s)}.\n" for k, (t, s) in enumerate(ITEMS, 1)
+                     if s.startswith("pending") and not (tier >= 1 and k in TIER1_FILLS))
 
 
-# ----------------------------------------------------------------------------- the readings
-
-def away_rows(rows: list[dict]) -> list[dict]:
-    """Rows where `Δ^J(p*)` is formed and `p*` is not at home."""
-    return [r for r in rows if r["nature"] not in ("p*", "p_J") and "p*" in r["gap_J"]]
+def _nature_order(natures: set) -> list[str]:
+    own = [p for p in PRIOR_ORDER if p in natures]
+    return own + sorted(n for n in natures if n not in own)
 
 
-def group_of(r: dict) -> str:
-    n = r["nature"]
-    if n.startswith("nested"):
-        return n.split(":")[1].replace("_", " ") + " (nested)"
-    if n.startswith("stress"):
-        return "interior (stress)"
-    return f"{n}'s world (round robin)"
+def _nature_title(n: str) -> str:
+    if ":" in n:
+        kind, name = n.split(":", 1)
+        return f"{name.replace('_', ' ')} ({kind})"
+    return f"{n}'s world"
 
 
-def readings(rows: list[dict]) -> dict:
-    """p*'s gap to Jeffreys in every row where neither is at home, read per group."""
-    out: dict = defaultdict(lambda: {"ahead": [], "behind": [], "tie": []})
-    for r in away_rows(rows):
-        m, se = r["gap_J"]["p*"]["R"]
-        key = (kind_of(r), group_of(r), "D=1" if r["D"] == 1 else "D≥2")
-        out[key][verdict(m, se)].append(r["D"])
-    return out
+STYLE = {"p*": ("#1d4e9e", "o", "-"), "p_proj": ("#3d9be9", "P", "-"), "p_lat": ("#8e44c9", "v", "-"),
+         "p_LN^*": ("#d14f9a", "X", "-"), "p_J": ("#eb6834", "s", "-"), "p_U": ("#1baf7a", "^", "--"),
+         "p_LN": ("#0a6e3a", "D", "--")}
+"""Colour, marker and line style per prior: a hue family per group (cool hues for the
+budget-conscious priors, orange for Jeffreys, greens for the privileged ones), checked with
+the dataviz validator over all pairs (normal-vision floor 15.7; colour-blind separation 7.0, in
+the band that needs the secondary encodings: a marker per prior, a line style per group)."""
 
 
-def best_away(row: dict) -> str:
-    mm = {p: v for p, v in row["mismatch_R"].items() if p != row["nature"]}
-    return min(mm, key=mm.get)
-
-
-# ----------------------------------------------------------------------------- the figure
-
-def figure_mismatch_vs_D(rows: list[dict], path: Path) -> None:
-    """§6.1's `mismatch_vs_D.png`, tier 0's part: each prior's mismatch against the agent's
-    `D` on every nested nature, with two errors as bars; on the cone's natures, Jeffreys'
-    loss from θ1 alone, dashed."""
+def _plt():
     import matplotlib
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    style = {"p*": ("#2a78d6", "o"), "p_J": ("#eb6834", "s"), "p_U": ("#1baf7a", "^"), "p_LN": ("#eda100", "D")}
-    panels = [("exp_decay/base", "nested:few_rates", "Exp-decay, few rates"),
-              ("hypercone/nested", "nested:thin", "Cone, thin half"),
-              ("hypercone/nested", "nested:thick", "Cone, thick half")]
+    return plt
+
+
+def _tidy(ax) -> None:
+    ax.grid(axis="y", color="#e1e0d9", linewidth=1)
+    for s in ("top", "right"):
+        ax.spines[s].set_visible(False)
+
+
+# ----------------------------------------------------------------------------- figures
+
+def _cell_colour(v: float, S: str, vmax: float, plt):
+    """Blue on a square-root scale up to `CUT[S]`, red on a log scale above it."""
+    from matplotlib.colors import LogNorm, PowerNorm
+
+    cut = CUT[S]
+    if v <= cut:
+        x = PowerNorm(0.5, vmin=0.0, vmax=cut)(max(v, 0.0))
+        return plt.get_cmap("Blues")(0.05 + 0.8 * float(x)), float(x) > 0.6
+    x = LogNorm(vmin=cut, vmax=max(vmax, cut * 1.01))(v)
+    return plt.get_cmap("Reds")(0.35 + 0.6 * float(x)), float(x) > 0.35
+
+
+def figure_mismatch_by_nature(rows: list[dict], path: Path, kind: str, S: str = "R") -> None:
+    """Item 2's heat maps for one cell kind and score, one per nature: the agent's `D` in rows,
+    priors in columns in their three groups. Below `CUT[S]` the mismatch is blue on a
+    square-root scale; above it, red on a log scale. Home cells are grey. Outlines: orange, the
+    lowest mismatch away from home; yellow, within two errors of it (the errors combined as
+    if independent, which overstates them under common random numbers); green, the best prior
+    without privileged information, where a privileged one is the lowest. † marks a mismatch
+    beyond the cap."""
+    plt = _plt()
+    from matplotlib.colors import LogNorm, PowerNorm
+    from matplotlib.patches import Rectangle
+
     cells = _cells(rows)
-    fig, axes = plt.subplots(1, 3, figsize=(11, 3.6), constrained_layout=True)
-    for ax, (kind, nat, title) in zip(axes, panels):
-        Ds = sorted(D for D in cells[kind] if nat in cells[kind][D])
-        track = [cells[kind][D][nat] for D in Ds]
-        for p in _priors(track):
-            c, mk = style[p]
-            ax.errorbar(Ds, [r["mismatch_R"][p] for r in track], yerr=[2 * r["mismatch_R_mcse"][p] for r in track],
-                        color=c, marker=mk, markersize=6, linewidth=2, capsize=2, label=p)
-        if nat in NESTED_HALVES:
-            a, b = NESTED_HALVES[nat]
-            ax.plot(Ds, [theta1_kl(a, b, D) for D in Ds], color=style["p_J"][0], linestyle="--", linewidth=1.5,
-                    label="p_J from θ1 alone")
-        ax.set_title(title, fontsize=11)
-        ax.set_xlabel("agent's D")
-        ax.set_xticks(Ds)
-        ax.set_ylim(bottom=0)
-        ax.grid(axis="y", color="#e1e0d9", linewidth=1)
-        for s in ("top", "right"):
-            ax.spines[s].set_visible(False)
-    axes[0].set_ylabel("mismatch on R_N (nats)")
+    vmax = max(v for r in rows for p, v in r[f"mismatch_{S}"].items() if p != r["nature"])
+    natures = _nature_order({n for D in cells[kind] for n in cells[kind][D]})
+    Ds = sorted(cells[kind])
+    ps = _priors([r for r in rows if kind_of(r) == kind])
+    xs, x, prev = [], 0.0, None
+    for p in ps:
+        g = next(k for k, v in PRIOR_GROUPS.items() if p in v)
+        if prev is not None and g != prev:
+            x += 0.35
+        xs.append(x)
+        x += 1.0
+        prev = g
+    width = xs[-1] + 1.0
+    ncol = min(4, len(natures))
+    nrow = -(-len(natures) // ncol)
+    fig, axes = plt.subplots(nrow, ncol, figsize=(0.55 * width * ncol + 1.6, 0.42 * len(Ds) * nrow + 1.0 * nrow),
+                             squeeze=False, constrained_layout=True)
+    for j, ax in enumerate(axes.flat):
+        if j >= len(natures):
+            ax.axis("off")
+            continue
+        nat = natures[j]
+        ax.set_xlim(-0.5, width - 0.5)
+        ax.set_ylim(len(Ds) - 0.5, -0.5)
+        for a, D in enumerate(Ds):
+            r = cells[kind][D].get(nat)
+            if r is None:
+                continue
+            vals, ses = mm(r, S)
+            away = {p: vals[p] for p in ps if p != nat and p in vals}
+            best = min(away, key=away.get) if away else None
+            close = {p for p in away if p != best and away[p] - away[best] <= Z_READ * sqrt(ses[p] ** 2 + ses[best] ** 2)}
+            deploy = None
+            if best in PRIVILEGED:
+                dep = {p: v for p, v in away.items() if p not in PRIVILEGED}
+                deploy = min(dep, key=dep.get) if dep else None
+            for xb, p in zip(xs, ps):
+                if p not in vals:
+                    continue
+                if p == nat:
+                    ax.add_patch(Rectangle((xb - 0.5, a - 0.5), 1, 1, facecolor="#e1e0d9", edgecolor="white", lw=2))
+                    ax.text(xb, a, "home", ha="center", va="center", fontsize=6.5, color="#52514e")
+                    continue
+                v = vals[p]
+                colour, dark = _cell_colour(v, S, vmax, plt)
+                ax.add_patch(Rectangle((xb - 0.5, a - 0.5), 1, 1, facecolor=colour, edgecolor="white", lw=2))
+                dagger = "†" if S == "R" and (r.get("beyond_cap") or {}).get(p) else ""
+                ax.text(xb, a, f"{v:.2f}{dagger}", ha="center", va="center", fontsize=6.5,
+                        color="white" if dark else "#0b0b0b")
+                edge = "#eb6834" if p == best else ("#1f9e3a" if p == deploy else ("#f2c200" if p in close else None))
+                if edge:
+                    ax.add_patch(Rectangle((xb - 0.42, a - 0.42), 0.84, 0.84, fill=False, edgecolor=edge, lw=1.8))
+        ax.set_xticks(xs, ps, fontsize=7, rotation=45)
+        ax.set_yticks(range(len(Ds)), [f"D={D}" for D in Ds], fontsize=7)
+        ax.tick_params(length=0)
+        for sp in ax.spines.values():
+            sp.set_visible(False)
+        ax.set_title(_nature_title(nat), fontsize=8.5)
+    blue = plt.cm.ScalarMappable(norm=PowerNorm(0.5, vmin=0.0, vmax=CUT[S]), cmap=plt.get_cmap("Blues"))
+    cb1 = fig.colorbar(blue, ax=axes, shrink=0.45, pad=0.01, aspect=18)
+    cb1.set_label(f"≤ {CUT[S]:g} nats", fontsize=7.5)
+    cb1.ax.tick_params(labelsize=7)
+    if vmax > CUT[S]:
+        red = plt.cm.ScalarMappable(norm=LogNorm(vmin=CUT[S], vmax=vmax), cmap=plt.get_cmap("Reds"))
+        cb2 = fig.colorbar(red, ax=axes, shrink=0.45, pad=0.01, aspect=18)
+        cb2.set_label(f"> {CUT[S]:g} nats (log)", fontsize=7.5)
+        cb2.ax.tick_params(labelsize=7)
+    fig.suptitle(f"{SHORT[kind]}: mismatch on {S}_N.  Outlines: orange best away from home, yellow within two "
+                 "errors of it, green best without privileged information", fontsize=8.5)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path, dpi=140)
+    plt.close(fig)
+
+
+def figure_mismatch_vs_D(rows: list[dict], path: Path) -> None:
+    """§6.1's `mismatch_vs_D.png`: each prior's mismatch against the agent's `D` on every
+    nested nature, one row of panels per score, two errors as bars; on the cone's natures,
+    Jeffreys' `R_N` loss from θ1 alone, dashed. The mis-budgeted copies of `p*` are in the
+    budget figure."""
+    plt = _plt()
+    panels = [("exp_decay/base", "nested:few_rates", "exp-decay, few rates"),
+              ("hypercone/nested", "nested:thin", "cone, thin half"),
+              ("hypercone/nested", "nested:thick", "cone, thick half")]
+    cells = _cells(rows)
+    Ss = _scores(rows)
+    fig, axes = plt.subplots(len(Ss), 3, figsize=(11, 3.4 * len(Ss)), squeeze=False, constrained_layout=True)
+    for i, S in enumerate(Ss):
+        for ax, (kind, nat, title) in zip(axes[i], panels):
+            Ds = sorted(D for D in cells[kind] if nat in cells[kind][D])
+            track = [cells[kind][D][nat] for D in Ds]
+            series = [p for p in _priors(track) if p in STYLE]
+            for k, p in enumerate(series):
+                c, mk, ls = STYLE[p]
+                dx = 0.07 * (k - (len(series) - 1) / 2)  # dodge, so that coinciding points stay visible
+                ax.errorbar([D + dx for D in Ds], [r[f"mismatch_{S}"][p] for r in track],
+                            yerr=[2 * r[f"mismatch_{S}_mcse"][p] for r in track], color=c, marker=mk, markersize=5,
+                            linewidth=1.6, linestyle=ls, capsize=2, label=p, alpha=0.95)
+            if S == "R" and nat in NESTED_HALVES:
+                a, b = NESTED_HALVES[nat]
+                ax.plot(Ds, [theta1_kl(a, b, D) for D in Ds], color=STYLE["p_J"][0], linestyle=":", linewidth=1.4,
+                        label="p_J from θ1 alone")
+            ax.set_title(f"{title}: {S}_N", fontsize=10)
+            ax.set_xlabel("agent's D")
+            ax.set_xticks(Ds)
+            _tidy(ax)
+        axes[i][0].set_ylabel(f"mismatch on {S}_N (nats)")
     handles, labels = [], []
-    for ax in axes:
+    for ax in axes.flat:
         for h, lab in zip(*ax.get_legend_handles_labels()):
             if lab not in labels:
                 handles.append(h)
                 labels.append(lab)
     fig.legend(handles, labels, loc="outside upper center", ncol=len(labels), frameon=False, fontsize=9)
     path.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(path, dpi=150)
+    fig.savefig(path, dpi=140)
     plt.close(fig)
 
 
-def _nature_order(natures: set) -> list[str]:
-    own = [p for p in ("p*", "p_J", "p_U", "p_LN") if p in natures]
-    return own + sorted(n for n in natures if n not in own)
-
-
-def _nature_title(n: str) -> str:
-    if ":" in n:
-        kind, name = n.split(":")
-        return f"{name.replace('_', ' ')} ({kind})"
-    return f"{n}'s world"
-
-
-def figure_mismatch_by_nature(rows: list[dict], path: Path) -> None:
-    """The table of item 2 as heat maps, one per cell kind and nature: the agent's `D` in rows,
-    priors in columns, colour the mismatch on one shared scale (square root, so that small
-    and large losses both read). Home cells are grey; the lowest prior away from home in each
-    row is outlined; † marks a mismatch beyond the cap."""
-    import matplotlib
-
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-    from matplotlib.colors import PowerNorm
-    from matplotlib.patches import Rectangle
-
-    cells = _cells(rows)
-    vmax = max(v for r in rows for p, v in r["mismatch_R"].items() if p != r["nature"])
-    norm = PowerNorm(0.5, vmin=0.0, vmax=vmax)
-    cmap = plt.get_cmap("Blues")
-    layout = {k: _nature_order({n for D in cells[k] for n in cells[k][D]}) for k in KINDS}
-    ncol = max(len(v) for v in layout.values())
-    fig, axes = plt.subplots(len(KINDS), ncol, figsize=(2.35 * ncol + 0.8, 2.25 * len(KINDS)), squeeze=False,
+def figure_budget_value(rows: list[dict], path: Path) -> None:
+    """§6.1's `budget_value.png`: `p*`'s gaps to `p*_{N/10}`, to `p*_{10N}` and to Jeffreys
+    (the budget taken as infinite) against `D`, one panel per cell kind and score: the mean
+    over the cell's rows outside the worlds of the three, two errors as bars. Below zero,
+    `p*` does better."""
+    plt = _plt()
+    kinds = [k for k in ("exp_decay/base", "exp_decay/twin", "hypercone/base", "hypercone/twin", "hypercone/nested")
+             if any(kind_of(r) == k for r in rows)]
+    Ss = _scores(rows)
+    lines = [("gap_coarse", None, "p* − p*_{N/10}", "#6fb6f0"), ("gap_fine", None, "p* − p*_{10N}", "#1d4e9e"),
+             ("gap_J", "p*", "p* − p_J", "#eb6834")]
+    """The copies of `p*` in two blues of the budget-conscious family, Jeffreys in its orange
+    (validator: all pairs pass)."""
+    fig, axes = plt.subplots(len(Ss), len(kinds), figsize=(2.6 * len(kinds) + 0.6, 3.0 * len(Ss)), squeeze=False,
                              constrained_layout=True)
-    for i, (kind, natures) in enumerate(layout.items()):
-        Ds = sorted(cells[kind])
-        ps = _priors([r for r in rows if kind_of(r) == kind])
-        for j in range(ncol):
+    for i, S in enumerate(Ss):
+        for j, kind in enumerate(kinds):
             ax = axes[i][j]
-            if j >= len(natures):
-                ax.axis("off")
-                continue
-            nat = natures[j]
-            ax.set_xlim(-0.5, len(ps) - 0.5)
-            ax.set_ylim(len(Ds) - 0.5, -0.5)
-            for a, D in enumerate(Ds):
-                r = cells[kind][D].get(nat)
-                if r is None:
-                    continue
-                away = {p: r["mismatch_R"][p] for p in ps if p != nat}
-                best = min(away, key=away.get)
-                for b, p in enumerate(ps):
-                    if p == nat:
-                        ax.add_patch(Rectangle((b - 0.5, a - 0.5), 1, 1, facecolor="#e1e0d9", edgecolor="white", lw=2))
-                        ax.text(b, a, "home", ha="center", va="center", fontsize=7.5, color="#52514e")
-                        continue
-                    v = r["mismatch_R"][p]
-                    ax.add_patch(Rectangle((b - 0.5, a - 0.5), 1, 1, facecolor=cmap(norm(v)), edgecolor="white", lw=2))
-                    dagger = "†" if (r.get("beyond_cap") or {}).get(p) else ""
-                    ax.text(b, a, f"{v:.2f}{dagger}", ha="center", va="center", fontsize=8,
-                            color="white" if norm(v) > 0.55 else "#0b0b0b")
-                    if p == best:
-                        ax.add_patch(Rectangle((b - 0.44, a - 0.44), 0.88, 0.88, fill=False, edgecolor="#eb6834", lw=2))
-            ax.set_xticks(range(len(ps)), ps, fontsize=8)
-            ax.set_yticks(range(len(Ds)), [f"D={D}" for D in Ds], fontsize=8)
-            ax.tick_params(length=0)
-            for s in ax.spines.values():
-                s.set_visible(False)
-            ax.set_title(_nature_title(nat), fontsize=9)
-        axes[i][0].set_ylabel(SHORT[kind], fontsize=10)
-    sm = plt.cm.ScalarMappable(norm=norm, cmap=cmap)
-    cb = fig.colorbar(sm, ax=axes, shrink=0.5, pad=0.01)
-    cb.set_label("mismatch on R_N (nats)", fontsize=9)
-    cb.ax.tick_params(labelsize=8)
+            ax.axhline(0, color="#c3c2b7", linewidth=1)
+            by_D = defaultdict(list)
+            for r in rows:
+                if kind_of(r) == kind and r["nature"] not in ("p*", "p*_N/10", "p*_10N", "p_J"):
+                    by_D[r["D"]].append(r)
+            Ds = sorted(by_D)
+            for key, sub, label, color in lines:
+                ys, es = [], []
+                for D in Ds:
+                    gs = [((r.get(key) or {}).get(sub) or {}).get(S) if sub else (r.get(key) or {}).get(S) for r in by_D[D]]
+                    gs = [g for g in gs if g]
+                    ys.append(sum(g[0] for g in gs) / len(gs) if gs else float("nan"))
+                    es.append(2 * sqrt(sum(g[1] ** 2 for g in gs)) / len(gs) if gs else 0.0)
+                mk = {"gap_coarse": "v", "gap_fine": "^", "gap_J": "s"}[key]
+                ax.errorbar(Ds, ys, yerr=es, color=color, marker=mk, markersize=4.5, linewidth=1.6, capsize=2, label=label)
+            ax.set_title(f"{SHORT[kind]}: {S}_N", fontsize=9)
+            ax.set_xticks(Ds)
+            ax.set_xlabel("D")
+            _tidy(ax)
+        axes[i][0].set_ylabel("mean gap (nats)")
+    h, lab = axes[0][0].get_legend_handles_labels()
+    fig.legend(h, lab, loc="outside upper center", ncol=3, frameon=False, fontsize=9)
     path.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(path, dpi=150)
+    fig.savefig(path, dpi=140)
     plt.close(fig)
 
 
 # ----------------------------------------------------------------------------- the report
 
-def build_report(rows: list[dict], prov: dict, table_dir: str, check: list[dict] | None, figure: str,
-                 heatmap: str = "figures/mismatch_by_nature.png") -> str:
+def _identity_check(rows: list[dict], ref: list[dict]) -> tuple[int, int]:
+    """Rows shared with an earlier run of the same cells and draws whose `R` agrees exactly on
+    every prior both scored, out of the rows shared."""
+    by = {(cell_of(r), r["nature"]): r for r in ref}
+    shared = same = 0
+    for r in rows:
+        o = by.get((cell_of(r), r["nature"]))
+        if o is None or o["S_q"] != r["S_q"]:
+            continue
+        shared += 1
+        common = set(o["R_mean"]) & set(r["R_mean"])
+        same += all(o["R_mean"][p] == r["R_mean"][p] for p in common)
+    return same, shared
+
+
+def _reading_check(rows: list[dict], ref: list[dict]) -> tuple[int, int, list[str]]:
+    by = {(cell_of(r), r["nature"]): r for r in ref}
+    both = agree = 0
+    flips = []
+    for r in rows:
+        o = by.get((cell_of(r), r["nature"]))
+        if o is None or r["nature"] in ("p*", "p_J") or "p*" not in r["gap_J"] or "p*" not in o["gap_J"]:
+            continue
+        v1, v0 = verdict(*r["gap_J"]["p*"]["R"]), verdict(*o["gap_J"]["p*"]["R"])
+        if v1 != "tie" and v0 != "tie":
+            both += 1
+            agree += v1 == v0
+            if v1 != v0:
+                flips.append(f"{cell_of(r)} {r['nature']}")
+    return agree, both, flips
+
+
+def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | None = None) -> str:
     cells = _cells(rows)
+    tier = int(prov.get("tier", 0))
     S_q = rows[0]["S_q"]
-    G = "../../GLOSSARY.md"
+    Ss = _scores(rows)
+    kinds = _kinds(rows)
+    viol = violations(prov)
+    prots = [p for p in PROTAGONISTS if any(p in r["mismatch_R"] for r in rows)]
     L: list[str] = []
     w = L.append
 
-    # what the report claims, from the readings
-    rd = readings(rows)
-    n_ahead = sum(len(v["ahead"]) for k, v in rd.items() if k[2] == "D≥2")
-    n_all = sum(len(x) for k, v in rd.items() if k[2] == "D≥2" for x in v.values())
-    behind = [(k[0], k[1], D) for k, v in rd.items() if k[2] == "D≥2" for D in v["behind"]]
-    exp_rows = [r for r in rows if kind_of(r) == "exp_decay/base" and r["D"] >= 2 and r["nature"] != "p_U"]
-    pU_best = sum(best_away(r) == "p_U" for r in exp_rows)
-
-    w("# Experiment 002 — report (partial: tier 0)\n")
-    w(f"**Status.** Partial: tier 0 of [`PLAN.md`](PLAN.md), §3.7's verdict on `R_N` with `p*`, `p_J`, `p_U` and, in "
-      f"exp-decay, `p_LN`, at `D = 1`–4 and {S_q} draws per row. Items 5–8 of spec §6.4 wait for later tiers. Generated "
+    # ---- headline
+    rd = {(p, S): prior_readings(rows, p, S, viol) for p in prots for S in Ss}
+    w(f"# Experiment 002 — report (partial: tier {tier})\n")
+    w(f"**Status.** Partial: tier {tier} of [`PLAN.md`](PLAN.md) at {S_q} draws per row: {len(rows)} rows in "
+      f"{len({cell_of(r) for r in rows})} cells, scored on " + " and ".join(SCORE_NAME[S] for S in Ss) + ". Generated "
       f"by `report.py` from `{table_dir}` (git `{prov['git_head'][:7]}`{', dirty' if prov['git_dirty'] else ''}, "
       f"source hash `{prov['src_hash'][:12]}`, seed {prov['seed']}; its cells took "
-      f"{sum(c['seconds'] for c in prov['cells'].values()):.0f} s of compute in all); the tables are gitignored, "
-      "and the run regenerates them."
-      + _cells_provenance(prov) + "\n")
-    w(f"**Claims.** Away from both their homes, `p*` beats [Jeffreys]({G}#jeffreys-prior) beyond two errors in "
-      f"{n_ahead} of {n_all} rows at `D ≥ 2`, and loses in {len(behind)}: " + _grouped(behind)
-      + f". In exp-decay the uniform in ξ, which takes its coordinates from the task, is the best prior away from "
-      f"home in {pU_best} of the {len(exp_rows)} other rows at `D ≥ 2`.\n")
-    w("**To decide (MB).** Whether §3.7's \"beyond Monte-Carlo error\" means two errors, as read here "
-      f"(`Z_READ = {Z_READ}`).\n")
-    w("Mismatches are `D_KL(m_q‖m_π)` in nats, the prior-dependent part of `R_N` (spec (2.1.2)), with one "
-      "Monte-Carlo error. A difference of mismatches within a row is a difference of scores. `D = 1` is the control: "
-      "it has no direction below the noise, so there is no "
-      f"[co-volume]({G}#co-volume) to separate the priors.\n")
+      f"{sum(c['seconds'] for c in prov['cells'].values()) / 3600:.1f} h of compute); the tables are gitignored, "
+      "and the run regenerates them." + _cells_provenance(prov) + "\n")
+    claims = []
+    for p in prots:
+        c = pooled(rd[(p, "R")])
+        claims.append(f"`{p}` in {c['ahead']} of {sum(c.values())} rows")
+    w("**Claims** (a scan of rows at `D ≥ 2` where neither prior is at home; the verdict per group is in item 10). "
+      f"On `R_N` the budget-conscious priors beat [Jeffreys]({G}#jeffreys-prior) as follows: " + "; ".join(claims) + ".")
+    if tier >= 1 and "p_proj" in prots:
+        pp = pooled(pair_readings(rows, "p*", "p_proj", "R", viol))
+        fine = pooled(budget_readings(rows, "gap_fine", "R", viol))
+        coarse = pooled(budget_readings(rows, "gap_coarse", "R", viol))
+        w(f"Head to head, `p_proj` beats `p*` in {pp['behind']} of {sum(pp.values())} rows and loses in {pp['ahead']}. "
+          f"`p*` beats the prior built for a tenth of the budget in {coarse['ahead']} of {sum(coarse.values())} rows, "
+          f"and loses to the one built for ten times it in {fine['behind']} of {sum(fine.values())} (item 6).")
+    w("")
+    w(f"**To decide (MB).** Whether §3.7's \"beyond Monte-Carlo error\" means two errors, as read here (`Z_READ = {Z_READ}`).\n")
+    w("Mismatches are `D_KL(m_q‖m_π)` in nats on `R_N` (spec (2.1.2)) and the posterior-predictive mismatch on `r_N` "
+      "((2.1.6)), each with one Monte-Carlo error; within a row a difference of mismatches is a difference of scores. "
+      "A gap involving a build that stopped unconverged counts only beyond two errors plus that build's remaining "
+      f"violation (PLAN, *Tier 1's settings*). `D = 1` is the control: no direction lies below the noise, so no "
+      f"[co-volume]({G}#co-volume) separates the priors.\n")
 
-    # 1
+    # ---- 1
     w(f"## 1. {ITEMS[0][0]}\n")
     w("`I/log 2` and `max_θ b/log 2` against `D` in exp-decay, for `p*`, `p_J` and `p_LN`, from the eye test: "
-      "[`tests/figures/002_foreign_q_prediction/eyetest_am_fig5.png`](../../tests/figures/002_foreign_q_prediction/eyetest_am_fig5.png). "
-      "Approved by MB (2026-11-27; rerun pixel-identical after the implementation red-team). The rows at "
-      "`D = 5, 7, 11` are reused under a pin (PLAN, *Caches and reuse*). `p_LN^*` and `p_proj` join in tier 1. "
-      "The approval and `I` against A&M's values are in [`CODEGEN_LOG.md`](CODEGEN_LOG.md), *Eye test status*.\n")
+      "[`tests/figures/002_foreign_q_prediction/eyetest_am_fig5.png`](../../tests/figures/002_foreign_q_prediction/eyetest_am_fig5.png), "
+      "approved by MB (2026-11-27); the rows at `D = 5, 7, 11` are reused under a pin (PLAN, *Caches and reuse*). "
+      "The curves of `p_LN^*` and `p_proj` need `I` and `B` for them, which the runner does not compute yet.\n")
 
-    # 2
+    # ---- 2
     w(f"## 2. {ITEMS[1][0]}\n")
-    w(f"One map per cell kind and [nature]({G}#nature): the agent's `D` in rows, priors in columns, darker for a "
-      "larger mismatch (one scale for all maps). `home` marks the prior the nature equals, an orange outline the "
-      "lowest mismatch away from home in each row, and † a mismatch beyond the cap (spec §3.7: the prior's "
-      "redundancy exceeds `C_N` by more than four errors plus `p*`'s capacity gap, so `p*` wins that cell by "
-      "theorem and its size is the finding). The hypercone's nested natures lie outside the agent's `Θ` and carry "
-      "no label.\n")
-    w(f"![Mismatch per nature, D by prior]({heatmap})\n")
-    w("The numbers, with one Monte-Carlo error, follow, natures in rows and priors in columns, with each column's "
-      "largest and mean mismatch away from home. `q̄`, the reference for those column summaries (§2.5), joins in a "
-      "later tier, as do the failure maps.\n")
+    w(f"One map per [nature]({G}#nature): the agent's `D` in rows, priors in columns in three groups, the "
+      "budget-conscious priors, Jeffreys, and the privileged-information priors. Below a cut near the 90th "
+      f"percentile ({CUT['R']:g} nats on `R_N`, {CUT['r']:g} on `r_N`) the mismatch is blue on a square-root scale; "
+      "above it, red on a log scale. `home` marks the prior the nature equals. Outlines: orange, the lowest mismatch "
+      "away from home in the row; yellow, within two errors of it; green, the best prior without privileged "
+      "information where a privileged one is the lowest. † marks a mismatch beyond the cap (spec §3.7: `p*` wins "
+      "that cell by theorem, and its size is the finding); the hypercone's nested natures lie outside the agent's "
+      "`Θ` and carry none. `q̄`, the reference for the column summaries (§2.5), and the failure maps join later.\n")
+    for kind in kinds:
+        main = kind in MAIN_KINDS
+        if not main:
+            w(f"<details><summary>{KINDS[kind]}</summary>\n")
+        for S in Ss:
+            if S == "r" and main:
+                w(f"<details><summary>{KINDS[kind]}, on `r_N`</summary>\n")
+            w(f"![{KINDS[kind]}, mismatch on {S}_N](figures/{heatmap_file(kind, S)})\n")
+            if S == "r" and main:
+                w("</details>\n")
+        if not main:
+            w("</details>\n")
     w("<details><summary>Tables of mismatches</summary>\n")
-    for kind, title in KINDS.items():
+    for kind in kinds:
         ps = _priors([r for r in rows if kind_of(r) == kind])
-        w(f"**{title}.**\n")
-        w("| `D` | nature | " + " | ".join(f"`{p}`" for p in ps) + " | `C_N` |")
-        w("|---|---|" + "---|" * len(ps) + "---|")
-        away = defaultdict(list)
-        for D in sorted(cells[kind]):
-            for nat, r in cells[kind][D].items():
-                vals = []
-                for p in ps:
-                    if p == nat:
-                        vals.append("home")
-                        continue
-                    away[p].append(r["mismatch_R"][p])
-                    mark = "†" if (r.get("beyond_cap") or {}).get(p) else ""
-                    vals.append(_pm(r["mismatch_R"][p], r["mismatch_R_mcse"][p]) + mark)
-                w(f"| {D} | {nat} | " + " | ".join(vals) + f" | {r['C_N']:.2f} |")
-        w("| | largest | " + " | ".join(f"{max(away[p]):.2f}" for p in ps) + " | |")
-        w("| | mean | " + " | ".join(f"{sum(away[p]) / len(away[p]):.2f}" for p in ps) + " | |\n")
-
+        for S in Ss:
+            w(f"**{KINDS[kind]}, {SCORE_NAME[S]}.**\n")
+            w("| `D` | nature | " + " | ".join(f"`{p}`" for p in ps) + " | `C_N` |")
+            w("|---|---|" + "---|" * len(ps) + "---|")
+            for D in sorted(cells[kind]):
+                for nat, r in cells[kind][D].items():
+                    vals, ses = mm(r, S)
+                    out = []
+                    for p in ps:
+                        if p == nat:
+                            out.append("home")
+                        elif p in vals:
+                            dag = "†" if S == "R" and (r.get("beyond_cap") or {}).get(p) else ""
+                            out.append(_pm(vals[p], ses[p]) + dag)
+                        else:
+                            out.append("—")
+                    w(f"| {D} | {nat} | " + " | ".join(out) + f" | {r['C_N']:.2f} |")
+            w("")
     w("</details>\n")
 
-    # 3
+    # ---- 3
     w(f"## 3. {ITEMS[2][0]}\n")
-    w("`Δ^J = R_N(p*) − R_N(p_J)` and `Δ^pi`, the gap to the best privileged-information prior "
-      f"([deployable prior]({G}#deployable-prior)) other than the row's "
-      "own (`p_U`, `p_LN`; spec §2.4), per row where they are formed and `p*` is away. Read at two errors: *ahead* "
-      "(negative), *behind* or *tie*; ‡ marks a gap that §5.4 would rerun at more draws (error above a tenth of the "
-      "gap). The pairwise gaps between protagonists wait for `p_lat` and `p_proj` (tier 1).\n")
-    w("| cell | nature | `Δ^J(p*)` | reading | `Δ^pi(p*)` | reading |")
-    w("|---|---|---|---|---|---|")
-    for kind in KINDS:
-        for D in sorted(cells[kind]):
-            for nat, r in cells[kind][D].items():
-                if nat == "p*" or "p*" not in r["gap_J"]:
-                    continue
-                m, se = r["gap_J"]["p*"]["R"]
-                gpi = r["gap_pi"].get("p*", {}).get("R")
-                pi_cell = (f"{_pm(*gpi)} | {verdict(*gpi)}{'‡' if escalate(*gpi) else ''}" if gpi else "— | —")
-                w(f"| {kind}/D{D} | {nat} | {_pm(m, se)} | {verdict(m, se)}{'‡' if escalate(m, se) else ''} | {pi_cell} |")
+    w("Each budget-conscious prior's gap to Jeffreys, `Δ^J = S(π) − S(p_J)`, counted by reading over rows at `D ≥ 2` "
+      "where neither is at home: ahead / tie / behind. Per group and cell kind in item 10.\n")
+    w("| prior | " + " | ".join(f"{SCORE_NAME[S]}: ahead / tie / behind" for S in Ss) + " |")
+    w("|---|" + "---|" * len(Ss))
+    for p in prots:
+        w(f"| `{p}` | " + " | ".join(_abt(pooled(rd[(p, S)])) for S in Ss) + " |")
     w("")
-    w("**The exchange** (spec §2.4): what the first prior loses in the second's world minus what the second loses "
-      "in the first's. Negative: the first loses less away.\n")
-    pairs = [("p*", "p_J"), ("p*", "p_U"), ("p_J", "p_U"), ("p*", "p_LN"), ("p_J", "p_LN"), ("p_U", "p_LN")]
-    w("| cell | " + " | ".join(f"`{a}` vs `{b}`" for a, b in pairs) + " |")
-    w("|---|" + "---|" * len(pairs))
-    for kind in KINDS:
-        for D in sorted(cells[kind]):
-            world = cells[kind][D]
-            vals = []
-            for a, b in pairs:
-                if a in world and b in world:
-                    e, se = exchange(world, a, b)
-                    vals.append(f"{_pm(e, se)} ({verdict(e, se)})")
-                else:
-                    vals.append("—")
-            w(f"| {kind}/D{D} | " + " | ".join(vals) + " |")
+    if tier >= 1:
+        w("**Whose lead is it** (spec §3.4, §3.6 point 2): the pairwise gaps, `S(first) − S(second)`, ahead meaning "
+          "the first does better.\n")
+        w("| pair | " + " | ".join(f"{SCORE_NAME[S]}: ahead / tie / behind" for S in Ss) + " |")
+        w("|---|" + "---|" * len(Ss))
+        for a, b in PAIRS:
+            if a in prots and b in prots:
+                w(f"| `{a}` vs `{b}` | " + " | ".join(_abt(pooled(pair_readings(rows, a, b, S, viol))) for S in Ss) + " |")
+        w("")
+    w("**The exchange** (spec §2.4): what the first prior loses in the second's world minus what the second loses in "
+      "the first's; negative, the first loses less away. Cells at `D ≥ 2` by reading.\n")
+    xpairs = [(a, b) for a, b in (("p*", "p_J"), ("p*", "p_U"), ("p*", "p_proj"), ("p*", "p_lat"), ("p_proj", "p_J"))
+              if a in _priors(rows) and b in _priors(rows)]
+    w("| pair | " + " | ".join(f"{SCORE_NAME[S]}" for S in Ss) + " |")
+    w("|---|" + "---|" * len(Ss))
+    for a, b in xpairs:
+        cols = []
+        for S in Ss:
+            c = Counter()
+            for kind in kinds:
+                for D in sorted(cells[kind]):
+                    world = cells[kind][D]
+                    if D >= 2 and a in world and b in world:
+                        e, se = exchange(world, a, b, S)
+                        extra = viol.get((f"{kind}/D{D}", a), 0.0) + viol.get((f"{kind}/D{D}", b), 0.0)
+                        c[read(e, se, extra)] += 1
+            cols.append(_abt({"ahead": c["ahead"], "tie": c["tie"], "behind": c["behind"]}))
+        w(f"| `{a}` vs `{b}` | " + " | ".join(cols) + " |")
     w("")
+    w("<details><summary>Every row: gaps to Jeffreys and to the best privileged-information prior</summary>\n")
+    w(f"`Δ^pi`, the gap to the best privileged-information prior other than the row's own (`p_U`, `p_LN`; spec §2.4, "
+      f"[deployable prior]({G}#deployable-prior)). ‡: a gap §5.4 would rerun at more draws.\n")
+    for S in Ss:
+        w(f"**{SCORE_NAME[S]}.**\n")
+        w("| cell | nature | " + " | ".join(f"`Δ^J({p})`" for p in prots) + " | `Δ^pi(p*)` |")
+        w("|---|---|" + "---|" * (len(prots) + 1))
+        for kind in kinds:
+            for D in sorted(cells[kind]):
+                for nat, r in cells[kind][D].items():
+                    out = []
+                    for p in prots:
+                        g = (r["gap_J"].get(p) or {}).get(S)
+                        if not g or nat == p:
+                            out.append("—")
+                        else:
+                            v = read(g[0], g[1], viol.get((cell_of(r), p), 0.0))
+                            out.append(f"{_pm(*g)} {v}{'‡' if escalate(*g) else ''}")
+                    gpi = (r["gap_pi"].get("p*") or {}).get(S)
+                    out.append(f"{_pm(*gpi)} {verdict(*gpi)}" if gpi and nat != "p*" else "—")
+                    w(f"| {kind}/D{D} | {nat} | " + " | ".join(out) + " |")
+        w("")
+    w("</details>\n")
 
-    # 4
+    # ---- 4
     w(f"## 4. {ITEMS[3][0]}\n")
-    w(f"![Mismatch against D on the nested natures]({figure})\n")
-    w("Each prior's mismatch on a nature fixed once, as the agent frees more directions (spec §2.3). Tier 0's cast "
-      "is the same at every `D`, so the full-cast and fixed-cast trends coincide. The submodel's own floor "
-      "(`floor_sub`, the loss of an oracle that knows `θ` but fixes the ignored directions) is at most 0.03 nats in "
-      "the cone. On the cone's natures the table adds Jeffreys' loss from θ1 alone, the KL from the nature's θ1 law "
-      "(uniform on half of `[0, W]`) to Jeffreys' θ1-marginal `D θ1^{D−1}/W^D`, whose cross-section stays below the "
-      "noise (the approximation of spec §9.5).\n")
-    w("| nature | `D` | `p*` | `p_J` | `p_J`, θ1 alone | `p_U` | `p_LN` | `floor_sub` |")
-    w("|---|---|---|---|---|---|---|---|")
+    w("![Mismatch against D on the nested natures](figures/mismatch_vs_D.png)\n")
+    w("Each prior's mismatch on a nature fixed once, as the agent frees more directions (spec §2.3). The cast is the "
+      "same at every `D` within a tier, so the full-cast and fixed-cast trends coincide. The submodel's own floor "
+      "(`floor_sub`) is at most 0.03 nats in the cone. On the cone's natures, Jeffreys' `R_N` loss from θ1 alone "
+      "(dashed) is the KL from the nature's θ1 law to Jeffreys' θ1-marginal `D θ1^{D−1}/W^D` (spec §9.5's "
+      "approximation).\n")
     tracks = {}
-    for kind, nat in (("exp_decay/base", "nested:few_rates"), ("hypercone/nested", "nested:thin"), ("hypercone/nested", "nested:thick")):
-        track = {D: cells[kind][D][nat] for D in sorted(cells[kind]) if nat in cells[kind][D]}
-        tracks[nat] = track
-        for D, r in track.items():
-            mm, se = r["mismatch_R"], r["mismatch_R_mcse"]
-            th = f"{theta1_kl(*NESTED_HALVES[nat], D):.2f}" if nat in NESTED_HALVES else "—"
-            ln = _pm(mm["p_LN"], se["p_LN"]) if "p_LN" in mm else "—"
-            fs = f"{r['floor_sub']:.4f}" if r.get("floor_sub") is not None else "—"
-            w(f"| {nat} | {D} | {_pm(mm['p*'], se['p*'])} | {_pm(mm['p_J'], se['p_J'])} | {th} | "
-              f"{_pm(mm['p_U'], se['p_U'])} | {ln} | {fs} |")
-    w("")
-    w("**Trend** (spec §3.7: whether `p*`'s loss grows more slowly with `D` than Jeffreys' does): `p*`'s rise from "
-      "`D = 1` to 4 minus Jeffreys'.\n")
-    w("| nature | rise of `p*` minus rise of `p_J` | reading |")
-    w("|---|---|---|")
+    for kind, nat in (("exp_decay/base", "nested:few_rates"), ("hypercone/nested", "nested:thin"),
+                      ("hypercone/nested", "nested:thick")):
+        if kind in cells:
+            tracks[nat] = {D: cells[kind][D][nat] for D in sorted(cells[kind]) if nat in cells[kind][D]}
+    w("**Trend** (spec §3.7): each prior's rise in mismatch from `D = 1` to 4 minus Jeffreys'; *supported* where it "
+      "rises less beyond two errors. On few rates only the trend counts; in the cones the level counts too (item 10).\n")
+    w("| nature | prior | " + " | ".join(SCORE_NAME[S] for S in Ss) + " |")
+    w("|---|---|" + "---|" * len(Ss))
     for nat, track in tracks.items():
-        m, se = trend_gap(track, "p*", "p_J")
-        w(f"| {nat} | {_pm(m, se)} | {'supported' if verdict(m, se) == 'ahead' else ('refuted' if verdict(m, se) == 'behind' else 'tie')} |")
+        for p in [p for p in prots if p in track[min(track)]["mismatch_R"]]:
+            out = []
+            for S in Ss:
+                m, se = trend_gap(track, p, "p_J", S)
+                v = read(m, se)
+                out.append(f"{_pm(m, se)} {'supported' if v == 'ahead' else ('refuted' if v == 'behind' else 'tie')}")
+            w(f"| {nat} | `{p}` | " + " | ".join(out) + " |")
     w("")
+    w("<details><summary>The nested natures' mismatches</summary>\n")
+    for nat, track in tracks.items():
+        ps = [p for p in _priors(list(track.values())) if p in STYLE]
+        for S in Ss:
+            w(f"**{nat}, {SCORE_NAME[S]}.**\n")
+            extra_col = S == "R" and nat in NESTED_HALVES
+            w("| `D` | " + " | ".join(f"`{p}`" for p in ps) + (" | `p_J`, θ1 alone" if extra_col else "") + " | `floor_sub` |")
+            w("|---|" + "---|" * (len(ps) + 1 + int(extra_col)))
+            for D, r in track.items():
+                vals, ses = mm(r, S)
+                th = f" | {theta1_kl(*NESTED_HALVES[nat], D):.2f}" if extra_col else ""
+                fs = f"{r['floor_sub']:.4f}" if r.get("floor_sub") is not None else "—"
+                w(f"| {D} | " + " | ".join(_pm(vals[p], ses[p]) for p in ps) + th + f" | {fs} |")
+            w("")
+    w("</details>\n")
 
-    # 5-8
-    w(pending_items_markdown())
+    # ---- 6 (tier 1)
+    if tier >= 1:
+        w(f"## 6. {ITEMS[5][0]}\n")
+        w("![p*'s gaps to its mis-budgeted copies and to Jeffreys](figures/budget_value.png)\n")
+        w("`p*` against its copies built for a tenth and for ten times the budget (spec §2.2), and against Jeffreys, "
+          "the budget taken as infinite. Ahead: `p*`, built for the true budget, does better. Rows outside the worlds "
+          "of `p*` and its two copies.\n")
+        w("| gap | " + " | ".join(f"{SCORE_NAME[S]}: `D ≥ 2`" for S in Ss) + " | " + " | ".join(
+            f"{SCORE_NAME[S]}: `D = 1`" for S in Ss) + " |")
+        w("|---|" + "---|" * (2 * len(Ss)))
+        for key, (other, label) in BUDGET_GAPS.items():
+            rds = {S: budget_readings(rows, key, S, viol) for S in Ss}
+            w(f"| {label} | " + " | ".join(_abt(pooled(rds[S])) for S in Ss) + " | "
+              + " | ".join(_abt(pooled(rds[S], "D=1")) for S in Ss) + " |")
+        tune = {S: Counter() for S in Ss}
+        for r in rows:
+            for S in Ss:
+                g = (r.get("gap_tune") or {}).get(S)
+                if g and r["D"] >= 2 and r["nature"] not in ("p_LN", "p_LN^*"):
+                    tune[S][read(g[0], g[1])] += 1
+        if any(sum(c.values()) for c in tune.values()):
+            w("| `p_LN^*` − `p_LN` (exp-decay) | " + " | ".join(
+                _abt({"ahead": tune[S]["ahead"], "tie": tune[S]["tie"], "behind": tune[S]["behind"]}) for S in Ss)
+              + " | " + " | ".join("—" for _ in Ss) + " |")
+        w("")
+        w("Per cell kind and group:\n")
+        w("| cell kind | group | `p*` − `p*_{N/10}` | `p*` − `p*_{10N}` |")
+        w("|---|---|---|---|")
+        rc, rf = budget_readings(rows, "gap_coarse", "R", viol), budget_readings(rows, "gap_fine", "R", viol)
+        for key in sorted(k for k in set(rc) | set(rf) if k[2] == "D≥2"):
+            w(f"| {SHORT[key[0]]} | {key[1]} | {_abt(rc.get(key, _blank()))} | {_abt(rf.get(key, _blank()))} |")
+        w("\n(On `R_N`, `D ≥ 2`.)\n")
 
-    # 9
+    # ---- 8 (tier 1)
+    if tier >= 1 and any(r.get("mean_shift") for r in rows):
+        w(f"## 8. {ITEMS[7][0]}\n")
+        w("§3.3's split of the one-step mismatch into the mean shift (where the predictive is centred) and the spread "
+          "mismatch (how wide it is), each prior's terms averaged over the cell's rows where it is away. §3.3's "
+          "`[guess]` is that the mean shift dominates Jeffreys' mismatch at large `D`. The calibration histogram is "
+          "not computed yet.\n")
+        sp = [p for p in ("p*", "p_J", "p_proj", "p_lat") if p in _priors(rows)]
+        w("| cell | " + " | ".join(f"`{p}`: shift / spread" for p in sp) + " |")
+        w("|---|" + "---|" * len(sp))
+        for kind in [k for k in kinds if k in MAIN_KINDS]:
+            for D in sorted(cells[kind]):
+                out = []
+                for p in sp:
+                    a = [r["mean_shift"][p] for r in cells[kind][D].values()
+                         if r.get("mean_shift") and p in r["mean_shift"] and r["nature"] != p]
+                    b = [r["spread_mismatch"][p] for r in cells[kind][D].values()
+                         if r.get("spread_mismatch") and p in r["spread_mismatch"] and r["nature"] != p]
+                    out.append(f"{sum(a) / len(a):.3f} / {sum(b) / len(b):.3f}" if a and b else "—")
+                w(f"| {kind}/D{D} | " + " | ".join(out) + " |")
+        w("")
+
+    # ---- pending
+    w(pending_items_markdown(tier))
+
+    # ---- 9
     w(f"## 9. {ITEMS[8][0]}\n")
     w("Test status per test, with the commit it last passed at: [`CODEGEN_LOG.md`](CODEGEN_LOG.md), *Test status*. "
-      "Both suites passed at `c742a06` (fast 236, slow 35). The changes since, `split=False` (T10's third test) and "
-      "the runner's labels (`tests/test_002_runner.py`), passed alone, with the score and pipeline files, at "
-      "`973345b`. T22(d)'s joint-width ratio joins with item 4's joint width.\n")
+      "The fast suite passed, 278 tests, on the code of `2c88065` (2026-11-28); the runner's tier 1 is pinned by "
+      "`tests/test_002_runner.py` and `tests/test_002_runner_rows.py` (PLAN, *The runner, the report and their tests*).\n")
 
-    # 10
+    # ---- 10
     w(f"## 10. {ITEMS[9][0]}\n")
-    w("**§3.7's reading for `p*`**, the only budget-conscious prior in tier 0: its gap to Jeffreys, counted by "
-      "reading, per group of rows where neither is at home. The groups' own criteria (trend on few rates; trend and "
-      "level on the cone's natures) are in item 4.\n")
-    w("| cell kind | group | `D = 1`: ahead / tie / behind | `D ≥ 2`: ahead / tie / behind |")
-    w("|---|---|---|---|")
-    groups = sorted({(k[0], k[1]) for k in rd})
-    for kind, g in groups:
-        def cnt(band):
-            v = rd.get((kind, g, band), {"ahead": [], "tie": [], "behind": []})
-            return f"{len(v['ahead'])} / {len(v['tie'])} / {len(v['behind'])}"
-        w(f"| {KINDS[kind]} | {g} | {cnt('D=1')} | {cnt('D≥2')} |")
-    w("")
-    exch = [(kind, D) + exchange(cells[kind][D], "p*", "p_J") for kind in KINDS for D in sorted(cells[kind])]
-    neg = sum(verdict(e, se) == "ahead" for kind, D, e, se in exch if D >= 2)
-    n2 = sum(1 for kind, D, e, se in exch if D >= 2)
-    w(f"- **Round robin.** The exchange with Jeffreys favours `p*` beyond two errors in {neg} of {n2} cells at "
-      "`D ≥ 2`, and grows with `D` in every cell kind (item 3).")
+    w("**§3.7's verdict, per budget-conscious prior and group of rows**: the gap to Jeffreys on `R_N`, the verdict's "
+      "score, counted by reading over the rows at `D ≥ 2` (`D = 1` is the control): ahead / tie / behind, one column "
+      "per cell kind. On the nested natures §3.7 also reads the trend (item 4).\n")
+
+    def verdict_table(S: str) -> None:
+        w("| prior | group | " + " | ".join(SHORT[k] for k in kinds) + " |")
+        w("|---|---|" + "---|" * len(kinds))
+        for p in prots:
+            groups = sorted({k[1] for k in rd[(p, S)] if k[2] == "D≥2"},
+                            key=lambda g: (g != "round robin", g != "worlds of p* and its relatives", g))
+            for g in groups:
+                cols = [_abt(rd[(p, S)][(k, g, "D≥2")]) if (k, g, "D≥2") in rd[(p, S)] else "—" for k in kinds]
+                w(f"| `{p}` | {g} | " + " | ".join(cols) + " |")
+        w("")
+
+    verdict_table("R")
+    if "r" in Ss:
+        w("<details><summary>The same on `r_N`</summary>\n")
+        verdict_table("r")
+        w("</details>\n")
     inside = [r for r in rows if r["D_max"] is None]
     worst = max(inside, key=lambda r: (r["R_mean"]["p*"] - r["C_N"]) / r["R_mcse"]["p*"])
     z = (worst["R_mean"]["p*"] - worst["C_N"]) / worst["R_mcse"]["p*"]
     w(f"- **The cap** (spec (3.1.1)). On every row inside the agent's `Θ`, `R_N(p*) − C_N` is at most {z:+.1f} "
       f"errors ({cell_of(worst)}, {worst['nature']}).")
-    builds = {cell_of(r): r["builds"] for r in rows if r.get("builds")}
-    solved = [(c, n, b) for c, bs in builds.items() for n, b in bs.items() if "converged" in b]
-    if solved:
-        bad = [(c, n, b) for c, n, b in solved if not b["converged"]]
-        names = sorted({n for _, n, _ in solved})
-        viol = max(b["max_violation"] for _, _, b in solved)
-        w(f"- **Solver.** Of {len(solved)} solver builds ({', '.join(f'`{n}`' for n in names)}), "
-          + (f"{len(bad)} stopped unconverged: " + "; ".join(f"`{n}` in {c}, {b['max_violation']:.4f} nats short"
-                                                          for c, n, b in bad) if bad else "all converged")
-          + f". The largest remaining violation is {viol:.1e} nats (spec §4.2's rule: `10^-3` for adding candidates, "
-          "`2·10^-3` for the equalizer).")
-    else:
-        conv = all(r["pstar_converged"] for r in rows)
-        viol = max(r["pstar_max_violation"] for r in rows)
-        w(f"- **Solver.** `p*` {'converged in every cell' if conv else 'did NOT converge in every cell'}; its largest "
-          f"remaining violation is {viol:.1e} nats (spec §4.2's rule: `10^-3` for adding candidates, `2·10^-3` for "
-          "the equalizer).")
-    thick = tracks["nested:thick"]
-    pstar_thick = sum(r["mismatch_R"]["p*"] for r in thick.values()) / len(thick)
-    cross = next((D for D in range(1, 200) if D > max(thick) and theta1_kl(W_CONE / 2, W_CONE, D) > pstar_thick), None)
-    dev = max(abs(r["mismatch_R"]["p_J"] - theta1_kl(*NESTED_HALVES[n], r["D"]))
-              for n in NESTED_HALVES for r in tracks[n].values())
-    w(f"- **The cone's thick half, where Jeffreys wins.** Jeffreys' θ1-marginal `∝ θ1^{{D−1}}` puts its mass on the "
-      "thick half, so a nature there lies in Jeffreys' covered set (spec (3.2.3)), and Jeffreys' loss falls before "
-      "it rises. θ1 alone reproduces Jeffreys' losses on both halves within "
-      f"{dev:.2f} nats. Taken further, it crosses `p*`'s mean loss on the thick half ({pstar_thick:.2f} nats) at "
-      f"`D = {cross}` [estimate: θ1 alone, and `p*`'s loss taken as flat]. Tier 0 does not reach it.")
-    w(f"- **The uniform in exp-decay.** The best prior away from home in {pU_best} of {len(exp_rows)} rows at "
-      "`D ≥ 2`, against spec §3.1's assumption that `p_U` degrades like Jeffreys there [guess, footnote "
-      "`[^1-uniform]`]. It still loses the exchange with `p*` (item 3). Under study in a maths note on what "
-      "concentration of measure predicts (MB, 2026-11-28).")
-    stress = [(k, D, verdict(*r["gap_J"]["p*"]["R"])) for r in away_rows(rows) if r["nature"].startswith("stress")
-              for k, D in [(kind_of(r), r["D"])]]
-    if stress:
-        lost = sorted(D for k, D, v in stress if v == "behind")
-        won = sorted(D for k, D, v in stress if v == "ahead")
-        w("- **The interior stress nature**, a smooth nature in the bulk, aimed at `p*`'s discreteness (spec §2.3), "
-          f"puts `p*` behind Jeffreys at `D = {', '.join(map(str, lost)) or 'none'}` and ahead at "
-          f"`D = {', '.join(map(str, won)) or 'none'}` (square cone).")
-    others = [b for b in behind if "thick" not in b[1] and "stress" not in b[1]]
-    if others:
-        w("- **Not explained by §3:** " + _grouped(others) + ": `p*` behind Jeffreys, within the cap.")
-    if check is not None:
-        ref = {(cell_of(r), r["nature"]): r for r in check}
-        both, agree, flips = 0, 0, []
-        for r in away_rows(rows):
-            c = ref.get((cell_of(r), r["nature"]))
-            if c is None or "p*" not in c["gap_J"]:
-                continue
-            v1, v0 = verdict(*r["gap_J"]["p*"]["R"]), verdict(*c["gap_J"]["p*"]["R"])
-            if v1 != "tie" and v0 != "tie":
-                both += 1
-                agree += v1 == v0
-                if v1 != v0:
-                    flips.append(f"{cell_of(r)} {r['nature']}")
-        w(f"- **Against the run at {check[0]['S_q']} draws.** Where both runs resolve `Δ^J(p*)`, the readings agree "
-          f"in {agree} of {both} rows" + (": they differ in " + ", ".join(flips) if flips else "") + ".")
+    solved = [(c, n, b) for c, cell in prov.get("cells", {}).items() for n, b in (cell.get("builds") or {}).items()
+              if "converged" in b]
+    sus = suspect_builds(prov)
+    for c, n, v in sus:
+        w(f"- **A broken build: `{n}` in {c} reports convergence with {v:.1f} nats of violation left.** Its scores "
+          "there are those of a prior far from the minimax one; every gap involving it in that cell reads as a tie "
+          "here, and its rows wait for a fix to the solver.")
+    bad = [(c, n, b) for c, n, b in solved if b["converged"] is False]
+    w(f"- **Solver.** {len(solved)} solver builds, {len(bad)} stopped unconverged"
+      + (": " + "; ".join(f"`{n}` in {c} ({b['max_violation']:.4f})" for c, n, b in sorted(bad)) if bad else "")
+      + ". Their gaps are read with the violation added (above).")
+    if "nested:thick" in tracks:
+        thick = tracks["nested:thick"]
+        pt = sum(r["mismatch_R"]["p*"] for r in thick.values()) / len(thick)
+        cross = next((D for D in range(1, 200) if D > max(thick) and theta1_kl(W_CONE / 2, W_CONE, D) > pt), None)
+        dev = max(abs(r["mismatch_R"]["p_J"] - theta1_kl(*NESTED_HALVES[n], r["D"]))
+                  for n in NESTED_HALVES if n in tracks for r in tracks[n].values())
+        w(f"- **The cone's thick half, where Jeffreys wins.** Jeffreys' θ1-marginal `∝ θ1^{{D−1}}` puts its mass on the "
+          "thick half, inside Jeffreys' covered set (spec (3.2.3)). θ1 alone reproduces Jeffreys' `R_N` losses on both "
+          f"halves within {dev:.2f} nats, and crosses `p*`'s mean loss on the thick half ({pt:.2f} nats) at "
+          f"`D = {cross}` [estimate: θ1 alone, and `p*`'s loss taken as flat].")
+    exp_rows = [r for r in rows if kind_of(r) == "exp_decay/base" and r["D"] >= 2
+                and r["nature"] not in ("p_U", "p*", "p_J")]
+    if exp_rows:
+        vs_p = sum(r["mismatch_R"]["p_U"] < r["mismatch_R"]["p*"] for r in exp_rows)
+        vs_j = sum(r["mismatch_R"]["p_U"] < r["mismatch_R"]["p_J"] for r in exp_rows)
+        w(f"- **The uniform in exp-decay** has a lower `R_N` mismatch than `p*` in {vs_p} and than Jeffreys in {vs_j} of "
+          f"the {len(exp_rows)} rows at `D ≥ 2` where none of the three is at home (point estimates), against spec "
+          "§3.1's assumption that `p_U` degrades like Jeffreys there [guess, footnote `[^1-uniform]`]; under study in "
+          "a maths note on concentration of measure (MB, 2026-11-28).")
+    for name, (label, ref) in (checks or {}).items():
+        same, shared = _identity_check(rows, ref)
+        agree, both, flips = _reading_check(rows, ref)
+        line = f"- **Against {label}.** "
+        if shared:
+            line += (f"Rows with the same cell, nature and draws: `R` identical on every common prior in {same} of "
+                     f"{shared}" + (". The others are the nested and stress rows, whose seed stream moved when the "
+                                    "later tier put its priors' own worlds before them. " if same < shared else ". "))
+        line += f"Where both resolve `Δ^J(p*)` on `R_N`, the readings agree in {agree} of {both} rows"
+        w(line + (": they differ in " + ", ".join(flips) if flips else "") + ".")
     w("")
     return "\n".join(L)
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--table", default=str(HERE / "output" / "tier0_S2000"))
-    ap.add_argument("--check", default=str(HERE / "output" / "tier0"), help="a second run of the same cells; '' for none")
+    default = HERE / "output" / ("tier1" if (HERE / "output" / "tier1" / "results_table.json").exists() else "tier0_S2000")
+    ap.add_argument("--table", default=str(default))
+    ap.add_argument("--check", default=",".join(str(HERE / "output" / d) for d in ("tier0", "tier0_S2000")),
+                    help="earlier runs of the same cells, comma-separated; '' for none")
     args = ap.parse_args()
     table = Path(args.table)
     rows = json.loads((table / "results_table.json").read_text())
     prov = json.loads((table / "provenance.json").read_text())
     if prov.get("excluded"):
         raise SystemExit(f"{table}: cells left out of the table: {prov['excluded']}")
-    check = json.loads((Path(args.check) / "results_table.json").read_text()) if args.check else None
-    fig = HERE / "figures" / "mismatch_vs_D.png"
-    figure_mismatch_vs_D(rows, fig)
-    figure_mismatch_by_nature(rows, HERE / "figures" / "mismatch_by_nature.png")
+    checks = {}
+    for d in [Path(x) for x in args.check.split(",") if x]:
+        if d.resolve() != table.resolve() and (d / "results_table.json").exists():
+            ref = json.loads((d / "results_table.json").read_text())
+            checks[d.name] = (f"`{d.name}` (tier {ref[0]['tier']}, {ref[0]['S_q']} draws)", ref)
+    figs = HERE / "figures"
+    for kind in _kinds(rows):
+        for S in _scores(rows):
+            figure_mismatch_by_nature(rows, figs / heatmap_file(kind, S), kind, S)
+    figure_mismatch_vs_D(rows, figs / "mismatch_vs_D.png")
+    if int(prov.get("tier", 0)) >= 1:
+        figure_budget_value(rows, figs / "budget_value.png")
     rel = str(table.resolve().relative_to(HERE)) if table.resolve().is_relative_to(HERE) else str(table)
-    text = build_report(rows, prov, rel + "/", check, "figures/mismatch_vs_D.png")
-    (HERE / "REPORT.md").write_text(text)
-    print(f"wrote {HERE / 'REPORT.md'} and {fig}")
+    (HERE / "REPORT.md").write_text(build_report(rows, prov, rel + "/", checks))
+    print(f"wrote {HERE / 'REPORT.md'} and figures in {figs}")
 
 
 if __name__ == "__main__":

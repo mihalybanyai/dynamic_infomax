@@ -93,3 +93,57 @@ def test_report_keeps_the_items_of_6_4(rep):
         assert f"## {k}. " in text and "Pending" in text
     titles = [t for t, _ in rep.ITEMS]
     assert titles[0].startswith("The A&M Fig. 5 reproduction") and titles[9].startswith("Notes")
+
+
+# --------------------------------------------------------------------------- tier 1
+
+def test_unconverged_builds_widen_the_reading(rep):
+    """PLAN, *Tier 1's settings* (MB, 2026-11-29): a gap involving an unconverged build is read
+    as resolved only beyond two errors plus that build's remaining violation."""
+    assert rep.read(-0.03, 0.01) == "ahead"
+    assert rep.read(-0.03, 0.01, extra=0.0156) == "tie"
+    assert rep.read(0.05, 0.01, extra=0.02) == "behind"
+
+
+def test_violations_come_from_the_build_records(rep):
+    """A build counts as unconverged when its flag says so, or when its remaining violation
+    exceeds the solver's acceptance whatever the flag says: `p_lat` at the square cone `D = 3`
+    reported convergence with 14 nats left (tier 1, 2026-11-29)."""
+    prov = {"cells": {"c/1": {"builds": {"p*": {"converged": True, "max_violation": 0.0009},
+                                         "p*_10N": {"converged": False, "max_violation": 0.0156},
+                                         "p_lat": {"converged": True, "max_violation": 14.0},
+                                         "p_U": {"cache": "off", "seconds": 0.0}}}}}
+    assert rep.violations(prov) == {("c/1", "p*_10N"): 0.0156, ("c/1", "p_lat"): 14.0}
+    assert rep.suspect_builds(prov) == [("c/1", "p_lat", 14.0)]
+
+
+def test_groups_follow_3_7(rep):
+    """§3.7's groups: the worlds of `p*` and its relatives stand apart from the rest of the
+    round robin; nested and stress natures are their own groups."""
+    def g(n):
+        return rep.group_of({"nature": n})
+
+    assert g("p*") == g("p_lat") == g("p*_10N") == "worlds of p* and its relatives"
+    assert g("p_U") == g("p_LN") == "round robin"
+    assert g("nested:few_rates") == "few rates (nested)"
+    assert g("stress:vertex") == "vertex (stress)"
+
+
+def test_prior_readings_skip_home_and_jeffreys(rep):
+    """A prior's gap to Jeffreys is read in every row where neither is at home, with the
+    prior's violation in that cell added to the errors."""
+    def row(nature, D, m, se):
+        return {"nature": nature, "D": D, "seed_stream": {"cell": f"x/base/D{D}", "row": 0},
+                "gap_J": {"p_lat": {"R": [m, se]}}}
+
+    rows = [row("p_lat", 2, -1.0, 0.1), row("p_U", 2, -0.03, 0.01), row("p_U", 3, -0.03, 0.01),
+            row("nested:thin", 2, 0.5, 0.1)]
+    rd = rep.prior_readings(rows, "p_lat", "R", {("x/base/D3", "p_lat"): 0.02})
+    assert rd[("x/base", "round robin", "D≥2")] == {"ahead": 1, "tie": 1, "behind": 0}
+    assert rd[("x/base", "thin (nested)", "D≥2")] == {"ahead": 0, "tie": 0, "behind": 1}
+    assert ("x/base", "worlds of p* and its relatives", "D≥2") not in rd
+
+
+def test_tier1_fills_items_6_and_8(rep):
+    text = rep.pending_items_markdown(tier=1)
+    assert "## 5. " in text and "## 7. " in text and "## 6. " not in text and "## 8. " not in text

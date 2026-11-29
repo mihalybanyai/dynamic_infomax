@@ -27,7 +27,7 @@ per `workflows/implement-spec.md`. Design decisions are in
 | src/infomax/diagnostics.py | done | c742a06 |
 | tests/fixtures/atomicpriors/generate.jl | done | 88a8b84 |
 | experiments/002-foreign-q-prediction/run.py | tier 0 written (cells in parallel, `R_N` only, §3.3's split skipped; the cap label and convergence per row since the implementation red-team; each cell labelled and reused only on a match, PLAN *Caches and reuse*, 2026-11-28; the build cache on and every build's convergence and cache use recorded, 2026-11-28); later tiers, figures and report pending | (none yet; `tests/test_002_runner.py` passes on the uncommitted change) |
-| experiments/002-foreign-q-prediction/report.py | partial (2026-11-28): §6.4's items 1–4, 9 and 10 from tier 0, items 5–8 marked pending; `figures/mismatch_vs_D.png` and the per-nature heat maps `figures/mismatch_by_nature.png`; `tests/test_002_report.py` passes on the uncommitted change | (none yet) |
+| experiments/002-foreign-q-prediction/report.py | partial: §6.4's items 1–4, 6, 8, 9 and 10 from tier 1, items 5 and 7 marked pending (2026-11-29); heat maps per cell kind and score, `mismatch_vs_D.png`, `budget_value.png`; a build whose violation exceeds the solver's acceptance counts as unconverged whatever its flag; `tests/test_002_report.py` passes on the uncommitted change | (none yet) |
 
 ## Test status
 
