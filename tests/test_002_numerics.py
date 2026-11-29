@@ -147,6 +147,69 @@ def test_newton_never_sees_a_member_without_a_weighted_neighbour():
     assert np.all(np.isfinite(f)) and np.all(np.isfinite(J))
 
 
+def test_the_boundary_is_a_state_not_a_weight():
+    """A member sits on the simplex's boundary when its weight is 0 or it is an entrant still
+    seeded, never because its weight is small (IR-3: no value as a flag). A threshold at
+    `1e-10` of the largest weight took the light atoms a converged `p_lat` holds (13 at the
+    hypercone `D = 4`, down to `7e-13`) out of the support before every sweep, and the solve
+    cycled to the round cap with 20.5 nats of violation (T16(b), slow suite, 2026-11-29)."""
+    from infomax.capacity import ENTRANT_WEIGHT, _on_boundary
+
+    w = np.array([0.5, 1e-14, ENTRANT_WEIGHT, ENTRANT_WEIGHT, 0.0])
+    seeded = np.array([False, False, False, True, False])
+    assert _on_boundary(w, seeded).tolist() == [False, False, False, True, True]
+
+
+def test_only_an_entrant_without_a_weighted_neighbour_is_seeded():
+    """An entrant with a weighted neighbour joins with weight 0, as before 2026-11-29: its
+    objective and Jacobian column are finite there. One without would have an empty mixture
+    at weight 0 and joins seeded at `ENTRANT_WEIGHT`. Seeding every entrant made Newton crawl
+    at the hypercone `D = 4`, beside atoms of weight `1e-13` (`_admit`)."""
+    from infomax.capacity import ENTRANT_WEIGHT, GaussianObjective, _admit
+
+    Y, _ = _two_clusters()
+    S, w, seeded = _admit(GaussianObjective(Y, 1.0), np.array([0, 1, 2]), np.full(3, 1 / 3), np.arange(3, 11))
+    assert S.tolist() == list(range(11)) and seeded.tolist() == [False] * 4 + [True] * 7
+    assert w[3] == 0.0 and np.allclose(w[4:], ENTRANT_WEIGHT * w[:3].max(), rtol=1e-9) and np.isclose(w.sum(), 1.0)
+
+
+def test_an_uncovered_entrant_gains_weight_and_leaves_the_seeded_state():
+    """A seeded entrant twenty noise units from every atom has a divergence of about 28 nats:
+    Newton raises it, after which it is an ordinary member of the support, no longer pinned
+    or dropped as an entrant. Its Hessian entry, `-1/w`, is `1e12` times the others', which
+    the equilibrated solve takes without a `LinAlgWarning` (DD-S1, *Entrants*)."""
+    from infomax.capacity import ENTRANT_WEIGHT, GaussianObjective, _newton
+
+    Y = np.array([[0.0, 0.0], [3.0, 0.0], [0.0, 3.0], [20.0, 20.0]])
+    w = np.array([1 / 3, 1 / 3, 1 / 3, ENTRANT_WEIGHT / 3])
+    w /= w.sum()
+    S, w2, lam, f, seeded = _newton(GaussianObjective(Y, 1.0), np.arange(4), w, tol=1e-8,
+                                    seeded=np.array([False, False, False, True]))
+    assert S.tolist() == [0, 1, 2, 3] and not seeded.any()
+    assert w2[3] > 0.1 and np.max(np.abs(f - lam)) < 1e-4  # Newton stops when I stalls
+
+
+def test_newtons_step_is_solved_accurately_and_quietly_across_80_orders_of_magnitude():
+    """A Hessian whose diagonal spans `1e80` (a member whose mixture is nearly empty) is badly
+    scaled, not singular: the equilibrated solve returns the exact step, with no
+    `LinAlgWarning` (an error under the suite's filter), where an unscaled solve warns."""
+    import warnings
+
+    import scipy.linalg
+
+    from infomax.capacity import _solve_bordered
+
+    diag = np.array([-1.0, -2.0, -1e80])
+    g = np.array([1.0, 2.0, 3.0])
+    nu = np.sum(g / diag) / np.sum(1 / diag)  # for diagonal B: x_i = (g_i - nu) / B_ii, sum x = 0
+    x = _solve_bordered(np.diag(diag), g)
+    np.testing.assert_allclose(x, (g - nu) / diag, rtol=1e-12, atol=0)
+    bordered = np.block([[np.diag(diag), np.ones((3, 1))], [np.ones((1, 3)), np.zeros((1, 1))]])
+    with pytest.raises(scipy.linalg.LinAlgWarning), warnings.catch_warnings():
+        warnings.simplefilter("error", scipy.linalg.LinAlgWarning)
+        scipy.linalg.solve(bordered, np.concatenate([g, [0.0]]))
+
+
 def test_weighted_dot_and_difference_take_finite_values_only():
     """No infinity reaches the solver's sums or `p_lat`'s difference: either raises on one,
     weighted or not, and on a NaN."""

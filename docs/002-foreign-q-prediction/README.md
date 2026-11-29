@@ -325,36 +325,51 @@ builds stopped there (red team F2). In a trace (2026-11-27) the cone `D = 4` `p*
 cheap cell's `p*_{10N}` and T8's cone `p_lat` converged by rounds 15, 14 and 24, and their
 capacities moved by at most 4e-5 nats after round 12. MB chose 24.
 
-Entrants (2026-11-29, IR-3). An entrant joins the support with `ENTRANT_WEIGHT`, `1e-12` of the
-largest weight, not with 0. Before, a weightless entrant whose neighbours in the kernel table
+Entrants (2026-11-29, IR-3). Before, a weightless entrant whose neighbours in the kernel table
 all carried zero weight had an empty mixture and `f = +inf`, and the arithmetic was patched
 around it (`_wdot` took `0 · inf` as 0, `_difference` took `inf − inf` as `+inf`). The infinity
 made every Newton step NaN, so no entrant ever gained weight, and the stopping rule did not look
 at the support's weightless members: `p_lat` at the square cone `D = 3` reported convergence with
 320 candidates uncovered and 14 nats of violation (Testing notes, *Tier 1 exposes a false
-convergence*). Now weightless members leave the support before each sweep and re-enter seeded
-if they still violate, and Newton solves with `scipy.linalg`, which checks its inputs are
-finite. No infinity marks an empty mixture any more (IR-3 as amended, MB, 2026-11-29: an
-infinity is a true value or nothing). A kernel table finds the states with no weighted
-neighbour from its neighbour lists and the weights alone (`KernelTable.empty`) and refuses to
-evaluate them; the solver drops such members, always weightless, before every evaluation
-(`_drop_isolated`), in Newton's line search too, where a trial step could leave one
-weightless among weightless neighbours and its `0 · inf` would have turned the trial's value
-into a NaN that the matrix product hid. `_wdot` and `_difference` take finite values only. The
-binomial objective's `+inf` (a count the mixture cannot produce) is a true value: the sweep's
-comparisons read it, and inside the support such a state is isolated like the Gaussian ones.
-Seeded entrants sit on the simplex's boundary for Newton and the stopping rule
-(`BOUNDARY_REL`, `1e-10` of the largest weight), as weight 0 did before: pinned when the step
-would lower them, out when their objective lies below λ. Without that, the ratio test capped
-every step at an unwanted entrant's own weight, each entrant cost a Newton iteration, and the
-eye test's exp-decay `p*` at `D = 3` used all 24 rounds and stopped 0.0075 nats short, with 225
-"atoms" (entrants left at `1e-12`) where the pre-fix code converged in 7 rounds with 126; with
-it the solve repeats the pre-fix one round for round, to 15 digits of the capacity (trace,
-2026-11-29). The fixed `p_lat` build: 171 atoms, violation 7.6e-4, 0.4714 nats. The red
-team had proposed building the neighbour lists from positive-weight atoms instead, which would
-drop the entrants' Jacobian columns that Newton needs to give them weight; seeding keeps those
-columns. The 32-entrant comparison above was made on solves stopped by the old cap and has not
-been redone on converged ones.
+convergence*). Now:
+
+- No infinity marks an empty mixture (IR-3 as amended, MB, 2026-11-29: an infinity is a true
+  value or nothing). A kernel table finds the states with no weighted neighbour from its
+  neighbour lists and the weights alone (`KernelTable.empty`) and refuses to evaluate them; the
+  solver drops such members, always weightless, before every evaluation (`_drop_isolated`),
+  Newton's line search included. `_wdot` and `_difference` take finite values only. The
+  binomial objective's `+inf` (a count the mixture cannot produce) is a true value, read by the
+  sweep's comparisons alone.
+- An entrant with no weighted neighbour joins seeded, at `ENTRANT_WEIGHT` (`1e-12` of the
+  largest weight), so that its mixture is not empty; every other entrant joins at weight 0, as
+  before (`_admit`). Members on the boundary (weight 0, or still seeded, `_on_boundary`) are
+  pinned when the step would lower them and leave when their objective lies below λ; weightless
+  members leave before each sweep and re-enter if they still violate.
+- Newton's linear system is solved after symmetric diagonal equilibration (`_solve_bordered`).
+  A member whose mixture is almost all its own weight, or nearly empty, has a Hessian entry near
+  `−1/w`, up to `1e80`; unscaled, scipy reported such systems near-singular (`LinAlgWarning`,
+  rcond to `1e-80`), which `np.linalg.solve` before had not reported. The spread is one of
+  scale only, and the equilibrated solve repeats the pre-fix one: the eye test's exp-decay
+  `p*` at `D = 3` converges in the pre-fix 7 rounds with 126 atoms and its capacity to `1e-15`.
+
+Two first versions failed, and are recorded because each looked right. Every entrant seeded,
+with the boundary at a weight of `1e-10` of the largest: the threshold also caught the light
+atoms a solution legitimately holds (the converged `p_lat` at the hypercone `D = 4` has 13 below
+it, down to `7e-13`); they left before every sweep and came back, and the solve stopped at the
+round cap with 20.5 nats of violation, which its certificate caught (T16(b), slow suite). Every
+entrant seeded, the boundary a mask: seeded beside atoms of `1e-13`, an entrant's Hessian entry
+sets the damping's scale (`MU_FLOOR`), Newton crawled, and the solve stopped at the cap with
+0.92 nats. Marquardt's per-member damping was also tried at that cell, and was slower (0.018
+nats at the cap, 526 atoms).
+
+The cone `D = 4` `p_lat` (T16(b)'s cell) now stops at the 24-round cap with 0.00145 nats of
+violation, three candidates above the 1e-3 at which violations are chased, its two-sided bound
+within the 2e-3 of §5.2's rule and its certificate passed (worst excess 0.08 nats). The pre-fix
+code converged there in exactly 24 rounds. The square cone `D = 3`'s `p_lat`: 174 atoms,
+violation 7.7e-4, 0.4714 nats. The red team had proposed building the neighbour lists from
+positive-weight atoms instead, which would drop the entrants' Jacobian columns that Newton
+needs to give them weight; the solver keeps those columns. The 32-entrant comparison above was
+made on solves stopped by the old cap and has not been redone on converged ones.
 
 Certificates (2026-11-29, spec §6.5). Every Gaussian `p*`-type and `p_lat` build is checked when
 it is built by `certificate.check`, which imports nothing from the package: Monte Carlo over
