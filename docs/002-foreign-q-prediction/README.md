@@ -365,7 +365,8 @@ nats at the cap, 526 atoms).
 The cone `D = 4` `p_lat` (T16(b)'s cell) now stops at the 24-round cap with 0.00145 nats of
 violation, three candidates above the 1e-3 at which violations are chased, its two-sided bound
 within the 2e-3 of §5.2's rule and its certificate passed (worst excess 0.08 nats). The pre-fix
-code converged there in exactly 24 rounds. The square cone `D = 3`'s `p_lat`: 174 atoms,
+code converged there in exactly 24 rounds. T16(b) accepts a stop at the cap that the build
+reports (spec §5.2, MB, 2026-11-29). The square cone `D = 3`'s `p_lat`: 174 atoms,
 violation 7.7e-4, 0.4714 nats. The red team had proposed building the neighbour lists from
 positive-weight atoms instead, which would drop the entrants' Jacobian columns that Newton
 needs to give them weight; the solver keeps those columns. The 32-entrant comparison above was
