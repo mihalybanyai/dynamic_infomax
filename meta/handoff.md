@@ -20,10 +20,12 @@ Rule 3). The previous handoff is in git history (`78edf55`).
   ignored the support's weightless members. Fixed and tested (converges, 170 atoms, passes the
   independent check). Every solve now starts differently, so **every `p*` and `p_lat` build
   changes**: the tiers must be rerun, and the stored rows of `tests/test_002_runner_rows.py`
-  will fail until regenerated (on purpose).
+  will fail until regenerated (on purpose). The mechanism, with the trace and the experiment
+  that settled it, is in the docs' Testing notes (*Tier 1 exposes a false convergence*); the
+  fix's design in DD-S1 (*Entrants*).
 - **The independent check of the old builds** (`verify_builds.py`, `4789a6f`; MC over all
-  atoms against the weighted mean, gross failures only): 78 of 104 builds checked when this
-  was written, 77 pass, worst excess 0.13 nats; the one failure is that `p_lat` (74 nats, 48
+  atoms against the weighted mean, gross failures only): 82 of 104 builds checked when this
+  was written, 81 pass, worst excess 0.13 nats; the one failure is that `p_lat` (74 nats, 48
   weightless candidates). So far tiers 0 and 1's `p*` builds have no uncovered region. It was
   still running in the old session's background (old code in memory), writing
   `runs/verify_builds.jsonl` (untracked). If it has fewer than 104 lines, finish it against the
@@ -48,6 +50,13 @@ Raise mode and the first sites are written but **no test has run with them**:
 - `capacity.py` (sweep hunks, beside the committed fix): `log0` in the objectives; the binomial
   objective masked, with `+inf` only where a producible count has no mass (a true value for a
   weightless or outside state).
+
+Decisions taken so far, to keep consistent: `−inf` for the log of an exact zero is a true value,
+computed by `log0`'s mask; an infinity used as a flag (the kernel table's `+inf` for an empty
+mixture, `_difference`'s for a member empty in both tables) meets only comparisons and masks
+(`_wdot`, `_drop_flagged`), never arithmetic; the binomial objective's `+inf` for a producible
+count with no mass is a true value, possible only for a weightless or outside state; outputs of
+compiled code (numba, LAPACK) are checked finite where they leave it.
 
 Remaining `np.errstate("ignore")` sites, each to be removed by a mask or kept with an `# IR-3:`
 justification: `diagnostics.py` 213, 222 (masked divide); `jeffreys.py` 64, 78 (`log0`);
@@ -87,11 +96,18 @@ likewise; pytest's `filterwarnings = error::RuntimeWarning` in `pyproject.toml`;
 
 1. Confirm `runs/verify_builds.jsonl` holds 104 lines; if not, finish it (recipe above) and record
    the result in PLAN, *Caches and reuse*.
-2. Finish the IR-3 sweep (list above). Run the fast suite under raise mode
-   (`uv run pytest -n 3 --dist loadgroup tests/`) and trace every error to its cause; then the
-   slow suite (`-m slow`). Commit the sweep.
-3. Regenerate `tests/fixtures/runner002/` on purpose (the fix moves `p*` and `p_lat`); rerun tier 0
+2. Finish the IR-3 sweep (list above), tracing every error raise mode reports to its cause;
+   iterate on single test files rather than the full suite.
+3. **The eye test before the suites** (AGENTS.md, *Test gates*): the solver changed, so rerun
+   `uv run python tests/eye_test_002_foreign_q_prediction.py` (default `D ≤ 4`) under raise mode,
+   and MB approves the figure. Then the fast suite (`uv run pytest -n 3 --dist loadgroup
+   tests/`) and the slow one (`-m slow`). Commit the sweep.
+4. Regenerate `tests/fixtures/runner002/` on purpose (the fix moves `p*` and `p_lat`); rerun tier 0
    (`run.py`, and `--S_q 2000 --out output/tier0_S2000`) and tier 1 (`run.py --tier 1`), the cache
    cold, about 3–3.5 h; compare the new tables with the old ones (expect `p_lat` at the square cone
    `D = 3` to move a lot, everything else slightly); regenerate `REPORT.md`; commit.
-4. Then MB's threads above, the notes first.
+5. Then MB's threads above, the notes first.
+
+The run records in `runs/*.jsonl` are committed (memory peaks of the suites at `c742a06`, tier
+1's `D = 4` build costs behind PLAN's table, the check's results); `verify_builds.jsonl` is to be
+committed again once complete. The `.log` files there are gitignored.
