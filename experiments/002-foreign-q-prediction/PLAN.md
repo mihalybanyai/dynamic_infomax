@@ -39,6 +39,19 @@ whatever cells a tier builds; they need no cells of their own. The exception is 
 which tier 0 does not score, and at exp-decay `D = 4` it took about 23 s of a row's 33 s
 (`p_U` and `p_LN` 11 s each). It comes with `r_N`.
 
+**Tier 1's settings** (MB, 2026-11-29):
+
+- *Twins*: the base cells of both families at `D = 1`–4, at `N = 4` and the same `σ/√N`.
+- *Draws*: 500 first; 2000 where §5.4's rule asks, as in tier 0.
+- *Curvature cells*: without the smooth-interior stress nature, whose floor under the warp is
+  not computed (spec §5.4); the vertex nature is what they are for.
+- *Unconverged builds*: accepted and recorded per build (`p*_{10N}` at the cone `D = 4` stops
+  0.0156 nats short). A gap that involves one is read as resolved only beyond two Monte-Carlo
+  errors plus that build's remaining violation.
+- *Seed streams*: tier 0's cells first, then each later tier's in lexicographic order, a
+  plan-level detail (*The runner, the report and their tests*).
+- *Budget*: up to 4–5 hours on the development laptop.
+
 ### Cost and run order
 
 Measured on the development laptop (8 cores, 8 GB), 2026-11-26, sharing the machine with
@@ -54,8 +67,11 @@ threads.
 - **Tier 0:** 12 cells, about 22 min serially (`D = 1, 3` interpolated), and about 7–10 min with
   the memory scheduler at its defaults (4 cells at once within 6 GB) [estimate]. The first
   guess was 1–3 h.
-- **Tier 1:** not measured. It adds the heaviest builds (`p*_{10N}` took 340 s at the cheap cell,
-  `p_lat` about 50 s) and the twin cells for `r_N`; measure one cell before planning it.
+- **Tier 1:** measured 2026-11-29, 500 draws: 1.84 h of wall time, 5.2 h of compute, 26 cells, after
+  the `D = 4` builds were cached (about 75 min). The slowest builds: `p*_{10N}` in exp-decay,
+  about an hour at `D = 3` and at `D = 4`, and at the cone `D = 4` (48–74 min); the curvature
+  cells at `D = 4`, about 33 min each, with peaks of 2.7–3.2 GB. A rerun with the cache warm costs
+  the scoring and the uncached builds (`p_proj`, `p_LN^*`) only.
 - **Tier 2:** about 70 cells, and `D ≥ 5`: the atomic-path `p*` (5–9 min at `D = 5`) and, for
   Jeffreys at `D ≥ 9`, annealed per-point estimates of about 10 s per thin point. Measure first.
 
@@ -119,6 +135,37 @@ value stays labelled with the code that computed it, and every output drawn from
 2026-11-27). Of those edits, only F2's round cap (12 to 24) lies on their path, through the
 atomic path's solves, and it moves a result only where a solve needed more than 12 rounds,
 which the old code did not record. The figure states the commits its rows come from.
+
+### The runner, the report and their tests
+
+The spec fixes what is computed (§4, §5.4, §6); these files fix how a tier is run and read.
+New 2026-11-28, written down after the fact.
+
+- **`run.py`.** Runs one tier's cells (`--tier`): each tier adds to the one before. A cell's
+  seed stream is its place in one enumeration, tier 0's cells first and each later tier's
+  after them in lexicographic order, so adding a tier never changes a finished tier's draws
+  (spec §5.4 asks for one lexicographic order; this keeps it within each tier, MB, 2026-11-29). A cell builds
+  its tier's cast, tier 0's priors first, and records every build: seconds, cache use, and a
+  solver's convergence and remaining violation (§6.1). It scores every row under common
+  random numbers: `R_N` in tier 0; `R_N`, `r_N` and §3.3's split from tier 1. It writes §6.3's
+  fields, null where the tier computes none, and its label (*Caches and reuse*). Cells run in
+  fresh processes under a memory budget, from peaks recorded in earlier runs of the same tier.
+- **`report.py`.** Writes `REPORT.md` and its figures from a run's table: §6.4's items in
+  order, a missing item marked with the tier that fills it. It reads a gap as a lead beyond
+  two Monte-Carlo errors (MB to confirm, §3.7), flags §5.4's escalation, and checks the
+  readings against a second run.
+- **Tests.** No §5 property covers these files, so their tests are the specification:
+
+| File | Pins |
+|---|---|
+| `tests/test_002_runner.py` | the label and reuse (*Caches and reuse*); the seed streams, tier 0's kept in tier 1; the tier-1 cells, the twins' shared `σ/√N`, the curvature cells' settings; the cast's order; the tier in the label; peaks per tier; the build records |
+| `tests/test_002_report.py` | the readings: two errors, §5.4's escalation, the exchange, the trend, the θ1-only prediction; §6.4's items in order |
+| `tests/test_buildcache.py` | the build cache: labels, a lock per key (two processes, one build), the listing |
+| `tests/test_002_numerics.py` | numerical helpers replaced for speed against independent references (docs DD-K5) |
+| `tests/test_002_runner_rows.py` | every field of two cheap cells per tier, 100 draws, run through `run.py`, against stored rows (`tests/fixtures/runner002/`); tier 1's case is slow. The stored rows are regenerated only on purpose |
+
+  The stored-rows test replaced a check made by hand when the runner changed (2026-11-28,
+  twice: identical). Not covered: scheduling under memory pressure, and the report's prose.
 
 ## Success criteria
 

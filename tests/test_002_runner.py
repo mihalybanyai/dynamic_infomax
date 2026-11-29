@@ -211,3 +211,109 @@ def test_build_cache_is_on_by_default(run):
     bit-identical to a fresh build (DD-B1), so the cell's label does not depend on it."""
     assert run.DEFAULT_BUILD_CACHE.endswith(os.path.join(".cache", "builds"))
     assert "build_cache" not in run.LABEL_VALIDITY
+
+
+# --------------------------------------------------------------------------- tier 1 (PLAN.md)
+
+def test_tier1_cells(run):
+    """Tier 1 runs tier 0's 12 cells, the twins of both families' base cells at `D = 1`–4
+    (`N = 4`), and the curvature cells (κ = ½, ¼ at `D = 2`–4): 26 cells, none twice."""
+    names = [c.name for c in run.tier_cells(1)]
+    assert len(names) == len(set(names)) == 26
+    assert set(c.name for c in run.tier_cells(0)) <= set(names)
+    for fam in ("exp_decay", "hypercone"):
+        assert {f"{fam}/twin/D{D}" for D in (1, 2, 3, 4)} <= set(names)
+    curv = sorted(n for n in names if "/curv" in n)
+    assert curv == sorted(f"hypercone/curv{k}/D{D}" for k in ("0.5", "0.25") for D in (2, 3, 4))
+
+
+def test_tier0_streams_survive_into_tier1(run):
+    """Tier 0's cells come first in the enumeration, so they keep the streams tier 0 used;
+    tier 1's own cells follow, each with a stream of its own."""
+    seeds = run.cell_seeds(run.all_cells())
+    ref = np.random.SeedSequence(run.SEED).spawn(12)
+    for c, s in zip(run.tier0_cells(), ref):
+        assert seeds[c.name].spawn_key == s.spawn_key
+    keys = [seeds[c.name].spawn_key for c in run.all_cells()]
+    assert len(set(keys)) == len(keys)
+
+
+def test_twins_share_the_effective_noise(run):
+    """A twin keeps its base cell's `σ/√N` at `N = 4`, so `R_N` and `p*` are the same there
+    (spec §2.1) and `r_N` differs (§5.4)."""
+    for fam in ("exp_decay", "hypercone"):
+        base, twin = run.model_args(run.Cell(fam, "base", 3)), run.model_args(run.Cell(fam, "twin", 3))
+        assert twin["N"] == 4 and twin["sigma"] / 2 == pytest.approx(base["sigma"] / 1)
+        assert {k: v for k, v in twin.items() if k not in ("sigma", "N")} == \
+            {k: v for k, v in base.items() if k not in ("sigma", "N")}
+
+
+def test_curvature_cells_follow_5_4(run):
+    """Spec §5.4: `σ = 0.1`, `W = 5`, `φ = 0.05`, `N = 1`, curvature κ, `2 ≤ D ≤ 4`."""
+    a = run.model_args(run.Cell("hypercone", "curv0.25", 3))
+    assert a == {"family": "hypercone", "D": 3, "m": 26, "sigma": 0.1, "N": 1, "W": 5.0, "falloff": 0.05,
+                 "curvature": 0.25}
+
+
+def test_the_tier_is_in_the_label(run, labels):
+    """A tier-0 cell file never stands for a tier-1 cell of the same name: the casts differ."""
+    cell = run.tier0_cells()[0]
+    seed = run.cell_seeds(run.all_cells())[cell.name]
+    t0 = run.cell_label(cell, seed, run.S_Q, tier=0)
+    t1 = run.cell_label(cell, seed, run.S_Q, tier=1)
+    assert t0["args"]["tier"] == 0 and t1["args"]["tier"] == 1
+    assert run.label_mismatch(t0, t1) == ["args"]
+
+
+def test_cast_order(run):
+    """Tier 1's cast keeps tier 0's priors first, in tier 0's order, so their own-world rows
+    come first in `cell_rows`; the budget-conscious priors follow; `p_LN` and `p_LN^*` in
+    exp-decay only."""
+    assert run.cast_names(0, "exp_decay") == ["p*", "p_J", "p_U", "p_LN"]
+    assert run.cast_names(0, "hypercone") == ["p*", "p_J", "p_U"]
+    assert run.cast_names(1, "exp_decay") == ["p*", "p_J", "p_U", "p_LN", "p_lat", "p_proj", "p*_N/10", "p*_10N",
+                                              "p_LN^*"]
+    assert run.cast_names(1, "hypercone") == ["p*", "p_J", "p_U", "p_lat", "p_proj", "p*_N/10", "p*_10N"]
+
+
+def test_peaks_are_read_per_tier(run, labels, tmp_path):
+    """A tier-1 cell builds and scores more than the tier-0 cell of the same name, so the
+    scheduler reads its expected peak from tier-1 runs only; an unlabelled file counts as
+    tier 0."""
+    a = run.tier0_cells()[0]
+    d0, d1 = tmp_path / "t0" / "cells", tmp_path / "t1" / "cells"
+    d0.mkdir(parents=True)
+    d1.mkdir(parents=True)
+    _write(run, d0, a, None, peak=300.0)
+    lab1 = copy.deepcopy(labels[a.name])
+    lab1["args"]["tier"] = 1
+    _write(run, d1, a, lab1, peak=900.0)
+    assert run.known_peaks(tmp_path, tier=0) == {a.name: 300.0}
+    assert run.known_peaks(tmp_path, tier=1) == {a.name: 900.0}
+
+
+def test_a_failing_cell_is_recorded_not_fatal(run):
+    """A cell that raises is recorded with its error and the run goes on; the table then lacks
+    it, and the run exits with status 1 (`collect`). One cell must not cost a long run the
+    cells after it (the curvature cell's interior row, tier 1's smoke test, 2026-11-29)."""
+    from concurrent.futures import Future
+
+    ok, bad = Future(), Future()
+    ok.set_result({"cell": "a"})
+    bad.set_exception(ValueError("no interior nature with curvature on"))
+    assert run.cell_result(ok) == ({"cell": "a"}, None)
+    res, failure = run.cell_result(bad)
+    assert res is None and failure.startswith("ValueError: no interior nature")
+
+
+def test_curvature_cells_drop_the_interior_row(run):
+    """Spec §5.4 (MB, 2026-11-29): the smooth-interior stress nature runs only with the
+    curvature knob off, since its floor under the warp is not computed; the vertex nature only
+    with it on. The base cones keep the interior row; tier 0's cells are unchanged."""
+    from infomax.models import build_model
+
+    cast = {"p*": object(), "p_J": object()}
+    curv = build_model("hypercone", 2, m=26, sigma=0.1, N=1, W=5.0, falloff=0.05, curvature=0.5)
+    base = build_model("hypercone", 2, m=26, sigma=1.0, N=1, W=50.0)
+    assert ("stress", "vertex") in run.tier_rows(curv, cast) and ("stress", "interior") not in run.tier_rows(curv, cast)
+    assert ("stress", "interior") in run.tier_rows(base, cast) and ("stress", "vertex") not in run.tier_rows(base, cast)

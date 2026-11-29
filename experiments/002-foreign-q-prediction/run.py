@@ -1,5 +1,11 @@
 """Experiment 002 runner: spec 002 (`specs/002-foreign-q-prediction.md`) §5.4 and §6, in the
-priority tiers of `PLAN.md`. Tier 0 only, so far.
+priority tiers of `PLAN.md`. Tiers 0 and 1 (`--tier`).
+
+Tier 1 runs tier 0's cells and adds the twins of both families' base cells at `N = 4` (the
+same `σ/√N`) and the curvature cells (κ = ½, ¼ at `D = 2`–4, spec §5.4). Its cast adds
+`p_lat`, `p_proj`, `p*_{N/10}`, `p*_{10N}` and, in exp-decay, `p_LN^*`; it scores `r_N` as
+well as `R_N`, with §3.3's split. Tier 0's cells come first in the enumeration of seed
+streams, so they keep the draws tier 0 ran with.
 
 Tier 0 is §3.7's verdict on `R_N`. Its cast is `p*`, `p_J`, `p_U` and, in exp-decay, `p_LN`.
 Its cells are the base cells of both families (exp-decay at `sigma = 0.1`, `N = 1`, the whole
@@ -104,6 +110,9 @@ S_Q = 500
 """Draws per cell and nature (spec §5.4); raised to 2000 where a gap's sign is unresolved, in
 a later tier."""
 D_TIER0 = (1, 2, 3, 4)
+CURVATURES = (0.5, 0.25)
+"""Tier 1's curvature cells: κ = ½ (a 45° vertex) and ¼ (22.5°), spec §5.4."""
+D_CURVATURE = (2, 3, 4)
 
 
 @dataclass(frozen=True)
@@ -125,6 +134,32 @@ def tier0_cells() -> list[Cell]:
     return sorted(cells, key=lambda c: (c.family, c.variant, c.D))
 
 
+def tier1_only_cells() -> list[Cell]:
+    """The cells tier 1 adds (PLAN.md): the twins of both families' base cells at `N = 4`,
+    which keep `σ/√N` so that `r_N` differs from `R_N`'s budget, and the curvature cells for
+    the vertex nature; in lexicographic order."""
+    cells = [Cell(f, "twin", D) for f in ("exp_decay", "hypercone") for D in D_TIER0]
+    cells += [Cell("hypercone", f"curv{k}", D) for k in CURVATURES for D in D_CURVATURE]
+    return sorted(cells, key=lambda c: (c.family, c.variant, c.D))
+
+
+def all_cells() -> list[Cell]:
+    """Every cell of the tiers written so far, tier 0's first: the enumeration that fixes the
+    seed streams. Tier 0's cells keep the streams tier 0 ran with; each later tier's cells
+    follow in lexicographic order. (Spec §5.4 asks for one lexicographic order over all cells;
+    tier-major order keeps a finished tier's draws when a later tier is added.)"""
+    return tier0_cells() + tier1_only_cells()
+
+
+def tier_cells(tier: int) -> list[Cell]:
+    """The cells a tier runs: each tier adds to the one before (PLAN.md)."""
+    if tier == 0:
+        return tier0_cells()
+    if tier == 1:
+        return all_cells()
+    raise ValueError(f"tier {tier} is not written yet")
+
+
 def cell_seeds(cells: list[Cell]) -> dict[str, np.random.SeedSequence]:
     """One child stream of the experiment seed per cell, by the cell's place in `cells`."""
     return dict(zip((c.name for c in cells), np.random.SeedSequence(SEED).spawn(len(cells))))
@@ -133,14 +168,23 @@ def cell_seeds(cells: list[Cell]) -> dict[str, np.random.SeedSequence]:
 def model_args(cell: Cell) -> dict:
     """`build_model`'s arguments for the cell; for a nested cell, those of the `D_max` cone
     and the agent's `submodel` dimension."""
-    if cell.family == "exp_decay":
-        return {"family": "exp_decay", "D": cell.D, "m": 26, "sigma": 0.1, "N": 1}
-    if cell.variant == "base":
-        return {"family": "hypercone", "D": cell.D, "m": 26, "sigma": 1.0, "N": 1, "W": 50.0}
-    from infomax.qfamily import D_MAX
+    if cell.variant.startswith("curv"):
+        return {"family": "hypercone", "D": cell.D, "m": 26, "sigma": 0.1, "N": 1, "W": 5.0, "falloff": 0.05,
+                "curvature": float(cell.variant[len("curv"):])}
+    if cell.variant == "nested":
+        from infomax.qfamily import D_MAX
 
-    return {"family": "hypercone", "D": D_MAX, "m": 26, "sigma": 1.0, "N": 1, "W": 50.0, "falloff": 0.5,
-            "submodel": cell.D}
+        return {"family": "hypercone", "D": D_MAX, "m": 26, "sigma": 1.0, "N": 1, "W": 50.0, "falloff": 0.5,
+                "submodel": cell.D}
+    if cell.variant not in ("base", "twin"):
+        raise ValueError(f"unknown cell variant {cell.variant!r}")
+    if cell.family == "exp_decay":
+        args = {"family": "exp_decay", "D": cell.D, "m": 26, "sigma": 0.1, "N": 1}
+    else:
+        args = {"family": "hypercone", "D": cell.D, "m": 26, "sigma": 1.0, "N": 1, "W": 50.0}
+    if cell.variant == "twin":  # the same σ/√N at N = 4 (spec §5.4)
+        args["sigma"], args["N"] = 2 * args["sigma"], 4
+    return args
 
 
 def _models(cell: Cell):
@@ -189,11 +233,12 @@ def code_label() -> dict:
     }
 
 
-def cell_label(cell: Cell, seed: np.random.SeedSequence, S_q: int, *, code: dict | None = None) -> dict:
+def cell_label(cell: Cell, seed: np.random.SeedSequence, S_q: int, *, tier: int = 0, code: dict | None = None) -> dict:
     """A cell's label before it runs: `code_label()` (or `code`, computed once by the caller)
-    and the cell's arguments. The worker adds `created` and `seconds`."""
+    and the cell's arguments, the tier among them, since a tier sets the cast and the scores.
+    The worker adds `created` and `seconds`."""
     code = code_label() if code is None else code
-    return {**code, "args": {"cell": cell.name, "model": model_args(cell), "S_q": int(S_q),
+    return {**code, "args": {"cell": cell.name, "tier": int(tier), "model": model_args(cell), "S_q": int(S_q),
                              "seed": {"entropy": int(seed.entropy), "spawn_key": [int(k) for k in seed.spawn_key]}}}
 
 
@@ -252,6 +297,20 @@ def collect(chosen: list[Cell], cells_dir: Path, labels: dict) -> tuple[list[dic
     return results, excluded
 
 
+def tier_rows(model, cast: dict) -> list[tuple]:
+    """A cell's rows: `qfamily.cell_rows`, without the smooth-interior stress nature where the
+    curvature knob is on. Its floor under the warp is not computed, and the base cones already
+    place a nature in the bulk (spec §5.4, MB, 2026-11-29). The runner applies the rule so that
+    the build cache, keyed on the package's sources, keeps its entries; `cell_rows` should take
+    it over at the next edit to the package."""
+    from infomax.qfamily import cell_rows
+
+    rows = cell_rows(model, cast)
+    if float(getattr(model, "curvature", 1.0)) != 1.0:
+        rows = [r for r in rows if r != ("stress", "interior")]
+    return rows
+
+
 def record_build(builds: dict, name: str, build):
     """`build()`, with a record of it in `builds[name]` (spec §6.1): its seconds; whether it
     came from the build cache (`hit`, `miss`, `not cached` for a build the cache does not
@@ -278,18 +337,46 @@ def record_build(builds: dict, name: str, build):
     return res
 
 
-def _tier0_cast(model, builds: dict) -> tuple[dict, object]:
+TIER0_CAST: tuple[str, ...] = ("p*", "p_J", "p_U", "p_LN")
+TIER1_ADDED: tuple[str, ...] = ("p_lat", "p_proj", "p*_N/10", "p*_10N", "p_LN^*")
+EXP_DECAY_ONLY: tuple[str, ...] = ("p_LN", "p_LN^*")
+RESULT_BUILDS: tuple[str, ...] = ("p*", "p_lat", "p*_N/10", "p*_10N", "p_LN^*")
+"""Builders that return a result holding the prior (`.prior`) rather than the prior itself."""
+
+
+def cast_names(tier: int, family: str) -> list[str]:
+    """A tier's cast in a cell of `family`, in order: tier 0's priors first, so their own
+    worlds come first in `cell_rows`, then tier 1's budget-conscious ones (PLAN.md)."""
+    names = list(TIER0_CAST) + (list(TIER1_ADDED) if tier >= 1 else [])
+    return [n for n in names if family == "exp_decay" or n not in EXP_DECAY_ONLY]
+
+
+def _cast(model, tier: int, builds: dict, cast_seed: np.random.SeedSequence) -> tuple[dict, dict]:
+    """The cast and the builders' results, each build recorded in `builds`. `p_proj` and
+    `p_LN^*` draw from children of the cell's cast stream; the other builders take no
+    generator (fixed seeds)."""
     from infomax.jeffreys import build_jeffreys
-    from infomax.plognormal import build_pln
+    from infomax.plat import build_plat
+    from infomax.plognormal import build_pln, build_pln_star
+    from infomax.pproj import build_pproj
     from infomax.pref import build_uniform
     from infomax.pstar import build_pstar
 
-    pstar = record_build(builds, "p*", lambda: build_pstar(model))
-    cast = {"p*": pstar.prior, "p_J": record_build(builds, "p_J", lambda: build_jeffreys(model)),
-            "p_U": record_build(builds, "p_U", lambda: build_uniform(model))}
-    if model.family == "exp_decay":
-        cast["p_LN"] = record_build(builds, "p_LN", lambda: build_pln(model))
-    return cast, pstar
+    rng = dict(zip(("p_proj", "p_LN^*"), cast_seed.spawn(2)))
+    builders = {
+        "p*": lambda: build_pstar(model),
+        "p_J": lambda: build_jeffreys(model),
+        "p_U": lambda: build_uniform(model),
+        "p_LN": lambda: build_pln(model),
+        "p_lat": lambda: build_plat(model),
+        "p_proj": lambda: build_pproj(model, np.random.default_rng(rng["p_proj"])),
+        "p*_N/10": lambda: build_pstar(model, budget=model.N / 10),
+        "p*_10N": lambda: build_pstar(model, budget=10 * model.N),
+        "p_LN^*": lambda: build_pln_star(model, np.random.default_rng(rng["p_LN^*"])),
+    }
+    results = {n: record_build(builds, n, builders[n]) for n in cast_names(tier, model.family)}
+    cast = {n: (r.prior if n in RESULT_BUILDS else r) for n, r in results.items()}
+    return cast, results
 
 
 def _pairs(d: dict) -> dict:
@@ -301,33 +388,36 @@ def _pairs(d: dict) -> dict:
     return out
 
 
-def run_cell(cell: Cell, seed: np.random.SeedSequence, S_q: int) -> dict:
-    """One cell: build tier 0's cast, score every row on `R_N`, return its rows, timings and
-    label. The label is taken here, before the package's modules load, so it names the code
-    and the threads this worker computed with."""
+def run_cell(cell: Cell, seed: np.random.SeedSequence, S_q: int, tier: int = 0) -> dict:
+    """One cell: build the tier's cast, score every row (`R_N` in tier 0; `R_N`, `r_N` and
+    §3.3's split from tier 1), return its rows, timings and label. The label is taken here,
+    before the package's modules load, so it names the code and the threads this worker
+    computed with."""
     warnings.simplefilter("ignore")
-    label = cell_label(cell, seed, S_q)
+    label = cell_label(cell, seed, S_q, tier=tier)
     from infomax.diagnostics import cap_marks, capacity_gap, row_inside_theta, row_summaries
-    from infomax.qfamily import cell_rows
     from infomax.score import score_cell
 
     start = time.perf_counter()
     cast_seed, gap_seed, rows_seed = seed.spawn(3)
     model, model_max = _models(cell)
     builds: dict = {}
-    cast, pstar = _tier0_cast(model, builds)  # tier 0's builders take no generator (fixed seeds)
+    cast, results = _cast(model, tier, builds, cast_seed)
+    pstar = results["p*"]
+    with_r = tier >= 1  # r_N, and with it §3.3's split (MB, 2026-11-28)
     t_build = time.perf_counter() - start
     gap = capacity_gap(pstar, model, np.random.default_rng(gap_seed))
     names = {id(p): n for n, p in cast.items()}
-    rows = cell_rows(model, cast)
+    rows = tier_rows(model, cast)
     row_seeds = rows_seed.spawn(len(rows))
     out = []
     for k, row in enumerate(rows):
         nested = row[0] == "nested" and model.family == "hypercone"
-        sc = score_cell(model, cast, row, S_q=S_q, rng=np.random.default_rng(row_seeds[k]), scores=("R",),
-                        split=False, nature_model=model_max if nested else None)
+        sc = score_cell(model, cast, row, S_q=S_q, rng=np.random.default_rng(row_seeds[k]),
+                        scores=("R", "r") if with_r else ("R",), split=with_r,
+                        nature_model=model_max if nested else None)
         own = names[id(row[1])] if row[0] == "own" else None
-        summ = row_summaries(sc.draws_R, {}, own_prior=own)
+        summ = row_summaries(sc.draws_R, sc.draws_r if with_r else {}, own_prior=own)
         labels, cap_excess = cap_marks(sc.R_mean, sc.R_mcse, pstar.capacity, gap, inside=row_inside_theta(model, row))
         out.append({
             # key (§6.3)
@@ -338,25 +428,36 @@ def run_cell(cell: Cell, seed: np.random.SeedSequence, S_q: int) -> dict:
             "nature": own if own is not None else f"{row[0]}:{row[1]}",
             "D_max": int(model_max.D) if nested else None,
             # scores
-            "R_mean": sc.R_mean, "R_mcse": sc.R_mcse, "r_mean": None, "r_mcse": None,
+            "R_mean": sc.R_mean, "R_mcse": sc.R_mcse,
+            "r_mean": sc.r_mean if with_r else None, "r_mcse": sc.r_mcse if with_r else None,
             # mismatches and marks
-            "floor_R": sc.floor_R, "floor_r": None, "mismatch_R": sc.mismatch_R, "mismatch_R_mcse": sc.mismatch_R_mcse,
-            "mismatch_r": None, "C_N": float(pstar.capacity), "capacity_gap": gap,
+            "floor_R": sc.floor_R, "floor_r": sc.floor_r if with_r else None,
+            "mismatch_R": sc.mismatch_R, "mismatch_R_mcse": sc.mismatch_R_mcse,
+            "mismatch_r": sc.mismatch_r if with_r else None, "mismatch_r_mcse": sc.mismatch_r_mcse if with_r else None,
+            "C_N": float(pstar.capacity), "capacity_gap": gap,
             "beyond_cap": labels, "pstar_cap_excess": cap_excess,
             "relatives_world": summ.relatives_world, "floor_sub": sc.floor_sub,
-            # row summaries (R only in tier 0)
+            # row summaries (R only in tier 0; R and r from tier 1)
             "gap_J": _pairs(summ.gap_J), "gap_pi": _pairs(summ.gap_pi), "gap_pair": _pairs(summ.gap_pair),
-            # diagnostics: §3.3's split decomposes r_N's mismatch, so it waits for r_N (MB, 2026-11-28)
-            "mean_shift": None, "spread_mismatch": None, "covered_J": None,
+            "gap_budget": _pairs(summ.gap_budget), "gap_coarse": _pairs(summ.gap_coarse),
+            "gap_fine": _pairs(summ.gap_fine), "gap_tune": _pairs(summ.gap_tune),
+            # diagnostics: §3.3's split decomposes r_N's mismatch, so it comes with r_N (MB, 2026-11-28)
+            "mean_shift": sc.mean_shift if with_r else None, "spread_mismatch": sc.spread_mismatch if with_r else None,
+            "covered_J": None,
             "mass_bound_gap": None, "joint_width2": None, "breadth": None, "best_rival": None, "gap_rival": None,
             # prior side
             "I_pstar": float(pstar.capacity / np.log(2)), "pstar_n_atoms": int(np.sum(pstar.prior.weights > 0)),
             "pstar_method": getattr(pstar, "method", None),
+            "I_plat": float(results["p_lat"].conditional_capacity / np.log(2)) if "p_lat" in results else None,
+            "plat_support_size": int(np.sum(results["p_lat"].prior.weights > 0)) if "p_lat" in results else None,
+            "I_pLNstar": float(results["p_LN^*"].information / np.log(2)) if "p_LN^*" in results else None,
+            "pLNstar_theta_bar": float(results["p_LN^*"].theta_bar) if "p_LN^*" in results else None,
+            "pLNstar_tau": float(results["p_LN^*"].tau) if "p_LN^*" in results else None,
             # warnings are silenced in the workers, so the solve's convergence is recorded (§6.1)
             "pstar_converged": bool(pstar.converged), "pstar_max_violation": float(pstar.max_violation),
             "builds": builds,
             # provenance
-            "S_q": S_q, "seed_stream": {"cell": cell.name, "row": k}, "tier": 0,
+            "S_q": S_q, "seed_stream": {"cell": cell.name, "row": k}, "tier": tier,
         })
     rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss  # bytes on macOS
     seconds = time.perf_counter() - start
@@ -387,18 +488,32 @@ def provenance(args, code: dict, timings: dict, wall: float) -> dict:
         "python": platform.python_version(), "platform": platform.platform(),
         "cpu_count": os.cpu_count(), "workers": args.workers or max(1, (os.cpu_count() or 1) // max(1, args.threads)),
         "threads_per_worker": _THREADS, "physical_memory_mb": physical_memory_mb(), "mem_gb": args.mem_gb,
-        "seed": SEED, "S_q": args.S_q, "tier": 0, "wall_seconds": wall, "cells": timings,
+        "seed": SEED, "S_q": args.S_q, "tier": args.tier, "wall_seconds": wall, "cells": timings,
     }
 
 
-def known_peaks(output_root: Path) -> dict:
-    """Each cell's largest recorded peak memory (MB) over earlier runs under `output_root`
-    (`*/cells/*.json`): what the scheduler expects a cell to need."""
+def cell_result(future) -> tuple[dict | None, str | None]:
+    """A finished cell's result, or `None` and its error as one line: a failing cell is
+    recorded and the run goes on, so one cell never costs a long run the cells after it."""
+    try:
+        return future.result(), None
+    except Exception as e:  # the worker's traceback is lost across the process boundary
+        return None, f"{type(e).__name__}: {e}"
+
+
+def known_peaks(output_root: Path, tier: int = 0) -> dict:
+    """Each cell's largest recorded peak memory (MB) over earlier runs of `tier` under
+    `output_root` (`*/cells/*.json`): what the scheduler expects a cell to need. A later tier
+    builds and scores more in a cell of the same name, so only its own runs count; a file
+    without a tier in its label is tier 0's."""
     peaks: dict = {}
     for path in output_root.glob("*/cells/*.json"):
         try:
             res = json.loads(path.read_text())
         except (OSError, ValueError):
+            continue
+        lab = res.get("label") if isinstance(res.get("label"), dict) else {}
+        if int((lab.get("args") or {}).get("tier", 0)) != tier:
             continue
         name, mb = res.get("cell"), res.get("peak_rss_mb")
         if name and mb:
@@ -447,22 +562,23 @@ def main() -> None:
     ap.add_argument("--threads", type=int, default=THREADS_DEFAULT, help="threads per worker (recorded)")
     ap.add_argument("--S_q", type=int, default=S_Q)
     ap.add_argument("--cells", default="", help="comma-separated cell names; default: all of tier 0")
-    ap.add_argument("--out", default=str(ROOT / "experiments/002-foreign-q-prediction/output/tier0"))
+    ap.add_argument("--tier", type=int, default=0, choices=(0, 1), help="the tier to run (PLAN.md)")
+    ap.add_argument("--out", default="", help="output directory; default output/tier<TIER>")
     ap.add_argument("--force", action="store_true", help="recompute every chosen cell, even one whose label matches")
     ap.add_argument("--no-build-cache", action="store_true",
                     help=f"build every prior afresh (default: the build cache at {DEFAULT_BUILD_CACHE})")
     args = ap.parse_args()
-    out = Path(args.out)
+    out = Path(args.out or ROOT / f"experiments/002-foreign-q-prediction/output/tier{args.tier}")
     cells_dir = out / "cells"
     cells_dir.mkdir(parents=True, exist_ok=True)
 
-    cells = tier0_cells()
-    seeds = cell_seeds(cells)
+    cells = tier_cells(args.tier)
+    seeds = cell_seeds(all_cells())
     chosen = [c for c in cells if not args.cells or c.name in set(args.cells.split(","))]
     code = code_label()
-    labels = {c.name: cell_label(c, seeds[c.name], args.S_q, code=code) for c in chosen}
+    labels = {c.name: cell_label(c, seeds[c.name], args.S_q, tier=args.tier, code=code) for c in chosen}
     todo, stale = plan_cells(chosen, cells_dir, labels, args.force)
-    print(f"tier 0: {len(chosen)} cells chosen, {len(todo)} to run, {len(chosen) - len(todo)} reused, "
+    print(f"tier {args.tier}: {len(chosen)} cells chosen, {len(todo)} to run, {len(chosen) - len(todo)} reused, "
           f"{_THREADS} threads per cell; src {code['src_hash'][:12]}, runner {code['runner_hash'][:12]}, "
           f"git {code['git_head'][:7]}{' (dirty)' if code['git_dirty'] else ''}", flush=True)
     for name, why in stale.items():
@@ -474,8 +590,12 @@ def main() -> None:
 
     workers = args.workers or max(1, (os.cpu_count() or 1) // max(1, args.threads))
     budget = args.mem_gb * 1024 if args.mem_gb else 0.75 * physical_memory_mb()
-    peaks = known_peaks(out.parent)
-    fallback = max(peaks.values(), default=budget)
+    peaks = known_peaks(out.parent, args.tier)
+    earlier = known_peaks(out.parent, args.tier - 1) if args.tier > 0 else {}
+    # an unmeasured cell counts as the heaviest measured one of its tier; with none measured,
+    # as twice the heaviest of the tier before (a later tier builds and scores more), else as
+    # the whole budget
+    fallback = max(peaks.values(), default=min(budget, 2 * max(earlier.values(), default=budget)))
     expected = {c.name: peaks.get(c.name, fallback) for c in todo}
     print(f"scheduler: up to {workers} cells at once within {budget / 1024:.1f} GB; expected peaks "
           + ", ".join(f"{c.name} {expected[c.name] / 1024:.1f} GB" + ("" if c.name in peaks else " (unmeasured)") for c in todo),
@@ -485,14 +605,23 @@ def main() -> None:
     pool = ProcessPoolExecutor(max_workers=workers, mp_context=mp.get_context("spawn"), max_tasks_per_child=1)
     done_out: list = []
 
+    submitted: dict = {}
+    failures: dict = {}
+
     def submit(cell):
-        return pool.submit(run_cell, cell, seeds[cell.name], args.S_q)
+        h = pool.submit(run_cell, cell, seeds[cell.name], args.S_q, args.tier)
+        submitted[h] = cell.name
+        return h
 
     def wait_one(handles):
         finished, _ = wait(handles, return_when=FIRST_COMPLETED)
         h = next(iter(finished))
-        res = h.result()
-        _save(res)
+        res, failure = cell_result(h)
+        if failure is None:
+            _save(res)
+        else:  # recorded, and the other cells go on; the run exits with status 1
+            failures[submitted[h]] = failure
+            print(f"{submitted[h]}: FAILED, {failure}", flush=True)
         return h, res
 
     def _save(res):
@@ -520,6 +649,7 @@ def main() -> None:
     (out / "results_table.json").write_text(json.dumps(rows, indent=1, default=float))
     prov = provenance(args, code, timings, wall)
     prov["excluded"] = excluded
+    prov["failed"] = failures
     (out / "provenance.json").write_text(json.dumps(prov, indent=1))
     print(f"wrote {len(rows)} rows from {len(results)} cells to {out / 'results_table.json'} in {wall:.0f} s",
           flush=True)

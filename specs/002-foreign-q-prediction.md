@@ -8,7 +8,7 @@
 | [2. Objective](#2-objective) | reviewed | 261127 |
 | [3. The case for transfer (and how it could fail)](#3-the-case-for-transfer-and-how-it-could-fail) | reviewed | 261127 |
 | [4. Algorithm](#4-algorithm) | reviewed | 261127 |
-| [5. Properties to verify](#5-properties-to-verify) | reviewed | 261128 |
+| [5. Properties to verify](#5-properties-to-verify) | draft | 261129 |
 | [6. Report](#6-report) | reviewed | 261127 |
 | [7. Open questions](#7-open-questions) | reviewed | 261127 |
 | [8. References](#8-references) | reviewed | 261121 |
@@ -2075,7 +2075,7 @@ ratification. The order in which the cells run, in three priority tiers with the
 - **Natures.** Every row of [§2.3](#23-the-natures) at every cell where it is defined: the
   round robin, the nested natures of the cell's model (few rates at every `D`, and with
   `D_0 = 2` at even `D ≥ 4` once the atomic path runs), and in the hypercone the stress
-  natures (the vertex only with the curvature knob on).
+  natures (the vertex only with the curvature knob on<span style="color: red">, the smooth interior only with it off: under the warp its floor is not computed, and the base cones already place a nature in the bulk (MB, 2026-11-29)</span>).
 - **Candidate sets and grids.** The priors built by Blahut–Arimoto use candidate sets with points at most 0.5 Fisher lengths apart at the cell's `σ_eff`, about five per atom spacing (`[^1-spacing]`; §4.2); a cell whose set would pass `10^6` points goes to the atomic path. The quadrature grids of the continuous priors at small `D` keep `G` per axis: 50 for `D ≤ 2`, 30 for `D = 3`, 20 for `D = 4`, ordered cells only in exp-decay, and in the hypercone `G_1 = ⌈2W/σ_eff⌉` cells along `θ_1`. Refinement check at one cell with `G ∈ {20, 30, 50}` and spacings `{1, 0.5, 0.25}`. (Auto-chosen; please confirm.) Beyond the grids, continuous priors are sampled (§4.4): `p_J` from `D = 4`, the others once their grids pass `10^6` nodes.
 - **Draws.** `S_q = 500` per cell, raised to `2000` where the Monte-Carlo error of a
   reported gap exceeds a tenth of its size, since the gaps are differences of large terms.
@@ -4188,6 +4188,16 @@ equalizer on the support at `2·10^{-3}`. At T8's cone cell the converged build 
 leaves the bound open at `1.39·10^{-3}` (trace, 2026-11-27), so the new cone case would fail a
 correct solve. The tolerance is `2·10^{-3}` (MB). Downstream: `PLAT_GAP_QUADRATURE` in
 `tests/spec002_common.py`. §5 back to draft.
+
+### 2026-11-29 — Clarification (§5.4; the interior stress nature in the curvature cells)
+
+Tier 1's first run of a curvature cell stopped on the smooth interior: §2.3 defines it in
+every hypercone, but its floor is computed only with the curvature knob off, and the code
+refuses the warp rather than integrate it. Decided with MB: it runs only with the knob off.
+The curvature cells exist for the vertex nature, and the base cones keep the interior. The
+experiment's runner applies the rule (`run.tier_rows`); `qfamily.cell_rows` takes it over at the
+next edit to the package, which would otherwise invalidate the build cache. In red; §5 back to
+draft.
 
 ### 2026-11-28 — Clarification (§5.1, §5.2; T10's third test)
 
