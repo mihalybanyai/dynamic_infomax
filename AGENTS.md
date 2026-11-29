@@ -294,6 +294,18 @@ along the wrong dimension); a glance at a figure is the cheapest catch. The
 orchestrating workflows are in `workflows/` (a forthcoming
 `invoke-test-suite.md` will cover steps 5–6).
 
+### Certificates
+
+Tests check the code on inputs chosen in advance; a conclusion rests on the inputs
+actually run, and every code change makes new outputs. So where a computation decides its
+own convergence (a solver, a sampler) and its output must satisfy a condition that is
+cheap to check, the spec's report section states that condition as a **certificate**:
+checked on every output a conclusion rests on, by code that shares nothing with the
+computation, and failing loudly. A certificate catches gross failures; precision stays
+the tests' job. Motivating failures, spec 002: the capacity solver reported convergence
+with 14 nats of violation, which its own check could not see (2026-11-29); before that, a
+silent round cap stopped three of five builds (red team F2, 2026-11-27).
+
 ### Code style
 
 Python 3.11+. Type hints on any function that crosses module boundaries.
