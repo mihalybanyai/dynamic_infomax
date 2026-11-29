@@ -91,13 +91,13 @@ def test_two_processes_build_one_key_once(cache, tmp_path):
 
 
 def test_listing_tells_valid_from_stale(cache):
-    """`entries` reads each stored build's label: `valid` under the current sources and
-    versions, `stale` under others, `unlabelled` without a label."""
+    """`entries` reads each stored build's label: `valid` under the current sources of its
+    dependencies and versions, `stale` under others, `unlabelled` without a label."""
     buildcache.cached("toy", ("valid",), lambda: 1)
     buildcache.cached("toy", ("stale",), lambda: 2)
     stale = next(p for p in cache.glob("toy-*.json") if "stale" in json.loads(p.read_text())["key"])
     lab = json.loads(stale.read_text())
-    lab["src_hash"] = "0" * 64
+    lab["deps_hash"] = "0" * 64  # the code it was built with differs from today's in a module it can reach
     stale.write_text(json.dumps(lab))
     (cache / "toy-unlabelled.pkl").write_bytes(pickle.dumps(3))
     status = {e["file"]: e["status"] for e in buildcache.entries(cache)}
@@ -109,3 +109,122 @@ def test_listing_runs_as_a_module(cache):
     buildcache.cached("toy", ("k",), lambda: 1)
     out = subprocess.run([sys.executable, "-m", "infomax.buildcache", str(cache)], capture_output=True, text=True, check=True)
     assert "valid" in out.stdout and "toy" in out.stdout
+
+
+# --------------------------------------------------------------------------- dependencies (MB, 2026-11-29)
+
+def test_dependency_closures():
+    """A build's key hashes only the modules its computation can reach: the static import
+    closure of the module that calls the cache, function-level imports included, without
+    `buildcache.py`, which computes nothing. `p_lat`'s reaches the solver and `p*`'s
+    candidate set; Jeffreys' does not reach the solver."""
+    pstar = set(buildcache.module_deps("infomax.pstar"))
+    plat = set(buildcache.module_deps("infomax.plat"))
+    sampled = set(buildcache.module_deps("infomax.sampled"))
+    assert {"pstar.py", "capacity.py", "models.py", "__init__.py"} <= pstar
+    assert {"plat.py", "pstar.py", "capacity.py"} <= plat
+    assert "plat.py" not in pstar and "buildcache.py" not in pstar | plat | sampled
+    assert "capacity.py" not in sampled and "plat.py" not in sampled
+
+
+def test_an_edit_outside_the_closure_keeps_the_entry(cache, monkeypatch):
+    """An entry is read back after an edit to a module its build cannot reach, and rebuilt
+    after an edit to one it can."""
+    calls = []
+
+    def build():
+        calls.append(1)
+        return 7
+
+    build.__module__ = "infomax.sampled"
+    buildcache.cached("toy", ("k",), build)
+    real = buildcache.file_bytes
+    monkeypatch.setattr(buildcache, "file_bytes", lambda name: real(name) + (b"#" if name == "plat.py" else b""))
+    buildcache._DEPS_HASH.clear()
+    buildcache.cached("toy", ("k",), build)
+    assert len(calls) == 1
+    monkeypatch.setattr(buildcache, "file_bytes", lambda name: real(name) + (b"#" if name == "models.py" else b""))
+    buildcache._DEPS_HASH.clear()
+    buildcache.cached("toy", ("k",), build)
+    assert len(calls) == 2
+
+
+def test_rekey_files_an_old_entry_under_its_new_key(cache):
+    """The sweep from the full-source keys to the dependency keys: an entry labelled with the
+    full-source hash of the code that computed it is filed under its new key from its label
+    alone, and read back without a build."""
+    import hashlib
+
+    key = ("k", 1.5)
+    env = buildcache._environment()
+    old_full = buildcache.source_hash()
+    digest = hashlib.sha256(repr(("pstar", key, old_full, env)).encode()).hexdigest()[:32]
+    cache.mkdir(parents=True)
+    (cache / f"pstar-{digest}.pkl").write_bytes(pickle.dumps(42))
+    lab = {"kind": "pstar", "digest": digest, "key": repr(key), "src_hash": old_full, **buildcache.environment_label()}
+    (cache / f"pstar-{digest}.json").write_text(json.dumps(lab))
+    moved = buildcache.rekey(cache, previous_full_hash=old_full)
+    assert moved == {"rekeyed": 1, "skipped": 0}
+
+    def build():
+        raise AssertionError("rebuilt instead of read back")
+
+    build.__module__ = "infomax.pstar"
+    assert buildcache.cached("pstar", key, build) == 42
+
+
+def test_a_pinned_entry_is_served_after_its_dependencies_change(cache, monkeypatch):
+    """A pin keeps an entry across an edit to its dependencies, with who, when, why and the
+    status in its label; the read is recorded as pinned."""
+    build = lambda: 9  # noqa: E731
+    build.__module__ = "infomax.pstar"
+    buildcache.cached("pstar", ("k",), build)
+    stem = next(cache.glob("pstar-*.json")).with_suffix("")
+    buildcache.pin(stem, by="MB", reason="verified by an independent equalizer check", status="provisional")
+    real = buildcache.file_bytes
+    monkeypatch.setattr(buildcache, "file_bytes", lambda name: real(name) + (b"#" if name == "capacity.py" else b""))
+    buildcache._DEPS_HASH.clear()
+
+    def rebuild():
+        raise AssertionError("a pinned entry was rebuilt")
+
+    rebuild.__module__ = "infomax.pstar"
+    assert buildcache.cached("pstar", ("k",), rebuild) == 9
+    assert buildcache.EVENTS[-1]["pinned"] is True
+    lab = json.loads(stem.with_suffix(".json").read_text())
+    assert lab["pin"]["by"] == "MB" and lab["pin"]["status"] == "provisional"
+    assert {e["status"] for e in buildcache.entries(cache)} == {"pinned"}
+
+
+@pytest.mark.parametrize("kind", ["pstar", "plat", "jeffreys"])
+def test_the_static_closure_holds_every_file_a_build_runs(kind, monkeypatch):
+    """Soundness of the dependency rule: a real build of each kind, run under a profiler with
+    the cache off, executes code only in files of its static closure. A file reached through
+    an object passed in, which no import names, would fail this. Exp-decay `D = 1` for the
+    solvers, `D = 4` for the sampled Jeffreys prior (about 25 s)."""
+    import sys
+    from pathlib import Path
+
+    from infomax import plat, pstar, sampled
+    from infomax.models import build_model
+
+    monkeypatch.setenv(buildcache.CACHE_ENV, "")
+    pkg = Path(buildcache.__file__).resolve().parent
+    ran: set = set()
+
+    def prof(frame, event, arg):
+        f = Path(frame.f_code.co_filename)
+        if f.parent == pkg:
+            ran.add(f.name)
+
+    model = build_model("exp_decay", 4 if kind == "jeffreys" else 1, m=26, sigma=0.1, N=1)
+    run = {"pstar": lambda: pstar._build_pstar(model, model.N, 0.5, None, False, 1e-6),
+           "plat": lambda: plat._build_plat(model, 1, 0.5, None, 1e-6),
+           "jeffreys": lambda: sampled._sampled_jeffreys_arrays(model, False)}[kind]
+    sys.setprofile(prof)
+    try:
+        run()
+    finally:
+        sys.setprofile(None)
+    closure = set(buildcache.module_deps(buildcache.KIND_MODULE[kind]))
+    assert ran - {"buildcache.py"} <= closure, sorted(ran - closure)

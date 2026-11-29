@@ -569,6 +569,14 @@ check runs on every call. A net that outgrew `10^6` points is remembered through
 result it fell back to (DD-A1). `p_proj` and `p_LN^*`, which take a generator, and the cheap
 grid priors are not cached.
 
+Since 2026-11-29 (MB) a key hashes a build's dependencies rather than every module: the
+static import closure of the module that calls the cache (`module_deps`; `buildcache.py`
+excluded), checked against the files a real build of each kind executes under a profiler.
+Entries made under the full-source rule are filed under their new keys by `rekey` from their
+labels; `pin` keeps an entry across a change to its dependencies, with who, when, why and the
+status (provisional or final) in its label and `pins.json`, and a pinned read is recorded as
+such.
+
 **DD-A1 — The atomic path.** (`pstar._build_pstar_atomic`, `build_pstar(method="atomic")`.)
 The adaptive pool of spec §4.2. Each round: `400 D` states on random faces, without listing
 them (the cone has `3^D`), and `200 D` interior states. In the ordered `Θ`, rates fall into

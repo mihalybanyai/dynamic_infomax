@@ -119,6 +119,27 @@ can be kept across a mismatch only by a **pin**, a note stored with the value th
 decided, when, why the change cannot move it, and the `src_hash` it is pinned to. A pinned
 value stays labelled with the code that computed it, and every output drawn from it says so.
 
+**Builds: their dependencies, not every module** (MB, 2026-11-29). For the build cache the
+source hash is narrowed to what a build can reach: the static import closure of the module
+that calls the cache, function-level imports included, plus the package's `__init__.py`, and
+without `buildcache.py`, which computes nothing. `p*`'s closure holds the solver
+(`capacity.py`), the kernel tables (`mixture.py`), the models and the prior classes; `p_lat`'s
+adds `plat.py`; the sampled Jeffreys prior's reaches neither the solver nor `pstar.py`. So a
+fix to `plat.py` rebuilds `p_lat` alone, and one to `capacity.py` rebuilds `p*` and `p_lat` but
+not Jeffreys. A test runs a real build of each kind under a profiler and requires every file
+it executes to lie in the closure (`tests/test_buildcache.py`): the rule is only as safe as
+that check. The entries made under the full-source rule are filed under their new keys from
+their labels (`buildcache.rekey`), only where every module they reach is unchanged. Cell
+outputs keep the full source hash: their scoring reaches most of the package.
+
+**Provisional pins** (MB, 2026-11-29). A pin may be provisional: the value is kept, and the
+pin is revisited once the change that motivated it is understood (`buildcache.pin`). It was
+meant for the `p*` builds of tiers 0 and 1 across the fix to the solver's false convergence,
+where an independent check of the equalizer (`verify_builds.py`) found no uncovered
+candidate; MB chose instead to rebuild every build after the fix and the IR-3 sweep, so no
+entry is pinned. The eye test's rows at `D = 5, 7, 11`, whose `p*` came from the same solver at
+older commits, stay under their existing pin until they are recomputed.
+
 **The stores.**
 
 | Store | What, where | Label | On a mismatch | Status |
