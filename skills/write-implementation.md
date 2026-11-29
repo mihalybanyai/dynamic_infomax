@@ -53,6 +53,22 @@ measure its peak (`tracemalloc`, or `/usr/bin/time -l` for the process). Motivat
 failure: §3.3's split held about 7 GB at experiment 002's tier 0; batched, 304 MB and
 bit-identical (docs 002, DD-K4).
 
+### Rule 3: No silent non-finite values
+
+IR-3 (`AGENTS.md`) in code:
+
+- Numpy raises: the package sets `np.seterr(divide="raise", over="raise",
+  invalid="raise")` on import; underflow stays silent. The tests also turn
+  `RuntimeWarning` into an error.
+- Where numpy cannot see: `scipy.linalg.solve` (which checks its inputs) rather than
+  `np.linalg.solve`; `np.isfinite` on a numba kernel's output, or the kernel raises.
+- Log of a weight that may be zero: `np.log(w, out=np.full_like(w, -np.inf), where=w > 0)`,
+  which writes `-inf` without the warning, instead of `np.errstate(divide="ignore")`.
+- An infinity used as a flag never meets arithmetic: keep a boolean mask beside the
+  values and do arithmetic on the finite entries only.
+- Every suppression that remains carries an `# IR-3:` comment at the site: what, why it
+  is harmless there, where the value goes.
+
 ## When the conventions hurt
 
 A guard that fires on most runs is noise, and noise gets ignored: if a warning fires

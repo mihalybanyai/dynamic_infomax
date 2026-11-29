@@ -196,6 +196,47 @@ spec change.
 background." Starting it costs nothing. The hours it takes, and the checks
 nobody runs because of them, are the cost.
 
+#### IR-3 — Non-finite values fail loudly, at the line that makes them
+
+**Rule.** No computation may produce a NaN, silently or otherwise; a NaN means a bug,
+and the bug is fixed where the NaN arises, never patched where it lands. An infinity
+is allowed as a true value (the log of a weight that is exactly zero), and as a flag
+only where nothing but comparisons will ever touch it. Warnings and floating-point
+errors are never silenced by default.
+Motivating failures, all in spec 002: a NaN in `p_lat`'s solve (implementation
+red-team, Stage 3c) was patched by defining `inf − inf` as `+inf` rather than traced;
+the infinity it kept then broke every Newton step on the square cone `D = 3`, and
+the solver reported convergence with 320 candidates uncovered and 14 nats of
+violation (2026-11-29). Before them: Jeffreys' density overflowed to `−t·∞·0 = NaN`,
+and the runner's workers discarded every warning.
+
+This binds even when the NaN or infinity "cannot reach" a result, the warning is
+known noise, a fallback value looks harmless, or the code already guards the next
+line.
+
+**Scope.** All code in `src/`, `tests/` and `experiments/`.
+
+- *NaN.* Numpy raises on invalid operations, division by zero and overflow (the
+  package sets it on import); where numpy cannot see (numba kernels, linear algebra,
+  compiled scipy, plain Python floats), values are checked finite at the boundary.
+- *Infinity as a flag.* Acceptable only if the flag is consumed by comparisons alone.
+  If any arithmetic, sum, product, linear algebra or library call may receive it, use
+  another representation: a boolean mask, a status array, an explicit branch.
+- *Log of zero.* `−inf` for an exactly zero weight is a true value, but compute it
+  without the warning where a cheap way exists (take the log of the positive entries
+  only); suppress the warning only where none does.
+- *Suppression.* Every `np.errstate(... "ignore")`, warnings filter or bare `except`
+  carries, at the site, a justification: what is suppressed, why it is harmless there,
+  and where the value is consumed. Blanket suppression is never the default; record
+  warnings instead of discarding them.
+
+**Action.** (1) When a NaN or an unexpected infinity appears, find the operation that
+made it and why its operands were what they were. (2) Fix that cause; do not redefine
+the arithmetic that exposed it. (3) Add a test that the case now stays finite.
+
+**Anti-pattern.** "`inf − inf` gives NaN here, so take it as `+inf`." The NaN was the
+symptom; the infinities were the bug, and they went on to break the next consumer.
+
 ## Directory map
 
 - `GLOSSARY.md` — definitions of terms used across the repo; documents link here.
