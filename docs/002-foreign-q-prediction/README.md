@@ -333,13 +333,35 @@ made every Newton step NaN, so no entrant ever gained weight, and the stopping r
 at the support's weightless members: `p_lat` at the square cone `D = 3` reported convergence with
 320 candidates uncovered and 14 nats of violation (Testing notes, *Tier 1 exposes a false
 convergence*). Now weightless members leave the support before each sweep and re-enter seeded
-if they still violate; Newton keeps a flagged weightless member out of its system
-(`_drop_flagged`) and solves with `scipy.linalg`, which checks its inputs are finite; `_wdot` and
-`_difference` mask instead of redefining the arithmetic, and raise on a NaN; a non-finite
-objective in the sweep raises. The red team had proposed building the neighbour lists from
-positive-weight atoms instead, which would drop the entrants' Jacobian columns that Newton
-needs to give them weight; seeding keeps those columns. The 32-entrant comparison above was made on
-solves stopped by the old cap and has not been redone on converged ones.
+if they still violate, and Newton solves with `scipy.linalg`, which checks its inputs are
+finite. No infinity marks an empty mixture any more (IR-3 as amended, MB, 2026-11-29: an
+infinity is a true value or nothing). A kernel table finds the states with no weighted
+neighbour from its neighbour lists and the weights alone (`KernelTable.empty`) and refuses to
+evaluate them; the solver drops such members, always weightless, before every evaluation
+(`_drop_isolated`), in Newton's line search too, where a trial step could leave one
+weightless among weightless neighbours and its `0 · inf` would have turned the trial's value
+into a NaN that the matrix product hid. `_wdot` and `_difference` take finite values only. The
+binomial objective's `+inf` (a count the mixture cannot produce) is a true value: the sweep's
+comparisons read it, and inside the support such a state is isolated like the Gaussian ones.
+Seeded entrants sit on the simplex's boundary for Newton and the stopping rule
+(`BOUNDARY_REL`, `1e-10` of the largest weight), as weight 0 did before: pinned when the step
+would lower them, out when their objective lies below λ. Without that, the ratio test capped
+every step at an unwanted entrant's own weight, each entrant cost a Newton iteration, and the
+eye test's exp-decay `p*` at `D = 3` used all 24 rounds and stopped 0.0075 nats short, with 225
+"atoms" (entrants left at `1e-12`) where the pre-fix code converged in 7 rounds with 126; with
+it the solve repeats the pre-fix one round for round, to 15 digits of the capacity (trace,
+2026-11-29). The fixed `p_lat` build: 171 atoms, violation 7.6e-4, 0.4714 nats. The red
+team had proposed building the neighbour lists from positive-weight atoms instead, which would
+drop the entrants' Jacobian columns that Newton needs to give them weight; seeding keeps those
+columns. The 32-entrant comparison above was made on solves stopped by the old cap and has not
+been redone on converged ones.
+
+Certificates (2026-11-29, spec §6.5). Every Gaussian `p*`-type and `p_lat` build is checked when
+it is built by `certificate.check`, which imports nothing from the package: Monte Carlo over
+the data with the mixture over every atom, 32 draws common to all candidates, each candidate
+against the atoms' weighted mean on the same draws, failing beyond `max(1 nat, 5 errors)`, and
+the value against that mean. A failure raises inside the build, so it is never cached; a pass
+is stored with the build (`certificate`) and recorded by the runner with its convergence.
 
 **DD-Q1 — Exp-decay quadrature.** (`quadrature.exp_decay_grid`.) In `xi` the diagonal of
 the metric is separable and the same on every axis. Each axis is cut into cells of equal
