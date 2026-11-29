@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from infomax.mixture import log0
 from infomax.models import Model
 
 RANKINGS: tuple[str, ...] = ("slowest", "fastest", "stiffest")
@@ -92,20 +93,29 @@ def _bb_coordinate_log_density(model: Model, xi: np.ndarray, ranking: str, *, ch
             span = hi - psi
             t = psi[:, None] + span[:, None] * v[None, :] ** 2
         jac = 2.0 * span[:, None] * v[None, :] * wv[None, :]  # dt for the GL rule in v
-        Jp = _columns(model, psi)  # (n, m)
-        Jt = _columns(model, t)  # (n, q, m)
-        g_pp = np.sum(Jp * Jp, axis=-1)
+        # IR-3: where the nuisance range is a point (span 0) the conditional density is 0,
+        # log 0 a true value; elsewhere everything is computed on the rows that have a range
+        val = np.full(x.shape[0], -np.inf)
+        ok = span > 0
+        Jp = _columns(model, psi[ok])  # (n, m)
+        Jt = _columns(model, t[ok])  # (n, q, m)
         g_tt = np.sum(Jt * Jt, axis=-1)
+        if not np.all(g_tt > 0):
+            raise FloatingPointError("p_ref: a nuisance node whose column vanishes")
         g_pt = np.sum(Jp[:, None, :] * Jt, axis=-1)
+        # the Schur complement g_pp - g_pt^2 / g_tt as the squared residual of Jp off Jt:
+        # non-negative by construction where the difference cancels to rounding
+        resid = Jp[:, None, :] - (g_pt / g_tt)[..., None] * Jt
+        schur = np.sum(resid * resid, axis=-1)
+        if not np.all(schur > 0):
+            raise FloatingPointError("p_ref: a Schur complement that vanishes at a nuisance node")
         root_t = np.sqrt(g_tt)
-        norm = np.sum(jac * root_t, axis=1)
-        with np.errstate(divide="ignore", invalid="ignore"):
-            schur = g_pp[:, None] - g_pt**2 / g_tt
-            half_log_schur = 0.5 * np.log(np.maximum(schur, 1e-300))
-            E = np.sum(jac * root_t * half_log_schur, axis=1) / norm
-            Jl = _columns(model, lam)
-            val = 0.5 * np.log(np.sum(Jl * Jl, axis=-1)) - np.log(norm) + E
-        out[a : a + chunk] = np.where((span > 0) & np.isfinite(val), val, -np.inf)
+        norm = np.sum(jac[ok] * root_t, axis=1)
+        E = np.sum(jac[ok] * root_t * 0.5 * np.log(schur), axis=1) / norm
+        Jl = _columns(model, lam[ok])
+        # IR-3: log0 gives -inf where lambda's column vanishes, a density truly 0
+        val[ok] = 0.5 * log0(np.sum(Jl * Jl, axis=-1)) - np.log(norm) + E
+        out[a : a + chunk] = val
     return out
 
 
@@ -123,9 +133,11 @@ def _theta_range(model: Model) -> tuple[float, float]:
     model's `Theta` (the matched box spans `[0, log 5]`). Curves are clipped to `Theta` before
     their lengths are taken, so the matched box's prior is its own Berger–Bernardo prior, not
     the whole manifold's (red team F4). On the whole manifold the range is `THETA_RANGE`."""
-    with np.errstate(divide="ignore"):
-        b_lo = float(-np.log(-np.log(float(model.box.low[0]))))
-        b_hi = float(-np.log(-np.log(float(model.box.high[0]))))
+    def log_time(xi: float) -> float:
+        # IR-3: -inf and +inf at the box's edges 0 and 1 are true limits, read only by max/min
+        return -np.inf if xi <= 0 else (np.inf if xi >= 1 else float(-np.log(-np.log(xi))))
+
+    b_lo, b_hi = log_time(float(model.box.low[0])), log_time(float(model.box.high[0]))
     return max(THETA_RANGE[0], b_lo), min(THETA_RANGE[1], b_hi)
 
 

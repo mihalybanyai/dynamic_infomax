@@ -37,7 +37,7 @@ import scipy.optimize
 import scipy.special
 import scipy.stats
 
-from infomax.mixture import log_normal_iso, mixture_logpdf
+from infomax.mixture import log0, log_normal_iso, mixture_logpdf
 from infomax.models import Model
 from infomax.priors002 import CloudPrior, _model_key
 
@@ -169,11 +169,41 @@ def _u_of_theta(th: np.ndarray) -> np.ndarray:
 
 
 def _theta_of_u(u: np.ndarray) -> np.ndarray:
-    """`u = (theta_(1), log gaps)` to ordered log decay times."""
+    """`u = (theta_(1), log gaps)` to ordered log decay times. The log gaps of the states the
+    samplers reach are a few units at most (`THETA_RANGE` spans 13); one large enough for
+    `exp` to overflow is a bug and raises (IR-3)."""
     u = np.atleast_2d(u)
-    with np.errstate(over="ignore"):
-        steps = np.exp(u[:, 1:])
+    steps = np.exp(u[:, 1:])
     return u[:, :1] + np.concatenate([np.zeros((len(u), 1)), np.cumsum(steps, axis=-1)], axis=-1)
+
+
+TH_MIN: float = -700.0
+"""Below this log decay time `exp(-theta)` overflows (IR-3): the rate is 0 to double
+precision, and the density in log time, which carries `dxi/dtheta = exp(-e^-theta - theta)`,
+is truly 0 there."""
+
+
+def _log_time_edges(xi: np.ndarray) -> np.ndarray:
+    """`-log(-log xi)` for box edges in `[0, 1]`: `-inf` at 0 and `+inf` at 1, true limits
+    (IR-3), read by `np.isinf`, comparisons and the t law's cdf, which is exact there."""
+    xi = np.asarray(xi, dtype=float)
+    out = np.where(xi <= 0, -np.inf, np.inf)
+    inner = (xi > 0) & (xi < 1)
+    out[inner] = -np.log(-np.log(xi[inner]))
+    return out
+
+
+def _xi_and_log_jac(th: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Rates `xi = exp(-e^-theta)` and `sum_mu log dxi_mu/dtheta_mu = sum_mu (-e^-theta_mu -
+    theta_mu)` for rows of log decay times. A row with a log time below `TH_MIN` has rate 0
+    there and log Jacobian `-inf`, the true limit, set without computing `e^-theta` (IR-3)."""
+    th = np.atleast_2d(np.asarray(th, dtype=float))
+    low = th < TH_MIN
+    e = np.exp(-np.where(low, 0.0, th))
+    xi = np.where(low, 0.0, np.exp(-e))
+    lj = np.sum(np.where(low, 0.0, -e - th), axis=-1)
+    lj[np.any(low, axis=-1)] = -np.inf
+    return xi, lj
 
 
 def _systematic(w: np.ndarray, rng: np.random.Generator) -> np.ndarray:
@@ -312,21 +342,22 @@ class SampledPrior(CloudPrior):
         log_dfact = lgamma(D + 1)
 
         def log_f(th):
-            th = np.atleast_2d(th)
-            xi = np.sort(np.exp(-np.exp(-th)), axis=-1)
-            with np.errstate(divide="ignore", invalid="ignore", over="ignore"):
-                v = (self.log_density(xi) - log_dfact + np.sum(-np.exp(-th) - th, axis=-1)
-                     + log_normal_iso(x, model.y(xi), s))
-            v[~np.isfinite(v)] = -np.inf
+            # IR-3: -inf where the prior's density is 0 (coinciding rates for Jeffreys), a
+            # true value; the log times stay inside the optimiser's bounds, so nothing overflows
+            xi, lj = _xi_and_log_jac(th)
+            xi = np.sort(xi, axis=-1)
+            v = self.log_density(xi) - log_dfact + lj + log_normal_iso(x, model.y(xi), s)
+            if np.any(np.isnan(v)) or np.any(v == np.inf):
+                raise FloatingPointError("per-point estimate: a NaN or +inf log posterior")
             return v
 
-        best = {"f": np.inf, "x": None}
+        best = {"f": None, "x": None}
 
         def obj(t):
             v = -float(log_f(t)[0])
-            if not np.isfinite(v):
+            if not np.isfinite(v):  # a state of zero density: the optimiser takes a large finite value
                 return 1e300
-            if v < best["f"]:
+            if best["f"] is None or v < best["f"]:
                 best["f"], best["x"] = v, np.array(t, dtype=float)
             return v
 
@@ -336,7 +367,7 @@ class SampledPrior(CloudPrior):
         bounds = list(zip(lo_t, hi_t))
         modes = []
         for t0 in np.clip(_theta_of(np.sort(starts, axis=-1)), lo_t, hi_t):
-            best["f"], best["x"] = np.inf, None
+            best["f"], best["x"] = None, None
             r = scipy.optimize.minimize(obj, t0, method="L-BFGS-B", bounds=bounds)
             if best["x"] is not None and r.fun > best["f"] + 1e-9:
                 scipy.optimize.minimize(obj, best["x"], method="Powell", bounds=bounds,
@@ -367,7 +398,7 @@ class SampledPrior(CloudPrior):
                 n = int(sel.sum())
                 z[sel] = mu + (rng.standard_normal((n, D)) @ L.T) * np.sqrt(nu / rng.chisquare(nu, (n, 1)))
         z = np.take_along_axis(z, group[rng.integers(0, len(group), N_PER_POINT)], axis=1)
-        log_q = np.full(N_PER_POINT, -np.inf)
+        log_q = np.full(N_PER_POINT, -np.inf)  # IR-3: log of the empty sum, logaddexp's identity
         for a in range(0, len(group), PERM_CHUNK):
             zp = z[:, group[a:a + PERM_CHUNK]]  # (n, perms, D)
             for j, (mu, Lc, Lw) in enumerate(comps):
@@ -436,24 +467,28 @@ class SampledPrior(CloudPrior):
         lo, hi = np.asarray(model.box.low, float), np.asarray(model.box.high, float)
 
         def prior_and_lik(u):
+            # IR-3: lp is -inf outside Theta and where the prior's density is 0, true values;
+            # ll is computed where lp is finite, and the acceptance below reads neither elsewhere
             th = _theta_of_u(u)
-            xi = np.exp(-np.exp(-th))
-            with np.errstate(divide="ignore", invalid="ignore", over="ignore"):
-                lp = self.log_density(xi) + np.sum(-np.exp(-th) - th, axis=-1) + np.sum(u[:, 1:], axis=-1)
-            bad = ~(np.isfinite(lp) & np.all((xi >= lo) & (xi <= hi), axis=-1) & np.all(np.isfinite(th), axis=-1))
-            lp[bad] = -np.inf
-            ll = np.full(len(u), -np.inf)
-            if (~bad).any():
-                ll[~bad] = log_normal_iso(x, model.y(xi[~bad]), s)
-            return lp, ll
+            xi, lj = _xi_and_log_jac(th)
+            inside = np.all((xi >= lo) & (xi <= hi), axis=-1)
+            lp = np.full(len(u), -np.inf)
+            if inside.any():
+                lp[inside] = self.log_density(xi[inside]) + lj[inside] + np.sum(u[inside, 1:], axis=-1)
+            if np.any(np.isnan(lp)) or np.any(lp == np.inf):
+                raise FloatingPointError("annealed estimate: a NaN or +inf log prior")
+            ok = np.isfinite(lp)
+            ll = np.zeros(len(u))
+            if ok.any():
+                ll[ok] = log_normal_iso(x, model.y(xi[ok]), s)
+            return lp, ll, ok
 
         keep = self.weights > 0
         atoms, w0 = self.atoms[keep], self.weights[keep] / self.weights[keep].sum()
         u = _u_of_theta(_theta_of(np.sort(atoms[rng.choice(len(atoms), size=N_ANNEAL, p=w0)], axis=-1)))
-        lp, ll = prior_and_lik(u)
-        ok = np.isfinite(lp) & np.isfinite(ll)
+        lp, ll, ok = prior_and_lik(u)
         if not ok.any():
-            return -np.inf, np.inf, 0
+            raise RuntimeError("annealed estimate: no particle inside the prior's support")
         if not ok.all():  # draws that lose their density on the way to u (rates within 1e-13)
             j = rng.choice(np.flatnonzero(ok), size=N_ANNEAL)
             u, lp, ll = u[j], lp[j], ll[j]
@@ -467,7 +502,7 @@ class SampledPrior(CloudPrior):
         while beta < 1.0:
             n_steps += 1
             if n_steps > ANNEAL_MAX_STEPS:
-                return -np.inf, np.inf, n_steps
+                raise RuntimeError(f"annealed estimate: beta did not reach 1 in {ANNEAL_MAX_STEPS} steps")
             d_hi = 1.0 - beta
             if ess(d_hi) >= ANNEAL_ESS * N_ANNEAL:
                 d = d_hi
@@ -486,9 +521,10 @@ class SampledPrior(CloudPrior):
             L = np.linalg.cholesky(np.atleast_2d(np.cov(u.T)) + 1e-10 * np.eye(D))
             for _ in range(ANNEAL_MOVES):
                 prop = u + scale * (rng.standard_normal((N_ANNEAL, D)) @ L.T)
-                lp_p, ll_p = prior_and_lik(prop)
-                with np.errstate(invalid="ignore"):
-                    acc = np.log(rng.uniform(size=N_ANNEAL)) < (lp_p + beta * ll_p) - (lp + beta * ll)
+                lp_p, ll_p, ok_p = prior_and_lik(prop)
+                log_u = np.log(rng.uniform(size=N_ANNEAL))
+                acc = np.zeros(N_ANNEAL, dtype=bool)  # a proposal of zero density is never accepted
+                acc[ok_p] = log_u[ok_p] < (lp_p[ok_p] + beta * ll_p[ok_p]) - (lp[ok_p] + beta * ll[ok_p])
                 u[acc], lp[acc], ll[acc] = prop[acc], lp_p[acc], ll_p[acc]
                 scale = float(np.clip(scale * np.exp(acc.mean() - 0.25), 0.02, 3.0))
             log_z_back -= float(scipy.special.logsumexp(-d * ll) - np.log(N_ANNEAL))
@@ -533,13 +569,15 @@ class SampledPrior(CloudPrior):
             l_loc = (scipy.special.logsumexp(np.log(wt)[None] - 0.5 * np.einsum("nkd,de,nke->nk", d, Kinv, d), axis=1)
                      - 0.5 * D * np.log(2 * np.pi) - 0.5 * ldK)
             log_q = np.logaddexp(np.log(LOCAL_SHARE) + l_loc, np.log1p(-LOCAL_SHARE) + self._kde_logpdf(z))
+            # IR-3: lt is -inf outside Theta and where the density is 0, true values; log_q is
+            # finite at its own draws, so lw is -inf exactly there, and logsumexp and exp read it
             lt = np.full(len(z), -np.inf)
             ok = self._in_box(z)
             if ok.any():
-                with np.errstate(divide="ignore", invalid="ignore"):
-                    lt[ok] = self.log_density(z[ok]) + log_normal_iso(x[i], model.y(z[ok]), s)
+                lt[ok] = self.log_density(z[ok]) + log_normal_iso(x[i], model.y(z[ok]), s)
             lw = lt - log_q
-            lw[~np.isfinite(lw)] = -np.inf
+            if np.any(np.isnan(lw)) or np.any(lw == np.inf) or not np.any(np.isfinite(lw)):
+                raise FloatingPointError("kernel estimate: a NaN or +inf weight, or no draw with positive weight")
             out[i] = scipy.special.logsumexp(lw) - np.log(len(z))
             w = np.exp(lw - lw.max())
             w /= w.sum()
@@ -559,12 +597,13 @@ def _log_sqrt_det_g(model: Model, xi: np.ndarray) -> np.ndarray:
     t = np.asarray(getattr(model, "times", ()), dtype=float)
     if model.family == "exp_decay" and t.size >= 2 and np.allclose(np.diff(t), t[1] - t[0], rtol=1e-12, atol=0.0):
         return _log_sqrt_det_g_newton(t, model.D, model.sigma_eff, xi)
-    with np.errstate(divide="ignore", invalid="ignore"):
-        J = model.jacobian(xi)
-        sign, ld = np.linalg.slogdet(np.swapaxes(J, -1, -2) @ J / model.sigma_eff**2)
-    out = 0.5 * ld
-    out[(sign <= 0) | ~np.isfinite(out)] = -np.inf
-    return out
+    J = model.jacobian(xi)
+    sign, ld = np.linalg.slogdet(np.swapaxes(J, -1, -2) @ J / model.sigma_eff**2)
+    if np.any(sign < 0) or np.any(np.isnan(ld)):  # J^T J is positive semi-definite (IR-3)
+        raise FloatingPointError(f"log sqrt det g: {int(np.sum(sign < 0))} negative determinants")
+    # IR-3: sign 0 is an exactly singular metric (coinciding rates), density truly 0; slogdet
+    # gives -inf there, the true log 0
+    return 0.5 * ld
 
 
 def _log_sqrt_det_g_newton(t: np.ndarray, D: int, sigma: float, xi: np.ndarray) -> np.ndarray:
@@ -584,29 +623,38 @@ def _log_sqrt_det_g_newton(t: np.ndarray, D: int, sigma: float, xi: np.ndarray) 
     xi = np.sort(np.atleast_2d(xi), axis=-1)
     n, m = xi.shape[0], t.size
     c = float(t[1] - t[0])
-    with np.errstate(divide="ignore", invalid="ignore", over="ignore"):
-        lx = np.log(xi)
-        z = np.exp(c * lx)
-        lv = np.zeros(n)
-        for j in range(1, D):
-            for i in range(j):
-                d = np.where(z[:, i] > 0, z[:, i] * np.expm1(c * (lx[:, j] - lx[:, i])), z[:, j])
-                lv += np.log(d)
-        P = np.zeros((n, m, D))
-        h_prev = z[:, :1] ** np.arange(m)[None, :]
-        P[:, :, 0] = h_prev
-        for j in range(1, D):
-            h = np.empty((n, m))
-            h[:, 0] = 1.0
-            for k in range(1, m):
-                h[:, k] = h_prev[:, k] + z[:, j] * h[:, k - 1]
-            P[:, j:, j] = h[:, : m - j]
-            h_prev = h
-        M = np.einsum("nai,a,naj->nij", P, (t / D) ** 2, P)
-        sign, ld = np.linalg.slogdet(M)
-        lead = 0.0 if t[0] == 1.0 else (t[0] - 1.0) * np.sum(lx, axis=-1)
-        out = lv + lead + 0.5 * ld - D * np.log(sigma)
-    out[(sign <= 0) | ~np.isfinite(out)] = -np.inf
+    if np.any(np.isnan(xi)) or np.any(xi < 0):
+        raise FloatingPointError("log sqrt det g: a NaN or negative rate")
+    if t[0] < 1.0 and np.any(xi == 0):
+        raise FloatingPointError("log sqrt det g: Jeffreys' density is singular at a zero rate when t_0 < 1")
+    # IR-3: log 0 = -inf at a rate of exactly 0, a true value; its z is exp(-inf) = 0
+    lx = log0(xi)
+    z = np.exp(c * lx)
+    lv = np.zeros(n)
+    for j in range(1, D):
+        for i in range(j):
+            d = z[:, j].copy()  # z_j - z_i where z_i = 0
+            pos = z[:, i] > 0
+            d[pos] = z[pos, i] * np.expm1(c * (lx[pos, j] - lx[pos, i]))
+            # IR-3: d = 0 at coinciding rates, where det g and the density are truly 0
+            lv += log0(d)
+    P = np.zeros((n, m, D))
+    h_prev = z[:, :1] ** np.arange(m)[None, :]
+    P[:, :, 0] = h_prev
+    for j in range(1, D):
+        h = np.empty((n, m))
+        h[:, 0] = 1.0
+        for k in range(1, m):
+            h[:, k] = h_prev[:, k] + z[:, j] * h[:, k - 1]
+        P[:, j:, j] = h[:, : m - j]
+        h_prev = h
+    M = np.einsum("nai,a,naj->nij", P, (t / D) ** 2, P)
+    sign, ld = np.linalg.slogdet(M)
+    if np.any(sign <= 0) or not np.all(np.isfinite(ld)):  # P has a unit diagonal: M is positive definite
+        raise FloatingPointError("log sqrt det g: P^T W P is not positive definite in double precision")
+    # IR-3: (t_0 - 1) sum log xi is -inf at a zero rate when t_0 > 1, the density truly 0
+    lead = 0.0 if t[0] == 1.0 else (t[0] - 1.0) * np.sum(lx, axis=-1)
+    out = lv + lead + 0.5 * ld - D * np.log(sigma)
     return out
 
 
@@ -628,8 +676,7 @@ def _sampled_jeffreys_arrays(model: Model, anneal: bool | None):
     rng = np.random.default_rng(SAMPLED_SEED + D)
     lo, hi = np.asarray(model.box.low, float), np.asarray(model.box.high, float)
     mu0, sd0 = 0.8, 1.5
-    with np.errstate(divide="ignore"):
-        th_lo, th_hi = -np.log(-np.log(lo)), -np.log(-np.log(hi))  # Theta's range in log time
+    th_lo, th_hi = _log_time_edges(lo), _log_time_edges(hi)  # Theta's range in log time
     if np.all(np.isinf(th_lo)) and np.all(np.isinf(th_hi)):
         # the whole manifold: the untruncated law, exactly as before
         log_q0 = lambda th: np.sum(scipy.stats.t.logpdf(th, T_DF, mu0, sd0), axis=-1)  # noqa: E731
@@ -645,17 +692,19 @@ def _sampled_jeffreys_arrays(model: Model, anneal: bool | None):
         def log_q0(th):
             inside = np.all((th >= th_lo) & (th <= th_hi), axis=-1)
             out = np.sum(law.logpdf(th) - log_mass, axis=-1)
-            return np.where(inside, out, -np.inf)
+            return np.where(inside, out, -np.inf)  # IR-3: the truncated law's density is 0 outside, log 0
 
         def draw_q0(n):
             return law.ppf(c_lo + (c_hi - c_lo) * rng.uniform(size=(n, D)))
 
     def xi_of(th):
-        return np.exp(-np.exp(-th))
+        return _xi_and_log_jac(th)[0]
 
     def log_target(th):
-        xi = np.sort(xi_of(th), axis=-1)
-        out = _log_sqrt_det_g(model, xi) + np.sum(-np.exp(-th) - th, axis=-1)
+        # IR-3: -inf outside Theta and where Jeffreys' density is 0, true values
+        xi, lj = _xi_and_log_jac(th)
+        xi = np.sort(xi, axis=-1)
+        out = _log_sqrt_det_g(model, xi) + lj
         out[~np.all((xi >= lo) & (xi <= hi), axis=1)] = -np.inf
         return out
 
@@ -674,8 +723,10 @@ def _sampled_jeffreys_arrays(model: Model, anneal: bool | None):
         return th, log_q
 
     def weigh(th, log_q):
+        # IR-3: log_q is finite at its own draws, so lw is -inf exactly where the target is 0
         lw = log_target(th) - log_q
-        lw[~np.isfinite(lw)] = -np.inf
+        if np.any(np.isnan(lw)) or np.any(lw == np.inf) or not np.any(np.isfinite(lw)):
+            raise FloatingPointError("sampled Jeffreys: a NaN or +inf weight, or no draw with positive weight")
         top = lw.max()
         r = np.exp(lw - top)
         log_z = top + np.log(r.mean())
@@ -736,6 +787,7 @@ def build_sampled_jeffreys(model: Model, *, anneal: bool | None = None) -> Sampl
 
     def log_density(xi):
         out = _log_sqrt_det_g(model, xi) - log_z_ordered
+        # IR-3: the ordered density is 0 outside Theta and off the ordering, log 0 a true value
         out[~(np.all((xi >= lo) & (xi <= hi), axis=1) & np.all(np.diff(xi, axis=1) >= 0, axis=1))] = -np.inf
         return out
 
@@ -766,14 +818,18 @@ def _anneal_jeffreys(model: Model, log_q0, draw_q0, lo: np.ndarray, hi: np.ndarr
     log_dfact = lgamma(D + 1)
 
     def parts(u):
+        # IR-3: lt is -inf outside Theta and where Jeffreys' density is 0, lb outside the
+        # first law's range; true values, which the acceptance below never reads
         th = _theta_of_u(u)
-        xi = np.exp(-np.exp(-th))
+        xi, lj = _xi_and_log_jac(th)
         jac = np.sum(u[:, 1:], axis=-1)
-        with np.errstate(divide="ignore", invalid="ignore", over="ignore"):
-            lt = _log_sqrt_det_g(model, xi) + np.sum(-np.exp(-th) - th, axis=-1) + jac
-            lb = log_dfact + log_q0(th) + jac  # the first law, sorted: D! times the product
-        bad = ~(np.isfinite(lt) & np.isfinite(lb) & np.all((xi >= lo) & (xi <= hi), axis=-1))
-        lt[bad] = -np.inf
+        inside = np.all((xi >= lo) & (xi <= hi), axis=-1)
+        lt = np.full(len(u), -np.inf)
+        if inside.any():
+            lt[inside] = _log_sqrt_det_g(model, xi[inside]) + lj[inside] + jac[inside]
+        lb = log_dfact + log_q0(th) + jac  # the first law, sorted: D! times the product
+        if np.any(np.isnan(lt)) or np.any(np.isnan(lb)) or np.any(lt == np.inf) or np.any(lb == np.inf):
+            raise FloatingPointError("annealed Jeffreys: a NaN or +inf log density")
         return lt, lb
 
     u = _u_of_theta(draw_q0(N_CLOUD))
@@ -811,15 +867,18 @@ def _anneal_jeffreys(model: Model, log_q0, draw_q0, lo: np.ndarray, hi: np.ndarr
         for _ in range(ANNEAL_MOVES):
             prop = u + scale * (rng.standard_normal((n, D)) @ L.T)
             lt_p, lb_p = parts(prop)
-            with np.errstate(invalid="ignore"):
-                acc = np.log(rng.uniform(size=n)) < (beta * lt_p + (1 - beta) * lb_p) - (beta * lt + (1 - beta) * lb)
+            ok_p = np.isfinite(lt_p) & np.isfinite(lb_p)  # outside either support, never accepted
+            log_u = np.log(rng.uniform(size=n))
+            acc = np.zeros(n, dtype=bool)
+            acc[ok_p] = log_u[ok_p] < ((beta * lt_p[ok_p] + (1 - beta) * lb_p[ok_p])
+                                       - (beta * lt[ok_p] + (1 - beta) * lb[ok_p]))
             u[acc], lt[acc], lb[acc] = prop[acc], lt_p[acc], lb_p[acc]
             scale = float(np.clip(scale * np.exp(acc.mean() - 0.25), 0.02, 3.0))
         if beta >= 1.0:
             break
     else:
         raise RuntimeError(f"annealed Jeffreys at D = {D} did not reach beta = 1")
-    atoms = np.sort(np.exp(-np.exp(-_theta_of_u(u))), axis=-1)
+    atoms = np.sort(_xi_and_log_jac(_theta_of_u(u))[0], axis=-1)
     return atoms, log_z, float(np.sqrt(var))
 
 

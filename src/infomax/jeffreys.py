@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from infomax.mixture import log0
+
 
 def jeffreys_bernoulli_pdf(theta: np.ndarray) -> np.ndarray:
     """p_J(theta) = 1 / (pi * sqrt(theta * (1 - theta))) on (0, 1)."""
@@ -61,8 +63,8 @@ def build_jeffreys(model, *, quadrature_points: int | None = None):
 
             def log_pdf1(t):
                 t = np.asarray(t, dtype=float)
-                with np.errstate(divide="ignore"):
-                    return log_c + (D - 1) * np.log(t) if D > 1 else np.full(t.shape, -np.log(W))
+                # IR-3: -inf at the vertex t = 0, where the density is truly 0 (D > 1)
+                return log_c + (D - 1) * log0(t) if D > 1 else np.full(t.shape, -np.log(W))
 
             def sample1(n, rng):
                 return W * rng.uniform(size=n) ** (1.0 / D)
@@ -75,8 +77,8 @@ def build_jeffreys(model, *, quadrature_points: int | None = None):
             cdf /= cdf[-1]
 
             def log_pdf1(t):
-                with np.errstate(divide="ignore"):
-                    return (D - 1) * np.log(model.taper_r(np.asarray(t, float))) - log_norm
+                # IR-3: -inf where the radius is 0, where the density is truly 0
+                return (D - 1) * log0(model.taper_r(np.asarray(t, float))) - log_norm
 
             def sample1(n, rng):
                 return np.interp(rng.uniform(size=n), cdf, t_grid)
@@ -91,7 +93,11 @@ def build_jeffreys(model, *, quadrature_points: int | None = None):
         def log_root_det(theta):
             g = model.fim(theta)
             sign, logdet = np.linalg.slogdet(g)
-            return np.where(sign > 0, 0.5 * logdet, -np.inf)
+            if np.any(sign < 0):  # a Fisher metric is positive semi-definite
+                raise FloatingPointError(f"p_J: {int(np.sum(sign < 0))} negative Fisher determinants")
+            # IR-3: sign 0 is an exactly singular metric, whose density is truly 0; slogdet
+            # gives logdet = -inf there, the true log 0
+            return 0.5 * logdet
     else:
         # exp-decay's grid (D <= 3, or asked for): the stable Newton-basis form the sampled path
         # uses; the direct slogdet was -inf at a triple near-coincidence (red team m3)

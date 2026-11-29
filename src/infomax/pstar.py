@@ -458,7 +458,7 @@ def _build_pstar_atomic(model: Model, M: float, tol: float) -> PStarResult:
     ymap, s = _channel(model, M, False)
     rng = np.random.default_rng(NET_SEED + 1)
     D = model.D
-    support, w, lam_prev, sol, pool, added = np.empty((0, D)), np.empty(0), -np.inf, None, None, 0
+    support, w, lam_prev, sol, pool, added = np.empty((0, D)), np.empty(0), None, None, None, 0  # lam_prev: none before round 1
     pool_done = False
     for rnd in range(POOL_MAX_ROUNDS):
         fresh = np.concatenate([
@@ -483,7 +483,7 @@ def _build_pstar_atomic(model: Model, M: float, tol: float) -> PStarResult:
         else:
             added = len(new_support)
         support, w = new_support, sol.masses[on] / sol.masses[on].sum()
-        if rnd >= 2 and added == 0 and sol.value - lam_prev < 1e-4:
+        if rnd >= 2 and added == 0 and lam_prev is not None and sol.value - lam_prev < 1e-4:
             pool_done = True
             break
         lam_prev = sol.value

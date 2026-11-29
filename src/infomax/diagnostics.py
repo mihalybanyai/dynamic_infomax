@@ -206,23 +206,26 @@ def joint_width2(model: Model) -> float:
 def _chord(model: Model, theta: np.ndarray, v: np.ndarray) -> np.ndarray:
     """Length of the chord of `Theta` through each `theta` along unit direction `v`."""
     lo, hi = np.asarray(model.box.low, float), np.asarray(model.box.high, float)
+    # IR-3: (-inf, inf) is the unconstrained line, a true interval; each face the direction
+    # meets narrows it by min/max alone, and a unit direction meets some face, so both ends
+    # are finite (checked) before the subtraction
     tmax = np.full(theta.shape[0], np.inf)
     tmin = np.full(theta.shape[0], -np.inf)
     for d in range(theta.shape[1]):
         vd = v[:, d]
-        with np.errstate(divide="ignore", invalid="ignore"):
-            a = (lo[d] - theta[:, d]) / vd
-            b = (hi[d] - theta[:, d]) / vd
-        a, b = np.where(vd != 0, np.minimum(a, b), -np.inf), np.where(vd != 0, np.maximum(a, b), np.inf)
-        tmin, tmax = np.maximum(tmin, a), np.minimum(tmax, b)
+        m = vd != 0  # a direction parallel to the face meets it nowhere
+        a = (lo[d] - theta[m, d]) / vd[m]
+        b = (hi[d] - theta[m, d]) / vd[m]
+        tmin[m], tmax[m] = np.maximum(tmin[m], np.minimum(a, b)), np.minimum(tmax[m], np.maximum(a, b))
     if model.box.ordered:
         for d in range(theta.shape[1] - 1):
             dv = v[:, d + 1] - v[:, d]
             gap = theta[:, d + 1] - theta[:, d]
-            with np.errstate(divide="ignore", invalid="ignore"):
-                t = -gap / dv
-            tmax = np.where(dv < 0, np.minimum(tmax, t), tmax)
-            tmin = np.where(dv > 0, np.maximum(tmin, t), tmin)
+            neg, pos = dv < 0, dv > 0
+            tmax[neg] = np.minimum(tmax[neg], -gap[neg] / dv[neg])
+            tmin[pos] = np.maximum(tmin[pos], -gap[pos] / dv[pos])
+    if not (np.all(np.isfinite(tmin)) and np.all(np.isfinite(tmax))):
+        raise FloatingPointError("_chord: a direction meets no face of Theta")
     return np.maximum(tmax - tmin, 0.0)
 
 

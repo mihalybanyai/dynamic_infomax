@@ -33,3 +33,5 @@ markers = [
 ]
 addopts = "-m 'not slow'"
 testpaths = ["tests"]
+# IR-3: a RuntimeWarning (an overflow, an invalid value numpy did not raise on) fails the test
+filterwarnings = ["error::RuntimeWarning"]

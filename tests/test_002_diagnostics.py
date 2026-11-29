@@ -160,8 +160,11 @@ def _check_mass_bound(model, priors, rng) -> None:
     theta = model.box.sample_uniform(30, rng)
     for name, prior in priors.items():
         loss = per_state_redundancy(prior, model, theta, rng=rng, n_x=256)
-        bound = -np.log(mass_near(prior, model, theta)) + 0.5
-        assert np.all(loss <= bound + 0.05), name
+        mass = mass_near(prior, model, theta)
+        # IR-3: where a discrete prior has no mass near y(theta) the bound is +inf, a true
+        # value that bounds nothing; it is checked where it bites
+        has = mass > 0
+        assert np.all(loss[has] <= -np.log(mass[has]) + 0.5 + 0.05), name
 
 
 @pytest.mark.parametrize("cell", list(CHEAP_CELLS.values()), ids=list(CHEAP_CELLS))

@@ -182,8 +182,8 @@ class DiscretePrior(PriorBase):
         self.name = name
         self.atoms = atoms
         self.weights = weights / total
-        with np.errstate(divide="ignore"):
-            self.log_weights = np.log(self.weights)
+        # IR-3: -inf for a weight of exactly 0, the true log 0, without the warning
+        self.log_weights = np.log(self.weights, out=np.full(self.weights.shape, -np.inf), where=self.weights > 0)
 
     @property
     def support(self) -> np.ndarray:
@@ -243,7 +243,7 @@ class ContinuousPrior(PriorBase):
     def log_density(self, theta: np.ndarray) -> np.ndarray:
         theta = np.asarray(theta, dtype=float)
         inside = self.model.box.contains(theta)
-        out = np.full(theta.shape[:-1], -np.inf)
+        out = np.full(theta.shape[:-1], -np.inf)  # IR-3: the density is 0 outside Theta, log 0 a true value
         if np.any(inside):
             out[inside] = self._log_density_unnorm(theta[inside]) - self.log_normaliser
         return out
@@ -337,7 +337,7 @@ class GridPrior002(ContinuousPrior):
 def _rescale_to_cell_masses(logw: np.ndarray, cell: np.ndarray, log_mass_by_cell: np.ndarray) -> np.ndarray:
     """Rescale node log weights so that each cell's total is its exact log mass."""
     n_cells = int(cell.max()) + 1
-    tot = np.full(n_cells, -np.inf)
+    tot = np.full(n_cells, -np.inf)  # IR-3: log of the empty sum, logaddexp's identity; every cell holds a node
     np.logaddexp.at(tot, cell, logw)
     return logw - tot[cell] + log_mass_by_cell[cell]
 
@@ -381,6 +381,8 @@ def grid_rejection_sample(prior: GridPrior002, n: int, rng: np.random.Generator)
         idx = np.clip(np.searchsorted(edges, theta[first], side="right") - 1, 0, edges.size - 2)
         cidx = np.sort(idx, axis=-1)
         c_lo, c_hi = edges[cidx], edges[cidx + 1]
+        # IR-3: the identities of logaddexp and maximum, true values of empty sums and maxima;
+        # every cell holds nodes, so none survives
         log_cvol = np.full(n_cells, -np.inf)
         np.logaddexp.at(log_cvol, cell, log_vol)
         ld = prior._log_density_unnorm(theta)

@@ -15,9 +15,16 @@ from infomax.models import Model
 
 
 def _theta_xi(xi):
+    """The log decay time `theta = -log(-log xi)` of a rate `xi` in `[0, 1]`. At the edges it
+    is `-inf` (`xi = 0`) and `+inf` (`xi = 1`), true limits (IR-3): they reach only the normal
+    law's cdf and logpdf, which are exact there."""
     xi = np.asarray(xi, dtype=float)
-    with np.errstate(divide="ignore"):
-        return -np.log(-np.log(xi))
+    if np.any(np.isnan(xi)) or np.any((xi < 0) | (xi > 1)):
+        raise FloatingPointError("_theta_xi: a rate outside [0, 1]")
+    out = np.where(xi <= 0, -np.inf, np.inf)
+    inner = (xi > 0) & (xi < 1)
+    out[inner] = -np.log(-np.log(xi[inner]))
+    return out
 
 
 def build_pln(model: Model, theta_bar: float = 0.0, tau: float = 1.0):
@@ -33,16 +40,23 @@ def build_pln(model: Model, theta_bar: float = 0.0, tau: float = 1.0):
     if not tau > 0:
         raise ValueError("tau must be positive")
     lo, hi = float(model.box.low[0]), float(model.box.high[0])
+    # IR-3: an untruncated side is the true bound -inf or +inf, exact in log_diff_ndtr
     z_lo = -np.inf if lo <= 0 else (_theta_xi(lo) - theta_bar) / tau
     z_hi = np.inf if hi >= 1 else (_theta_xi(hi) - theta_bar) / tau
     log_mass = float(log_diff_ndtr(np.array(z_hi), np.array(z_lo)))
 
     def log_h(xi):
         xi = np.asarray(xi, dtype=float)
-        with np.errstate(divide="ignore", invalid="ignore"):
-            th = _theta_xi(xi)
-            val = scipy.stats.norm.logpdf(th, theta_bar, tau) - np.log(xi) - np.log(-np.log(xi)) - log_mass
-        return np.where(np.isfinite(val), val, -np.inf)
+        if np.any(np.isnan(xi)):
+            raise FloatingPointError("p_LN: a NaN rate")
+        # IR-3: the density is 0 outside (0, 1), and tends to 0 at its edges (the normal's
+        # tail in theta beats the Jacobian), so -inf there is a true value; it is computed on
+        # the open interval only
+        out = np.full(xi.shape, -np.inf)
+        inner = (xi > 0) & (xi < 1)
+        lx = np.log(xi[inner])
+        out[inner] = scipy.stats.norm.logpdf(-np.log(-lx), theta_bar, tau) - lx - np.log(-lx) - log_mass
+        return out
 
     def log_H_interval(a, b):
         za = np.where(np.asarray(a) <= 0, -np.inf, (_theta_xi(np.maximum(a, 1e-300)) - theta_bar) / tau)
