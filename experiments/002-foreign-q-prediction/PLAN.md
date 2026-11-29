@@ -156,6 +156,10 @@ older commits, stay under their existing pin until they are recomputed.
 2026-11-27). Of those edits, only F2's round cap (12 to 24) lies on their path, through the
 atomic path's solves, and it moves a result only where a solve needed more than 12 rounds,
 which the old code did not record. The figure states the commits its rows come from.
+Kept across the solver fix `431ca2f` too (MB, 2026-11-29), on another ground: the fix may
+move these rows, but the eye test is a canary for gross errors, not what adjudicates the
+solver's nuances. The default run (`D ≤ 4`, about 14 min) is redrawn on the fixed solver; the
+extended rows (about 1.8 h) are not recomputed.
 
 ### The runner, the report and their tests
 
@@ -187,6 +191,14 @@ New 2026-11-28, written down after the fact.
 
   The stored-rows test replaced a check made by hand when the runner changed (2026-11-28,
   twice: identical). Not covered: scheduling under memory pressure, and the report's prose.
+
+  **When the rows are meant to move.** A change meant to move a cell's numbers fails the
+  stored-rows test until the rows are regenerated. That failure is expected, and it is the only
+  one such a change may be committed with; the commit message names it. The rows are
+  regenerated in a commit of their own once the code that moves them is final and the rest of
+  the suite passes, and before any tier reruns on that code. Now (2026-11-29): the solver fix
+  `431ca2f` moves every `p*` and `p_lat` build, so both cases fail until the rows are
+  regenerated after the IR-3 sweep.
 
 ## Success criteria
 
