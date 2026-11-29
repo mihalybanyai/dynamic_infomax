@@ -64,8 +64,9 @@ IR-3 (`AGENTS.md`) in code:
   `np.linalg.solve`; `np.isfinite` on a numba kernel's output, or the kernel raises.
 - Log of a weight that may be zero: `np.log(w, out=np.full_like(w, -np.inf), where=w > 0)`,
   which writes `-inf` without the warning, instead of `np.errstate(divide="ignore")`.
-- An infinity used as a flag never meets arithmetic: keep a boolean mask beside the
-  values and do arithmetic on the finite entries only.
+- No infinity as a flag or a sentinel: mark the state with a boolean mask or an explicit
+  branch (`None` for "no previous value", not `-inf`). A true infinity carries an `# IR-3:`
+  comment: why it is truly infinite, and where it is consumed.
 - Every suppression that remains carries an `# IR-3:` comment at the site: what, why it
   is harmless there, where the value goes.
 

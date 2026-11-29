@@ -200,15 +200,15 @@ nobody runs because of them, are the cost.
 
 **Rule.** No computation may produce a NaN, silently or otherwise; a NaN means a bug,
 and the bug is fixed where the NaN arises, never patched where it lands. An infinity
-is allowed as a true value (the log of a weight that is exactly zero), and as a flag
-only where nothing but comparisons will ever touch it. Warnings and floating-point
-errors are never silenced by default.
+is allowed only as a true value (the log of a weight that is exactly zero, a divergence
+that is truly infinite), justified at the site; never as a flag (MB, 2026-11-29).
+Warnings and floating-point errors are never silenced by default.
 Motivating failures, all in spec 002: a NaN in `p_lat`'s solve (implementation
 red-team, Stage 3c) was patched by defining `inf − inf` as `+inf` rather than traced;
-the infinity it kept then broke every Newton step on the square cone `D = 3`, and
-the solver reported convergence with 320 candidates uncovered and 14 nats of
-violation (2026-11-29). Before them: Jeffreys' density overflowed to `−t·∞·0 = NaN`,
-and the runner's workers discarded every warning.
+the infinity it kept, the kernel table's flag for an empty mixture, then broke every
+Newton step on the square cone `D = 3`, and the solver reported convergence with 320
+candidates uncovered and 14 nats of violation (2026-11-29). Before them: Jeffreys'
+density overflowed to `−t·∞·0 = NaN`, and the runner's workers discarded every warning.
 
 This binds even when the NaN or infinity "cannot reach" a result, the warning is
 known noise, a fallback value looks harmless, or the code already guards the next
@@ -219,9 +219,12 @@ line.
 - *NaN.* Numpy raises on invalid operations, division by zero and overflow (the
   package sets it on import); where numpy cannot see (numba kernels, linear algebra,
   compiled scipy, plain Python floats), values are checked finite at the boundary.
-- *Infinity as a flag.* Acceptable only if the flag is consumed by comparisons alone.
-  If any arithmetic, sum, product, linear algebra or library call may receive it, use
-  another representation: a boolean mask, a status array, an explicit branch.
+- *Infinity.* A true value only, and the site says why the result is truly infinite and
+  where it is consumed without being misread. Never a flag or a sentinel, even one read
+  only by comparisons: a flag read as a number is one consumer away from the failure
+  above. Mark the state with a boolean mask, a status array or an explicit branch. An
+  infinity a library returns as a flag (`cKDTree.query` beyond `distance_upper_bound`)
+  becomes a mask on the line that receives it.
 - *Log of zero.* `−inf` for an exactly zero weight is a true value, but compute it
   without the warning where a cheap way exists (take the log of the positive entries
   only); suppress the warning only where none does.
