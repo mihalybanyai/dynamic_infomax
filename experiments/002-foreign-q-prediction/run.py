@@ -319,6 +319,9 @@ def record_build(builds: dict, name: str, build):
     for attr, cast in (("converged", bool), ("max_violation", float), ("method", str), ("rounds", int)):
         if hasattr(res, attr):
             rec[attr] = cast(getattr(res, attr))
+    cert = getattr(res, "certificate", None)
+    if cert is not None:  # spec §6.5: passed, since a failed one raises in the build
+        rec["certificate"] = {k: cert[k] for k in ("passed", "gross", "worst_excess", "worst_se", "value_gap", "seconds")}
     builds[name] = rec
     return res
 

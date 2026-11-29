@@ -48,6 +48,7 @@ class PStarResult:
     rounds: int = 0  # atomic path: pool rounds
     max_violation: float = 0.0  # max f - C over the candidates (atomic path: its last pool); §6.1
     converged: bool = True  # False when the solver's round cap, or the pool's, ended the build (DD-S1)
+    certificate: dict | None = None  # the independent check of the equalizer (spec §6.5), passed
 
 
 # ---------------------------------------------------------------------------
@@ -322,7 +323,7 @@ def build_pstar(
         return hit if hit.budget == M else dataclasses.replace(hit, budget=M)
     from infomax import buildcache, capacity
 
-    def compute() -> PStarResult:
+    def solve() -> PStarResult:
         if method == "atomic":
             return _build_pstar_atomic(model, M, tol)
         try:
@@ -332,6 +333,9 @@ def build_pstar(
                 raise
             # beyond D_switch (§4.2, OQ-1); the cache also remembers that the net outgrew it
             return _build_pstar_atomic(model, M, tol)
+
+    def compute() -> PStarResult:
+        return _certified(model, solve(), literal_nfold)
 
     def on_hit(r: PStarResult) -> None:
         if not r.converged:
@@ -351,6 +355,17 @@ def build_pstar(
 _BUILD_CACHE: dict = {}
 """Builds are deterministic functions of their arguments, so a repeated build (the same
 cell in several tests, or `p*` and its copies in each `build_cast`) reuses the result."""
+
+
+def _certified(model: Model, res: PStarResult, literal_nfold: bool) -> PStarResult:
+    """`res` with its certificate (spec §6.5) over the candidates it was solved on (on the
+    atomic path, its last pool). A failed certificate raises, so the build is not cached."""
+    from infomax import certificate
+
+    ymap, s = _channel(model, res.budget, literal_nfold)
+    rec = certificate.check(ymap(res.candidates), res.masses, res.capacity, [s])
+    certificate.require(rec, f"p* of {model.family} D = {model.D} at budget {res.budget:g}")
+    return dataclasses.replace(res, certificate=rec)
 
 
 def _build_pstar(model: Model, M: float, spacing: float, candidates, literal_nfold: bool, tol: float) -> PStarResult:

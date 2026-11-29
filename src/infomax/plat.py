@@ -12,6 +12,7 @@ the common random numbers of §4.2. At `N = 0` the second term is absent and the
 """
 from __future__ import annotations
 
+import dataclasses
 from dataclasses import dataclass
 
 import numpy as np
@@ -32,6 +33,7 @@ class PLatResult:
     upper_bound: float
     converged: bool = True  # False when the solver's round cap ended the solve (DD-S1)
     max_violation: float = 0.0  # max f - lambda over the candidates when it ended
+    certificate: dict | None = None  # the independent check of the equalizer (spec §6.5); None for the binomial
 
 
 def _objectives(model: Model, cand: np.ndarray, M: int):
@@ -120,8 +122,16 @@ def _build_plat(model: Model, M: int, spacing: float, candidates, tol: float) ->
     # true value (a count the mixture cannot produce), and the bound is then truly vacuous
     upper = float(np.max(sol.f_all))
     prior = DiscretePrior("p_lat", cand, sol.masses)
-    return PLatResult(prior=prior, conditional_capacity=sol.value, lower_bound=sol.value, upper_bound=max(upper, sol.value),
-                      converged=sol.converged, max_violation=sol.max_violation)
+    res = PLatResult(prior=prior, conditional_capacity=sol.value, lower_bound=sol.value, upper_bound=max(upper, sol.value),
+                     converged=sol.converged, max_violation=sol.max_violation)
+    if model.family == "binomial":  # spec 002's capacity builds are Gaussian; the binomial's is the eye test's
+        return res
+    from infomax import certificate
+
+    noises = [model.sigma / np.sqrt(model.N + M)] + ([model.sigma / np.sqrt(model.N)] if model.N > 0 else [])
+    rec = certificate.check(model.y(cand), sol.masses, sol.value, noises)
+    certificate.require(rec, f"p_lat of {model.family} D = {model.D} at (N, M) = ({model.N:g}, {M})")
+    return dataclasses.replace(res, certificate=rec)
 
 
 def conditional_divergence(result: PLatResult, model: Model, theta: np.ndarray, *, M: int = 1) -> np.ndarray:

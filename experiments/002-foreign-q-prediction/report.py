@@ -862,6 +862,11 @@ def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | No
     w(f"- **Solver.** {len(solved)} solver builds, {len(bad)} stopped unconverged"
       + (": " + "; ".join(f"`{n}` in {c} ({b['max_violation']:.4f})" for c, n, b in sorted(bad)) if bad else "")
       + ". Their gaps are read with the violation added (above).")
+    certs = [(c, n, b["certificate"]) for c, n, b in solved if "certificate" in b]
+    if certs:  # spec §6.5; a failed certificate stops its build, so every recorded one passed
+        c0, n0, top = max(certs, key=lambda t: t[2]["worst_excess"])
+        w(f"- **Certificates** (spec §6.5). {len(certs)} of {len(solved)} solver builds carry one, all passed; the "
+          f"worst excess is {top['worst_excess']:+.2f} ± {top['worst_se']:.2f} nats (`{n0}` in {c0}).")
     if "nested:thick" in tracks:
         thick = tracks["nested:thick"]
         pt = sum(r["mismatch_R"]["p*"] for r in thick.values()) / len(thick)
