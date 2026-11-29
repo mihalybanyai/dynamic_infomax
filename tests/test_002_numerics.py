@@ -104,22 +104,72 @@ def test_cone_moments_match_the_scipy_route(monkeypatch):
 
 # --------------------------------------------------------------------------- IR-3 in the solver
 
-def test_weighted_dot_raises_on_a_weighted_infinity():
-    """`_wdot` sums the objective over positive weights only, and an infinite objective at a
-    weighted atom is a bug, not a value (IR-3)."""
-    from infomax.capacity import _wdot
+def _two_clusters():
+    """Four states near the origin, three weighted and one weightless, and seven weightless
+    ones 100 noise units away: more than `N_MIN_NEIGHBOURS`, so each far state's table holds
+    far atoms only, and none has a weighted neighbour (2-D data, noise 1)."""
+    near = np.array([[0.0, 0.0], [0.5, 0.0], [0.0, 0.5], [0.3, 0.3]])
+    far = 100.0 + np.array([[0, 0], [0.5, 0], [0, 0.5], [0.5, 0.5], [1, 0], [0, 1], [1, 1]])
+    w = np.concatenate([np.full(3, 1 / 3), np.zeros(1 + len(far))])
+    return np.vstack([near, far]), w
 
-    assert _wdot(np.array([0.5, 0.5, 0.0]), np.array([1.0, 3.0, np.inf])) == 2.0
+
+@pytest.mark.parametrize("method", ["gh", "sobol"])
+def test_kernel_table_refuses_a_state_without_a_weighted_neighbour(method):
+    """A state whose table holds no weighted atom has no divergence in the table (the true
+    one is finite): the table marks it, from its neighbour lists and the weights alone, and
+    raises rather than return a value for it (IR-3: no infinity as a flag). A weightless
+    state with a weighted neighbour has a finite divergence."""
+    from infomax.mixture import KernelTable, log0
+
+    Y, w = _two_clusters()
+    table = KernelTable(Y, Y, 1.0, method=method)
+    assert table.empty(w).tolist() == [False] * 4 + [True] * 7
     with pytest.raises(FloatingPointError):
-        _wdot(np.array([0.5, 0.5]), np.array([1.0, np.inf]))
-
-
-def test_difference_keeps_infinity_a_flag_and_raises_on_nan():
-    """`p_lat`'s difference of divergences: an entrant empty in both tables is flagged `+inf`
-    (it wants weight; only comparisons and masked sums see it); a NaN raises."""
-    from infomax.capacity import _difference
-
-    d = _difference(np.array([1.0, np.inf]), np.array([0.25, np.inf]))
-    assert d[0] == 0.75 and d[1] == np.inf
+        table.f(log0(w))
     with pytest.raises(FloatingPointError):
-        _difference(np.array([np.nan]), np.array([0.0]))
+        table.f_and_jacobian(w)
+    near = KernelTable(Y[:4], Y, 1.0, method=method)
+    f, jac = near.f_and_jacobian(w)
+    assert np.all(np.isfinite(f)) and np.all(np.isfinite(jac)) and np.all(np.isfinite(near.f(log0(w))))
+
+
+def test_newton_never_sees_a_member_without_a_weighted_neighbour():
+    """The solver drops such members, all weightless, before it evaluates the objective;
+    what remains is finite."""
+    from infomax.capacity import GaussianObjective, _drop_isolated
+
+    Y, w = _two_clusters()
+    obj = GaussianObjective(Y, 1.0)
+    S, w2 = _drop_isolated(obj, np.arange(len(Y)), w)
+    assert S.tolist() == [0, 1, 2, 3] and np.isclose(w2.sum(), 1.0)
+    f, J = obj.f_and_jac(S, w2)
+    assert np.all(np.isfinite(f)) and np.all(np.isfinite(J))
+
+
+def test_weighted_dot_and_difference_take_finite_values_only():
+    """No infinity reaches the solver's sums or `p_lat`'s difference: either raises on one,
+    weighted or not, and on a NaN."""
+    from infomax.capacity import _difference, _wdot
+
+    assert _wdot(np.array([0.5, 0.5, 0.0]), np.array([1.0, 3.0, 7.0])) == 2.0
+    assert _difference(np.array([1.0]), np.array([0.25]))[0] == 0.75
+    for bad in (np.inf, np.nan):
+        with pytest.raises(FloatingPointError):
+            _wdot(np.array([0.5, 0.5, 0.0]), np.array([1.0, 3.0, bad]))
+        with pytest.raises(FloatingPointError):
+            _difference(np.array([1.0, bad]), np.array([0.25, 0.0]))
+
+
+def test_binomial_divergence_is_truly_infinite_where_the_mixture_misses_a_count():
+    """The binomial objective's `+inf` is a true value: a state that can produce a count the
+    mixture cannot. The solver accepts it in the candidate sweep, where comparisons alone
+    read it; inside the support such a state is isolated and leaves before Newton."""
+    from infomax.capacity import BinomialObjective, GaussianObjective
+
+    obj = BinomialObjective(np.array([0.0, 0.5, 1.0]), 2)
+    S, w = np.array([0, 2]), np.array([0.5, 0.5])
+    f = obj.f(np.array([0, 1, 2]), S, w)
+    assert np.all(np.isfinite(f[[0, 2]])) and f[1] == np.inf
+    assert obj.true_infinities and not GaussianObjective(np.zeros((2, 1)), 1.0).true_infinities
+    assert obj.isolated(np.array([0, 1, 2]), np.array([0.5, 0.0, 0.5])).tolist() == [False, True, False]

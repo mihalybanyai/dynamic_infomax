@@ -116,7 +116,9 @@ def _build_plat(model: Model, M: int, spacing: float, candidates, tol: float) ->
         Y = model.y(cand)
         initial = _initial_support(Y / (model.sigma / np.sqrt(model.N + M)))
     sol = solve_capacity(obj, fast=fast, initial=initial, tol=tol)
-    upper = float(np.max(sol.f_all[np.isfinite(sol.f_all)]))
+    # IR-3: `f_all` is finite for the Gaussian models; for the binomial an infinite entry is a
+    # true value (a count the mixture cannot produce), and the bound is then truly vacuous
+    upper = float(np.max(sol.f_all))
     prior = DiscretePrior("p_lat", cand, sol.masses)
     return PLatResult(prior=prior, conditional_capacity=sol.value, lower_bound=sol.value, upper_bound=max(upper, sol.value),
                       converged=sol.converged, max_violation=sol.max_violation)

@@ -50,6 +50,16 @@ N_GH: int = 96
 """Gauss–Hermite nodes when the neighbours' span is one-dimensional."""
 
 
+def log0(x) -> np.ndarray:
+    """`log x` for `x >= 0`, with `-inf` at exact zeros computed by a mask, not by silencing
+    a division warning (IR-3): the true value of the log of a zero weight or density. A
+    negative or non-finite input raises."""
+    x = np.asarray(x, dtype=float)
+    if np.any(~np.isfinite(x)) or np.any(x < 0):
+        raise FloatingPointError("log0: a negative or non-finite input")
+    return np.log(x, out=np.full(x.shape, -np.inf), where=x > 0)
+
+
 # ---------------------------------------------------------------------------
 # Mixture log densities
 # ---------------------------------------------------------------------------
@@ -100,7 +110,9 @@ def _rows_lse(G, xx, yy, logw, inv2s2):
             if d2 < 0.0:
                 d2 = 0.0
             acc += np.exp(logw[j] - d2 * inv2s2 - mx)
-        out[i] = mx + np.log(acc)
+        # an empty row (every term -inf) is the log of an empty mixture; without this,
+        # exp(-inf - (-inf)) would be NaN, which numba does not report (IR-3)
+        out[i] = -np.inf if mx == -np.inf else mx + np.log(acc)
     return out
 
 
@@ -129,6 +141,8 @@ def mixture_logpdf(
         G = xa @ Y.T
         xx = np.einsum("ij,ij->i", xa, xa)
         out[a : a + rows] = _rows_lse(G, xx, yy, logw, inv2s2)
+    if not np.all(np.isfinite(out)):  # a compiled kernel's output, where numpy cannot see (IR-3)
+        raise FloatingPointError(f"mixture_logpdf: {int(np.sum(~np.isfinite(out)))} non-finite log densities")
     return out + const
 
 
@@ -235,6 +249,23 @@ def _gh_tensor(k: int, top: dict | None = None) -> tuple[np.ndarray, np.ndarray]
     return z1[idx], np.prod(w1[idx], axis=1)
 
 
+def _no_weighted_neighbour(idx: np.ndarray, w: np.ndarray) -> np.ndarray:
+    """Per state of a table with neighbour lists `idx` (padded with -1): true where no
+    listed atom has positive weight `w`."""
+    w = np.asarray(w, dtype=float)
+    return ~np.any((idx >= 0) & (w[np.maximum(idx, 0)] > 0), axis=1)
+
+
+def _refuse_empty(table, weighted: np.ndarray) -> None:
+    """Raise if a state of `table` has no weighted neighbour (`weighted`: per atom, true
+    where its weight is positive)."""
+    empty = _no_weighted_neighbour(table.idx, weighted.astype(float))
+    if np.any(empty):
+        raise FloatingPointError(
+            f"KernelTable: {int(empty.sum())} states with no weighted neighbour have no divergence "
+            "in the table; drop them first (capacity._drop_isolated, IR-3)")
+
+
 class SobolKernelTable:
     """The numpy implementation with explicit `E[i, k, j]` tables, kept for the Sobol
     reference (`method="sobol"`), against which the default rule is checked (DD-K1).
@@ -336,18 +367,26 @@ class SobolKernelTable:
         self.n_states = n
         self.n_atoms = K
 
+    def empty(self, w: np.ndarray) -> np.ndarray:
+        """States whose table holds no atom of positive weight. The table defines no
+        divergence for them (the true one is finite), so `f` refuses them (IR-3); the solver
+        drops such states first (`capacity._drop_isolated`)."""
+        return _no_weighted_neighbour(self.idx, w)
+
     def _lse_post(self, logw: np.ndarray, need_post: bool):
-        lw = np.where(self.idx >= 0, np.asarray(logw, dtype=float)[np.maximum(self.idx, 0)], -np.inf)
+        logw = np.asarray(logw, dtype=float)
+        _refuse_empty(self, np.isfinite(logw))
+        # IR-3: a padded slot is an atom of weight 0, whose log weight -inf is a true value;
+        # its exponent stays -inf and its term exp(-inf) is 0
+        lw = np.where(self.idx >= 0, logw[np.maximum(self.idx, 0)], -np.inf)
         a = self.E + lw[:, None, :].astype(self.dtype)
-        mx = np.max(a, axis=2, keepdims=True)
-        mx = np.where(np.isfinite(mx), mx, 0.0)
+        node = self.omega > 0  # the state's own nodes; padded nodes carry weight 0 and no value
+        mx = np.where(node[..., None], np.max(a, axis=2, keepdims=True), 0.0)  # finite on own nodes: a weighted neighbour
         ex = np.exp(a - mx)
-        tot = np.sum(ex, axis=2)
-        with np.errstate(divide="ignore"):
-            lse = np.log(tot.astype(float)) + mx[..., 0].astype(float)
+        tot = np.sum(ex, axis=2)  # >= 1 on own nodes, the largest term being exp(0)
+        lse = np.zeros(tot.shape)
+        lse[node] = np.log(tot[node].astype(float)) + mx[..., 0][node].astype(float)
         post = ex / np.maximum(tot, np.finfo(self.dtype).tiny)[..., None] if (need_post or self.C is not None) else None
-        if post is not None:
-            post = np.where(np.isfinite(post), post, 0.0)
         return lse, post
 
     def _correction(self, post) -> np.ndarray:
@@ -358,7 +397,8 @@ class SobolKernelTable:
         return 0.5 * (sq - np.sum(mean**2, axis=2))
 
     def f(self, logw: np.ndarray) -> np.ndarray:
-        """Per-state divergence for log weights `logw` over the atoms (`-inf` allowed)."""
+        """Per-state divergence for log weights `logw` over the atoms (`-inf`, the log of a
+        zero weight, allowed); every state must have a weighted neighbour (`empty`)."""
         lse, post = self._lse_post(logw, False)
         term = np.where(self.omega > 0, lse + self._correction(post), 0.0)
         return -np.sum(self.omega * term, axis=1)
@@ -366,14 +406,11 @@ class SobolKernelTable:
     def f_and_jacobian(self, w: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         """`f` and `df_i/dw_l`, shape (n_states, n_atoms), for weights `w` (not logs); the
         Jacobian omits the derivative of the second-order correction."""
-        w = np.asarray(w, dtype=float)
-        with np.errstate(divide="ignore"):
-            logw = np.log(w)
+        logw = log0(w)
         lse, post = self._lse_post(logw, True)
         term = np.where(self.omega > 0, lse + self._correction(post), 0.0)
         f = -np.sum(self.omega * term, axis=1)
-        lse_safe = np.where(self.omega > 0, lse, 0.0)
-        ratio = np.exp(self.E - lse_safe[:, :, None].astype(self.dtype))  # p_j / m at the nodes
+        ratio = np.exp(self.E - lse[:, :, None].astype(self.dtype))  # p_j / m at the nodes; 0 in padded slots
         dJ = -np.einsum("ik,ikj->ij", self.omega.astype(self.dtype), ratio).astype(float)
         jac = np.zeros((self.n_states, self.n_atoms))
         rows = np.repeat(np.arange(self.n_states), self.idx.shape[1])
@@ -387,10 +424,13 @@ class SobolKernelTable:
 def _divergence_kernel(d2, ctop, cres, nres, idx, nj, set_id, set_start, set_len, Z, W, lw, need_jac):
     """Fused per-state divergence (DD-K1, DD-K3): for each state, over its node set, the
     exponents `-d2/2 + z . c_top` are formed on the fly, then log-sum-exp with the weights,
-    the residual directions' second-order term, and (optionally) `d f / d w`."""
+    the residual directions' second-order term, and (optionally) `d f / d w`. A state with
+    no weighted neighbour has no divergence here: it is marked in `empty`, its `f` left 0 and
+    never returned (`KernelTable._run` raises; IR-3, no infinity as a flag)."""
     n, J = d2.shape
     kres = cres.shape[2]
     f = np.zeros(n)
+    empty = np.zeros(n, dtype=np.bool_)
     jac = np.zeros((n, J if need_jac else 1))
     for i in numba.prange(n):
         sid = set_id[i]
@@ -423,7 +463,7 @@ def _divergence_kernel(d2, ctop, cres, nres, idx, nj, set_id, set_start, set_len
                 a[j] = aj
                 if aj > mx:
                     mx = aj
-            if mx == -np.inf:
+            if mx == -np.inf:  # every neighbour's log weight is log 0
                 bad = True
                 break
             ssum = 0.0
@@ -452,8 +492,11 @@ def _divergence_kernel(d2, ctop, cres, nres, idx, nj, set_id, set_start, set_len
             if need_jac:
                 for j in range(nji):
                     jac[i, j] -= wq * np.exp(e[j] - lse)
-        f[i] = np.inf if bad else -acc
-    return f, jac
+        if bad:
+            empty[i] = True
+        else:
+            f[i] = -acc
+    return f, jac, empty
 
 
 def _node_sets(gh_top: dict | None):
@@ -566,22 +609,32 @@ class KernelTable:
         self.n_atoms = K
         self.dtype = np.float64 if dtype is None else dtype
 
+    def empty(self, w: np.ndarray) -> np.ndarray:
+        """States whose table holds no atom of positive weight. The table defines no
+        divergence for them (the true one is finite), so `f` refuses them (IR-3); the solver
+        drops such states first (`capacity._drop_isolated`)."""
+        return _no_weighted_neighbour(self.idx, w)
+
     def _run(self, logw: np.ndarray, need_jac: bool):
         d2, ctop, cres, nres, idx, nj, set_id = self._data
         Z, W, starts, lens = self._sets
         lw = np.asarray(logw, dtype=float)
-        return _divergence_kernel(d2, ctop, cres, nres, idx, nj, set_id, starts, lens, Z, W, lw, need_jac)
+        _refuse_empty(self, np.isfinite(lw))
+        f, jac, empty = _divergence_kernel(d2, ctop, cres, nres, idx, nj, set_id, starts, lens, Z, W, lw, need_jac)
+        if np.any(empty) or not np.all(np.isfinite(f)) or not np.all(np.isfinite(jac)):  # compiled code (IR-3)
+            raise FloatingPointError(f"KernelTable: {int(np.sum(empty))} empty states, "
+                                     f"{int(np.sum(~np.isfinite(f)))} non-finite divergences from the kernel")
+        return f, jac
 
     def f(self, logw: np.ndarray) -> np.ndarray:
-        """Per-state divergence for log weights `logw` over the atoms (`-inf` allowed)."""
+        """Per-state divergence for log weights `logw` over the atoms (`-inf`, the log of a
+        zero weight, allowed); every state must have a weighted neighbour (`empty`)."""
         return self._run(logw, False)[0]
 
     def f_and_jacobian(self, w: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         """`f` and `df_i/dw_l`, shape (n_states, n_atoms), for weights `w` (not logs); the
         Jacobian omits the derivative of the second-order correction."""
-        w = np.asarray(w, dtype=float)
-        with np.errstate(divide="ignore"):
-            logw = np.log(w)
+        logw = log0(w)
         f, dJ = self._run(logw, True)
         jac = np.zeros((self.n_states, self.n_atoms))
         rows = np.repeat(np.arange(self.n_states), self.idx.shape[1])

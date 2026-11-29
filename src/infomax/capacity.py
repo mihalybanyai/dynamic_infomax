@@ -35,7 +35,7 @@ import scipy.stats
 from scipy.spatial import cKDTree
 
 from infomax.ba import blahut_arimoto
-from infomax.mixture import DEFAULT_NQ, FIXED_SEED, GH_TOP_FAST, KernelTable, elk_divergence
+from infomax.mixture import DEFAULT_NQ, FIXED_SEED, GH_TOP_FAST, KernelTable, elk_divergence, log0
 
 
 # ---------------------------------------------------------------------------
@@ -68,16 +68,22 @@ class GaussianObjective:
             self._cache[key] = hit
         return hit
 
+    true_infinities = False
+    """The divergence to a Gaussian mixture is finite: no infinity is a value here (IR-3)."""
+
+    def isolated(self, S: np.ndarray, w: np.ndarray) -> np.ndarray:
+        """Members of `S` with no weighted neighbour in the table: no divergence is defined
+        for them there (`KernelTable.empty`)."""
+        return self._table(S, S).empty(w)
+
     def f_and_jac(self, S: np.ndarray, w: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         return self._table(S, S).f_and_jacobian(w)
 
     def f_S(self, S: np.ndarray, w: np.ndarray) -> np.ndarray:
-        with np.errstate(divide="ignore"):
-            return self._table(S, S).f(np.log(w))
+        return self._table(S, S).f(log0(w))
 
     def f(self, states: np.ndarray, S: np.ndarray, w: np.ndarray, *, chunk: int = 256) -> np.ndarray:
-        with np.errstate(divide="ignore"):
-            lw = np.log(w)
+        lw = log0(w)
         out = np.empty(states.size)
         for a in range(0, states.size, chunk):
             st = states[a : a + chunk]
@@ -89,14 +95,11 @@ class GaussianObjective:
         """Warm-start objective: exact in 1-D, A&M's kernel approximation otherwise (DD-K2)."""
         if self.one_d:
             return self.f_and_jac(S, w)[0]
-        with np.errstate(divide="ignore"):
-            lw = np.log(w)
-        return elk_divergence(self.Y[S], self.Y[S], lw, self.s)
+        return elk_divergence(self.Y[S], self.Y[S], log0(w), self.s)
 
     def upper_bound(self, states: np.ndarray, S: np.ndarray, w: np.ndarray) -> np.ndarray:
         """`-log sum_j w_j exp(-|Y_c - Y_j|^2 / 2 s^2) >= f_c` (Jensen), to skip candidates."""
-        with np.errstate(divide="ignore"):
-            lw = np.log(w)
+        lw = log0(w)
         tree = cKDTree(self.Y[S] / self.s)
         k = min(32, S.size)
         d, j = tree.query(self.Y[states] / self.s, k=k)
@@ -119,6 +122,12 @@ class DifferenceObjective:
         self.mu_floor = getattr(a, "mu_floor", MU_FLOOR) if b is None else 1e-10
         if b is None and hasattr(a, "upper_bound"):
             self.upper_bound = a.upper_bound
+        self.true_infinities = a.true_infinities
+
+    def isolated(self, S, w):
+        """Members isolated in either table: the two noises' cut-offs differ."""
+        out = self.a.isolated(S, w)
+        return out if self.b is None else out | self.b.isolated(S, w)
 
     def f_and_jac(self, S, w):
         fa, ja = self.a.f_and_jac(S, w)
@@ -147,27 +156,44 @@ class BinomialObjective:
     """Binomial divergences `D_KL(Bin(n, theta_i) || sum_j w_j Bin(n, theta_j))`, exact."""
 
     mu_floor = 1e-10
+    true_infinities = True
+    """A state that can produce a count the mixture cannot has an infinite divergence, a true
+    value (IR-3); see `_parts`."""
 
     def __init__(self, theta: np.ndarray, n: int) -> None:
         theta = np.asarray(theta, dtype=float).reshape(-1)
         k = np.arange(n + 1)
-        with np.errstate(divide="ignore"):
-            self.L = scipy.stats.binom.logpmf(k[None, :], n, theta[:, None])  # (n_cand, n+1)
-        self.P = np.exp(self.L)
+        self.P = scipy.stats.binom.pmf(k[None, :], n, theta[:, None])  # (n_cand, n+1)
+        self.L = log0(self.P)  # -inf where theta is 0 or 1 and the count impossible, a true value
         self.n = theta.size
         self.one_d = True
 
     def _parts(self, states, S, w):
         px = w @ self.P[S]
-        with np.errstate(divide="ignore", invalid="ignore"):
-            logpx = np.log(px)
-            f = np.sum(np.where(self.P[states] > 0, self.P[states] * (self.L[states] - logpx), 0.0), axis=1)
+        P, L = self.P[states], self.L[states]
+        on = P > 0  # a count the state can produce; elsewhere its term is 0, not 0 * log 0
+        empty = on & (px[None, :] == 0)  # a count the state produces and the mixture cannot
+        ok = on & ~empty
+        logpx = log0(px)
+        terms = np.zeros(P.shape)
+        terms[ok] = P[ok] * (L[ok] - np.broadcast_to(logpx, P.shape)[ok])
+        f = terms.sum(axis=1)
+        # IR-3: the divergence is then truly infinite, a true value. Only a weightless or
+        # outside state can have it (an atom produces no count the mixture lacks). In the
+        # candidate sweep comparisons and the ordering of violators read it, and
+        # `max_violation` is then truly infinite; inside the support such a state is isolated
+        # and leaves before Newton (`isolated`, `_drop_isolated`), so no sum receives it.
+        f[np.any(empty, axis=1)] = np.inf
         return f, px
+
+    def isolated(self, S, w):
+        """Members of `S` that can produce a count the mixture cannot."""
+        px = w @ self.P[S]
+        return np.any((self.P[S] > 0) & (px[None, :] == 0), axis=1)
 
     def f_and_jac(self, S, w):
         f, px = self._parts(S, S, w)
-        with np.errstate(divide="ignore", invalid="ignore"):
-            ratio = np.where(px > 0, self.P[S] / px, 0.0)  # (|S|, n+1)
+        ratio = np.divide(self.P[S], px, out=np.zeros(self.P[S].shape), where=px > 0)  # (|S|, n+1)
         jac = -self.P[S] @ ratio.T
         return f, jac
 
@@ -211,31 +237,24 @@ and the cone `D = 4` `p*` in 15 (red team F2, MB, 2026-11-27)."""
 
 
 def _wdot(w: np.ndarray, f: np.ndarray) -> float:
-    """`sum w f` over the atoms with positive weight (IR-3). A weightless member of the
-    support may carry the flag `f = +inf` (no weighted neighbour in its table, see
-    `_difference`); it is masked here, never multiplied. An infinite or NaN objective at a
-    weighted atom is impossible for a sound objective, since the atom's own kernel term is
-    finite, so it raises."""
-    pos = w > 0
-    fp = f[pos]
-    if not np.all(np.isfinite(fp)):
-        raise FloatingPointError(f"capacity: {int(np.sum(~np.isfinite(fp)))} weighted atoms with a non-finite objective")
-    return float(w[pos] @ fp)
+    """`sum w f`. Every objective that reaches it is finite (IR-3): members with an empty
+    mixture leave the support first (`_drop_isolated`). A non-finite entry, weighted or not,
+    is a bug and raises; a matrix product would turn `0 * inf` into a NaN unseen."""
+    f = np.asarray(f, dtype=float)
+    if not np.all(np.isfinite(f)):
+        raise FloatingPointError(f"capacity: {int(np.sum(~np.isfinite(f)))} non-finite objectives in a weighted sum")
+    return float(np.asarray(w, dtype=float) @ f)
 
 
 def _difference(a: np.ndarray, b: np.ndarray) -> np.ndarray:
-    """`a - b` for `p_lat`'s difference of divergences, on the finite entries only (IR-3).
-    A state with no weighted neighbour in the tables has `+inf` in both; its difference is the
-    flag `+inf` (it wants weight), which only comparisons and `_wdot`'s mask see, and which
-    `_newton` keeps out of its linear system. A NaN, or an infinity in one table only, raises."""
+    """`a - b` for `p_lat`'s difference of divergences (IR-3): both must be finite. A state
+    with an empty mixture in a table never gets here (`_drop_isolated`); in the candidate
+    sweep every support weight is positive, so no Gaussian table is empty. An infinity here,
+    in either term, raises: for the binomial, `inf - inf` has no value."""
     a, b = np.asarray(a, dtype=float), np.asarray(b, dtype=float)
-    fin = np.isfinite(a) & np.isfinite(b)
-    flag = (a == np.inf) & (b == np.inf)
-    if not np.all(fin | flag):
-        raise FloatingPointError("capacity: a NaN, or an infinity in one divergence only, in p_lat's difference")
-    d = np.full(a.shape, np.inf)
-    d[fin] = a[fin] - b[fin]
-    return d
+    if not (np.all(np.isfinite(a)) and np.all(np.isfinite(b))):
+        raise FloatingPointError("capacity: a non-finite divergence in p_lat's difference")
+    return a - b
 
 
 MU_FLOOR = 1e-5
@@ -255,20 +274,34 @@ weightless members, and the solve reported convergence with 320 candidates uncov
 (2026-11-29, IR-3)."""
 
 
-def _drop_flagged(obj, S, w, f, J):
-    """Keep weightless members flagged `f = +inf` out of Newton's system (IR-3): such a member
-    has no weighted neighbour, so its row of the system is not defined. It leaves the support
-    here; if it still violates, the outer sweep finds it and it re-enters with
-    `ENTRANT_WEIGHT`. A weighted atom with a non-finite objective raises."""
-    bad = ~np.isfinite(f)
-    if not np.any(bad):
-        return S, w, f, J
-    if np.any(w[bad] > 0) or np.any(np.isnan(f)):
-        raise FloatingPointError("capacity: a weighted atom, or a NaN, with a non-finite objective in Newton's system")
-    keep = ~bad
-    S, w = S[keep], w[keep] / w[keep].sum()
-    f, J = obj.f_and_jac(S, w)
-    return S, w, f, J
+BOUNDARY_REL: float = 1e-10
+"""A member of the support whose weight is at most this, relative to the largest, sits on the
+simplex's boundary for Newton and for the stopping rule, as a weight of exactly 0 did before
+entrants were seeded: an entrant (`ENTRANT_WEIGHT`) until Newton gives it weight. On the
+boundary a member is pinned when the step would lower it, and leaves when its objective lies
+below lambda. Otherwise a seeded entrant that Newton wants out caps the step at its own weight
+by the ratio test, and each such entrant costs a Newton iteration (2026-11-29)."""
+
+
+def _at_boundary(w: np.ndarray) -> np.ndarray:
+    """Members on the simplex's boundary (`BOUNDARY_REL`)."""
+    return w <= BOUNDARY_REL * float(np.max(w))
+
+
+def _drop_isolated(obj, S: np.ndarray, w: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Members of the support whose mixture is empty in the objective (no weighted neighbour
+    in a kernel table; for the binomial, a count the mixture cannot produce) leave it before
+    the objective is evaluated (IR-3): there is no finite value for them to carry. Such a
+    member is weightless, since an atom is its own neighbour, and dropping weightless
+    members leaves every other member's weighted neighbours in place. If it still violates,
+    the outer sweep finds it and it re-enters with `ENTRANT_WEIGHT`."""
+    iso = obj.isolated(S, w)
+    if not np.any(iso):
+        return S, w
+    if np.any(w[iso] > 0):
+        raise FloatingPointError("capacity: a weighted member of the support with an empty mixture")
+    keep = ~iso
+    return S[keep], w[keep] / w[keep].sum()
 
 
 def _newton(obj, S: np.ndarray, w: np.ndarray, *, tol: float, max_iter: int = 40):
@@ -279,32 +312,34 @@ def _newton(obj, S: np.ndarray, w: np.ndarray, *, tol: float, max_iter: int = 40
     negative definite: the Hessian of the information is `-∫ p_i p_l / m <= 0`. Steps are
     taken by an Armijo line search on `I`, so `I` never falls. A step that drives a weight
     to zero stops at the boundary, and that atom leaves the support if its `f` lies below
-    `lambda = sum w f`. Atoms may enter with weight 0. Stops when
+    `lambda = sum w f`. Atoms may sit at weight 0 while a weighted neighbour gives them a
+    divergence; one without leaves (`_drop_isolated`). Stops when
     `max_S |f_i - lambda| < tol` (floored at the objective's precision) or `I` stalls."""
     S = S.copy()
     w = np.asarray(w, dtype=float).copy()
     prec = getattr(obj, "precision", 0.0)
     tol = max(tol, prec)
+    S, w = _drop_isolated(obj, S, w)
     f, J = obj.f_and_jac(S, w)
-    S, w, f, J = _drop_flagged(obj, S, w, f, J)
     I = _wdot(w, f)
     mu_floor = getattr(obj, "mu_floor", MU_FLOOR)
     mu = mu_floor
     stall = 0
     for _ in range(max_iter):
         lam = _wdot(w, f)
-        out = (w <= 1e-300) & (f <= lam)
+        out = _at_boundary(w) & (f <= lam)
         if np.any(out) and np.sum(~out) >= 1:
-            S, w = S[~out], w[~out]
+            S, w = _drop_isolated(obj, S[~out], w[~out])
             f, J = obj.f_and_jac(S, w)
             lam = _wdot(w, f)
-        active = w > 1e-300
+        active = ~_at_boundary(w)
         if float(np.max(np.abs(f[active] - lam))) < tol and not np.any(f[~active] > lam + tol):
             break
         k = S.size
         H = 0.5 * (J + J.T)
         scale = max(1e-300, float(np.max(np.abs(np.diag(H)))))
         free = np.ones(k, dtype=bool)
+        at0 = ~active
         for _rep in range(3):
             idx = np.flatnonzero(free)
             kf = idx.size
@@ -319,35 +354,32 @@ def _newton(obj, S: np.ndarray, w: np.ndarray, *, tol: float, max_iter: int = 40
                 sol = scipy.linalg.lstsq(A, rhs, cond=1e-14)[0][:kf]
             dw = np.zeros(k)
             dw[idx] = sol
-            pinned = (w <= 1e-300) & (dw < 0)
+            pinned = at0 & (dw < 0)
             if not np.any(pinned):
                 break
-            free &= ~pinned  # atoms at zero that the step would push negative stay at zero
-        dw[(w <= 1e-300) & (dw < 0)] = 0.0
+            free &= ~pinned  # atoms on the boundary that the step would push lower stay where they are
+        dw[at0 & (dw < 0)] = 0.0
         slope = float(f @ dw)
         if slope <= 0:  # not an ascent direction: fall back to the projected gradient
             dw = f - lam
-            dw[(w <= 1e-300) & (dw < 0)] = 0.0
+            dw[at0 & (dw < 0)] = 0.0
             dw -= np.where(dw != 0, 1.0, 0.0) * dw.sum() / max(1, np.count_nonzero(dw))
             slope = float(f @ dw)
             if slope <= 0:
                 break
         neg = dw < 0
-        if np.any(neg):
-            ratios = np.full(k, np.inf)
-            ratios[neg] = -w[neg] / dw[neg]
-            a_max = float(np.min(ratios))
-            if a_max <= 0:
-                break
-        else:
-            a_max = np.inf
-        alpha = min(1.0, a_max)
+        a_max = float(np.min(-w[neg] / dw[neg])) if np.any(neg) else None  # None: no weight bounds the step
+        if a_max is not None and a_max <= 0:
+            break
+        alpha = 1.0 if a_max is None else min(1.0, a_max)
         improved = False
         for _ls in range(40):
             w_try = np.maximum(w + alpha * dw, 0.0)
             w_try /= w_try.sum()
-            f_try = obj.f_S(S, w_try)
-            I_try = float(w_try @ f_try)
+            # a step to the boundary can leave a member weightless among weightless neighbours
+            S_try, w_try = _drop_isolated(obj, S, w_try)
+            f_try = obj.f_S(S_try, w_try)
+            I_try = _wdot(w_try, f_try)
             if I_try >= I + 1e-6 * alpha * slope or (alpha == a_max and I_try >= I):
                 improved = True
                 break
@@ -361,15 +393,15 @@ def _newton(obj, S: np.ndarray, w: np.ndarray, *, tol: float, max_iter: int = 40
         stall = 0
         mu = max(mu / 10.0, mu_floor)
         gain = I_try - I
-        w = w_try
+        S, w = S_try, w_try
         lam = _wdot(w, f_try)
         # an atom at zero stays free only while its f exceeds lambda
-        drop = (w <= 1e-300) & (f_try <= lam)
+        drop = _at_boundary(w) & (f_try <= lam)
         dropped = bool(np.any(drop) and np.sum(~drop) >= 1)
         if dropped:
             S, w = S[~drop], w[~drop] / w[~drop].sum()
+        S, w = _drop_isolated(obj, S, w)
         f, J = obj.f_and_jac(S, w)
-        S, w, f, J = _drop_flagged(obj, S, w, f, J)
         I = _wdot(w, f)
         if not dropped and gain < 1e-15 * max(1.0, abs(I)):
             break
@@ -429,8 +461,8 @@ def solve_capacity(
         add_tol = max(add_tol, 1e-3)
         support_tol = 2e-3
         max_outer = min(max_outer, ROUND_CAP)
-    lam_prev = -np.inf
-    final_resid = np.inf
+    lam_prev: float | None = None  # the previous round's value; none before the first
+    final_resid = 0.0  # set in every round
     converged = False
     S = np.arange(n) if initial is None else np.unique(np.asarray(initial, dtype=int))
     w = np.full(S.size, 1.0 / S.size)
@@ -451,19 +483,20 @@ def solve_capacity(
         tol_round = 0.1 * add_tol
         S, w, lam, f_S = _newton(obj, S, w, tol=tol_round)
         for _again in range(2):
-            act = w > 0
+            act = ~_at_boundary(w)
             if float(np.max(np.abs(f_S[act] - lam))) <= support_tol:
                 break
             w = _ba_on(obj, S, w, cheap=False, iters=30)
             S, w, lam, f_S = _newton(obj, S, w, tol=tol_round)
-        # weightless members leave the support before the sweep, so that none can violate
-        # unseen inside it; any that still violate are found below and re-enter seeded
-        pos = w > 0
+        # members on the boundary (weightless, or entrants never given weight) leave the support
+        # before the sweep, so that none can violate unseen inside it; any that still violate
+        # are found below and re-enter seeded
+        pos = ~_at_boundary(w)
         if not np.all(pos):
             S, w, f_S = S[pos], w[pos] / w[pos].sum(), f_S[pos]
         # 3. sweep every candidate: the Jensen bound first, then the fast objective, then
         # the accurate one only where a violation is still possible
-        f_all = np.full(n, -np.inf)
+        f_all = np.empty(n)  # every entry is set below: S's from f_S, the others' by the sweep
         f_all[S] = f_S
         others = np.setdiff1d(np.arange(n), S)
         if others.size:
@@ -485,14 +518,18 @@ def solve_capacity(
                     check = check[f_fast > lam + add_tol - 0.02]
                 if check.size:
                     f_all[check] = obj.f(check, S, w)
-        if not np.all(np.isfinite(f_all)):  # every support weight is positive, so none can be empty (IR-3)
+        # IR-3: every support weight is positive, so no Gaussian table is empty and every value
+        # is finite. Only the binomial has true infinities (a count the mixture cannot produce,
+        # `BinomialObjective._parts`); they are read below by comparisons, by the ordering of
+        # violators, and by `max_violation`, which is then truly infinite. Anything else raises.
+        if np.any(np.isnan(f_all)) or (not obj.true_infinities and not np.all(np.isfinite(f_all))):
             raise FloatingPointError(f"capacity: {int(np.sum(~np.isfinite(f_all)))} candidates with a non-finite objective")
         viol = np.setdiff1d(np.flatnonzero(f_all > lam + add_tol), S)
-        act = w > 0
+        act = ~_at_boundary(w)
         resid = float(np.max(np.abs(f_S[act] - lam)))
         final_resid = resid
         support_ok = resid <= max(add_tol, 10 * getattr(obj, "precision", 0.0)) or (
-            resid <= support_tol and lam - lam_prev < 1e-7
+            resid <= support_tol and lam_prev is not None and lam - lam_prev < 1e-7
         )
         lam_prev = lam
         if viol.size == 0 and support_ok:
