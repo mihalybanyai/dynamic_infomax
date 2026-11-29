@@ -9,7 +9,7 @@
 | [3. The case for transfer (and how it could fail)](#3-the-case-for-transfer-and-how-it-could-fail) | reviewed | 261127 |
 | [4. Algorithm](#4-algorithm) | reviewed | 261127 |
 | [5. Properties to verify](#5-properties-to-verify) | draft | 261129 |
-| [6. Report](#6-report) | reviewed | 261127 |
+| [6. Report](#6-report) | draft | 261129 |
 | [7. Open questions](#7-open-questions) | reviewed | 261127 |
 | [8. References](#8-references) | reviewed | 261121 |
 | [9. Derivations](#9-derivations) | reviewed | 261121 |
@@ -2168,7 +2168,7 @@ Under `experiments/002-foreign-q-prediction/`:
 - `results_table.json` — one row per cell; schema in §6.3.
 - `provenance.json` — the git `HEAD`, `HEAD:src/infomax`, package versions and the spec's
   commit, written at run time and cited by the report (`meta/workflow-issues.md`, "Wire
-  experiment commit hashes"); for every `p*` and `p_lat` build, its rounds, whether it converged, and its largest remaining violation (on the atomic path, over its last pool).
+  experiment commit hashes"); for every `p*` and `p_lat` build, its rounds, whether it converged, and its largest remaining violation (on the atomic path, over its last pool)<span style="color: red">, and its certificate (§6.5)</span>.
 - `REPORT.md` — body per §6.4.
 
 ### 6.2 Sweep coverage per output
@@ -2235,8 +2235,19 @@ Computed and not kept in the table: the per-draw score arrays, the candidate set
    (§3.5, §3.7).
 8. The two terms of §3.3 and the calibration histogram.
 9. Test results: T0–T23, pass or fail with the tolerances achieved, and the joint-width
-   ratio of T22(d).
+   ratio of T22(d)<span style="color: red">; every build's certificate (§6.5), with the worst excess</span>.
 10. Notes: the §3.7 reading per budget-conscious prior, `p*` first, and group of rows (supported or refuted, with the labels), solver caveats (OQ-1), and anything surprising.
+
+### 6.5 Certificates
+
+<span style="color: red">Every `p*`-type and `p_lat` build that a reported number rests on carries a certificate ([AGENTS.md](../AGENTS.md#certificates)): a check of the condition that defines it, by code that shares nothing with the solver, aimed at gross failures. The solver's own `max_violation` checks the equalizer to its tolerance, but through the solver's tables, which is how `p_lat` at the square cone `D = 3` reported convergence with 14 nats of violation (2026-11-29).</span>
+
+- **Condition.** <span style="color: red">For `p*` at budget `b`, and so for `p*_{N/10}` and `p*_{10N}`: no candidate's divergence `D_KL(p(x̄|θ) ‖ m)` at noise `σ/√b` exceeds the build's value by more than the margin. This is the upper half of the equalizer condition (T3), on the candidates the build was solved over (on the atomic path, its last pool). For `p_lat`: the same for its difference of divergences at `σ/√(N+1)` and `σ/√N`. And the build's value agrees with its atoms' weighted mean divergence within the margin.</span>
+- **Estimate.** <span style="color: red">Monte Carlo over the data, with the mixture summed over every atom and 32 draws common to all candidates. Each candidate is compared with the atoms' weighted mean on the same draws, which cancels the offset the draws share. The margin is `max(1 nat, 5 paired errors)`[^6-cert].</span>
+- **On failure.** <span style="color: red">The build raises: it is not cached, and no row is scored on it. Passed or not, the result goes with the build into `provenance.json` (§6.1): the worst excess and its error, the number of candidates beyond the margin, and the seconds.</span>
+- **Not covered.** <span style="color: red">The samplers of `p_proj` and Jeffreys: no cheap condition independent of the sampler has been found for them.</span>
+
+[^6-cert]: Measured on tier 1's builds from before the fix (2026-11-29). At 32 draws the falsely converged build fails, 48 candidates at 73 nats, and four sound builds pass, the largest (247 000 candidates, `p*_{10N}` at the cone `D = 4`) in 99 s against 950 s at 256 draws. At 16 draws the errors are too noisy, and sound builds fail at 0.5–0.6 nats. The floor of 1 nat leaves a factor of three over the sound builds' worst excess at 32 draws, 0.32 nats. The variational bounds `−log Σ_j w_j e^{−|y_c−y_j|²/2s²} ≥ f_c ≥ −log Σ_j w_j e^{−|y_c−y_j|²/4s²} − (d/2)(1 − log 2)` were tried first, to spare the Monte Carlo; in the `d = 26` data dimensions they lie several nats apart, and on the false build they neither passed nor failed a single candidate.
 
 ## 7. Open questions
 
@@ -4205,3 +4216,14 @@ Tier 0 skips §3.3's split, which decomposes `r_N`'s mismatch while tier 0 score
 (MB; `experiments/002-foreign-q-prediction/PLAN.md`). `score_cell` gains `split=False`, and
 `test_t10_skipping_the_split_leaves_scores_unchanged` checks that it moves no score. It is
 listed under P10 and described in T10, in red. §5 stays draft.
+
+### 2026-11-29 — Refinement (§6.1, §6.4, new §6.5; certificates)
+
+Tier 1 found `p_lat` at the square cone `D = 3` reporting convergence with 14 nats of
+violation, which the solver's own check could not see (docs, Testing notes, *Tier 1 exposes a
+false convergence*). Tests cover chosen inputs, so MB decided that every capacity build a
+reported number rests on carries an independent check of its equalizer, aimed at gross
+failures (AGENTS.md, *Certificates*). §6.5 states it; §6.1 records it in `provenance.json`;
+§6.4's item 9 reports it. Cheap variational bounds were tried first and decided nothing; 32
+Monte-Carlo draws catch the false build at a tenth of the first check's cost (`[^6-cert]`). In
+red; §6 back to draft.
