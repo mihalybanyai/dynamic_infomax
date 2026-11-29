@@ -323,13 +323,22 @@ solve stopped by the cap warns, a cached one warns again on reading (DD-B1), and
 002 records both per row (§6.1). The cap was 12 and silent, and three of five instrumented
 builds stopped there (red team F2). In a trace (2026-11-27) the cone `D = 4` `p*`, the
 cheap cell's `p*_{10N}` and T8's cone `p_lat` converged by rounds 15, 14 and 24, and their
-capacities moved by at most 4e-5 nats after round 12. MB chose 24. A zero-weight entrant
-whose neighbours in the kernel table all carry zero weight gets `f = +inf`; `λ = w · f` takes
-`f` as 0 where `w` is exactly 0 (`capacity._wdot`), which is the plain product wherever `f` is
-finite, and `p_lat`'s `inf − inf` is taken as `+inf`
-(`capacity._difference`), so neither turns NaN. The red team proposed building the
-neighbour lists from positive-weight atoms instead, which would drop the entrants' Jacobian
-columns that Newton needs to give them weight. The 32-entrant comparison above was made on
+capacities moved by at most 4e-5 nats after round 12. MB chose 24.
+
+Entrants (2026-11-29, IR-3). An entrant joins the support with `ENTRANT_WEIGHT`, `1e-12` of the
+largest weight, not with 0. Before, a weightless entrant whose neighbours in the kernel table
+all carried zero weight had an empty mixture and `f = +inf`, and the arithmetic was patched
+around it (`_wdot` took `0 · inf` as 0, `_difference` took `inf − inf` as `+inf`). The infinity
+made every Newton step NaN, so no entrant ever gained weight, and the stopping rule did not look
+at the support's weightless members: `p_lat` at the square cone `D = 3` reported convergence with
+320 candidates uncovered and 14 nats of violation (Testing notes, *Tier 1 exposes a false
+convergence*). Now weightless members leave the support before each sweep and re-enter seeded
+if they still violate; Newton keeps a flagged weightless member out of its system
+(`_drop_flagged`) and solves with `scipy.linalg`, which checks its inputs are finite; `_wdot` and
+`_difference` mask instead of redefining the arithmetic, and raise on a NaN; a non-finite
+objective in the sweep raises. The red team had proposed building the neighbour lists from
+positive-weight atoms instead, which would drop the entrants' Jacobian columns that Newton
+needs to give them weight; seeding keeps those columns. The 32-entrant comparison above was made on
 solves stopped by the old cap and has not been redone on converged ones.
 
 **DD-Q1 — Exp-decay quadrature.** (`quadrature.exp_decay_grid`.) In `xi` the diagonal of
@@ -933,3 +942,23 @@ is approved, at the human's request).
     T16(b) at the same time, and the cheap cell's cast by three fast tests at once (about 13
     min each), because the disk cache serves a build only once it is finished. A lock per key
     would let the second process wait instead.
+- **Tier 1 exposes a false convergence** (2026-11-29). Tier 1's report found `p_lat` at the square
+  cone `D = 3` with `converged = True` and `max_violation = 14.0` nats, and one-step mismatches up
+  to 14.3 nats where every other prior stayed below 1.7; everywhere else `p_lat` was the best
+  prior on its own score. Reproduced in 10 s. A trace of the solve: from the second round, every
+  entrant (30 a round, then fewer) joined at weight 0 and stayed there, λ froze at 0.4691, and
+  the solve stopped after 22 rounds with 320 weightless members of the support above λ, 19 of
+  them with `f = +inf`. At the first such Newton step, with the 5 infinite entrants removed the
+  other 25 gained weight and λ rose to 0.4708; with every entrant seeded at `1e-12` of the largest
+  weight no infinity remained. The chain: one infinite objective made the Newton step NaN, the
+  line search rejected it, the stopping rule ignored weightless members of the support, and
+  `max_violation` skipped infinities. Fixed in `431ca2f` (DD-S1, *Entrants*): the build converges
+  with violation 7.7e-4, 170 atoms instead of 73, and a conditional capacity of 0.4714 nats
+  against 0.4691. Regression test:
+  `test_002_priors.py::test_plat_square_cone_D3_converges_and_covers_every_candidate`. An
+  independent check of the old builds (`verify_builds.py`: Monte Carlo over all atoms, against
+  the weighted mean on the same draws, gross failures only) failed that build by 74 nats and
+  passed every other one it reached. The same solve had shown a NaN in the implementation
+  red-team's Stage 3c, which was patched where it landed (`inf − inf` as `+inf`) rather than
+  traced; hence IR-3 (`AGENTS.md`). Every solve now starts differently, so every `p*` and `p_lat`
+  build changes: the tiers, the stored rows and the eye test are to be rerun.

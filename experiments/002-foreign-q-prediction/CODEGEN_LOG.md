@@ -13,7 +13,7 @@ per `workflows/implement-spec.md`. Design decisions are in
 | src/infomax/quadrature.py | done | 88a8b84 |
 | src/infomax/priors002.py | done (the cone's truncated-normal moments vectorised, DD-K5, 2026-11-28; `tests/test_002_numerics.py` passes on the uncommitted change) | 88a8b84 |
 | src/infomax/ba.py | done | 88a8b84 |
-| src/infomax/capacity.py | done | c742a06 |
+| src/infomax/capacity.py | done (2026-11-29: the false convergence fixed, `431ca2f`, regression test in `test_002_priors.py`; the suites not rerun since, and the IR-3 sweep in progress) | c742a06 |
 | src/infomax/pstar.py | done | c742a06 |
 | src/infomax/plat.py | done | c742a06 |
 | src/infomax/pproj.py | done | 88a8b84 |
