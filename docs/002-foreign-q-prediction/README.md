@@ -205,11 +205,26 @@ neighbours. Directions below `1e-3` of the leading one are dropped. Atoms more t
 noise units away are dropped too: their terms are below `e^-8` of the dominant one even
 at a three-sigma noise draw. In one dimension it is plain Gauss–Hermite (96 nodes).
 Against the mean of two 32 768-point Sobol estimates the error is at most 3.4e-4 nats over
-406 states (1.8e-4 with 64, 28, 12 nodes at twice the cost); where the data fill four
-directions it errs by up to 8.9e-3 (the cone `D = 4`, DD-S1, *Open*). The estimator is
+406 states (1.8e-4 with 64, 28, 12 nodes at twice the cost). The estimator is
 deterministic, so `per_state_redundancy` of a discrete prior ignores `rng` and `n_x`. A
 cheaper rule (32, 12², 6³ nodes, about 3e-3 nats) serves as the solver's fast objective.
 The derivation is in `tutorials/math/quadrature.md` §4.
+
+A fourth direction (2026-11-30). Where the data fill four directions, three erred by up to
+8.9e-3 nats: at the cone `D = 4` the fourth singular value is 7–17% of the first (DD-S1,
+*Open*). A state whose fourth singular value exceeds `TOP_REL` now takes the three-direction
+rule times 4 nodes on the fourth (`10³ × 4`), which refines that rule and is nowhere coarser.
+Against the same reference, on the cone `D = 4`'s `p_lat` (both noises), its `p*` and
+exp-decay `D = 4`'s `p*`, atoms and nearby candidates, it errs by at most 6.8e-4 and λ by at
+most 5.1e-5 (old: 1.6e-2 and 6.9e-3); a kernel evaluation there costs about 2.6×. Cheaper
+rules erred by 1.2e-3 to 2.3e-3 somewhere: `10³ × 3`, `8³ × 4`, `8³ × 3`, or the fourth only
+above 8% (above 5% saves nothing); even tensors (`6⁴`, `8⁴`) lose resolution on the leading
+three. Data of at most three dimensions are computed as before, bit for bit (the square cone
+`D = 3`); exp-decay's 26-dimensional data span at most three directions locally at `D ≤ 4`
+(the fourth at most 2.8% of the first on `D = 4`'s `p*` atoms; the eye test's `D = 3`
+capacity moved by 2e-16). The fast rule takes `6³ × 3`: 4.6e-3 at the cone `D = 4`, where it
+erred by 1.6e-2, close to the solver's 0.02 screening margin
+(`test_a_four_dimensional_span_takes_a_fourth_quadrature_direction`).
 
 **DD-K3 — Compiled kernels (numba).** (`mixture._divergence_kernel`, `mixture._rows_lse`.)
 The divergence above and the mixture log-density are fused, multi-core loops compiled by
@@ -387,8 +402,8 @@ rounds. The square cone `D = 3`'s `p_lat`: 174 atoms, violation 7.7e-4, 0.4714 n
 exact zero too. The 32-entrant comparison above was made on solves stopped by the old cap and
 has not been redone on converged ones.
 
-Open (2026-11-30): at the cone `D = 4` the per-state divergence errs by more than the solver
-resolves. Against the mean of two 32 768-point Sobol estimates, which agree to 1e-5, DD-K1's
+Resolved (2026-11-30): at the cone `D = 4` the per-state divergence erred by more than the
+solver resolves. Against the mean of two 32 768-point Sobol estimates, which agree to 1e-5, DD-K1's
 rule errs on every one of the 311 atoms of T16(b)'s `p_lat`: by up to 8.9e-3 nats at
 `s = 0.707` and 4.6e-3 at `s = 1`, λ by −6.9e-3 and −3.0e-3, so `p_lat`'s objective by about
 −3.9e-3. On the cone `D = 4` `p*` it errs by up to 4.5e-3, λ by −1.2e-3. At the cone `D = 3`
@@ -396,9 +411,14 @@ and the eye test's exp-decay `D = 3` the largest errors are 1.5e-4 and 6.1e-4. T
 `D = 4`'s data fill four directions: the fourth singular value of a state's neighbour offsets
 is 7–17% of the first, above `TOP_REL` on 300 of 311 states, but the rule integrates at most
 three by Gauss–Hermite and takes the rest to second order. DD-K1 was checked where the span is
-two- or three-dimensional.
+two- or three-dimensional. Its fourth direction (DD-K1) brings T16(b)'s atoms within 1.0e-4 and
+λ within 4.8e-5. With it T16(b)'s cell, built as the suite builds it (two threads), reaches
+λ = 0.54679 (0.54296 before, the old rule's −3.9e-3), its violators falling from 712 to 1 by
+round 16 without climbing back. It still stops at the round cap, λ rising by about 3e-6 per
+Newton call over the last eight rounds, with its bound open by 1.11e-3, inside 2e-3, and its
+certificate passed (worst excess 0.08): T16(b) holds. The build took 50 min, against 17–26.
 
-The objective at fixed weights also depends on the weightless members. A kernel table's
+Open: the objective at fixed weights also depends on the weightless members. A kernel table's
 neighbour lists hold every member within the cut-off, weightless ones included, and the
 quadrature's directions are the SVD of those neighbours' offsets (DD-K1, DD-K3). In a toy (60
 weighted atoms on a 4-D sheet in 26 data dimensions) one weightless member moves `f` on the
@@ -417,7 +437,7 @@ were tried on toys and reverted (2026-11-30):
   by up to 8.9e-2 (old 6.8e-3), λ by +6.1e-3; on the eye test's `p*` by up to 1.4e-3 (old
   6.1e-4), over the atoms and 100 nearby candidates.
 
-Neither touches the `D = 4` error, the larger of the two at T16(b)'s cell.
+Neither touches the `D = 4` error, which was the larger of the two at T16(b)'s cell.
 
 Certificates (2026-11-29, spec §6.5). Every Gaussian `p*`-type and `p_lat` build is checked when
 it is built by `certificate.check`, which imports nothing from the package: Monte Carlo over
