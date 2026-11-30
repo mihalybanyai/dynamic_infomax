@@ -604,6 +604,63 @@ One map per [nature](../../GLOSSARY.md#nature): the agent's `D` in rows, priors 
 
 </details>
 
+**The priors each cell built** (spec §6.1, `priors/` beside the table). At `D = 2`, every prior over `Θ`: atoms as dots sized by weight, draws as shading. Below, at the other `D`, each prior's cumulative mass along the direction of the co-volume gradient: `θ1` in the cones, and in exp-decay `ξ` at `D = 1` and beyond it the distance in `ξ` to the nearest face of the ordered cube, an edge rate or two coinciding rates (zero on a face). The twins share their base cells' `σ/√N` and are not drawn.
+
+Beside each figure, each prior's mass on a face of `Θ`: a coordinate at a bound (within 1e-06 of its range) or, in exp-decay, two coinciding rates.
+
+![The priors of the exp-decay cells](figures/priors_exp_decay_base.png)
+
+*exp-decay: mass on a face of `Θ`.*
+
+| `D` | `p*` | `p*_N/10` | `p*_10N` | `p_lat` | `p_proj` | `p_LN^*` | `p_J` | `p_U` | `p_LN` |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | 0.12 | 0.32 | 0.04 | 0.00 | 0.04 | 0.00 | 0.00 | 0.00 | 0.00 |
+| 2 | 0.87 | 1.00 | 0.51 | 0.29 | 0.48 | 0.06 | 0.00 | 0.00 | 0.01 |
+| 3 | 1.00 | 1.00 | 1.00 | 1.00 | 0.94 | 0.18 | 0.00 | 0.00 | 0.01 |
+| 4 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 0.36 | 0.00 | 0.00 | 0.02 |
+
+![The priors of the square cone cells](figures/priors_hypercone_base.png)
+
+*square cone: mass on a face of `Θ`.*
+
+| `D` | `p*` | `p*_N/10` | `p*_10N` | `p_lat` | `p_proj` | `p_J` | `p_U` |
+|---|---|---|---|---|---|---|---|
+| 1 | 0.13 | 0.35 | 0.04 | 0.00 | 0.05 | 0.00 | 0.00 |
+| 2 | 1.00 | 1.00 | 1.00 | 1.00 | 0.84 | 0.00 | 0.00 |
+| 3 | 1.00 | 1.00 | 1.00 | 1.00 | 0.96 | 0.00 | 0.00 |
+| 4 | 1.00 | 1.00 | 1.00 | 1.00 | 0.99 | 0.00 | 0.00 |
+
+![The priors of the fall-off cone cells](figures/priors_hypercone_nested.png)
+
+*fall-off cone: mass on a face of `Θ`.*
+
+| `D` | `p*` | `p*_N/10` | `p*_10N` | `p_lat` | `p_proj` | `p_J` | `p_U` |
+|---|---|---|---|---|---|---|---|
+| 1 | 0.13 | 0.35 | 0.04 | 0.00 | 0.05 | 0.00 | 0.00 |
+| 2 | 1.00 | 1.00 | 1.00 | 1.00 | 0.84 | 0.00 | 0.00 |
+| 3 | 1.00 | 1.00 | 1.00 | 1.00 | 0.98 | 0.00 | 0.00 |
+| 4 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 0.00 |
+
+![The priors of the curvature ½ cells](figures/priors_hypercone_curv05.png)
+
+*curvature ½: mass on a face of `Θ`.*
+
+| `D` | `p*` | `p*_N/10` | `p*_10N` | `p_lat` | `p_proj` | `p_J` | `p_U` |
+|---|---|---|---|---|---|---|---|
+| 2 | 0.78 | 1.00 | 0.39 | 0.21 | 0.37 | 0.00 | 0.00 |
+| 3 | 1.00 | 1.00 | 1.00 | 1.00 | 0.93 | 0.00 | 0.00 |
+| 4 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 0.00 |
+
+![The priors of the curvature ¼ cells](figures/priors_hypercone_curv025.png)
+
+*curvature ¼: mass on a face of `Θ`.*
+
+| `D` | `p*` | `p*_N/10` | `p*_10N` | `p_lat` | `p_proj` | `p_J` | `p_U` |
+|---|---|---|---|---|---|---|---|
+| 2 | 0.78 | 1.00 | 0.39 | 0.21 | 0.38 | 0.00 | 0.00 |
+| 3 | 1.00 | 1.00 | 1.00 | 1.00 | 0.92 | 0.00 | 0.00 |
+| 4 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 0.00 |
+
 ## 3. Along the rows: gaps and the exchange
 
 Each budget-conscious prior's gap to Jeffreys, `Δ^J = S(π) − S(p_J)`, counted by reading over rows at `D ≥ 2` where neither is at home: ahead / tie / behind. Per group and cell kind in item 10.
