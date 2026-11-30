@@ -388,12 +388,12 @@ def heatmap_file(kind: str, S: str) -> str:
 def _cells_provenance(prov: dict) -> str:
     """A sentence on where the cells were computed, when that differs from the run's head: a
     reused cell may come from an earlier commit, or uncommitted code, with the same source
-    and runner hashes (its label says so)."""
+    and cell hashes (its label says so)."""
     heads = {(c.get("git_head", "")[:7], bool(c.get("git_dirty"))) for c in prov.get("cells", {}).values()}
     if heads == {(prov["git_head"][:7], bool(prov["git_dirty"]))}:
         return ""
     where = ", ".join(f"`{h}`" + (" with uncommitted changes" if d else "") for h, d in sorted(heads))
-    return (f" Its cells were computed at {where}, under the same source and runner hashes as `{prov['git_head'][:7]}`, "
+    return (f" Its cells were computed at {where}, under the same source and cell hashes as `{prov['git_head'][:7]}`, "
             "so the code is the same (`run.py`, *Reuse*).")
 
 

@@ -2,7 +2,7 @@
 
 `experiments/002-foreign-q-prediction/PLAN.md`, *Caches and reuse*: every cell file carries a
 label saying what produced it, and a run reuses a cell only while the validity fields of its
-label (source hash, runner hash, package versions, thread settings, the cell's arguments)
+label (source hash, `cell.py`'s hash, package versions, thread settings, the cell's arguments)
 equal the current ones. An unlabelled or stale cell is recomputed, never reused, and never
 enters the results table; `--force` recomputes every cell. Recorded peaks, which only order
 the schedule, are read from any cell file. No cell is computed here: these tests take seconds.
@@ -65,12 +65,14 @@ def _write(run, cells_dir: Path, cell, label, peak=100.0) -> None:
 
 def test_label_contents(run, labels):
     """The label holds PLAN's fields: the package's source hash (`buildcache.source_hash`),
-    the runner's own hash (the runner fixes the cast, the rows and the models), the git head,
+    `cell.py`'s hash (it fixes the model, the cast, the seed split, the scoring and the rows;
+    `run.py` only schedules cells and is outside it, MB, 2026-11-30), the git head,
     the versions, the thread settings and the cell's arguments; and it survives JSON."""
     cells = run.tier0_cells()
     lab = labels[cells[0].name]
     assert lab["src_hash"] == source_hash()
-    assert lab["runner_hash"] == hashlib.sha256(RUN_PY.read_bytes()).hexdigest()
+    assert lab["cell_hash"] == hashlib.sha256(RUN_PY.with_name("cell.py").read_bytes()).hexdigest()
+    assert "runner_hash" not in lab
     assert set(lab["packages"]) == {"numpy", "scipy", "numba"} and all(lab["packages"].values())
     assert set(lab["threads"]) == set(THREAD_VARS) | {"numba"}
     assert {"git_head", "git_dirty"} <= set(lab)
@@ -108,7 +110,7 @@ def test_matching_cell_is_reused(run, labels, tmp_path):
     assert todo == [] and stale == {}
 
 
-@pytest.mark.parametrize("field", ["src_hash", "runner_hash", "packages", "threads", "args"])
+@pytest.mark.parametrize("field", ["src_hash", "cell_hash", "packages", "threads", "args"])
 def test_each_validity_field_invalidates(run, labels, tmp_path, field):
     cell = run.tier0_cells()[0]
     lab = copy.deepcopy(labels[cell.name])

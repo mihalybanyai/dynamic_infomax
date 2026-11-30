@@ -145,8 +145,12 @@ or its reuse is recorded as a decision next to the value.
 
 - `src_hash`: a hash of the contents of every `src/infomax/*.py` (`buildcache.source_hash`), which
   sees uncommitted edits as well as committed ones;
-- for `run.py`'s cells, `runner_hash`, a hash of `run.py`, which fixes the cells, the cast and the
-  rows outside `src/` (added 2026-11-28; without it, editing the cast would leave the old cells valid);
+- for `run.py`'s cells, `cell_hash`, a hash of `cell.py`, which fixes the model, the cast, the seed
+  split, the scoring and the rows outside `src/` (added 2026-11-28 as `runner_hash`, a hash of all of
+  `run.py`; without it, editing the cast would leave the old cells valid). Since 2026-11-30 the
+  cell's computation sits in `cell.py`, and `run.py`, which only chooses, schedules and collects
+  cells, is outside the label, so editing the scheduler or the reports no longer recomputes
+  every cell (MB);
 - `git_head` and `git_dirty`, so that a reader can find the code;
 - the versions of numpy, scipy and numba, and the thread settings (`OMP_NUM_THREADS`, …,
   numba's thread count), since the thread count changes the last bits of a sum;
@@ -188,7 +192,7 @@ older commits, stay under their existing pin until they are recomputed.
 | In-process memos | `pstar._BUILD_CACHE`, `plat._BUILD_CACHE`, priors' node caches, the thin-point memo; in memory | the arguments; the code cannot change within a process | cannot happen | done |
 | Build cache (docs DD-B1) | `p*`, `p_lat`, the sampled Jeffreys arrays, pickled in `.cache/builds/<kind>-<digest>.pkl`; on with `INFOMAX_BUILD_CACHE` | the digest of the whole label; a readable `<kind>-<digest>.json` beside each entry with the label's fields | a different digest: recomputed and stored beside the old entry | done: the readable label, a lock per key and the listing (`python -m infomax.buildcache`: valid, stale, size) since 2026-11-28; on in `run.py`, which records per build whether it was read back |
 | Eye test's extended rows | `I` and `B` at `D = 5, 7, 11`, in `tests/figures/002_foreign_q_prediction/eyetest_am_fig5_extended.json`, committed | per `D`: the label above | the script prints the rows that are stale and the command that recomputes them, and the figure marks them, unless pinned | to do; the rows of 2026-11-26/27 carry no label yet and are pinned (below) |
-| `run.py`'s cell outputs | one JSON per cell under `output/<run>/cells/`; a run skips a cell whose label matches | per cell: the label, `runner_hash` included; `provenance.json` holds the run's, and each cell's git head and date | recomputed and overwritten; `--force` recomputes every cell, and no flag reuses a stale one; the table takes only matching cells, and the run exits with status 1 if a chosen cell is left out | done (2026-11-28, `tests/test_002_runner.py`); a cell written before carries no label and is recomputed |
+| `run.py`'s cell outputs | one JSON per cell under `output/<run>/cells/`; a run skips a cell whose label matches | per cell: the label, `cell_hash` included; `provenance.json` holds the run's, and each cell's git head and date | recomputed and overwritten; `--force` recomputes every cell, and no flag reuses a stale one; the table takes only matching cells, and the run exits with status 1 if a chosen cell is left out | done (2026-11-28, `tests/test_002_runner.py`); a cell written before carries no label and is recomputed |
 | `run.py`'s recorded peaks | `peak_rss_mb` in earlier cell outputs, read by the scheduler | the cell output's label | still used: a peak only orders and admits cells, it never enters a result; a stale peak only makes the schedule conservative | done; the peaks recorded before DD-K4 are high |
 | AtomicPriors.jl fixtures | frozen references under `tests/fixtures/atomicpriors/` | their own metadata (Julia, package and commit versions, DD-J1–J3) | regenerated only on purpose: they check the code, so they must not follow it | done |
 
