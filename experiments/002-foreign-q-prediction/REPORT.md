@@ -1184,6 +1184,33 @@ Each prior's mismatch on a nature fixed once, as the agent frees more directions
 
 </details>
 
+## 5. The insurance reading and the tightness of the mass bound; the tails
+
+![The tails: Jeffreys minus p*, and each prior's largest loss against D](figures/tails.png)
+
+How much a prior loses where it loses, on `R_N`, and how fast that grows with `D` (spec §3.6, points 1 and 4). First panel: Jeffreys' `R_N` minus `p*`'s in every row where neither is at home, outside the worlds of `p*` and its relatives, filled where it reads beyond two errors; above zero, `p*` does better. The other panels: each prior's largest mismatch over those rows against `D`, two errors as bars, the twin cell's as open markers (on `R_N` a twin replicates its base cell, spec §2.1). Over a few natures the largest mismatch is a lower bound on a prior's worst case; for `p*`, (3.1.1) also bounds it above, by `C_N` minus the row's floor, on rows inside the agent's `Θ`, which the cone's nested natures are not.
+
+**Largest mismatch, first `D` → last, with the nature at the last.**
+
+| cell | `p*` | `p_proj` | `p_LN^*` | `p_J` | `p_U` | `p_LN` |
+|---|---|---|---|---|---|---|
+| exp-decay, `D` = 1–4 | 0.80 → 1.46 (few rates (nested)) | 0.79 → 1.63 (few rates (nested)) | 0.88 → 3.87 (few rates (nested)) | 0.73 → 3.83 (few rates (nested)) | 0.75 → 1.65 (few rates (nested)) | 1.03 → 2.24 (few rates (nested)) |
+| square cone, `D` = 1–4 | 0.53 → 0.59 (interior (stress)) | 0.50 → 0.58 (interior (stress)) | — | 0.45 → 1.56 (p_U's world) | 0.45 → 0.71 (p_J's world) | — |
+| fall-off cone, `D` = 1–4 | 0.70 → 0.73 (thin (nested)) | 0.68 → 0.84 (thin (nested)) | — | 0.66 → 3.96 (thin (nested)) | 0.66 → 0.68 (p_J's world) | — |
+| curvature ¼, `D` = 2–4 | 2.36 → 2.40 (vertex (stress)) | 2.46 → 2.56 (vertex (stress)) | — | 3.32 → 3.76 (vertex (stress)) | 3.21 → 3.16 (vertex (stress)) | — |
+| curvature ½, `D` = 2–4 | 2.34 → 2.28 (vertex (stress)) | 2.39 → 2.36 (vertex (stress)) | — | 2.91 → 2.69 (vertex (stress)) | 3.17 → 3.06 (vertex (stress)) | — |
+
+**Jeffreys against `p*` in those rows**, read beyond two errors, every cell kind:
+
+| `D` | rows | `p*` ahead: rows, median lead, largest | `p*` behind: rows, each deficit |
+|---|---|---|---|
+| 1 | 13 | 2, 0.10, 0.10 | 8: 0.02, 0.04, 0.05, 0.05, 0.07, 0.07, 0.08, 0.08 |
+| 2 | 17 | 10, 0.32, 0.95 | 1: 0.39 |
+| 3 | 17 | 14, 0.70, 2.01 | 2: 0.18, 0.48 |
+| 4 | 17 | 14, 1.37, 3.23 | 2: 0.26, 0.48 |
+
+The insurance figure and the mass bound are pending: `covered_J` and `mass_bound_gap` are not computed by the runner yet.
+
 ## 6. The value of knowing the budget
 
 ![p*'s gaps to its mis-budgeted copies and to Jeffreys](figures/budget_value.png)
@@ -1243,10 +1270,6 @@ Per cell kind and group:
 | hypercone/nested/D2 | 0.057 / 0.018 | 0.100 / 0.015 | 0.055 / 0.015 | 0.114 / 0.018 |
 | hypercone/nested/D3 | 0.061 / 0.020 | 0.130 / 0.017 | 0.056 / 0.016 | 0.130 / 0.019 |
 | hypercone/nested/D4 | 0.064 / 0.020 | 0.177 / 0.016 | 0.057 / 0.015 | 0.137 / 0.018 |
-
-## 5. The insurance reading and the tightness of the mass bound
-
-Pending. `covered_J` and `mass_bound_gap` are not computed by the runner yet.
 
 ## 7. Budget against ordering
 
