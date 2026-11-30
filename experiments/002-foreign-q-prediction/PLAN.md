@@ -95,9 +95,15 @@ a gate for the next:
    confined to tier 1's priors (`p_lat`, `p_proj`, `p*_{10N}`) shows only later.
 2. **The eye test**, about 5 min.
 3. **The fast suite**, about 25 min.
-4. **The slow suite**, or the slow tests the change can reach when the rest provably cannot be
-   moved by it; the skip is recorded in `CODEGEN_LOG.md` with its reason.
-5. **Tier 1a**, then **tier 1b** on another night if they do not fit.
+4. **The slow suite's low half**, `pytest -m slow --dims 1-3`: the cases whose largest model
+   dimension is at most 3 (every slow case declares it, `@pytest.mark.dim`; MB, 2026-11-30).
+5. **Tier 1a.**
+6. **The slow suite's high half**, `--dims 4-`, which holds 120 of its 140 build-minutes.
+7. **Tier 1b.**
+
+   Steps 4–5 and 6–7 are each about a night's run; a fault at low dimension shows before the
+   `D ≥ 4` builds start. In either half, only the cases the change can reach run when the rest
+   provably cannot be moved by it; the skip is recorded in `CODEGEN_LOG.md` with its reason.
 
 Every suite run records each test's time (`--durations`, in `pyproject.toml`), so the next
 decision on what to skip is made on measured costs.
