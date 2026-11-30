@@ -85,8 +85,9 @@ threads.
 **The run order after a code change** (MB, 2026-11-30). Cheapest and broadest first, each step
 a gate for the next:
 
-1. **Tier 0 and its diff**, a regression check in minutes (about 7–10 min cold): `compare.py`
-   against the last accepted tier 0. A cell's draws are fixed, so on unchanged code every row
+1. **Tier 0 and its diff**, a regression check in minutes (3.3 min cold, 2026-11-30): `compare.py`
+   against the last accepted tier 0, kept in `output/tier0_accepted/` and replaced once a change
+   has passed this run order. A cell's draws are fixed, so on unchanged code every row
    repeats bit for bit and a change moves a prior's scores on the same draws. The change's
    scope is stated up front (`--frozen` priors, `--identical-cells`); outside it nothing may
    move, and a move beyond 3 Monte-Carlo errors, or a build's convergence flipping, is read
