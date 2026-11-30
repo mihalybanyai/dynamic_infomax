@@ -395,12 +395,14 @@ In a toy (60 weighted atoms on a 4-D sheet in 26 data dimensions) one weightless
 entrants joined at weight 0 (round 20), and the violators rose from 6 to 65 by round 24: the
 solve chases a target that moves with the support. The red team had proposed building the
 neighbour lists from positive-weight atoms, which would drop the entrants' Jacobian columns
-that Newton needs to give them weight; the solver keeps those columns. Taking the directions
-from the weighted atoms alone, keeping every column, would make `f` a function of the weights
-(discontinuous where a weight leaves zero), and would let the cone solve converge [guess][^w0].
-It changes the objective, and waits for MB.
-
-[^w0]: Settled by rebuilding the cone `D = 4` `p_lat` with the directions so taken (about 25 min).
+that Newton needs to give them weight; the solver keeps those columns. Tried and reverted
+(2026-11-30): the directions from the weighted neighbours alone, and the 6 nearest counted
+among weighted atoms, keeping every column. A weightless member then changes no `f` (the toy:
+exactly 0), but `f` jumps where a weight reaches zero: in the 3-atom case of
+`test_a_step_to_the_boundary_ends_at_exactly_zero`, `I` falls by 3.5e-10 when the light atom
+reaches zero, the line search refuses that step, and Newton stalls at its start. A continuous
+variant would weight each neighbour's offset by its posterior weight; it changes `f` on every
+support, not only beside weightless members, and waits for MB.
 
 Certificates (2026-11-29, spec §6.5). Every Gaussian `p*`-type and `p_lat` build is checked when
 it is built by `certificate.check`, which imports nothing from the package: Monte Carlo over
