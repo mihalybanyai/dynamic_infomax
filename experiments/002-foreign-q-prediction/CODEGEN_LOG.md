@@ -104,8 +104,8 @@ The high half at `6f839d2` (src as at `8d6f7aa`; PLAN steps 6–7). Slow suite `
 T4, T7(a) and T23 skipped (Jeffreys' and the log-normals' modules, which reach neither the
 solver nor the kernel table): 13 passed in 3 h 03 min (`runs/slow_high_6f839d2.log`), T16(b)
 among them, its cone `D = 4` `p_lat` stopping at the cap as reported (1.11e-3, certificate
-passed). T21(a) at `D = 6` (7363 s) and T9 at `D = 4` (6279 s) set the wall time. Tier 1b,
-7 cells in 2 h 03 min (`runs/tier1b_6f839d2.log`); tier 1 now holds 228 rows from 26 cells.
+passed). T21(a) at `D = 6` (7363 s) and T9 at `D = 4` (6279 s) set the wall time. Tier 1b at
+`e9c78aa` (the report's commit; the same source and runner hashes), 7 cells in 2 h 03 min (`runs/tier1b_6f839d2.log`); tier 1 now holds 228 rows from 26 cells.
 Every certificate passed. Against `09926b5`'s `D = 4` cells, no score moved by more than 1.1
 errors except `p*_N/10`'s `r_N` on exp-decay base's few rates (+0.16, 3.5 errors). Seven builds
 flipped: at hypercone base and twin, `p*` and `p*_10N` to converged; at the twin and nested,
