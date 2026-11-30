@@ -98,7 +98,33 @@ flipped to converged (the curvature ¼ `D = 2` `p*` and `p*_10N`, the curvature 
 at `09926b5`: `p*_10N` at exp-decay `D = 3` (1.89e-3, base, the twin reusing it) and at the
 curvature cells' `D = 3` (1.04e-2, 9.3e-3), `p_lat` at hypercone `D = 1` (6.5e-5, 2.6e-5). The
 exp-decay `D = 3` `p*_10N` sets the wall time: 6127 s, against 4213 s at `09926b5` and 2987 s
-before the fixes, at the same 24 rounds. The high half waits for MB.
+before the fixes, at the same 24 rounds.
+
+The high half at `6f839d2` (src as at `8d6f7aa`; PLAN steps 6–7). Slow suite `--dims 4-` with
+T4, T7(a) and T23 skipped (Jeffreys' and the log-normals' modules, which reach neither the
+solver nor the kernel table): 13 passed in 3 h 03 min (`runs/slow_high_6f839d2.log`), T16(b)
+among them, its cone `D = 4` `p_lat` stopping at the cap as reported (1.11e-3, certificate
+passed). T21(a) at `D = 6` (7363 s) and T9 at `D = 4` (6279 s) set the wall time. Tier 1b,
+7 cells in 2 h 03 min (`runs/tier1b_6f839d2.log`); tier 1 now holds 228 rows from 26 cells.
+Every certificate passed. Against `09926b5`'s `D = 4` cells, no score moved by more than 1.1
+errors except `p*_N/10`'s `r_N` on exp-decay base's few rates (+0.16, 3.5 errors). Seven builds
+flipped: at hypercone base and twin, `p*` and `p*_10N` to converged; at the twin and nested,
+`p_lat` to converged; at nested, `p*` to the cap (1.16e-3, as in tier 0).
+
+The gate fails (exit 1) on a `RuntimeWarning` outside the change. At exp-decay `D = 4`,
+`p_proj`'s sampler ends below its 0.85 effective sample size: 0.34 at base, 0.72 at the twin,
+identical at `09926b5`, whose cells recorded it unread (tier 0 has no such cell). The loose
+rounds reach 0.85 twice and the final tight-fit round drops; with two other seeds it holds at
+0.93 (`p_proj` depends on the model only through `σ_eff`, the same at base and twin).
+
+The low sample size is harmless in itself, but it exposed a build error the table does not
+carry. The two cells' clouds and the two seeds' clouds, scored on 20 000 draws of `p_J` and
+`p_U`, have `R_N` spanning 0.049 and 0.036 nats. The low-ESS clouds sit at both ends (base
+worst, twin best), and the two well-sampled clouds differ by 0.028 and 0.016. So `p_proj`'s
+score here carries a build error of about 0.02 nats (standard deviation across seeds), against
+its Monte-Carlo errors of 0.04–0.05, and that build error is not in the table. Elsewhere it is
+unmeasured. Scripts: `pproj_ess_probe.py`, `pproj_cell_vs_good.py` (session scratchpad).
+Waiting for MB.
 
 | Test | Cases | Status | Last-passing commit |
 |---|---|---|---|
@@ -109,9 +135,9 @@ before the fixes, at the same 24 rounds. The high half waits for MB.
 | `test_002_report.py::test_a_partial_tier_names_its_pending_cells` | 1 | passing (new, 2026-11-30) | 774dcdb |
 | `test_002_runner.py::test_a_cell_records_its_warnings` | 1 | passing (new, 2026-11-29) | e5d0ab4 |
 | `test_002_diagnostics.py::test_t21a_mass_bound` | 2 | passing | e5d0ab4 |
-| `test_002_diagnostics.py::test_t21a_mass_bound_in_the_hypercone` | 1 (`D = 6`; 11, 26 left out, Testing notes) | passing (slow) | c742a06 |
+| `test_002_diagnostics.py::test_t21a_mass_bound_in_the_hypercone` | 1 (`D = 6`; 11, 26 left out, Testing notes) | passing (slow); `p*` at the cap (3.15e-3) | 6f839d2 |
 | `test_002_diagnostics.py::test_t21a_mass_near_is_a_sum_of_weights` | 1 | passing (precondition fixed; Testing notes) | e5d0ab4 |
-| `test_002_diagnostics.py::test_t21b_insurance_inequality` | 4 | passing (slow) | c742a06 |
+| `test_002_diagnostics.py::test_t21b_insurance_inequality` | 4 | passing (slow) | 6f839d2 |
 | `test_002_diagnostics.py::test_t21c_full_loss_exceeds_the_relevant_datum_divergence` | 2 | passing | e5d0ab4 |
 | `test_002_diagnostics.py::test_t21c_jeffreys_cone_loss_formula` | 2 | passing | e5d0ab4 |
 | `test_002_diagnostics.py::test_t22a_moment_matched_predictive_is_as_defined` | 1 | passing | e5d0ab4 |
@@ -119,7 +145,7 @@ before the fixes, at the same 24 rounds. The high half waits for MB.
 | `test_002_diagnostics.py::test_t22a_split_terms_vanish_on_the_diagonal` | 1 | passing | e5d0ab4 |
 | `test_002_diagnostics.py::test_t22b_beyond_cap_label` | 7 | passing | e5d0ab4 |
 | `test_002_diagnostics.py::test_t22b_capacity_gap_and_capacity` | 1 | passing | e5d0ab4 |
-| `test_002_diagnostics.py::test_t22c_covered_fraction_matches_the_interval` | 2 | passing (slow) | c742a06 |
+| `test_002_diagnostics.py::test_t22c_covered_fraction_matches_the_interval` | 2 | passing (slow) | 6f839d2 |
 | `test_002_diagnostics.py::test_t22d_joint_width_in_the_cone_is_closed_form` | 1 | passing | e5d0ab4 |
 | `test_002_diagnostics.py::test_t22d_joint_width_ratio_is_recorded` | 1 | passing | e5d0ab4 |
 | `test_002_diagnostics.py::test_t22e_failure_map_coordinates` | 1 | passing | e5d0ab4 |
@@ -196,9 +222,9 @@ before the fixes, at the same 24 rounds. The high half waits for MB.
 | `test_002_references.py::test_t12c_capacity_at_reduced_noise` | 2 | passing | e5d0ab4 |
 | `test_002_references.py::test_t12d_mutual_information_of_a_fixed_prior` | 1 | passing | e5d0ab4 |
 | `test_002_references.py::test_t12e_pproj_port_matches_transtrum` | 1 | passing | e5d0ab4 |
-| `test_002_references.py::test_t12f_atomic_path_not_below_atomicpriors` | 2 | passing (slow) | c742a06 |
+| `test_002_references.py::test_t12f_atomic_path_not_below_atomicpriors` | 2 | passing (slow); the atomic path unconverged after 15 pool rounds at both `D` (DD-A1) | 6f839d2 |
 | `test_002_references.py::test_t18_plat_matches_tanaka` | 2 | passing | e5d0ab4 |
-| `test_002_references.py::test_t9_am_prior_side_dominance` | 4 | passing (slow); `D ≤ 3` passing at cad3bfe, `D = 4` in the high half | c742a06 |
+| `test_002_references.py::test_t9_am_prior_side_dominance` | 4 | passing (slow) | 6f839d2 |
 | `test_002_scores.py::test_t17_one_step_score` | 1 | passing | e5d0ab4 |
 | `test_002_scores.py::test_t17c_predictive_is_the_ratio_of_marginals` | 2 | passing | e5d0ab4 |
 | `test_002_scores.py::test_t17d_cumulative_score_depends_on_sigma_over_root_N_only` | 1 | passing | e5d0ab4 |
@@ -218,16 +244,16 @@ before the fixes, at the same 24 rounds. The high half waits for MB.
 | `test_002_scores.py::test_t7c_budget_through_the_noise` | 1 | passing | e5d0ab4 |
 | `test_002_scores.py::test_t7c_two_fold_divergence_by_explicit_monte_carlo` | 1 | passing | e5d0ab4 |
 | `test_002_scores.py::test_t8_floors_and_matched_prior` | 1 | passing | e5d0ab4 |
-| `test_002_scores.py::test_t8_floors_on_every_row` | 2 | passing (slow); `cheap` passing at cad3bfe, `cone` in the high half | c742a06 |
+| `test_002_scores.py::test_t8_floors_on_every_row` | 2 | passing (slow) | 6f839d2 |
 | `test_002_scores.py::test_t8_qbar_wins_the_row_average_and_splits_the_mean` | 1 | passing | e5d0ab4 |
-| `test_002_diagnostics.py::test_t21a_mass_bound_with_a_sampled_prior` | 1 | passing (slow) (new, implementation red-team) | c742a06 |
+| `test_002_diagnostics.py::test_t21a_mass_bound_with_a_sampled_prior` | 1 | passing (slow) (new, implementation red-team) | 6f839d2 |
 | `test_002_diagnostics.py::test_t22b_cap_marks_never_label_pstar` | 1 | passing (new, implementation red-team) | e5d0ab4 |
 | `test_002_diagnostics.py::test_t22b_capacity_gap_takes_face_states` | 1 | passing (new, implementation red-team) | e5d0ab4 |
 | `test_002_models.py::test_t13e_curvature_cells_refuse_d_outside_2_to_4` | 2 | passing (new, implementation red-team) | e5d0ab4 |
 | `test_002_natures.py::test_t14f_qbar_nested_rows_live_on_the_nature_model` | 1 | passing (new, implementation red-team) | e5d0ab4 |
 | `test_002_natures.py::test_t14j_nested_nature_refuses_the_agent_submodel` | 1 | passing (new, implementation red-team) | e5d0ab4 |
 | `test_002_priors.py::test_t15e_stiffest_ranking_on_the_matched_box_is_its_own` | 1 | passing (new, implementation red-team) | e5d0ab4 |
-| `test_002_priors.py::test_t16b_two_sided_bound_at_the_cone_cell` | 1 | failing (slow) since the boundary fix, the bound open by 3.5e-3 at `09926b5`; with the fourth quadrature direction its build, made as the suite makes it, meets every assertion (bound 1.11e-3, certificate passed, the cap reported; docs DD-S1); not yet run under pytest | c742a06 |
+| `test_002_priors.py::test_t16b_two_sided_bound_at_the_cone_cell` | 1 | passing (slow), with the fourth quadrature direction: its `p_lat` stops at the cap as reported (bound 1.11e-3, certificate passed; docs DD-S1) | 6f839d2 |
 | `test_002_priors.py::test_t3_solver_reports_convergence` | 1 | passing (new, implementation red-team) | e5d0ab4 |
 | `test_002_priors.py::test_t4_grid_jeffreys_density_matches_high_precision` | 2 | passing (new, implementation red-team) | e5d0ab4 |
 | `test_002_priors.py::test_t4_sampled_jeffreys_normaliser_on_the_matched_box` | 4 | passing (slow) (new, implementation red-team) | c742a06 |
