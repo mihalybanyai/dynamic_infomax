@@ -86,11 +86,13 @@ def test_theta1_kl_matches_quadrature(rep, half, D):
 
 
 def test_report_keeps_the_items_of_6_4(rep):
-    """The ten items of §6.4 in order; those tier 0 cannot fill say so and name the tier."""
+    """The ten items of §6.4 in order; those tier 0 cannot fill say so and name the tier. Item 5
+    is written at every tier, since its tails need only the table (spec §6.4, 2026-11-30)."""
     assert len(rep.ITEMS) == 10
     text = rep.pending_items_markdown()
-    for k in (5, 6, 7, 8):
+    for k in (6, 7, 8):
         assert f"## {k}. " in text and "Pending" in text
+    assert "## 5. " not in text
     titles = [t for t, _ in rep.ITEMS]
     assert titles[0].startswith("The A&M Fig. 5 reproduction") and titles[9].startswith("Notes")
 
@@ -146,7 +148,7 @@ def test_prior_readings_skip_home_and_jeffreys(rep):
 
 def test_tier1_fills_items_6_and_8(rep):
     text = rep.pending_items_markdown(tier=1)
-    assert "## 5. " in text and "## 7. " in text and "## 6. " not in text and "## 8. " not in text
+    assert "## 7. " in text and "## 5. " not in text and "## 6. " not in text and "## 8. " not in text
 
 
 def test_plat_is_neither_shown_nor_read_on_R(rep):
@@ -171,3 +173,46 @@ def test_a_partial_tier_names_its_pending_cells(rep):
                                                                      "exp_decay/base/D4": ["missing"]}})
     assert "2 of tier 1's cells" in text and "`exp_decay/base/D4`" in text and "`hypercone/base/D4`" in text
 
+
+
+# --------------------------------------------------------------------------- the tails
+
+def _tail_row(cell, nature, mm, gap=None):
+    r = _row(cell, nature, mm, {p: 0.01 for p in mm})
+    r["gap_J"] = {"p*": {"R": list(gap)}} if gap else {}
+    return r
+
+
+def test_tails_take_the_largest_loss_outside_the_relatives_worlds(rep):
+    """Spec §6.1, `tails.png` (MB, 2026-11-30): per cell kind, prior and `D`, the largest
+    mismatch over the rows outside the worlds of `p*` and its relatives, with the nature that
+    attains it; a relative's world is left out however large the loss there."""
+    rows = [_tail_row("x/base/D2", "p_U", {"p*": 0.4, "p_J": 1.0, "p_U": 0.0}),
+            _tail_row("x/base/D2", "nested:thin", {"p*": 0.7, "p_J": 2.0, "p_U": 0.5}),
+            _tail_row("x/base/D2", "p*_N/10", {"p*": 0.9, "p_J": 9.0, "p_U": 4.0}),
+            _tail_row("x/base/D2", "p*", {"p*": 0.0, "p_J": 5.0, "p_U": 3.0}),
+            _tail_row("x/twin/D2", "p_U", {"p*": 0.45, "p_J": 1.1, "p_U": 0.0})]
+    t = rep.tails(rows)
+    assert t["x/base"]["p*"][2][0] == pytest.approx(0.7) and t["x/base"]["p*"][2][2] == "nested:thin"
+    assert t["x/base"]["p_J"][2][0] == pytest.approx(2.0)
+    assert t["x/base"]["p_U"][2][0] == pytest.approx(0.5)
+    assert t["x/twin"]["p*"][2][0] == pytest.approx(0.45)
+    assert "p_lat" not in t["x/base"]
+
+
+def test_jeffreys_minus_pstar_is_positive_where_pstar_leads(rep):
+    """The tails figure's last panel: Jeffreys' `R_N` minus `p*`'s, `-gap_J[p*][R]`, in the rows
+    where neither is at home and outside the relatives' worlds, read against two errors."""
+    rows = [_tail_row("x/base/D3", "p_U", {"p*": 0.4}, gap=(-0.5, 0.1)),
+            _tail_row("x/base/D3", "nested:thick", {"p*": 0.6}, gap=(0.3, 0.2)),
+            _tail_row("x/base/D3", "p_J", {"p*": 0.8}, gap=(0.8, 0.1)),
+            _tail_row("x/base/D3", "p_proj", {"p*": 0.1}, gap=(-2.0, 0.1))]
+    pts = rep.jeffreys_minus_pstar(rows)
+    assert sorted((n, v, read) for _, _, n, v, _, read in pts) == [("nested:thick", -0.3, False), ("p_U", 0.5, True)]
+
+
+def test_the_tails_figure_is_written(rep, tmp_path):
+    rows = [_tail_row(f"x/base/D{D}", n, {"p*": 0.1 * D, "p_J": 0.5 * D, "p_U": 0.2 * D}, gap=(-0.4 * D, 0.1))
+            for D in (1, 2, 3) for n in ("p_U", "nested:thin")]
+    rep.figure_tails(rows, tmp_path / "tails.png")
+    assert (tmp_path / "tails.png").stat().st_size > 0

@@ -33,7 +33,7 @@ ITEMS: list[tuple[str, str]] = [
     ("The table of mismatches", "without `q̄` and the failure maps"),
     ("Along the rows: gaps and the exchange", ""),
     ("Across `D`: the nested natures", "one box, without the joint width"),
-    ("The insurance reading and the tightness of the mass bound", "pending: `covered_J` and `mass_bound_gap` are not computed by the runner yet"),
+    ("The insurance reading and the tightness of the mass bound; the tails", "the tails; `covered_J` and `mass_bound_gap` are not computed by the runner yet"),
     ("The value of knowing the budget", "pending: tier 1 (`p*_{N/10}`, `p*_{10N}`, `p_LN^*`)"),
     ("Budget against ordering", "pending: tier 2 (`p_ref`)"),
     ("The two terms of §3.3 and the calibration histogram", "pending: with `r_N` (tier 1); tier 0 skips the split (MB, 2026-11-28)"),
@@ -206,6 +206,54 @@ def prior_readings(rows: list[dict], prior: str, S: str, viol: dict) -> dict:
             continue
         out[(kind_of(r), group_of(r), band(r))][read(g[0], g[1], viol.get((cell_of(r), prior), 0.0))] += 1
     return out
+
+
+TAIL_PRIORS: tuple[str, ...] = ("p*", "p_proj", "p_LN^*", "p_J", "p_U", "p_LN")
+"""The priors of `tails.png` (spec §6.1): the mis-budgeted copies are in `budget_value.png`,
+and `p_lat` is not shown on `R_N` (§2.2)."""
+TAIL_PANELS: tuple[tuple[str, str | None], ...] = (
+    ("exp_decay/base", "exp_decay/twin"), ("hypercone/base", "hypercone/twin"), ("hypercone/nested", None),
+    ("hypercone/curv0.25", None), ("hypercone/curv0.5", None))
+"""One panel per cell kind, its twin on the same panel: on `R_N` a twin replicates its base
+cell (spec §2.1, §5.4)."""
+
+
+def _outside_relatives(r: dict) -> bool:
+    return group_of(r) != "worlds of p* and its relatives"
+
+
+def tails(rows: list[dict]) -> dict:
+    """`kind -> prior -> D -> (largest mismatch on R_N, its error, the nature)` over the rows
+    outside the worlds of `p*` and its relatives and away from the prior's own world (spec
+    §6.1, `tails.png`)."""
+    out: dict = defaultdict(lambda: defaultdict(dict))
+    for r in rows:
+        if not _outside_relatives(r):
+            continue
+        ms, se = r.get("mismatch_R") or {}, r.get("mismatch_R_mcse") or {}
+        for p in TAIL_PRIORS:
+            v = ms.get(p)
+            if v is None or r["nature"] == p:
+                continue
+            cur = out[kind_of(r)][p].get(r["D"])
+            if cur is None or v > cur[0]:
+                out[kind_of(r)][p][r["D"]] = (float(v), float(se.get(p) or 0.0), r["nature"])
+    return {k: dict(v) for k, v in out.items()}
+
+
+def jeffreys_minus_pstar(rows: list[dict], viol: dict | None = None) -> list[tuple]:
+    """`(kind, D, nature, R_N(p_J) − R_N(p*), error, read)` in the rows where neither is at home,
+    outside the worlds of `p*` and its relatives: positive where `p*` does better; `read` true
+    beyond two errors plus `p*`'s remaining violation in the cell (§3.7)."""
+    viol = viol or {}
+    pts = []
+    for r in rows:
+        g = ((r.get("gap_J") or {}).get("p*") or {}).get("R")
+        if not g or r["nature"] == "p_J" or not _outside_relatives(r):
+            continue
+        m, se = float(g[0]), float(g[1])
+        pts.append((kind_of(r), r["D"], r["nature"], -m, se, read(m, se, viol.get((cell_of(r), "p*"), 0.0)) != "tie"))
+    return pts
 
 
 def pair_readings(rows: list[dict], a: str, b: str, S: str, viol: dict) -> dict:
@@ -546,6 +594,93 @@ def figure_budget_value(rows: list[dict], path: Path) -> None:
     plt.close(fig)
 
 
+KIND_MARKER = {"exp_decay": "o", "hypercone/base": "s", "hypercone/twin": "s", "hypercone/nested": "D",
+               "hypercone/curv0.25": "^", "hypercone/curv0.5": "v"}
+"""The tails figure's first panel: one colour (`p*`'s), the cell kind by marker, twins with
+their base cell (on `R_N` they replicate it)."""
+
+
+def _kind_marker(kind: str) -> str:
+    return KIND_MARKER.get(kind, KIND_MARKER.get(kind.split("/")[0], "o"))
+
+
+def figure_tails(rows: list[dict], path: Path, viol: dict | None = None) -> None:
+    """§6.1's `tails.png`: Jeffreys' `R_N` minus `p*`'s against `D` in the rows outside the
+    relatives' worlds, filled where read; then, one panel per cell kind, each prior's largest
+    mismatch there against `D`, two errors as bars, the twin's as open markers."""
+    plt = _plt()
+    t = tails(rows)
+    panels = [(b, tw) for b, tw in TAIL_PANELS if b in t]
+    panels += [(k, k.replace("/base", "/twin")) for k in sorted(t) if k not in {x for pr in TAIL_PANELS for x in pr}
+               and "/twin" not in k]
+    ncol = 3
+    nrow = (len(panels) + 1 + ncol - 1) // ncol
+    fig, axes = plt.subplots(nrow, ncol, figsize=(3.7 * ncol, 3.1 * nrow), squeeze=False, constrained_layout=True)
+    flat = list(axes.flat)
+    ax = flat[0]
+    ax.axhline(0, color="#c3c2b7", linewidth=1)
+    pts = jeffreys_minus_pstar(rows, viol)
+    kinds = sorted({k for k, *_ in pts})
+    blue = STYLE["p*"][0]
+    for i, kind in enumerate(kinds):
+        dx = 0.09 * (i - (len(kinds) - 1) / 2)
+        sel = [p for p in pts if p[0] == kind]
+        for filled in (True, False):
+            s = [p for p in sel if p[5] == filled]
+            if s:
+                ax.scatter([p[1] + dx for p in s], [p[3] for p in s], marker=_kind_marker(kind), s=26,
+                           facecolor=blue if filled else "white", edgecolor=blue, linewidth=1.1, zorder=3)
+    Ds_all = sorted({p[1] for p in pts})
+    ax.set_xticks(Ds_all)
+    ax.set_xlabel("agent's D")
+    ax.set_ylabel("p_J's R_N − p*'s (nats)")
+    ax.set_title("Jeffreys minus p*: above 0, p* does better", fontsize=9)
+    _tidy(ax)
+    from matplotlib.lines import Line2D
+    seen = []
+    for kind in kinds:
+        base = kind.replace("/twin", "/base")
+        lab = SHORT.get(base, base)
+        if lab not in [s.get_label() for s in seen]:
+            seen.append(Line2D([], [], marker=_kind_marker(kind), linestyle="", color=blue, markersize=5, label=lab))
+    seen.append(Line2D([], [], marker="o", linestyle="", markerfacecolor="white", markeredgecolor=blue, markersize=5,
+                       label="tie (within 2 errors)"))
+    ax.legend(handles=seen, fontsize=7, frameon=False, loc="upper left")
+    ymax = max(v[0] + 2 * v[1] for k in t.values() for p in k.values() for v in p.values())
+    for ax, (kind, twin) in zip(flat[1:], panels):
+        series = [p for p in TAIL_PRIORS if p in t[kind]]
+        for j, p in enumerate(series):
+            c, mk, ls = STYLE[p]
+            dx = 0.06 * (j - (len(series) - 1) / 2)
+            Ds = sorted(t[kind][p])
+            ax.errorbar([D + dx for D in Ds], [t[kind][p][D][0] for D in Ds], yerr=[2 * t[kind][p][D][1] for D in Ds],
+                        color=c, marker=mk, markersize=5, linewidth=1.6, linestyle=ls, capsize=0, label=p)
+            if twin and twin in t and p in t[twin]:
+                Dt = sorted(t[twin][p])
+                ax.scatter([D + dx + 0.03 for D in Dt], [t[twin][p][D][0] for D in Dt], marker=mk, s=30,
+                           facecolor="white", edgecolor=c, linewidth=1.1, zorder=3)
+        ax.set_ylim(0, ymax * 1.05)
+        ax.set_xticks(sorted({D for p in series for D in t[kind][p]}))
+        ax.set_xlabel("agent's D")
+        ax.set_title(SHORT.get(kind, kind) + (" (open: twin)" if twin and twin in t else ""), fontsize=9)
+        _tidy(ax)
+    for i in range(1, len(panels) + 1):
+        if i == 1 or i % ncol == 0:
+            flat[i].set_ylabel("largest mismatch on R_N (nats)")
+    for ax in flat[len(panels) + 1:]:
+        ax.set_visible(False)
+    handles, labels = [], []
+    for ax in flat[1:len(panels) + 1]:
+        for h, lab in zip(*ax.get_legend_handles_labels()):
+            if lab not in labels:
+                handles.append(h)
+                labels.append(lab)
+    fig.legend(handles, labels, loc="outside upper center", ncol=len(labels), frameon=False, fontsize=9)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path, dpi=140)
+    plt.close(fig)
+
+
 # ----------------------------------------------------------------------------- the report
 
 def _identity_check(rows: list[dict], ref: list[dict]) -> tuple[int, int]:
@@ -787,6 +922,50 @@ def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | No
             w("")
     w("</details>\n")
 
+    # ---- 5
+    w(f"## 5. {ITEMS[4][0]}\n")
+    w("![The tails: Jeffreys minus p*, and each prior's largest loss against D](figures/tails.png)\n")
+    w("How much a prior loses where it loses, on `R_N`, and how fast that grows with `D` (spec §3.6, points 1 and 4). "
+      "First panel: Jeffreys' `R_N` minus `p*`'s in every row where neither is at home, outside the worlds of `p*` and "
+      "its relatives, filled where it reads beyond two errors; above zero, `p*` does better. The other panels: each "
+      "prior's largest mismatch over those rows against `D`, two errors as bars, the twin cell's as open markers (on "
+      "`R_N` a twin replicates its base cell, spec §2.1). Over a few natures the largest mismatch is a lower bound on a "
+      "prior's worst case; for `p*`, (3.1.1) also bounds it above, by `C_N` minus the row's floor, on rows inside the "
+      "agent's `Θ`, which the cone's nested natures are not.\n")
+    tl = tails(rows)
+    tps = [p for p in TAIL_PRIORS if any(p in tl[k] for k, _ in TAIL_PANELS if k in tl)]
+    w("**Largest mismatch, first `D` → last, with the nature at the last.**\n")
+    w("| cell | " + " | ".join(f"`{p}`" for p in tps) + " |")
+    w("|---|" + "---|" * len(tps))
+    for kind, _ in TAIL_PANELS:
+        if kind not in tl:
+            continue
+        Ds = sorted({D for p in tl[kind].values() for D in p})
+        out = []
+        for p in tps:
+            v = tl[kind].get(p)
+            if not v:
+                out.append("—")
+                continue
+            a, b = v[min(v)], v[max(v)]
+            out.append(f"{a[0]:.2f} → {b[0]:.2f} ({_nature_title(b[2])})")
+        w(f"| {SHORT[kind]}, `D` = {Ds[0]}–{Ds[-1]} | " + " | ".join(out) + " |")
+    w("")
+    jp = jeffreys_minus_pstar(rows, viol)
+    w("**Jeffreys against `p*` in those rows**, read beyond two errors, every cell kind:\n")
+    w("| `D` | rows | `p*` ahead: rows, median lead, largest | `p*` behind: rows, each deficit |")
+    w("|---|---|---|---|")
+    for D in sorted({p[1] for p in jp}):
+        sel = [p for p in jp if p[1] == D]
+        ah = sorted(p[3] for p in sel if p[5] and p[3] > 0)
+        be = sorted(-p[3] for p in sel if p[5] and p[3] < 0)
+        a_txt = f"{len(ah)}, {ah[len(ah) // 2]:.2f}, {ah[-1]:.2f}" if ah else "0"
+        b_txt = f"{len(be)}: " + ", ".join(f"{x:.2f}" for x in be) if be else "0"
+        w(f"| {D} | {len(sel)} | {a_txt} | {b_txt} |")
+    w("")
+    w("The insurance figure and the mass bound are pending: `covered_J` and `mass_bound_gap` are not computed by the "
+      "runner yet.\n")
+
     # ---- 6 (tier 1)
     if tier >= 1:
         w(f"## 6. {ITEMS[5][0]}\n")
@@ -960,6 +1139,7 @@ def main() -> None:
         for S in _scores(rows):
             figure_mismatch_by_nature(rows, figs / heatmap_file(kind, S), kind, S)
     figure_mismatch_vs_D(rows, figs / "mismatch_vs_D.png")
+    figure_tails(rows, figs / "tails.png", violations(prov))
     if int(prov.get("tier", 0)) >= 1:
         figure_budget_value(rows, figs / "budget_value.png")
     rel = str(table.resolve().relative_to(HERE)) if table.resolve().is_relative_to(HERE) else str(table)
