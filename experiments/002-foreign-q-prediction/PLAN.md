@@ -39,6 +39,13 @@ whatever cells a tier builds; they need no cells of their own. The exception is 
 which tier 0 does not score, and at exp-decay `D = 4` it took about 23 s of a row's 33 s
 (`p_U` and `p_LN` 11 s each). It comes with `r_N`.
 
+**Tier 1 in two parts** (MB, 2026-11-30). Tier 1 runs as 1a, its cells at `D ≤ 3` (19 cells),
+and 1b, its cells at `D = 4` (7 cells), so that each fits a night beside the suites. The split
+is by dimension, not by cast: the cast is what tier 1 is for, and it stays together. A part is
+tier 1 restricted, with tier 1's cast, scores, labels and seed streams, written to tier 1's
+directory, so 1a and then 1b give tier 1's whole table (`run.py --tier 1a`, `--tier 1b`), and
+a report on 1a alone names 1b's cells as not yet in it. The claims say which part they rest on.
+
 **Tier 1's settings** (MB, 2026-11-29):
 
 - *Twins*: the base cells of both families at `D = 1`–4, at `N = 4` and the same `σ/√N`.
@@ -74,6 +81,33 @@ threads.
   the scoring and the uncached builds (`p_proj`, `p_LN^*`) only.
 - **Tier 2:** about 70 cells, and `D ≥ 5`: the atomic-path `p*` (5–9 min at `D = 5`) and, for
   Jeffreys at `D ≥ 9`, annealed per-point estimates of about 10 s per thin point. Measure first.
+
+**The run order after a code change** (MB, 2026-11-30). Cheapest and broadest first, each step
+a gate for the next:
+
+1. **Tier 0 and its diff**, a regression check in minutes (about 7–10 min cold): `compare.py`
+   against the last accepted tier 0. A cell's draws are fixed, so on unchanged code every row
+   repeats bit for bit and a change moves a prior's scores on the same draws. The change's
+   scope is stated up front (`--frozen` priors, `--identical-cells`); outside it nothing may
+   move, and a move beyond 3 Monte-Carlo errors, or a build's convergence flipping, is read
+   before the suites run. Its limit: tier 0's cast is `p*`, `p_J`, `p_U` and `p_LN`, so a fault
+   confined to tier 1's priors (`p_lat`, `p_proj`, `p*_{10N}`) shows only later.
+2. **The eye test**, about 5 min.
+3. **The fast suite**, about 25 min.
+4. **The slow suite**, or the slow tests the change can reach when the rest provably cannot be
+   moved by it; the skip is recorded in `CODEGEN_LOG.md` with its reason.
+5. **Tier 1a**, then **tier 1b** on another night if they do not fit.
+
+Every suite run records each test's time (`--durations`, in `pyproject.toml`), so the next
+decision on what to skip is made on measured costs.
+
+Measured on the last whole chain (`09926b5`, 2026-11-29/30): eye test 5 min, fast suite 28 min,
+slow suite 2 h 14, tier 0 and its 2000-draw run 4 min, tier 1 2 h 29, about 5 h 20 in all.
+Tier 1's 407 minutes of compute: `p*_{10N}` 245 (60%, every expensive build stopped at the
+round cap), `p_lat` 71, other builds 33, scoring 59. The slow suite's builds: 120 of 140 minutes
+at the hypercone's `D = 4` and `D = 6`. The fourth quadrature direction (docs DD-K1, 2026-11-30)
+makes kernel evaluations about 2.6 times dearer where a state's span has four directions, which
+here means the hypercone at `D ≥ 4` [estimate: the whole chain about 7.5–8 h, hence the parts].
 
 ### Savings, by expected impact
 
@@ -175,6 +209,12 @@ New 2026-11-28, written down after the fact.
   random numbers: `R_N` in tier 0; `R_N`, `r_N` and §3.3's split from tier 1. It writes §6.3's
   fields, null where the tier computes none, and its label (*Caches and reuse*). Cells run in
   fresh processes under a memory budget, from peaks recorded in earlier runs of the same tier.
+  `--tier 1a` and `--tier 1b` run tier 1's parts (*Tier 1 in two parts*): a part's table is every
+  tier-1 cell in the directory whose label matches, and a cell of the other part not in it is
+  recorded as pending, not as a failure.
+- **`compare.py`.** The tier-0 gate (*The run order after a code change*): one run's table against
+  an earlier one's; exit 1 on a hard failure (rows differ, a certificate failed, a
+  `RuntimeWarning`, a frozen prior or identical cell moved), 2 on a move to read, 0 otherwise.
 - **`report.py`.** Writes `REPORT.md` and its figures from a run's table: §6.4's items in
   order, a missing item marked with the tier that fills it. It reads a gap as a lead beyond
   two Monte-Carlo errors (MB to confirm, §3.7), flags §5.4's escalation, and checks the
@@ -183,8 +223,9 @@ New 2026-11-28, written down after the fact.
 
 | File | Pins |
 |---|---|
-| `tests/test_002_runner.py` | the label and reuse (*Caches and reuse*); the seed streams, tier 0's kept in tier 1; the tier-1 cells, the twins' shared `σ/√N`, the curvature cells' settings; the cast's order; the tier in the label; peaks per tier; the build records |
-| `tests/test_002_report.py` | the readings: two errors, §5.4's escalation, the exchange, the trend, the θ1-only prediction; §6.4's items in order |
+| `tests/test_002_runner.py` | the label and reuse (*Caches and reuse*); the seed streams, tier 0's kept in tier 1; the tier-1 cells, the twins' shared `σ/√N`, the curvature cells' settings; the cast's order; the tier in the label; peaks per tier; the build records; tier 1's parts, their labels and streams, and a part's table |
+| `tests/test_002_report.py` | the readings: two errors, §5.4's escalation, the exchange, the trend, the θ1-only prediction; §6.4's items in order; a partial tier's pending cells named |
+| `tests/test_002_compare.py` | the tier-0 gate: bit-identity, a move read beyond the threshold, frozen priors and identical cells, certificates and warnings, convergence flips, different rows |
 | `tests/test_buildcache.py` | the build cache: labels, a lock per key (two processes, one build), the listing |
 | `tests/test_002_numerics.py` | numerical helpers replaced for speed against independent references (docs DD-K5) |
 | `tests/test_002_runner_rows.py` | every field of two cheap cells per tier, 100 draws, run through `run.py`, against stored rows (`tests/fixtures/runner002/`); tier 1's case is slow. The stored rows are regenerated only on purpose |
