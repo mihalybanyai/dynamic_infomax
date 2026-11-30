@@ -189,6 +189,49 @@ def test_an_uncovered_entrant_gains_weight_and_leaves_the_seeded_state():
     assert w2[3] > 0.1 and np.max(np.abs(f - lam)) < 1e-4  # Newton stops when I stalls
 
 
+def _assert_capacity_kkt(obj, n: int, S: np.ndarray, w: np.ndarray, lam: float, f: np.ndarray) -> None:
+    """The optimality conditions of the capacity over `n` candidates: `f = lambda` on the
+    support and `f <= lambda` off it, under the returned weights."""
+    assert np.max(np.abs(f - lam)) < 1e-9, f - lam
+    off = np.setdiff1d(np.arange(n), S)
+    assert np.all(obj.f(off, S, w) <= lam + 1e-9), obj.f(off, S, w) - lam
+
+
+def test_a_step_to_the_boundary_ends_at_exactly_zero():
+    """A light member (`1e-13`) whose `f` lies below lambda blocks Newton's step at its own
+    weight's size. The step ends where that weight reaches zero, and the weight is set to
+    exactly zero: `w + a_max dw` left `1.3e-29`, which kept the member off the boundary, and
+    Newton stopped where it started, with 1.6 nats of residual (0.249 nats, against the
+    0.551 of the two heavy atoms at even weights). Light members are how a converged support
+    looks after the boundary fix (the boundary a state, DD-S1, *Entrants*): at the hypercone
+    curvature ¼, `D = 2`, `p*` stopped at the round cap with 465 atoms and 0.011 nats of
+    violation, where it had converged in 6 s with 131 (tier 1, 2026-11-30)."""
+    from infomax.capacity import GaussianObjective, _newton
+
+    Y = np.array([[-2.6, 2.2], [-1.1, -0.6], [-1.2, -0.6]])
+    w = np.array([0.1, 0.9, 1e-13])
+    obj = GaussianObjective(Y, 1.0)
+    S, w2, lam, f, _ = _newton(obj, np.arange(3), w / w.sum(), tol=1e-10)
+    assert S.tolist() == [0, 1]
+    _assert_capacity_kkt(obj, 3, S, w2, lam, f)
+
+
+def test_a_step_cut_short_at_the_boundary_is_not_a_stall():
+    """A light member whose `f` lies above lambda can still block the step, when Newton moves
+    mass from it to a near-duplicate neighbour: the step to the boundary gains almost
+    nothing, but it changes which members sit there, and Newton goes on. Stopping on that
+    step's gain (`< 1e-15`) left the solve at 0.977 nats, 0.12 nats of residual, against
+    0.982 at the optimum."""
+    from infomax.capacity import GaussianObjective, _newton
+
+    Y = np.array([[2.3, 0.8], [0.0, -1.8], [-2.4, 1.5], [2.1, 0.8], [2.2, 0.8]])
+    w = np.array([0.3, 0.3, 0.4, 1e-13, 1e-13])
+    obj = GaussianObjective(Y, 1.0)
+    S, w2, lam, f, _ = _newton(obj, np.arange(5), w / w.sum(), tol=1e-10)
+    assert S.tolist() == [0, 1, 2]
+    _assert_capacity_kkt(obj, 5, S, w2, lam, f)
+
+
 def test_newtons_step_is_solved_accurately_and_quietly_across_80_orders_of_magnitude():
     """A Hessian whose diagonal spans `1e80` (a member whose mixture is nearly empty) is badly
     scaled, not singular: the equilibrated solve returns the exact step, with no

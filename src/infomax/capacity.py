@@ -365,9 +365,9 @@ def _newton(obj, S: np.ndarray, w: np.ndarray, *, tol: float, seeded: np.ndarray
     the symmetrised Jacobian `(J + J^T)/2`, minus a Levenberg–Marquardt shift so that it is
     negative definite: the Hessian of the information is `-∫ p_i p_l / m <= 0`. Steps are
     taken by an Armijo line search on `I`, so `I` never falls. A step that drives a weight
-    to zero stops at the boundary, and that atom leaves the support if its `f` lies below
-    `lambda = sum w f`; so does a `seeded` entrant (`_on_boundary`), which leaves `seeded`
-    once a step raises it. Atoms may sit at weight 0 while a weighted neighbour gives them a
+    to zero stops at the boundary, that weight exactly zero, and that atom leaves the support
+    if its `f` lies below `lambda = sum w f`; so does a `seeded` entrant (`_on_boundary`),
+    which leaves `seeded` once a step raises it. Atoms may sit at weight 0 while a weighted neighbour gives them a
     divergence; one without leaves (`_drop_isolated`). Stops when
     `max_S |f_i - lambda| < tol` (floored at the objective's precision) or `I` stalls.
     Returns the support, its weights, lambda, `f` on the support and its `seeded` mask."""
@@ -418,7 +418,12 @@ def _newton(obj, S: np.ndarray, w: np.ndarray, *, tol: float, seeded: np.ndarray
             if slope <= 0:
                 break
         neg = dw < 0
-        a_max = float(np.min(-w[neg] / dw[neg])) if np.any(neg) else None  # None: no weight bounds the step
+        if np.any(neg):
+            ratio = -w[neg] / dw[neg]
+            a_max = float(np.min(ratio))
+            blocking = np.flatnonzero(neg)[ratio == a_max]  # the weights a step of a_max takes to zero
+        else:
+            a_max, blocking = None, np.empty(0, dtype=int)  # None: no weight bounds the step
         if a_max is not None and a_max <= 0:
             break
         alpha = 1.0 if a_max is None else min(1.0, a_max)
@@ -426,6 +431,10 @@ def _newton(obj, S: np.ndarray, w: np.ndarray, *, tol: float, seeded: np.ndarray
         improved = False
         for _ls in range(40):
             w_try = np.maximum(w + alpha * dw, 0.0)
+            if alpha == a_max:
+                # the step ends where these weights reach zero: exactly zero, not the rounding
+                # residue (up to 1e-19) that `w + a_max dw` leaves, which would block the next step
+                w_try[blocking] = 0.0
             w_try /= w_try.sum()
             # a step to the boundary can leave a member weightless among weightless neighbours
             S_try, w_try, seeded_try, raised_try = _drop_isolated(obj, S, w_try, seeded, raised)
@@ -444,6 +453,9 @@ def _newton(obj, S: np.ndarray, w: np.ndarray, *, tol: float, seeded: np.ndarray
         stall = 0
         mu = max(mu / 10.0, mu_floor)
         gain = I_try - I
+        # a step cut short at the boundary changes which members sit there, and is progress
+        # however little it gains: a light member blocks a step of its own weight's size
+        to_boundary = alpha == a_max
         S, w, seeded = S_try, w_try, seeded_try & ~raised_try
         lam = _wdot(w, f_try)
         # an atom at zero stays free only while its f exceeds lambda
@@ -454,7 +466,7 @@ def _newton(obj, S: np.ndarray, w: np.ndarray, *, tol: float, seeded: np.ndarray
         S, w, seeded = _drop_isolated(obj, S, w, seeded)
         f, J = obj.f_and_jac(S, w)
         I = _wdot(w, f)
-        if not dropped and gain < 1e-15 * max(1.0, abs(I)):
+        if not dropped and not to_boundary and gain < 1e-15 * max(1.0, abs(I)):
             break
     lam = _wdot(w, f)
     return S, w, lam, f, seeded
