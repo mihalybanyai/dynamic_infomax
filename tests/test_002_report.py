@@ -216,3 +216,30 @@ def test_the_tails_figure_is_written(rep, tmp_path):
             for D in (1, 2, 3) for n in ("p_U", "nested:thin")]
     rep.figure_tails(rows, tmp_path / "tails.png")
     assert (tmp_path / "tails.png").stat().st_size > 0
+
+
+# --------------------------------------------------------------------------- p_proj's build noise
+
+def test_no_order_is_read_between_p_proj_and_another_budget_conscious_prior(rep):
+    """Spec §6.4 item 3 (MB, 2026-11-30): `p_proj`'s build noise is not in the errors and is as
+    large as its gaps to the other budget-conscious priors, so no order is read between them;
+    against Jeffreys or the privileged-information priors it is read as usual."""
+    assert not rep.order_read("p*", "p_proj") and not rep.order_read("p_proj", "p_lat")
+    assert rep.order_read("p_proj", "p_J") and rep.order_read("p*", "p_lat") and rep.order_read("p*", "p_LN^*")
+
+
+def test_twin_moves_measure_the_gap_between_replicates(rep):
+    """A twin replicates its base cell on `R_N` with fresh draws and a fresh `p_proj` cloud
+    (spec §2.1): the move of `gap_pair[p*|p_proj]` from cell to twin, with the two errors in
+    quadrature, over the natures that are the same priors in both cells."""
+    def row(cell, nature, g):
+        return {"seed_stream": {"cell": cell, "row": 0}, "nature": nature, "D": int(cell[-1]),
+                "gap_pair": {"p*|p_proj": {"R": list(g)}}}
+
+    rows = [row("x/base/D2", "p_U", (-0.10, 0.03)), row("x/twin/D2", "p_U", (-0.02, 0.04)),
+            row("x/base/D2", "p_proj", (0.5, 0.1)), row("x/twin/D2", "p_proj", (0.1, 0.1)),
+            row("x/base/D3", "p_J", (0.0, 0.01))]
+    moves = rep.twin_moves(rows)
+    assert len(moves) == 1
+    kind, D, nature, d, se = moves[0]
+    assert (kind, D, nature) == ("x/base", 2, "p_U") and d == pytest.approx(0.08) and se == pytest.approx(0.05)

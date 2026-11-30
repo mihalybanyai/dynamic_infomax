@@ -67,6 +67,42 @@ hardly how little a disfavoured region keeps, so its `R_N` there is the solver's
 latent-information principle's, and its losses would set the `R_N` colour scale."""
 
 
+SAMPLED_CLOUDS: frozenset = frozenset({"p_proj"})
+"""Priors carried as a sampled cloud whose build noise, from seed to seed, is not in the
+Monte-Carlo errors (spec §6.4 item 3, MB, 2026-11-30). On `R_N` it is as large as the gaps
+between `p_proj` and the other budget-conscious priors, so no order between them is read."""
+TWIN_SAME: frozenset = frozenset({"p*", "p_J", "p_U", "p_LN", "p*_N/10", "p*_10N"})
+"""Natures that are the same prior in a cell and its twin on `R_N` (spec §2.1), besides the
+nested and stress natures: `p_lat` uses `σ` and `N` apart, and `p_proj` and `p_LN^*` are drawn
+afresh per cell."""
+
+
+def order_read(a: str, b: str) -> bool:
+    """Whether the order between `a` and `b` is read: not between a sampled cloud and another
+    budget-conscious prior."""
+    bc = PRIOR_GROUPS["budget-conscious"]
+    return not ({a, b} & SAMPLED_CLOUDS and a in bc and b in bc)
+
+
+def twin_moves(rows: list[dict], pair: str = "p*|p_proj", S: str = "R") -> list[tuple]:
+    """`(kind, D, nature, move, error)`: the change of `gap_pair[pair][S]` from a base cell to its
+    twin, the two errors in quadrature, over the natures that are the same prior in both. On
+    `R_N` the twin replicates its base cell with fresh draws and a fresh `p_proj` cloud, so a move
+    beyond its errors is the clouds' build noise (spec §2.1, §6.4 item 3)."""
+    by = {(cell_of(r), r["nature"]): r for r in rows}
+    out = []
+    for (cell, n), r in by.items():
+        kind, Dtag = cell.rsplit("/", 1)
+        if not kind.endswith("/base") or not (n in TWIN_SAME or ":" in n):
+            continue
+        t = by.get((kind[: -len("/base")] + "/twin/" + Dtag, n))
+        gb = ((r.get("gap_pair") or {}).get(pair) or {}).get(S)
+        gt = (((t or {}).get("gap_pair") or {}).get(pair) or {}).get(S)
+        if gb and gt:
+            out.append((kind, r["D"], n, gt[0] - gb[0], sqrt(gb[1] ** 2 + gt[1] ** 2)))
+    return sorted(out)
+
+
 def shown(p: str, S: str) -> bool:
     """Whether the report shows and reads prior `p` on score `S` (`NOT_READ`)."""
     return (p, S) not in NOT_READ
@@ -742,11 +778,20 @@ def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | No
     w("**Claims** (a scan of rows at `D ≥ 2` where neither prior is at home; the verdict per group is in item 10). "
       f"On `R_N` the budget-conscious priors beat [Jeffreys]({G}#jeffreys-prior) as follows: " + "; ".join(claims) + ".")
     if tier >= 1 and "p_proj" in prots:
-        pp = pooled(pair_readings(rows, "p*", "p_proj", "R", viol))
+        gaps = sorted(abs(g[0]) for r in rows if r["D"] >= 2 and r["nature"] not in ("p*", "p_proj")
+                      for g in [((r.get("gap_pair") or {}).get("p*|p_proj") or {}).get("R")] if g)
+        mv = twin_moves(rows)
+        beyond = [m for m in mv if abs(m[3]) > Z_READ * m[4]]
         fine = pooled(budget_readings(rows, "gap_fine", "R", viol))
         coarse = pooled(budget_readings(rows, "gap_coarse", "R", viol))
-        w(f"Head to head, `p_proj` beats `p*` in {pp['behind']} of {sum(pp.values())} rows and loses in {pp['ahead']}. "
-          f"`p*` beats the prior built for a tenth of the budget in {coarse['ahead']} of {sum(coarse.values())} rows, "
+        if gaps and mv:
+            big = max(mv, key=lambda m: abs(m[3]))
+            w(f"Head to head, `p_proj` and `p*` are equal within `p_proj`'s build noise, and no order between them is "
+              f"read (spec §6.4, item 3). Their gap on `R_N` has median size {gaps[len(gaps) // 2]:.2f} nats at `D ≥ 2`. "
+              f"Between a cell and its twin, which replicate each other on `R_N` with a fresh `p_proj` cloud, the same "
+              f"gap moves beyond two errors in {len(beyond)} of {len(mv)} natures, by up to {abs(big[3]):.2f} nats "
+              f"({abs(big[3]) / big[4]:.1f} errors; {_nature_title(big[2])}, {SHORT.get(big[0], big[0])} `D = {big[1]}`).")
+        w(f"`p*` beats the prior built for a tenth of the budget in {coarse['ahead']} of {sum(coarse.values())} rows, "
           f"and loses to the one built for ten times it in {fine['behind']} of {sum(fine.values())} (item 6).")
     w("")
     w(f"**To decide (MB).** Whether §3.7's \"beyond Monte-Carlo error\" means two errors, as read here (`Z_READ = {Z_READ}`).\n")
@@ -826,9 +871,14 @@ def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | No
         w("|---|" + "---|" * len(Ss))
         for a, b in PAIRS:
             if a in prots and b in prots:
-                w(f"| `{a}` vs `{b}` | " + " | ".join(_abt(pooled(pair_readings(rows, a, b, S, viol)))
-                                                      if shown(a, S) and shown(b, S) else "not read" for S in Ss) + " |")
+                w(f"| `{a}` vs `{b}` | " + " | ".join(
+                    ("not read: build noise" if not order_read(a, b) else _abt(pooled(pair_readings(rows, a, b, S, viol))))
+                    if shown(a, S) and shown(b, S) else "not read" for S in Ss) + " |")
         w("")
+        if any(not order_read(a, b) for a, b in PAIRS if a in prots and b in prots):
+            w("`p_proj` is a sampled cloud whose build noise is not in the errors and, on `R_N`, is as large as these gaps "
+              "(the headline gives both sizes); no order between it and another budget-conscious prior is read "
+              "(spec §6.4, item 3).\n")
     w("**The exchange** (spec §2.4): what the first prior loses in the second's world minus what the second loses in "
       "the first's; negative, the first loses less away. Cells at `D ≥ 2` by reading.\n")
     xpairs = [(a, b) for a, b in (("p*", "p_J"), ("p*", "p_U"), ("p*", "p_proj"), ("p*", "p_lat"), ("p_proj", "p_J"))
@@ -840,6 +890,9 @@ def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | No
         for S in Ss:
             if not (shown(a, S) and shown(b, S)):
                 cols.append("not read")
+                continue
+            if not order_read(a, b):
+                cols.append("not read: build noise")
                 continue
             c = Counter()
             for kind in kinds:
