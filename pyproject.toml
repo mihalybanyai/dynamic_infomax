@@ -31,7 +31,8 @@ packages = ["src/infomax"]
 markers = [
     "slow: sweep-level spec-002 tests (D-sweeps, the atomic path); run with `pytest -m slow`",
 ]
-addopts = "-m 'not slow'"
+# every test's time from 5 s up, so that what a run may skip is decided on measured costs (PLAN.md, 002)
+addopts = "-m 'not slow' --durations=0 --durations-min=5"
 testpaths = ["tests"]
 # IR-3: a RuntimeWarning (an overflow, an invalid value numpy did not raise on) fails the test
 filterwarnings = ["error::RuntimeWarning"]
