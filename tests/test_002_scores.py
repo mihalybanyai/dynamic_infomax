@@ -118,6 +118,7 @@ def test_t1c_mcse_is_the_standard_error_of_the_draws():
 
 
 @pytest.mark.slow
+@pytest.mark.dim(2)
 def test_t1d_floor_and_mismatch_errors_match_their_spread():
     """T1(d) (F5): the errors that `matched_floor` and `marginal_mismatch` report agree,
     within a factor of 2, with the spread of each estimate over 20 seeds."""
@@ -271,6 +272,7 @@ def test_t7a_sampled_marginal_matches_the_grid_at_thin_states(name):
 
 
 @pytest.mark.slow
+@pytest.mark.dim(3)
 @pytest.mark.parametrize("name", ["p_LN", "p_J"])
 def test_t7a_annealed_marginal_matches_the_grid_at_thin_states(name):
     """T7(a) (§4.4, OQ-14): the annealed per-point estimate, which takes over where the
@@ -304,6 +306,7 @@ the annealed one agree within 0.02 nats for `p_LN`, while `p_LN`'s grid sits 0.4
 
 
 @pytest.mark.slow
+@pytest.mark.dim(5)
 @pytest.mark.parametrize("name", ["p_LN", "p_J"])
 def test_t7a_routed_marginal_at_thin_states_in_d5(name):
     """T7(a) (§4.4, OQ-14): at `D = 5`, the routed marginal of a sampled prior at faces, over
@@ -429,7 +432,8 @@ def test_t8_floors_and_matched_prior():
 
 
 @pytest.mark.slow
-@pytest.mark.parametrize("where", ["cheap", "cone"])
+@pytest.mark.parametrize("where", [pytest.param("cheap", marks=pytest.mark.dim(2)),
+                                   pytest.param("cone", marks=pytest.mark.dim(4))])
 def test_t8_floors_on_every_row(where):
     """T8(a) (F4): the floors hold on every row of the cheap cell and of one cone cell,
     nested and stress natures included, not only in `p_U`'s world, which was the first and

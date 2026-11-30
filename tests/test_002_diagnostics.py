@@ -178,6 +178,7 @@ def test_t21a_mass_bound(cell):
 
 
 @pytest.mark.slow
+@pytest.mark.dim(param="D")
 @pytest.mark.parametrize("D", [6])
 def test_t21a_mass_bound_in_the_hypercone(D):
     """T21(a) where §5.4 puts it (m8): in the hypercone at `D = 6`. At `D = 11, 26` building
@@ -189,6 +190,7 @@ def test_t21a_mass_bound_in_the_hypercone(D):
 
 
 @pytest.mark.slow
+@pytest.mark.dim(4)
 def test_t21a_mass_bound_with_a_sampled_prior():
     """T21(a) (red team F5) for a sampled prior, `p_J` at exp-decay `D = 4`. Its per-state
     loss must go through the routed marginal of §4.4, not the plain cloud, which overstated
@@ -234,6 +236,7 @@ def test_t21a_mass_near_is_a_sum_of_weights():
 
 
 @pytest.mark.slow
+@pytest.mark.dim(6)
 @pytest.mark.parametrize("nature", ["own:p*", "own:p_J", "own:p_U", "stress:interior"])
 def test_t21b_insurance_inequality(nature):
     """T21(b) (F4): in the hypercone the two sides of (3.2.3) are ordered as stated on every
@@ -339,6 +342,7 @@ def test_t22a_split_terms_vanish_on_the_diagonal():
 
 
 @pytest.mark.slow
+@pytest.mark.dim(2)
 @pytest.mark.parametrize("cell_def", list(CHEAP_CELLS.values()), ids=list(CHEAP_CELLS))
 def test_t22a_split_on_every_row(cell_def):
     """T22(a) over every row of the cheap cell and of its twin, where the predictive's noise
@@ -419,6 +423,7 @@ def test_t22b_capacity_gap_and_capacity():
 
 
 @pytest.mark.slow
+@pytest.mark.dim(6)
 @pytest.mark.parametrize("which", ["own:p_U", "stress:interior"])
 def test_t22c_covered_fraction_matches_the_interval(which):
     """T22(c) (F4): in the hypercone, `covered_J` from `K` draws matches the nature's mass on

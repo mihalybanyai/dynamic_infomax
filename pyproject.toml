@@ -30,6 +30,7 @@ packages = ["src/infomax"]
 [tool.pytest.ini_options]
 markers = [
     "slow: sweep-level spec-002 tests (D-sweeps, the atomic path); run with `pytest -m slow`",
+    "dim(D) or dim(param=NAME): the largest model dimension a slow case builds; `--dims 1-3` / `--dims 4-` select by it",
 ]
 # every test's time from 5 s up, so that what a run may skip is decided on measured costs (PLAN.md, 002)
 addopts = "-m 'not slow' --durations=0 --durations-min=5"

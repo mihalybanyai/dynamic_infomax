@@ -55,7 +55,49 @@ def pytest_configure(config) -> None:
         os.environ.setdefault(var, str(threads))
 
 
+def pytest_addoption(parser) -> None:
+    parser.addoption("--dims", default="",
+                     help="run only the cases whose declared largest dimension lies in LO-HI ('1-3', '4-'); "
+                          "every slow case declares one (`@pytest.mark.dim`)")
+
+
+def parse_dims(arg: str) -> tuple[int, int | None]:
+    """`--dims`'s value: 'LO-HI', 'LO-' (no upper end) or 'D'."""
+    lo, sep, hi = arg.partition("-")
+    return (int(lo), int(hi) if hi else None) if sep else (int(lo), int(lo))
+
+
+def case_dim(item) -> int | None:
+    """The largest model dimension a case builds, from its `dim` mark: `dim(D)`, or
+    `dim(param="D")` to read it from the case's parameter; None without a mark."""
+    mark = item.get_closest_marker("dim")
+    if mark is None:
+        return None
+    return int(mark.args[0]) if mark.args else int(item.callspec.params[mark.kwargs["param"]])
+
+
+def _select_dims(config, items) -> None:
+    """`--dims`: the slow suite in two halves by dimension (PLAN.md of experiment 002, MB,
+    2026-11-30). A case without a dimension is kept if fast and an error if slow, so that no slow
+    case falls out of both halves."""
+    lo, hi = parse_dims(config.getoption("--dims"))
+    keep, drop, missing = [], [], []
+    for item in items:
+        d = case_dim(item)
+        if d is None:
+            (missing if item.get_closest_marker("slow") else keep).append(item)
+        else:
+            (keep if lo <= d and (hi is None or d <= hi) else drop).append(item)
+    if missing:
+        raise pytest.UsageError("--dims: slow cases without a `dim` mark: " + ", ".join(i.nodeid for i in missing))
+    if drop:
+        config.hook.pytest_deselected(items=drop)
+    items[:] = keep
+
+
 def pytest_collection_modifyitems(config, items) -> None:
+    if config.getoption("--dims"):
+        _select_dims(config, items)
     for item in items:
         name = item.path.name
         if name.startswith("test_002_"):

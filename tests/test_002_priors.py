@@ -217,6 +217,7 @@ def test_t4_jeffreys_density_matches_high_precision(D):
 
 
 @pytest.mark.slow
+@pytest.mark.dim(param="D")
 @pytest.mark.parametrize("D", [4, 5, 7])
 def test_t4_sampled_jeffreys_normaliser_matches_brute_force(D):
     """T4 (§5.2, OQ-13): from `D = 4`, exp-decay's `p_J` is sampled by adaptive importance
@@ -242,6 +243,7 @@ def test_t4_sampled_jeffreys_normaliser_matches_brute_force(D):
 
 
 @pytest.mark.slow
+@pytest.mark.dim(7)
 def test_t4_annealed_jeffreys_normaliser_matches_brute_force():
     """T4 (§4.2): the annealed Jeffreys build, which takes over when importance sampling
     collapses (`D = 11`), is checked at `D = 7`, the largest `D` where brute force over `2e6`
@@ -265,6 +267,7 @@ def test_t4_annealed_jeffreys_normaliser_matches_brute_force():
 
 
 @pytest.mark.slow
+@pytest.mark.dim(param="D")
 @pytest.mark.parametrize("D", [4, 5, 6, 7])
 def test_t4_sampled_jeffreys_normaliser_on_the_matched_box(D):
     """T4 (red team F3): on exp-decay's matched box, the sampled `p_J`'s `log Z` agrees with
@@ -339,6 +342,7 @@ def test_t4_grid_jeffreys_density_matches_high_precision(D):
 
 
 @pytest.mark.slow
+@pytest.mark.dim(5)
 def test_t4_pointwise_marginals_agree():
     """T4 (§5.2, §4.4): at `D = 5`, at a typical and a face-adjacent state, the per-point
     marginal's two variants (Student-t proposals with 5 and 3 degrees of freedom, core scales
@@ -375,6 +379,7 @@ def test_t4_jeffreys_cone_marginal():
 
 
 @pytest.mark.slow
+@pytest.mark.dim(2)
 def test_t7b_pstar_method_agreement():
     """T7(b): where both the candidate-set and the atomic path run, their `R_N^q` agree
     within Monte-Carlo and solver tolerance (§4.2, OQ-1). The atomic path is the adaptive
@@ -667,6 +672,7 @@ def test_t16a_b_plat_conditional_equalizer_and_bounds(where, N):
 
 
 @pytest.mark.slow
+@pytest.mark.dim(4)
 def test_t16b_two_sided_bound_at_the_cone_cell():
     """T16(b) (red team F2) at T8's cone cell, `D = 4`, whose `p_lat` solve is the suite's
     slowest: the two-sided bound closes to the rule §5.2 gives T16(b) beyond one-dimensional
@@ -843,7 +849,7 @@ def test_t23_tuned_lognormal_information_order(cell):
 
 @pytest.mark.parametrize(
     "cell",
-    [*CHEAP_CELLS.values(), pytest.param({**CHEAP_CELLS["N=1"], "D": 6}, marks=pytest.mark.slow)],
+    [*CHEAP_CELLS.values(), pytest.param({**CHEAP_CELLS["N=1"], "D": 6}, marks=[pytest.mark.slow, pytest.mark.dim(6)])],
     ids=[*CHEAP_CELLS, "D=6"],
 )
 def test_t23_tuned_lognormal_is_a_local_maximum(cell):

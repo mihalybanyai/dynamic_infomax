@@ -72,6 +72,7 @@ def _spread_ok(fx: dict, key: str, tol: float) -> None:
 
 
 @pytest.mark.slow
+@pytest.mark.dim(param="D")
 @pytest.mark.parametrize("D", D_SWEEP_GRID)
 def test_t9_am_prior_side_dominance(D):
     """T9: at every `D` of the sweep, `I_{p*} >= I_{p_J}` and `B(p*) <= B(p_J)`, A&M's
@@ -209,6 +210,7 @@ def test_t12e_pproj_port_matches_transtrum():
 
 
 @pytest.mark.slow
+@pytest.mark.dim(param="D")
 @pytest.mark.parametrize("D", T12_ATOMIC["D"])
 def test_t12f_atomic_path_not_below_atomicpriors(D):
     """T12(f): at A&M's `D in {5, 7}`, exp-decay, `sigma = 0.1`, `N = 1`, the atomic path's

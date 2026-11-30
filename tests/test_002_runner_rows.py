@@ -29,7 +29,7 @@ RUN_PY = ROOT / "experiments" / "002-foreign-q-prediction" / "run.py"
 FIXTURES = ROOT / "tests" / "fixtures" / "runner002"
 CASES = [
     pytest.param(0, "exp_decay/base/D2,hypercone/nested/D2", id="tier0"),
-    pytest.param(1, "exp_decay/base/D1,hypercone/nested/D1", id="tier1", marks=pytest.mark.slow),
+    pytest.param(1, "exp_decay/base/D1,hypercone/nested/D1", id="tier1", marks=[pytest.mark.slow, pytest.mark.dim(1)]),
 ]
 
 
