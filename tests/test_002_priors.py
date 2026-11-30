@@ -671,10 +671,11 @@ def test_t16b_two_sided_bound_at_the_cone_cell():
     """T16(b) (red team F2) at T8's cone cell, `D = 4`, whose `p_lat` solve is the suite's
     slowest: the two-sided bound closes to the rule §5.2 gives T16(b) beyond one-dimensional
     data, and the build's certificate passed. The solve may stop at the 24-round cap, and must
-    then say so (MB, 2026-11-29). It converged in the last of 24 rounds on 2026-11-27; since the
-    boundary fix it stops at the cap with the bound open by 1.5e-3 to 4.8e-3 nats, by path
-    (thread count, solver version), and this case fails beyond 2e-3 (docs DD-S1, *Entrants*).
-    At the old 12-round cap the bound stayed open at 5.8e-3."""
+    then say so (MB, 2026-11-29). It converged in the last of 24 rounds on 2026-11-27. After the
+    boundary fix it stopped at the cap with the bound open by 1.5e-3 to 4.8e-3 nats, by path,
+    on a kernel rule that erred by up to 8.9e-3 here; with the fourth quadrature direction
+    (docs DD-K1, 2026-11-30) it stops at the cap with the bound open by 1.11e-3. At the old
+    12-round cap the bound stayed open at 5.8e-3."""
     import warnings
 
     with warnings.catch_warnings(record=True) as caught:
