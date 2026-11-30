@@ -279,3 +279,21 @@ def test_binomial_divergence_is_truly_infinite_where_the_mixture_misses_a_count(
     assert np.all(np.isfinite(f[[0, 2]])) and f[1] == np.inf
     assert obj.true_infinities and not GaussianObjective(np.zeros((2, 1)), 1.0).true_infinities
     assert obj.isolated(np.array([0, 1, 2]), np.array([0.5, 0.0, 0.5])).tolist() == [False, True, False]
+
+
+def test_a_four_dimensional_span_takes_a_fourth_quadrature_direction():
+    """The per-state divergence where a state's neighbours span four directions (DD-K1). On
+    the 3^4 grid at 1.5 noise units every state's span is four-dimensional; integrating three
+    directions and taking the fourth to second order erred by up to 4.5e-2 nats here (8.9e-3
+    on the cone `D = 4` `p_lat`, 2026-11-30). With the fourth on 4 nodes beside the
+    three-direction rule it errs by at most 1.3e-4, against the mean of two 32 768-point Sobol
+    estimates (DD-K1's reference, which agree to 1e-5). Nine states, for speed."""
+    from infomax.mixture import KernelTable, kl_to_mixture
+
+    Y = np.stack(np.meshgrid(*[np.arange(3) * 1.5] * 4, indexing="ij"), axis=-1).reshape(-1, 4)
+    lw = np.full(Y.shape[0], -np.log(Y.shape[0]))
+    states = Y[::9]
+    assert np.all(KernelTable(states, Y, 1.0)._data[6] == 5)  # node set 5: four leading directions
+    ref = 0.5 * sum(kl_to_mixture(states, Y, lw, 1.0, method="sobol", n_q=32768, seed=sd, chunk=4) for sd in (11, 12))
+    f = kl_to_mixture(states, Y, lw, 1.0)
+    assert np.max(np.abs(f - ref)) < 5e-4, f - ref

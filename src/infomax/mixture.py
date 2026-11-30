@@ -226,13 +226,16 @@ def _seed_from(rng: np.random.Generator | None) -> int:
 # ---------------------------------------------------------------------------
 
 
-GH_TOP: dict[int, int] = {1: 48, 2: 20, 3: 10}
+GH_TOP: dict[int, int] = {1: 48, 2: 20, 3: 10, 4: 4}
 """Gauss–Hermite nodes per direction when the leading span has 1, 2 or 3 directions:
 at most 3.4e-4 nats of error at the cheap cell (DD-K1; 1.8e-4 with 64, 28, 12 nodes at
-twice the cost)."""
+twice the cost). With four, the three-direction rule times `[4]` nodes on the fourth: at the
+cone `D = 4`, where the fourth singular value is 7–17% of the first, at most 5.5e-4 nats
+against a Sobol reference, where three directions erred by 8.9e-3 (2026-11-30)."""
 
-GH_TOP_FAST: dict[int, int] = {1: 32, 2: 12, 3: 6}
-"""The fast objective's rule: about 3e-3 nats, eight times cheaper."""
+GH_TOP_FAST: dict[int, int] = {1: 32, 2: 12, 3: 6, 4: 3}
+"""The fast objective's rule: about 3e-3 nats, eight times cheaper (at the cone `D = 4`,
+4.6e-3 with the fourth direction, 1.6e-2 without; the solver screens at 0.02)."""
 
 RES_REL: float = 1e-3
 """Residual directions below this share of the leading singular value are dropped."""
@@ -436,7 +439,7 @@ def _divergence_kernel(d2, ctop, cres, nres, idx, nj, set_id, set_start, set_len
         sid = set_id[i]
         st = set_start[sid]
         ln = set_len[sid]
-        kt = 3 if sid == 3 else (2 if sid == 2 else (1 if (sid == 1 or sid == 4) else 0))
+        kt = 4 if sid == 5 else (3 if sid == 3 else (2 if sid == 2 else (1 if (sid == 1 or sid == 4) else 0)))
         nji = nj[i]
         nr = nres[i]
         a = np.empty(nji)
@@ -448,6 +451,7 @@ def _divergence_kernel(d2, ctop, cres, nres, idx, nj, set_id, set_start, set_len
             z0 = Z[st + q, 0]
             z1 = Z[st + q, 1]
             z2 = Z[st + q, 2]
+            z3 = Z[st + q, 3]
             wq = W[st + q]
             mx = -np.inf
             for j in range(nji):
@@ -458,6 +462,8 @@ def _divergence_kernel(d2, ctop, cres, nres, idx, nj, set_id, set_start, set_len
                     ej += z1 * ctop[i, j, 1]
                 if kt >= 3:
                     ej += z2 * ctop[i, j, 2]
+                if kt >= 4:
+                    ej += z3 * ctop[i, j, 3]
                 e[j] = ej
                 aj = ej + lw[idx[i, j]]
                 a[j] = aj
@@ -501,18 +507,26 @@ def _divergence_kernel(d2, ctop, cres, nres, idx, nj, set_id, set_start, set_len
 
 def _node_sets(gh_top: dict | None):
     """The packed Gauss–Hermite node sets: 0 a single node at the origin, 1–3 the tensor
-    rules on 1–3 leading directions, 4 the one-dimensional rule for scalar data."""
+    rules on 1–3 leading directions, 4 the one-dimensional rule for scalar data, 5 the rule
+    on four leading directions."""
     top = GH_TOP if gh_top is None else gh_top
-    sets = [(np.zeros((1, 3)), np.ones(1))]
+    sets = [(np.zeros((1, 4)), np.ones(1))]
     for k in (1, 2, 3):
         z, w = _gh_tensor(k, top)
-        zz = np.zeros((z.shape[0], 3))
+        zz = np.zeros((z.shape[0], 4))
         zz[:, :k] = z
         sets.append((zz, w))
     z1, w1 = _gauss_hermite(N_GH)
-    zz = np.zeros((z1.size, 3))
+    zz = np.zeros((z1.size, 4))
     zz[:, 0] = z1
     sets.append((zz, w1))
+    # set 5: four leading directions, the first three on the three-direction rule and
+    # `top[4]` nodes on the fourth, so that it refines that rule and is nowhere coarser
+    z3, w3 = _gh_tensor(3, top)
+    z1, w1 = _gauss_hermite(top[4])
+    z4 = np.concatenate([np.repeat(z3, z1.size, axis=0), np.tile(z1, z3.shape[0])[:, None]], axis=1)
+    w4 = np.repeat(w3, z1.size) * np.tile(w1, w3.size)
+    sets.append((z4, w4))
     lens = np.array([z.shape[0] for z, _ in sets])
     starts = np.concatenate([[0], np.cumsum(lens)[:-1]])
     return np.concatenate([z for z, _ in sets]), np.concatenate([w for _, w in sets]), starts, lens
@@ -524,7 +538,7 @@ class KernelTable:
     States `Y0` (n, m) and atoms `Y` (K, m) are in data units; `s` is the noise. For
     each state the atoms within `CUTOFF` noise units (and at least the nearest
     `N_MIN_NEIGHBOURS`) enter; `idx[i]` lists them. With `c_ij = (Y_j - Y0_i)/s` split into
-    its components on the leading directions of their span (`c_top`, at most three) and on
+    its components on the leading directions of their span (`c_top`, at most four) and on
     the rest (`c_res`),
     `f_i = sum_k omega_k [-log sum_j w_j exp(-|c_ij|^2/2 + z_k . c_top_ij) - V_ik/2]`, where
     `z_k` are Gauss–Hermite nodes on the leading directions and `V_ik` is the variance of
@@ -568,7 +582,7 @@ class KernelTable:
             lists.append(np.array(sorted(lst), dtype=np.int64))
         jmax = max(len(lst) for lst in lists)
         d2 = np.zeros((n, jmax))
-        ctop = np.zeros((n, jmax, 3))
+        ctop = np.zeros((n, jmax, 4))
         idx = np.zeros((n, jmax), dtype=np.int64)
         nj = np.array([lst.size for lst in lists], dtype=np.int64)
         set_id = np.zeros(n, dtype=np.int64)
@@ -587,10 +601,10 @@ class KernelTable:
             lead = sv[:, :1]
             ok = lead[:, 0] > 1e-12
             rank = np.where(ok, np.sum(sv > RES_REL * np.maximum(lead, 1e-300), axis=1), 0)
-            k_top = np.where(ok, np.minimum(3, np.sum(sv > TOP_REL * np.maximum(lead, 1e-300), axis=1)), 0)
-            set_id[:] = k_top
+            k_top = np.where(ok, np.minimum(4, np.sum(sv > TOP_REL * np.maximum(lead, 1e-300), axis=1)), 0)
+            set_id[:] = np.where(k_top == 4, 5, k_top)  # set 4 is the scalar rule
             c = np.einsum("nij,nkj->nik", delta, vt)  # components on every right singular vector
-            for k in range(1, min(3, c.shape[2]) + 1):  # the span has at most min(jmax, m) directions
+            for k in range(1, min(4, c.shape[2]) + 1):  # the span has at most min(jmax, m) directions
                 sel = k_top >= k
                 ctop[sel, :, k - 1] = c[sel, :, k - 1]
             for i in np.flatnonzero(rank > k_top):
