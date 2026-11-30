@@ -9,7 +9,7 @@
 | [3. The case for transfer (and how it could fail)](#3-the-case-for-transfer-and-how-it-could-fail) | reviewed | 261127 |
 | [4. Algorithm](#4-algorithm) | reviewed | 261127 |
 | [5. Properties to verify](#5-properties-to-verify) | draft | 261129 |
-| [6. Report](#6-report) | draft | 261129 |
+| [6. Report](#6-report) | draft | 261130 |
 | [7. Open questions](#7-open-questions) | reviewed | 261127 |
 | [8. References](#8-references) | reviewed | 261121 |
 | [9. Derivations](#9-derivations) | reviewed | 261121 |
@@ -2167,6 +2167,7 @@ Under `experiments/002-foreign-q-prediction/`:
 - `figures/insurance.png` — for every nature, Jeffreys' `R_N` minus `p*`'s against
   `covered_J`: the insurance reading of (3.2.3)
   ([§3.2](#32-the-heuristic-the-average-case-asymmetry-in-high-d)). The hypercone's nested natures scored by an agent of smaller `D` are marked, since (3.2.3) is not guaranteed for them.
+- <span style="color: red">`figures/tails.png` — the tails on `R_N`: how much a prior loses where it loses, and how fast that grows with `D` ([§3.6](#36-what-would-sink-it), points 1 and 4). There is one panel per cell kind. Each panel plots, against `D`, the largest mismatch of `p*`, `p_proj`, `p_LN^*`, Jeffreys, `p_U` and `p_LN` over the rows outside the worlds of `p*` and its relatives (§3.7). The mis-budgeted copies are in `budget_value.png`, and `p_lat` is not shown on `R_N` (§2.2). The twin cell's appear as open markers, since on `R_N` a twin replicates its base cell (§2.1, §5.4). One more panel plots Jeffreys' `R_N` minus `p*`'s in the same rows against `D`, for every cell kind, filled where it reads beyond two errors. Over a few natures the largest mismatch is a lower bound on a prior's worst case. For `p*`, (3.1.1) also bounds it above, by `C_N` minus the row's floor, on rows inside the agent's `Θ`.</span>
 - `figures/mass_bound.png` — both sides of (3.2.1) per prior at sampled `θ`: how tight the
   bound is, which §3.2's `[guess]` turns on.
 - `figures/budget_value.png` — `p*`'s gaps to `p*_{N/10}`, to `p*_{10N}` and to Jeffreys
@@ -2194,6 +2195,7 @@ variation. `joint_width.png`: the hypercone's fall-off variation. `protagonist_g
 curvature variation and the stress natures, and every exp-decay cell for `p_LN^*`.
 `negative_control.png`: the constant cross-section only.
 `budget_value.png`: the `D`-sweeps of the hypercone, taper on and off, and of exp-decay.
+<span style="color: red">`tails.png`: the `D`-sweeps of exp-decay and the hypercone, every cell kind.</span>
 `results_table.json` carries every cell.
 
 ### 6.3 Table schema
@@ -2240,7 +2242,7 @@ Computed and not kept in the table: the per-draw score arrays, the candidate set
    exchange per pair of priors.
 4. Across `D`: each prior's loss on the nested natures beside the submodel's floor, in exp-decay in both boxes, and in the cones against the joint width
    (§1.2, §3.5).
-5. The insurance reading and the tightness of the mass bound (§3.2).
+5. The insurance reading and the tightness of the mass bound (§3.2)<span style="color: red">; the tails, each prior's largest loss outside the worlds of `p*` and its relatives, against `D` (§3.6, points 1 and 4)</span>.
 6. The value of knowing the budget: `Δ^{bud}` and its two parts by `D`, model and nature,
    with the constant cross-section alongside (§2.2); in exp-decay, `gap_tune`, what tuning
    the log-normal to the budget is worth (§2.4).
@@ -4267,3 +4269,14 @@ in the 2026-11-27 trace by the last round. After the solver's boundary fix (docs
 certificate passed. Decided with MB: the property is the bound, so T16(b) accepts a stop at the
 cap that the build reports, and checks the certificate; the cap stays at 24, which keeps every
 cached build. In red; §5 stays draft.
+
+### 2026-11-30 — Refinement (§6.1, §6.2, §6.4; the tails figure)
+
+Tier 1 at `D ≤ 4` puts the budget-conscious priors' advantage in the tail rather than in the
+count of rows won. Outside the relatives' worlds, `p*`'s largest mismatch grows by at most about
+0.2 nats per added dimension in every cell kind. Jeffreys' grows by 1–1.5 per dimension where
+it has a weak side: 0.73 → 3.83 nats on exp-decay's few rates, 0.66 → 3.96 on the cone's thin
+half. Against Jeffreys in those rows, `p*`'s median lead goes 0.32 → 0.70 → 1.37 nats over
+`D = 2, 3, 4`, while its losses stay at 0.18–0.48. MB: these are the metrics in which the
+budget-conscious priors gain most. §6.1 adds `figures/tails.png`, §6.2 its coverage, and §6.4's
+item 5 the reading. In red; §6 stays draft.
