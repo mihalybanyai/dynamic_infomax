@@ -161,3 +161,13 @@ def test_plat_is_neither_shown_nor_read_on_R(rep):
     assert "p_lat" in rep._priors(rows)  # the table keeps it
     assert rep._vmax(rows, "R") == pytest.approx(0.4)
     assert rep._vmax(rows, "r") == pytest.approx(0.1)
+
+
+def test_a_partial_tier_names_its_pending_cells(rep):
+    """After tier 1a alone the table holds 1a's cells; the status says which of tier 1's cells
+    are not in it yet, so a partial table is never read as the whole tier (MB, 2026-11-30)."""
+    assert rep.pending_markdown({"part": None, "pending": {}}) == ""
+    text = rep.pending_markdown({"tier": 1, "part": "1a", "pending": {"hypercone/base/D4": ["missing"],
+                                                                     "exp_decay/base/D4": ["missing"]}})
+    assert "2 of tier 1's cells" in text and "`exp_decay/base/D4`" in text and "`hypercone/base/D4`" in text
+

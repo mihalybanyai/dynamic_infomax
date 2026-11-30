@@ -599,7 +599,7 @@ def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | No
       f"by `report.py` from `{table_dir}` (git `{prov['git_head'][:7]}`{', dirty' if prov['git_dirty'] else ''}, "
       f"source hash `{prov['src_hash'][:12]}`, seed {prov['seed']}; its cells took "
       f"{sum(c['seconds'] for c in prov['cells'].values()) / 3600:.1f} h of compute); the tables are gitignored, "
-      "and the run regenerates them." + _cells_provenance(prov) + "\n")
+      "and the run regenerates them." + _cells_provenance(prov) + pending_markdown(prov) + "\n")
     claims = []
     for p in [p for p in prots if shown(p, "R")]:
         c = pooled(rd[(p, "R")])
@@ -925,6 +925,17 @@ def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | No
         w(line + (": they differ in " + ", ".join(flips) if flips else "") + ".")
     w("")
     return "\n".join(L)
+
+
+def pending_markdown(prov: dict) -> str:
+    """A sentence naming the cells of the table's tier that are not in it yet: after one part
+    of tier 1 (`run.py --tier 1a`), the other part's (MB, 2026-11-30). Empty when none are."""
+    pending = sorted(prov.get("pending") or {})
+    if not pending:
+        return ""
+    names = ", ".join(f"`{c}`" for c in pending)
+    return (f" Not yet in the table: {len(pending)} of tier {int(prov.get('tier', 1))}'s cells, the other part's "
+            f"or computed on other code ({names}); every reading below rests on the cells present.")
 
 
 def main() -> None:
