@@ -182,3 +182,35 @@ represent, about `1/K`. Each then starves the regions a volume-allocated measure
 thin. They differ in two ways. Extra computation can buy back part of the `K` error but none
 of the `N` error. And `K` is far harder to know or control in an experiment than `N`. Not
 spec 002's object of study; there the two effects are to be kept apart.
+
+### What an agent can compute about its model (2026-11-30)
+
+*From:* MB, in the chat after [`notes/cheap-priors.md`](cheap-priors.md). *Idea:* ask which
+budget-conscious priors an agent can build when it knows, or can compute, little about its
+likelihood, its model or `Θ`: no Jeffreys, no Fisher metric, no description of `Θ`'s
+boundary, perhaps only simulation and fitting. `p*` is the normative reference point rather
+than a practical algorithm, so it may assume all of these. The question is how close an
+agent that knows less can come, and what each piece of knowledge buys.
+
+*The worked example: finding the faces.* The cheap-priors note's packing prior needs
+candidates on `Θ`'s faces, where `p*` puts its mass whenever a direction is unresolved.
+- When the parametrisation exposes the model's limits, drawing on them is trivial: A&M's
+  compactified exp-decay, or a box.
+- When it does not, as in log-rates on `ℝ^D` or with the rates unordered, the limits are a
+  property of the likelihood that takes a computation to find. The manifold boundary
+  approximation method follows geodesics to them [recalled: Transtrum & Qiu 2014].
+- Fits alone find only the faces within the noise's reach. In exp-decay that misses the faces
+  of high codimension `p*` uses: with fits alone the packing prior falls short of `C_N` by
+  0.13 nats at `D = 4` and 0.87 at `D = 26`; with the faces drawn, by at most 0.03.
+
+`p*`'s own solver assumes the faces too (its candidate sets are seeded with them).
+
+*A ladder of knowledge* [guess]: a simulator; then a fitter with gradients; the Fisher
+metric; the model's limits; Jeffreys' normaliser; `p*` itself. Each rung could be scored by
+the information it reaches per unit of cost, which ties this entry to *Advantage per unit of
+construction cost* above.
+
+*What would settle it, as a first step:* exp-decay in log-rates without the ordering, at
+`D = 4` and 7. Build the packing prior from fits alone, then with the limits found by a
+boundary search, and compare both with `p*` on the information gap and on the cost of finding
+the limits.
