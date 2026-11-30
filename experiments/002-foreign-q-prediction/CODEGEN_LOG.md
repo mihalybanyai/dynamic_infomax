@@ -9,7 +9,7 @@ per `workflows/implement-spec.md`. Design decisions are in
 | File | Status | Last-passing commit |
 |------|--------|---------------------|
 | src/infomax/models.py | done | c742a06 |
-| src/infomax/mixture.py | done (IR-3 sweep, 2026-11-29: no suppression, laundering or flag infinity; the kernel tables refuse a state with no weighted neighbour, `empty`) | e5d0ab4 |
+| src/infomax/mixture.py | done (IR-3 sweep, 2026-11-29: no suppression, laundering or flag infinity; the kernel tables refuse a state with no weighted neighbour, `empty`; a fourth quadrature direction where the span has four, 2026-11-30, docs DD-K1; the numerics tests and the stored rows pass; the suites not yet run) | 8d6f7aa |
 | src/infomax/quadrature.py | done | 88a8b84 |
 | src/infomax/priors002.py | done (IR-3 sweep, 2026-11-29: no suppression, laundering or flag infinity; DD-K5 2026-11-28) | e5d0ab4 |
 | src/infomax/ba.py | done | 88a8b84 |
@@ -81,7 +81,7 @@ weightless members, found on the way, is open (docs DD-S1, *Open*).
 | Test | Cases | Status | Last-passing commit |
 |---|---|---|---|
 | `test_002_certificate.py` (spec §6.5) | 6 | passing (new, 2026-11-29) | e5d0ab4 |
-| `test_002_numerics.py` (IR-3 in the solver: empty states refused, isolated members dropped, finite sums, the binomial's true infinity; the boundary a state, entrants seeded only when isolated, the equilibrated step, 2026-11-29; a step to the boundary exact and not a stall, 2026-11-30) | 16 | passing | 3a02955 |
+| `test_002_numerics.py` (IR-3 in the solver: empty states refused, isolated members dropped, finite sums, the binomial's true infinity; the boundary a state, entrants seeded only when isolated, the equilibrated step, 2026-11-29; a step to the boundary exact and not a stall, the fourth quadrature direction against Sobol, 2026-11-30) | 17 | passing | 8d6f7aa |
 | `test_002_runner.py::test_a_cell_records_its_warnings` | 1 | passing (new, 2026-11-29) | e5d0ab4 |
 | `test_002_diagnostics.py::test_t21a_mass_bound` | 2 | passing | e5d0ab4 |
 | `test_002_diagnostics.py::test_t21a_mass_bound_in_the_hypercone` | 1 (`D = 6`; 11, 26 left out, Testing notes) | passing (slow) | c742a06 |
@@ -202,7 +202,7 @@ weightless members, found on the way, is open (docs DD-S1, *Open*).
 | `test_002_natures.py::test_t14f_qbar_nested_rows_live_on_the_nature_model` | 1 | passing (new, implementation red-team) | e5d0ab4 |
 | `test_002_natures.py::test_t14j_nested_nature_refuses_the_agent_submodel` | 1 | passing (new, implementation red-team) | e5d0ab4 |
 | `test_002_priors.py::test_t15e_stiffest_ranking_on_the_matched_box_is_its_own` | 1 | passing (new, implementation red-team) | e5d0ab4 |
-| `test_002_priors.py::test_t16b_two_sided_bound_at_the_cone_cell` | 1 | failing (slow) since the boundary fix: a reported stop at the round cap accepted (MB, 2026-11-29), the bound open by 3.5e-3 at `09926b5`, past 2e-3; docs DD-S1, *Open* | c742a06 |
+| `test_002_priors.py::test_t16b_two_sided_bound_at_the_cone_cell` | 1 | failing (slow) since the boundary fix, the bound open by 3.5e-3 at `09926b5`; with the fourth quadrature direction its build, made as the suite makes it, meets every assertion (bound 1.11e-3, certificate passed, the cap reported; docs DD-S1); not yet run under pytest | c742a06 |
 | `test_002_priors.py::test_t3_solver_reports_convergence` | 1 | passing (new, implementation red-team) | e5d0ab4 |
 | `test_002_priors.py::test_t4_grid_jeffreys_density_matches_high_precision` | 2 | passing (new, implementation red-team) | e5d0ab4 |
 | `test_002_priors.py::test_t4_sampled_jeffreys_normaliser_on_the_matched_box` | 4 | passing (slow) (new, implementation red-team) | c742a06 |
