@@ -27,8 +27,9 @@ per `workflows/implement-spec.md`. Design decisions are in
 | src/infomax/certificate.py | done (2026-11-29, spec §6.5; `tests/test_002_certificate.py`) | e5d0ab4 |
 | src/infomax/diagnostics.py | done (IR-3 sweep, 2026-11-29: no suppression, laundering or flag infinity) | e5d0ab4 |
 | tests/fixtures/atomicpriors/generate.jl | done | 88a8b84 |
-| experiments/002-foreign-q-prediction/run.py | tier 0 written (cells in parallel, `R_N` only, §3.3's split skipped; the cap label and convergence per row since the implementation red-team; each cell labelled and reused only on a match, PLAN *Caches and reuse*, 2026-11-28; the build cache on and every build's convergence and cache use recorded, 2026-11-28); later tiers, figures and report pending ; workers record warnings and every build's certificate (2026-11-29) | e5d0ab4 |
-| experiments/002-foreign-q-prediction/report.py | partial: §6.4's items 1–4, 6, 8, 9 and 10 from tier 1, items 5 and 7 marked pending (2026-11-29); heat maps per cell kind and score, `mismatch_vs_D.png`, `budget_value.png`; a build whose violation exceeds the solver's acceptance counts as unconverged whatever its flag; `tests/test_002_report.py` passes on the uncommitted change ; the certificates in the notes (2026-11-29) | e5d0ab4 |
+| experiments/002-foreign-q-prediction/run.py | tier 0 written (cells in parallel, `R_N` only, §3.3's split skipped; the cap label and convergence per row since the implementation red-team; each cell labelled and reused only on a match, PLAN *Caches and reuse*, 2026-11-28; the build cache on and every build's convergence and cache use recorded, 2026-11-28); later tiers, figures and report pending ; workers record warnings and every build's certificate (2026-11-29); tier 1's parts, `--tier 1a`/`1b` (2026-11-30) | b9fcaac |
+| experiments/002-foreign-q-prediction/report.py | partial: §6.4's items 1–4, 6, 8, 9 and 10 from tier 1, items 5 and 7 marked pending (2026-11-29); heat maps per cell kind and score, `mismatch_vs_D.png`, `budget_value.png`; a build whose violation exceeds the solver's acceptance counts as unconverged whatever its flag; `tests/test_002_report.py` passes on the uncommitted change ; the certificates in the notes (2026-11-29); a partial tier's pending cells named (2026-11-30) | 774dcdb |
+| experiments/002-foreign-q-prediction/compare.py | done (2026-11-30): the tier-0 gate, PLAN *The run order after a code change*; `tests/test_002_compare.py` | b94c8f9 |
 
 ## Test status
 
@@ -82,6 +83,9 @@ weightless members, found on the way, is open (docs DD-S1, *Open*).
 |---|---|---|---|
 | `test_002_certificate.py` (spec §6.5) | 6 | passing (new, 2026-11-29) | e5d0ab4 |
 | `test_002_numerics.py` (IR-3 in the solver: empty states refused, isolated members dropped, finite sums, the binomial's true infinity; the boundary a state, entrants seeded only when isolated, the equilibrated step, 2026-11-29; a step to the boundary exact and not a stall, the fourth quadrature direction against Sobol, 2026-11-30) | 17 | passing | 8d6f7aa |
+| `test_002_compare.py` (the tier-0 gate) | 8 | passing (new, 2026-11-30) | b94c8f9 |
+| `test_002_runner.py::test_tier1_parts_split_it_by_dimension`, `::test_a_part_is_tier1_in_its_labels_and_streams`, `::test_a_parts_table_takes_every_matching_cell_of_the_tier` | 3 | passing (new, 2026-11-30) | b9fcaac |
+| `test_002_report.py::test_a_partial_tier_names_its_pending_cells` | 1 | passing (new, 2026-11-30) | 774dcdb |
 | `test_002_runner.py::test_a_cell_records_its_warnings` | 1 | passing (new, 2026-11-29) | e5d0ab4 |
 | `test_002_diagnostics.py::test_t21a_mass_bound` | 2 | passing | e5d0ab4 |
 | `test_002_diagnostics.py::test_t21a_mass_bound_in_the_hypercone` | 1 (`D = 6`; 11, 26 left out, Testing notes) | passing (slow) | c742a06 |
