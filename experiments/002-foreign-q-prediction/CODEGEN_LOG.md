@@ -79,6 +79,16 @@ at the cap, against 17 before, `p*` at the hypercone curvature ¼, `D = 2` among
 (*Entrants*); the stored rows moved again (`456c525`). The objective's dependence on
 weightless members, found on the way, is open (docs DD-S1, *Open*).
 
+The fourth quadrature direction (`8d6f7aa`) and the new run order (PLAN, 2026-11-30), first
+three gates at `6e010c3` (src as at `8d6f7aa`). Tier 0 ran cold in 3.3 min; its gate against
+`09926b5`'s tier 0 (which predates the exact zero as well) read clean in substance: `p_J`, `p_U`
+and `p_LN` moved only where the nature is `p*`, no score by more than 0.8 errors, no certificate
+failed and no `RuntimeWarning`; two builds flipped, hypercone base `D = 4`'s `p*` to converged
+(violation 8.8e-4) and nested `D = 4`'s to the cap (1.16e-3) (`runs/tier0_gate_6e010c3.log`).
+The eye test's figures are byte-identical to the approved ones. Fast suite 335 passed in 28 min,
+no warning, its test times recorded (`runs/fast_suite_6e010c3.log`). The slow suite and tier 1
+wait for MB.
+
 | Test | Cases | Status | Last-passing commit |
 |---|---|---|---|
 | `test_002_certificate.py` (spec §6.5) | 6 | passing (new, 2026-11-29) | e5d0ab4 |
