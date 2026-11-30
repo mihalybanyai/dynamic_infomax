@@ -39,7 +39,7 @@ def d(month: int, day: int) -> date:
 # Time axis: May and June at 1.5 units per day, the summer squeezed to GAP units,
 # autumn at 1.1 units per day.
 A0, A1 = d(5, 14), d(6, 13)
-B0, B1 = d(9, 20), d(11, 10)
+B0, B1 = d(9, 20), d(12, 2)
 GAP = 5.0
 SA, SB = 1.5, 1.1
 
@@ -98,6 +98,8 @@ GROUPS = [
              [d(10, 4), d(10, 25), d(10, 26), d(11, 9)], "running list"),
             ("towr", "Block towers: a candidate family", "block-towers.md",
              [d(11, 10)], "parked until 002 is done"),
+            ("chp", "Cheap priors that do what p* does", "cheap-priors.md",
+             [d(11, 30)], "open: before 002's tier 2"),
         ],
     ),
     (
@@ -180,6 +182,7 @@ LINKS = [
     (("dcd", d(10, 29)), ("ant", d(10, 29)), LED, 0.2),
     (("s002", d(11, 6)), ("park", d(11, 9)), LED, -0.3),
     (("park", d(11, 9)), ("towr", d(11, 10)), LED, -0.5),
+    (("s002", d(11, 6)), ("chp", d(11, 30)), LED, -0.2),
 ]
 
 ROW_H = 1.0
