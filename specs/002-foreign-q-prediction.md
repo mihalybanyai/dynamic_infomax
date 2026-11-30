@@ -2168,6 +2168,7 @@ Under `experiments/002-foreign-q-prediction/`:
   `covered_J`: the insurance reading of (3.2.3)
   ([§3.2](#32-the-heuristic-the-average-case-asymmetry-in-high-d)). The hypercone's nested natures scored by an agent of smaller `D` are marked, since (3.2.3) is not guaranteed for them.
 - <span style="color: red">`figures/tails.png` — the tails on `R_N`: how much a prior loses where it loses, and how fast that grows with `D` ([§3.6](#36-what-would-sink-it), points 1 and 4). There is one panel per cell kind. Each panel plots, against `D`, the largest mismatch of `p*`, `p_proj`, `p_LN^*`, Jeffreys, `p_U` and `p_LN` over the rows outside the worlds of `p*` and its relatives (§3.7). The mis-budgeted copies are in `budget_value.png`, and `p_lat` is not shown on `R_N` (§2.2). The twin cell's appear as open markers, since on `R_N` a twin replicates its base cell (§2.1, §5.4). One more panel plots Jeffreys' `R_N` minus `p*`'s in the same rows against `D`, for every cell kind, filled where it reads beyond two errors. Over a few natures the largest mismatch is a lower bound on a prior's worst case. For `p*`, (3.1.1) also bounds it above, by `C_N` minus the row's floor, on rows inside the agent's `Θ`.</span>
+- <span style="color: red">`figures/priors_<kind>.png` — what the optimisations and samplers produced, one figure per cell kind, drawn from `priors/` and read qualitatively. At `D = 2` every prior of the cast is drawn over `Θ` in the model's coordinates, `(θ_1, θ_2)` in the cones and `(ξ_1, ξ_2)` in exp-decay: atoms as dots sized by weight, draws as shading. At `D = 1, 3, 4` each prior's cumulative distribution is drawn along the direction that carries the co-volume gradient. In the cones that direction is `θ_1`. In exp-decay it is `ξ` itself at `D = 1`, and from `D = 2` the distance in `ξ` to the nearest face of the ordered cube, `min(ξ_1, ξ_2 − ξ_1, …, 1 − ξ_D)`: zero for a state with a rate at an edge or two rates coinciding. The twin cells share their base cells' `σ/√N`, so they are saved but not drawn.</span>
 - `figures/mass_bound.png` — both sides of (3.2.1) per prior at sampled `θ`: how tight the
   bound is, which §3.2's `[guess]` turns on.
 - `figures/budget_value.png` — `p*`'s gaps to `p*_{N/10}`, to `p*_{10N}` and to Jeffreys
@@ -2180,6 +2181,7 @@ Under `experiments/002-foreign-q-prediction/`:
 - `figures/calibration_pit.png` — the histogram of `x'`'s probability integral transform
   under each prior's posterior predictive.
 - `results_table.json` — one row per cell; schema in §6.3.
+- <span style="color: red">`priors/<cell>.npz` — each cell's cast as built, beside its table: a discrete prior's atoms and weights (`p*`, its mis-budgeted copies, `p_lat`, `p_proj`'s cloud, a sampled Jeffreys), and 20 000 draws of a continuous prior from a stream of its own, the cell's fourth child stream. Each file also holds the cell's label and model.</span>
 - `provenance.json` — the git `HEAD`, `HEAD:src/infomax`, package versions and the spec's
   commit, written at run time and cited by the report (`meta/workflow-issues.md`, "Wire
   experiment commit hashes"); for every `p*` and `p_lat` build, its rounds, whether it converged, and its largest remaining violation (on the atomic path, over its last pool)<span style="color: red">, and its certificate (§6.5)</span>.
@@ -2196,6 +2198,7 @@ curvature variation and the stress natures, and every exp-decay cell for `p_LN^*
 `negative_control.png`: the constant cross-section only.
 `budget_value.png`: the `D`-sweeps of the hypercone, taper on and off, and of exp-decay.
 <span style="color: red">`tails.png`: the `D`-sweeps of exp-decay and the hypercone, every cell kind.</span>
+<span style="color: red">`priors/`: every cell. `priors_<kind>.png`: every cell kind but the twins.</span>
 `results_table.json` carries every cell.
 
 ### 6.3 Table schema
@@ -2237,7 +2240,7 @@ Computed and not kept in the table: the per-draw score arrays, the candidate set
 
 1. The A&M Fig. 5 reproduction, with the eye-test approval note.
 2. The table of mismatches per model, `D` and score, with its labels
-   and the column summaries against `q̄` (§2.4, §2.5, §3.7), and the failure maps beside it.
+   and the column summaries against `q̄` (§2.4, §2.5, §3.7), and the failure maps beside it<span style="color: red">, and the priors each cell built (`priors_<kind>.png`)</span>.
 3. Along the rows: the gaps per protagonist and score, to Jeffreys and to the privileged-information priors, the pairwise gaps (§3.4), and the
    exchange per pair of priors. <span style="color: red">A gap between `p_proj` and another budget-conscious prior is given, but its order is not read. `p_proj` is a sampled cloud, and its build noise from seed to seed is not in the Monte-Carlo errors. On `R_N` that noise is as large as those gaps, as the twin cells show: they replicate their base cells with a fresh cloud (§2.1, §5.4). The report states the two sizes; below an implementation's own approximation error, an order between implementations is not worth buying.</span>
 4. Across `D`: each prior's loss on the nested natures beside the submodel's floor, in exp-decay in both boxes, and in the cones against the joint width
@@ -4294,3 +4297,12 @@ algorithm's approximation error would swamp it. So §6.4's item 3 gives these ga
 reading an order, and the report calls `p_proj` and `p*` equal within the build noise. This
 answers §3.6's point 2: `p*` shows no lead of its own over the smooth budget-conscious prior
 beyond the noise. In red; §6 stays draft.
+
+### 2026-11-30 — Refinement (§6.1, §6.2, §6.4; the priors themselves)
+
+The report showed scores, but not the priors that produced them, and the runner kept only
+summaries (atom counts, information, convergence). MB: we should be able to look at what came
+out of all the optimisations in each environment, at least qualitatively. §6.1 adds
+`priors/<cell>.npz`, each cell's cast as built, and `figures/priors_<kind>.png`, which draws it:
+at `D = 2` over `Θ`, and at the other `D` along the direction of the co-volume gradient. §6.2
+gives their coverage, and §6.4's item 2 shows the figures beside the table. In red; §6 stays draft.
