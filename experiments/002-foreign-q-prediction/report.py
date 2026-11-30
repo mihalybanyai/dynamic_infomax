@@ -20,6 +20,8 @@ from collections import Counter, defaultdict
 from math import log, sqrt
 from pathlib import Path
 
+import numpy as np
+
 HERE = Path(__file__).resolve().parent
 G = "../../GLOSSARY.md"
 Z_READ = 2.0
@@ -717,6 +719,147 @@ def figure_tails(rows: list[dict], path: Path, viol: dict | None = None) -> None
     plt.close(fig)
 
 
+MAX_DOTS = 2000
+"""A discrete prior with more atoms than this (`p_proj`'s cloud, a sampled Jeffreys) is drawn
+as shading, like draws: as dots it would fill the panel."""
+PRIORS_DRAWN: tuple[str, ...] = ("p*", "p*_N/10", "p*_10N", "p_lat", "p_proj", "p_LN^*", "p_J", "p_U", "p_LN")
+"""The priors figure's order: the cast's three groups (`PRIOR_GROUPS`), `p*`'s copies beside it."""
+COPY_STYLE = {"p*_N/10": ("#1d4e9e", "v", ":"), "p*_10N": ("#1d4e9e", "^", "--")}
+"""The mis-budgeted copies of `p*` in the priors figure: `p*`'s blue, told apart by marker and
+line style, as in the budget figure, and named in every panel's title."""
+
+
+def face_distance(xi: np.ndarray) -> np.ndarray:
+    """Exp-decay: each state's distance in `xi` to the nearest face of the ordered cube,
+    `min(xi_1, xi_2 - xi_1, ..., 1 - xi_D)`: zero for a rate at an edge or two coinciding rates."""
+    xi = np.atleast_2d(np.asarray(xi, dtype=float))
+    gaps = np.diff(np.concatenate([np.zeros((xi.shape[0], 1)), xi, np.ones((xi.shape[0], 1))], axis=1), axis=1)
+    return gaps.min(axis=1)
+
+
+FACE_TOL = 1e-6
+"""A state lies on a face of `Theta` within this fraction of a coordinate's range: the
+candidate sets and the box-constrained fits put states on faces exactly, and `p_proj`'s fits
+of two coinciding rates agree to about 1e-9."""
+
+
+def face_mass(meta: dict, states: np.ndarray, weights: np.ndarray) -> float:
+    """The mass a prior puts on a face of `Theta`: a coordinate at a bound, or, in an ordered
+    box, two coordinates equal (spec §6.1, `priors_<kind>.png`)."""
+    st = np.atleast_2d(np.asarray(states, dtype=float))
+    lo, hi = np.asarray(meta["box_low"], dtype=float), np.asarray(meta["box_high"], dtype=float)
+    width = hi - lo
+    d = np.minimum((st - lo) / width, (hi - st) / width).min(axis=1)
+    if meta.get("ordered") and st.shape[1] > 1:
+        d = np.minimum(d, (np.diff(st, axis=1) / width[1:]).min(axis=1))
+    w = np.asarray(weights, dtype=float)
+    return float(w[d <= FACE_TOL].sum() / w.sum())
+
+
+def prior_axis(meta: dict, states: np.ndarray) -> np.ndarray:
+    """The axis of the priors figure's cumulative panels (spec §6.1): `theta_1` in the cones; in
+    exp-decay `xi` itself at `D = 1` and the distance to the nearest face beyond."""
+    states = np.atleast_2d(np.asarray(states, dtype=float))
+    if meta["family"] == "hypercone" or meta["D"] == 1:
+        return states[:, 0]
+    return face_distance(states)
+
+
+def read_priors(path: Path | str) -> tuple[dict, dict]:
+    """`(meta, {name: (states, weights, kind)})` from a cell's `priors/<cell>.npz` (the runner's
+    `save_priors`)."""
+    with np.load(path) as z:
+        meta = json.loads(str(z["meta"]))
+        return meta, {e["name"]: (z[f"states_{i}"], z[f"weights_{i}"], e["kind"]) for i, e in enumerate(meta["priors"])}
+
+
+def priors_files(priors_dir: Path, kind: str) -> dict:
+    """`D -> path` of a cell kind's saved priors."""
+    out = {}
+    for path in sorted(Path(priors_dir).glob(kind.replace("/", "__") + "__D*.npz")):
+        out[int(path.stem.rsplit("__D", 1)[1])] = path
+    return out
+
+
+def _prior_style(p: str) -> tuple[str, str, str]:
+    return STYLE.get(p) or COPY_STYLE.get(p) or ("#6b6a63", "o", "-")
+
+
+def _priors_file(kind: str) -> str:
+    return f"priors_{_slug(kind)}.png"
+
+
+def figure_priors(priors_dir: Path, kind: str, path: Path) -> None:
+    """§6.1's `priors_<kind>.png`: at `D = 2` every prior over `Theta`, atoms as dots sized by
+    weight (a cloud of more than `MAX_DOTS` as shading), draws as shading in the prior's hue; below, at the other `D`, each prior's cumulative
+    distribution along `prior_axis`."""
+    from matplotlib.colors import LinearSegmentedColormap, PowerNorm
+
+    plt = _plt()
+    files = priors_files(priors_dir, kind)
+    loaded = {D: read_priors(f) for D, f in files.items()}
+    seen = [p for p in PRIORS_DRAWN if any(p in pr for _, pr in loaded.values())]
+    map_D = 2 if 2 in loaded else None
+    cdf_Ds = [D for D in sorted(loaded) if D != map_D]
+    n_map = len([p for p in seen if map_D and p in loaded[map_D][1]])
+    fig = plt.figure(figsize=(max(1.9 * max(n_map, 1), 3.4 * max(len(cdf_Ds), 1)), 5.6 if map_D and cdf_Ds else 2.9),
+                     constrained_layout=True)
+    subs = fig.subfigures(2, 1, height_ratios=[1, 1.15]) if map_D and cdf_Ds else [fig]
+    if map_D:
+        meta, pr = loaded[map_D]
+        names = [p for p in seen if p in pr]
+        axes = subs[0].subplots(1, len(names), squeeze=False)[0]
+        lo, hi = meta["box_low"], meta["box_high"]
+        for ax, p in zip(axes, names):
+            st, w, k = pr[p]
+            c = _prior_style(p)[0]
+            if k == "atoms" and len(w) <= MAX_DOTS:
+                ax.scatter(st[:, 0], st[:, 1], s=3 + 120 * w / w.max(), color=c, alpha=0.8, linewidth=0)
+            else:
+                cmap = LinearSegmentedColormap.from_list(p, ["#ffffff", c])
+                ax.hist2d(st[:, 0], st[:, 1], bins=40, range=[[lo[0], hi[0]], [lo[1], hi[1]]], weights=w, cmap=cmap,
+                          norm=PowerNorm(0.4))  # concentrated mass (a cloud on a face) keeps the rest visible
+            if meta.get("ordered"):
+                ax.plot([lo[0], hi[0]], [lo[1], hi[1]], color="#c3c2b7", linewidth=0.8)
+            ax.set_xlim(lo[0], hi[0])
+            ax.set_ylim(lo[1], hi[1])
+            ax.set_title(f"{p} ({len(w)} {k})", fontsize=8)
+            ax.tick_params(labelsize=7)
+        xl, yl = ("θ1", "θ2") if meta["family"] == "hypercone" else ("ξ1", "ξ2")
+        axes[0].set_xlabel(xl, fontsize=8)
+        axes[0].set_ylabel(yl, fontsize=8)
+        subs[0].suptitle(f"{SHORT.get(kind, kind)}, D = 2: each prior over Θ", fontsize=9)
+    if cdf_Ds:
+        axes = subs[-1].subplots(1, len(cdf_Ds), squeeze=False)[0]
+        for ax, D in zip(axes, cdf_Ds):
+            meta, pr = loaded[D]
+            for p in seen:
+                if p not in pr:
+                    continue
+                st, w, _ = pr[p]
+                x = prior_axis(meta, st)
+                o = np.argsort(x, kind="stable")
+                c, _, ls = _prior_style(p)
+                ax.step(np.concatenate([[x[o][0]], x[o]]), np.concatenate([[0.0], np.cumsum(w[o]) / w.sum()]),
+                        where="post", color=c, linestyle=ls, linewidth=1.4, label=p)
+            if meta["family"] == "hypercone":
+                ax.set_xlabel("θ1 (the relevant axis)", fontsize=8)
+            else:
+                ax.set_xlabel("ξ" if D == 1 else "distance in ξ to the nearest face", fontsize=8)
+            ax.set_title(f"D = {D}", fontsize=9)
+            ax.set_ylim(0, 1)
+            lo_x, hi_x = ax.get_xlim()
+            ax.set_xlim(min(lo_x, 0.0) - 0.02 * (hi_x - lo_x), hi_x)  # a jump at zero (mass on a face) stays visible
+            ax.tick_params(labelsize=7)
+            _tidy(ax)
+        axes[0].set_ylabel("cumulative mass", fontsize=8)
+        h, lab = axes[-1].get_legend_handles_labels()
+        subs[-1].legend(h, lab, loc="outside right center", frameon=False, fontsize=8)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path, dpi=140)
+    plt.close(fig)
+
+
 # ----------------------------------------------------------------------------- the report
 
 def _identity_check(rows: list[dict], ref: list[dict]) -> tuple[int, int]:
@@ -751,7 +894,9 @@ def _reading_check(rows: list[dict], ref: list[dict]) -> tuple[int, int, list[st
     return agree, both, flips
 
 
-def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | None = None) -> str:
+def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | None = None,
+                 priors: dict | None = None) -> str:
+    """REPORT.md's text. `priors`: per cell kind drawn, `D -> prior -> mass on a face of Theta`."""
     cells = _cells(rows)
     tier = int(prov.get("tier", 0))
     S_q = rows[0]["S_q"]
@@ -854,6 +999,23 @@ def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | No
                     w(f"| {D} | {nat} | " + " | ".join(out) + f" | {r['C_N']:.2f} |")
             w("")
     w("</details>\n")
+    if priors:
+        w("**The priors each cell built** (spec §6.1, `priors/` beside the table). At `D = 2`, every prior over `Θ`: "
+          "atoms as dots sized by weight, draws as shading. Below, at the other `D`, each prior's cumulative mass "
+          "along the direction of the co-volume gradient: `θ1` in the cones, and in exp-decay `ξ` at `D = 1` and "
+          "beyond it the distance in `ξ` to the nearest face of the ordered cube, an edge rate or two coinciding "
+          "rates (zero on a face). The twins share their base cells' `σ/√N` and are not drawn.\n")
+        w(f"Beside each figure, each prior's mass on a face of `Θ`: a coordinate at a bound (within {FACE_TOL:g} of its "
+          "range) or, in exp-decay, two coinciding rates.\n")
+        for kind, faces in priors.items():
+            w(f"![The priors of the {SHORT.get(kind, kind)} cells](figures/{_priors_file(kind)})\n")
+            ps = [p for p in PRIORS_DRAWN if any(p in f for f in faces.values())]
+            w(f"*{SHORT.get(kind, kind)}: mass on a face of `Θ`.*\n")
+            w("| `D` | " + " | ".join(f"`{p}`" for p in ps) + " |")
+            w("|---|" + "---|" * len(ps))
+            for D in sorted(faces):
+                w(f"| {D} | " + " | ".join(f"{faces[D][p]:.2f}" if p in faces[D] else "—" for p in ps) + " |")
+            w("")
 
     # ---- 3
     w(f"## 3. {ITEMS[2][0]}\n")
@@ -1193,10 +1355,17 @@ def main() -> None:
             figure_mismatch_by_nature(rows, figs / heatmap_file(kind, S), kind, S)
     figure_mismatch_vs_D(rows, figs / "mismatch_vs_D.png")
     figure_tails(rows, figs / "tails.png", violations(prov))
+    priors = {}
+    for kind in [k for k in _kinds(rows) if "/twin" not in k and priors_files(table / "priors", k)]:
+        figure_priors(table / "priors", kind, figs / _priors_file(kind))
+        priors[kind] = {}
+        for D, f in priors_files(table / "priors", kind).items():
+            meta, pr = read_priors(f)
+            priors[kind][D] = {p: face_mass(meta, st, wt) for p, (st, wt, _) in pr.items()}
     if int(prov.get("tier", 0)) >= 1:
         figure_budget_value(rows, figs / "budget_value.png")
     rel = str(table.resolve().relative_to(HERE)) if table.resolve().is_relative_to(HERE) else str(table)
-    (HERE / "REPORT.md").write_text(build_report(rows, prov, rel + "/", checks))
+    (HERE / "REPORT.md").write_text(build_report(rows, prov, rel + "/", checks, priors))
     print(f"wrote {HERE / 'REPORT.md'} and figures in {figs}")
 
 

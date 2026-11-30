@@ -37,7 +37,11 @@ Output, under `--out` (default `experiments/002-foreign-q-prediction/output/tier
 nature with §6.3's fields for tier 0 (fields needing later tiers or extra computation are
 null: the `r_N` scores, `mean_shift` and `spread_mismatch`, `covered_J`, `mass_bound_gap`,
 `joint_width2`, the failure-map fields and the prior side other than `I_pstar`);
-`provenance.json`.
+`provenance.json`; `priors/<cell>.npz`, each cell's cast as built (spec §6.1): a discrete
+prior's atoms and weights, `PRIOR_DRAWS` draws of a continuous one from the cell's fourth child
+stream, and the cell's model and label. `--priors-only` builds and saves a tier's casts without
+scoring them, so that a finished table's priors can be saved after the fact; it writes nothing
+else.
 
 Reuse (`PLAN.md`, *Caches and reuse*). Each cell file carries a label: the package's source
 hash, this file's hash, the git head, the versions, the thread settings, the cell's arguments
@@ -52,6 +56,7 @@ is left out. Recorded peaks, which only order the schedule, are read from any ce
 Usage:
     uv run python experiments/002-foreign-q-prediction/run.py [--workers 0] [--mem-gb 0] [--S_q 500]
         [--threads 2] [--tier 0|1|1a|1b] [--cells exp_decay/base/D2,hypercone/base/D4] [--out DIR] [--force]
+        [--priors-only]
 """
 from __future__ import annotations
 
@@ -118,6 +123,9 @@ D_TIER0 = (1, 2, 3, 4)
 CURVATURES = (0.5, 0.25)
 """Tier 1's curvature cells: κ = ½ (a 45° vertex) and ¼ (22.5°), spec §5.4."""
 D_CURVATURE = (2, 3, 4)
+PRIOR_DRAWS = 20000
+"""Draws saved per continuous prior (spec §6.1, `priors/<cell>.npz`): enough to see its shape,
+not to score with."""
 
 
 @dataclass(frozen=True)
@@ -419,17 +427,79 @@ def warning_records(caught) -> list[dict]:
     return [{"category": c, "message": m, "count": n} for (c, m), n in seen.items()]
 
 
-def run_cell(cell: Cell, seed: np.random.SeedSequence, S_q: int, tier: int = 0) -> dict:
+def priors_path(priors_dir: Path | str, cell_name: str) -> Path:
+    return Path(priors_dir) / (cell_name.replace("/", "__") + ".npz")
+
+
+def save_priors(path: Path, cell_name: str, model, cast: dict, seed: np.random.SeedSequence, label: dict) -> dict:
+    """Write a cell's cast as built to `path` (spec §6.1): a discrete prior's supported atoms and
+    weights (`p*`, its copies, `p_lat`, `p_proj`'s cloud, a sampled Jeffreys), `PRIOR_DRAWS`
+    draws of a continuous one. The draws come from the cell's fourth child stream, made from the
+    seed's key without spawning, so the cast, gap and row streams stay as they were. Returns each
+    prior's kind and size."""
+    from infomax.priors002 import DiscretePrior
+
+    rng = np.random.default_rng(np.random.SeedSequence(seed.entropy, spawn_key=(*seed.spawn_key, 3)))
+    meta = {"cell": cell_name, "family": model.family, "D": int(model.D), "sigma": float(model.sigma),
+            "N": int(model.N), "sigma_eff": float(model.sigma_eff),
+            "box_low": [float(v) for v in np.atleast_1d(model.box.low)],
+            "box_high": [float(v) for v in np.atleast_1d(model.box.high)], "ordered": bool(model.box.ordered),
+            **{k: (float(getattr(model, k)) if getattr(model, k, None) is not None else None)
+               for k in ("W", "taper", "falloff", "curvature")},
+            "label": label, "priors": []}
+    arrays = {}
+    for i, (name, prior) in enumerate(cast.items()):
+        if isinstance(prior, DiscretePrior):
+            keep = prior.weights > 0
+            st, w, kind = prior.atoms[keep], prior.weights[keep], "atoms"
+        else:
+            st, w, kind = prior.sample(PRIOR_DRAWS, rng), np.full(PRIOR_DRAWS, 1.0 / PRIOR_DRAWS), "draws"
+        meta["priors"].append({"name": name, "kind": kind, "n": int(len(w))})
+        arrays[f"states_{i}"] = np.asarray(st, dtype=float).reshape(len(w), -1)
+        arrays[f"weights_{i}"] = np.asarray(w, dtype=float)
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.stem + ".tmp.npz")
+    np.savez_compressed(tmp, meta=np.array(json.dumps(meta, default=float)), **arrays)
+    os.replace(tmp, path)  # never a half-written file
+    return {e["name"]: (e["kind"], e["n"]) for e in meta["priors"]}
+
+
+def load_priors(path: Path | str) -> tuple[dict, dict]:
+    """`(meta, {name: (states, weights, kind)})` from a file `save_priors` wrote."""
+    with np.load(path) as z:
+        meta = json.loads(str(z["meta"]))
+        return meta, {e["name"]: (z[f"states_{i}"], z[f"weights_{i}"], e["kind"]) for i, e in enumerate(meta["priors"])}
+
+
+def priors_cell(cell: Cell, seed: np.random.SeedSequence, S_q: int, tier: int, priors_dir: str) -> dict:
+    """`--priors-only`: build a cell's cast as `_run_cell` does and save it, without scoring."""
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        label = cell_label(cell, seed, S_q, tier=tier)
+        start = time.perf_counter()
+        cast_seed, _, _ = seed.spawn(3)
+        model, _ = _models(cell)
+        builds: dict = {}
+        cast, _ = _cast(model, tier, builds, cast_seed)
+        saved = save_priors(priors_path(priors_dir, cell.name), cell.name, model, cast, seed, label)
+    rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    return {"cell": cell.name, "seconds": time.perf_counter() - start, "priors": saved, "builds": builds,
+            "peak_rss_mb": rss / 2**20 if sys.platform == "darwin" else rss / 2**10,
+            "warnings": warning_records(caught)}
+
+
+def run_cell(cell: Cell, seed: np.random.SeedSequence, S_q: int, tier: int = 0, priors_dir: str | None = None) -> dict:
     """One cell (`_run_cell`), with the warnings it raised recorded in its result's
     `warnings`, not discarded (IR-3)."""
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
-        out = _run_cell(cell, seed, S_q, tier)
+        out = _run_cell(cell, seed, S_q, tier, priors_dir)
     out["warnings"] = warning_records(caught)
     return out
 
 
-def _run_cell(cell: Cell, seed: np.random.SeedSequence, S_q: int, tier: int = 0) -> dict:
+def _run_cell(cell: Cell, seed: np.random.SeedSequence, S_q: int, tier: int = 0, priors_dir: str | None = None) -> dict:
     """One cell: build the tier's cast, score every row (`R_N` in tier 0; `R_N`, `r_N` and
     §3.3's split from tier 1), return its rows, timings and label. The label is taken here,
     before the package's modules load, so it names the code and the threads this worker
@@ -444,6 +514,8 @@ def _run_cell(cell: Cell, seed: np.random.SeedSequence, S_q: int, tier: int = 0)
     model, model_max = _models(cell)
     builds: dict = {}
     cast, results = _cast(model, tier, builds, cast_seed)
+    if priors_dir:
+        save_priors(priors_path(priors_dir, cell.name), cell.name, model, cast, seed, label)
     pstar = results["p*"]
     with_r = tier >= 1  # r_N, and with it §3.3's split (MB, 2026-11-28)
     t_build = time.perf_counter() - start
@@ -596,6 +668,52 @@ def schedule(todo: list, expected: dict, budget_mb: float, workers: int, submit,
     return results
 
 
+def _priors_only(chosen: list[Cell], seeds: dict, args, tier: int, priors_dir: Path, out: Path) -> None:
+    """`--priors-only`: every chosen cell's cast built and saved under `priors_dir`, scheduled as
+    a run is; no cell file, table or provenance is written."""
+    import multiprocessing as mp
+    from concurrent.futures import FIRST_COMPLETED, wait
+
+    workers = args.workers or max(1, (os.cpu_count() or 1) // max(1, args.threads))
+    budget = args.mem_gb * 1024 if args.mem_gb else 0.75 * physical_memory_mb()
+    peaks = known_peaks(out.parent, tier)
+    fallback = max(peaks.values(), default=budget)
+    expected = {c.name: peaks.get(c.name, fallback) for c in chosen}
+    print(f"priors only, tier {args.tier}: {len(chosen)} cells to {priors_dir}, up to {workers} at once within "
+          f"{budget / 1024:.1f} GB", flush=True)
+    pool = ProcessPoolExecutor(max_workers=workers, mp_context=mp.get_context("spawn"), max_tasks_per_child=1)
+    submitted: dict = {}
+    failed: list = []
+
+    def submit(cell):
+        h = pool.submit(priors_cell, cell, seeds[cell.name], args.S_q, tier, str(priors_dir))
+        submitted[h] = cell.name
+        return h
+
+    def wait_one(handles):
+        finished, _ = wait(handles, return_when=FIRST_COMPLETED)
+        h = next(iter(finished))
+        res, failure = cell_result(h)
+        if failure is None:
+            ws = sum(w.get("count", 1) for w in res["warnings"])
+            print(f"{res['cell']}: {res['seconds']:.0f} s, " + ", ".join(f"{n} {k} {m}" for n, (k, m) in res["priors"].items())
+                  + (f"; {ws} warnings" if ws else ""), flush=True)
+            for w in res["warnings"]:
+                print(f"  {w['category']} x{w.get('count', 1)}: {w['message'][:140]}", flush=True)
+        else:
+            failed.append(submitted[h])
+            print(f"{submitted[h]}: FAILED, {failure}", flush=True)
+        return h, res
+
+    start = time.perf_counter()
+    schedule(chosen, expected, budget, workers, submit, wait_one)
+    pool.shutdown()
+    print(f"saved {len(chosen) - len(failed)} of {len(chosen)} cells' priors in {time.perf_counter() - start:.0f} s",
+          flush=True)
+    if failed:
+        sys.exit(1)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--workers", type=int, default=0, help="most cells at once; 0: cores divided by threads")
@@ -608,6 +726,8 @@ def main() -> None:
                     help="the tier to run, or a part of tier 1 (PLAN.md)")
     ap.add_argument("--out", default="", help="output directory; default output/tier<TIER>")
     ap.add_argument("--force", action="store_true", help="recompute every chosen cell, even one whose label matches")
+    ap.add_argument("--priors-only", action="store_true",
+                    help="build and save the chosen cells' casts under priors/, without scoring (spec §6.1)")
     ap.add_argument("--no-build-cache", action="store_true",
                     help=f"build every prior afresh (default: the build cache at {DEFAULT_BUILD_CACHE})")
     args = ap.parse_args()
@@ -623,6 +743,10 @@ def main() -> None:
     table = tier_cells(tier) if part else chosen
     code = code_label()
     labels = {c.name: cell_label(c, seeds[c.name], args.S_q, tier=tier, code=code) for c in table}
+    priors_dir = out / "priors"
+    if args.priors_only:
+        _priors_only(chosen, seeds, args, tier, priors_dir, out)
+        return
     todo, stale = plan_cells(chosen, cells_dir, labels, args.force)
     print(f"tier {args.tier}: {len(chosen)} cells chosen, {len(todo)} to run, {len(chosen) - len(todo)} reused, "
           f"{_THREADS} threads per cell; src {code['src_hash'][:12]}, runner {code['runner_hash'][:12]}, "
@@ -655,7 +779,7 @@ def main() -> None:
     failures: dict = {}
 
     def submit(cell):
-        h = pool.submit(run_cell, cell, seeds[cell.name], args.S_q, tier)
+        h = pool.submit(run_cell, cell, seeds[cell.name], args.S_q, tier, str(priors_dir))
         submitted[h] = cell.name
         return h
 

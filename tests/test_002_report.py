@@ -243,3 +243,57 @@ def test_twin_moves_measure_the_gap_between_replicates(rep):
     assert len(moves) == 1
     kind, D, nature, d, se = moves[0]
     assert (kind, D, nature) == ("x/base", 2, "p_U") and d == pytest.approx(0.08) and se == pytest.approx(0.05)
+
+
+# --------------------------------------------------------------------------- the priors themselves
+
+def test_face_distance(rep):
+    """Exp-decay's axis for the priors figure: the distance in `xi` to the nearest face of the
+    ordered cube, an edge rate or two coinciding rates (spec §6.1, `priors_<kind>.png`)."""
+    xi = np.array([[0.2, 0.5, 0.9], [0.0, 0.3, 0.6], [0.4, 0.4, 0.5]])
+    assert np.allclose(rep.face_distance(xi), [0.1, 0.0, 0.0])
+
+
+def test_prior_axis_follows_the_gradient(rep):
+    """`theta_1` in the cones; in exp-decay `xi` itself at `D = 1`, the face distance beyond."""
+    st = np.array([[3.0, 0.2], [10.0, 0.9]])
+    assert np.allclose(rep.prior_axis({"family": "hypercone", "D": 2}, st), [3.0, 10.0])
+    assert np.allclose(rep.prior_axis({"family": "exp_decay", "D": 1}, np.array([[0.3], [0.8]])), [0.3, 0.8])
+    assert np.allclose(rep.prior_axis({"family": "exp_decay", "D": 2}, np.array([[0.2, 0.5], [0.1, 0.95]])), [0.2, 0.05])
+
+
+def _prior_file(path, family, D, priors):
+    """A priors file in the runner's format (`run.save_priors`): `meta` as JSON, then each
+    prior's states and weights by its place in `meta["priors"]`."""
+    import json
+    meta = {"cell": f"{family}/base/D{D}", "family": family, "D": D, "sigma_eff": 0.1,
+            "box_low": [0.0] * D, "box_high": [1.0] * D, "priors": []}
+    arrays = {}
+    for i, (name, (st, w, kind)) in enumerate(priors.items()):
+        meta["priors"].append({"name": name, "kind": kind, "n": len(w)})
+        arrays[f"states_{i}"], arrays[f"weights_{i}"] = st, w
+    np.savez_compressed(path, meta=np.array(json.dumps(meta)), **arrays)
+
+
+def test_the_priors_figure_is_written(rep, tmp_path):
+    rng = np.random.default_rng(0)
+    for D in (1, 2, 3):
+        draws = np.sort(rng.uniform(size=(500, D)), axis=1)
+        atoms = np.sort(rng.uniform(size=(7, D)), axis=1)
+        _prior_file(tmp_path / f"exp_decay__base__D{D}.npz", "exp_decay", D,
+                    {"p*": (atoms, np.full(7, 1 / 7), "atoms"), "p_J": (draws, np.full(500, 1 / 500), "draws")})
+    meta, priors = rep.read_priors(tmp_path / "exp_decay__base__D2.npz")
+    assert meta["D"] == 2 and set(priors) == {"p*", "p_J"}
+    rep.figure_priors(tmp_path, "exp_decay/base", tmp_path / "priors.png")
+    assert (tmp_path / "priors.png").stat().st_size > 0
+
+
+def test_face_mass(rep):
+    """The mass a prior puts on a face of `Theta`: a coordinate at a bound, within `FACE_TOL` of
+    its range, or in exp-decay two coinciding rates (spec §6.1, `priors_<kind>.png`)."""
+    cone = {"family": "hypercone", "D": 2, "box_low": [0.0, 0.0], "box_high": [50.0, 1.0], "ordered": False}
+    st = np.array([[10.0, 0.0], [10.0, 0.5], [50.0, 0.5], [20.0, 1.0 - 1e-9]])
+    assert rep.face_mass(cone, st, np.array([0.1, 0.2, 0.3, 0.4])) == pytest.approx(0.8)
+    ed = {"family": "exp_decay", "D": 2, "box_low": [0.0, 0.0], "box_high": [1.0, 1.0], "ordered": True}
+    st = np.array([[0.2, 0.2], [0.2, 0.6], [0.0, 0.6]])
+    assert rep.face_mass(ed, st, np.array([1.0, 1.0, 2.0])) == pytest.approx(0.75)

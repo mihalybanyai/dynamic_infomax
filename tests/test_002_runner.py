@@ -374,3 +374,40 @@ def test_a_cell_records_its_warnings(run):
     assert run.warning_records(caught) == [
         {"category": "UserWarning", "message": "solve stopped at the round cap", "count": 3},
         {"category": "RuntimeWarning", "message": "overflow in exp", "count": 1}]
+
+
+# --------------------------------------------------------------------------- the priors themselves
+
+def test_a_cells_priors_are_saved_as_built(run, tmp_path):
+    """Spec §6.1, `priors/<cell>.npz` (MB, 2026-11-30): a discrete prior's atoms and weights as
+    built; a continuous prior's `PRIOR_DRAWS` draws, inside `Theta`, from the cell's fourth child
+    stream, which leaves the cast, gap and row streams as they were; the cell's model and label
+    beside them."""
+    from infomax.models import build_model
+    from infomax.pref import build_uniform
+    from infomax.priors002 import DiscretePrior
+
+    model = build_model("exp_decay", 2, m=26, sigma=0.1, N=1)
+    atoms = np.array([[0.1, 0.4], [0.3, 0.9], [0.5, 0.6]])
+    cast = {"p*": DiscretePrior("p*", atoms, np.array([0.5, 0.3, 0.2])), "p_U": build_uniform(model)}
+    seed = np.random.SeedSequence(run.SEED, spawn_key=(5,))
+    path = tmp_path / "exp_decay__base__D2.npz"
+    run.save_priors(path, "exp_decay/base/D2", model, cast, seed, {"git_head": "abc"})
+    meta, priors = run.load_priors(path)
+    assert meta["cell"] == "exp_decay/base/D2" and meta["family"] == "exp_decay" and meta["D"] == 2
+    assert meta["sigma_eff"] == pytest.approx(0.1) and meta["label"] == {"git_head": "abc"}
+    st, w, kind = priors["p*"]
+    assert kind == "atoms" and np.array_equal(st, atoms) and np.allclose(w, [0.5, 0.3, 0.2])
+    st, w, kind = priors["p_U"]
+    assert kind == "draws" and st.shape == (run.PRIOR_DRAWS, 2) and np.allclose(w, 1.0 / run.PRIOR_DRAWS)
+    assert np.all(model.box.contains(st))
+    again = build_uniform(model).sample(run.PRIOR_DRAWS, np.random.default_rng(seed.spawn(4)[3]))
+    assert np.array_equal(st, again)
+    fresh = np.random.SeedSequence(run.SEED, spawn_key=(5,))
+    assert [s.spawn_key for s in fresh.spawn(3)] == [(5, 0), (5, 1), (5, 2)]
+
+
+def test_priors_only_is_an_option(run):
+    """`--priors-only` builds and saves a tier's casts without scoring them, so the priors of a
+    finished table can be saved after the fact (spec §6.1)."""
+    assert "--priors-only" in RUN_PY.read_text()
