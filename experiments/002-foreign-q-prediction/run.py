@@ -1,11 +1,16 @@
 """Experiment 002 runner: spec 002 (`specs/002-foreign-q-prediction.md`) §5.4 and §6, in the
-priority tiers of `PLAN.md`. Tiers 0 and 1 (`--tier`).
+priority tiers of `PLAN.md`. Tiers 0 and 1 (`--tier`), tier 1 also in two parts, 1a and 1b.
 
 Tier 1 runs tier 0's cells and adds the twins of both families' base cells at `N = 4` (the
 same `σ/√N`) and the curvature cells (κ = ½, ¼ at `D = 2`–4, spec §5.4). Its cast adds
 `p_lat`, `p_proj`, `p*_{N/10}`, `p*_{10N}` and, in exp-decay, `p_LN^*`; it scores `r_N` as
 well as `R_N`, with §3.3's split. Tier 0's cells come first in the enumeration of seed
-streams, so they keep the draws tier 0 ran with.
+streams, so they keep the draws tier 0 ran with. Tier 1 also runs in two parts by dimension,
+each a night's run beside the suites (MB, 2026-11-30): `--tier 1a` the cells at `D <= 3`,
+`--tier 1b` those at `D = 4`. A part is tier 1 restricted, with tier 1's cast, scores, labels
+and seed streams, and writes to tier 1's directory: its table is every tier-1 cell there whose
+label matches, so 1a and then 1b give tier 1's whole table, and a cell of the other part not
+yet run is listed as pending, not as a failure.
 
 Tier 0 is §3.7's verdict on `R_N`. Its cast is `p*`, `p_J`, `p_U` and, in exp-decay, `p_LN`.
 Its cells are the base cells of both families (exp-decay at `sigma = 0.1`, `N = 1`, the whole
@@ -46,7 +51,7 @@ is left out. Recorded peaks, which only order the schedule, are read from any ce
 
 Usage:
     uv run python experiments/002-foreign-q-prediction/run.py [--workers 0] [--mem-gb 0] [--S_q 500]
-        [--threads 2] [--cells exp_decay/base/D2,hypercone/base/D4] [--out DIR] [--force]
+        [--threads 2] [--tier 0|1|1a|1b] [--cells exp_decay/base/D2,hypercone/base/D4] [--out DIR] [--force]
 """
 from __future__ import annotations
 
@@ -151,13 +156,32 @@ def all_cells() -> list[Cell]:
     return tier0_cells() + tier1_only_cells()
 
 
-def tier_cells(tier: int) -> list[Cell]:
-    """The cells a tier runs: each tier adds to the one before (PLAN.md)."""
+TIER_PARTS: dict[str, tuple[int, int, int]] = {"1a": (1, 1, 3), "1b": (1, 4, 4)}
+"""Tier 1's parts (MB, 2026-11-30): the tier and the dimensions each runs."""
+
+
+def parse_tier(arg: str) -> tuple[int, str | None]:
+    """`--tier`'s value as the tier and the part (None for a whole tier)."""
+    if arg in TIER_PARTS:
+        return TIER_PARTS[arg][0], arg
+    return int(arg), None
+
+
+def tier_cells(tier: int, part: str | None = None) -> list[Cell]:
+    """The cells a tier runs: each tier adds to the one before (PLAN.md); a part, those of its
+    tier at the part's dimensions, in the tier's order."""
     if tier == 0:
-        return tier0_cells()
-    if tier == 1:
-        return all_cells()
-    raise ValueError(f"tier {tier} is not written yet")
+        cells = tier0_cells()
+    elif tier == 1:
+        cells = all_cells()
+    else:
+        raise ValueError(f"tier {tier} is not written yet")
+    if part is None:
+        return cells
+    t, lo, hi = TIER_PARTS[part]
+    if t != tier:
+        raise ValueError(f"part {part} is not a part of tier {tier}")
+    return [c for c in cells if lo <= c.D <= hi]
 
 
 def cell_seeds(cells: list[Cell]) -> dict[str, np.random.SeedSequence]:
@@ -295,6 +319,15 @@ def collect(chosen: list[Cell], cells_dir: Path, labels: dict) -> tuple[list[dic
         else:
             results.append(res)
     return results, excluded
+
+
+def assemble(table: list[Cell], chosen: list[Cell], cells_dir: Path, labels: dict) -> tuple[list[dict], dict, dict]:
+    """A run's table: the stored results of `table`'s cells whose labels match, in its order.
+    Also, for each chosen cell left out, why (`excluded`: the run fails), and for each other
+    cell of `table` left out, why (`pending`: a part not yet run, or run on other code)."""
+    results, why = collect(table, cells_dir, labels)
+    names = {c.name for c in chosen}
+    return results, {k: v for k, v in why.items() if k in names}, {k: v for k, v in why.items() if k not in names}
 
 
 def record_build(builds: dict, name: str, build):
@@ -496,7 +529,8 @@ def provenance(args, code: dict, timings: dict, wall: float) -> dict:
         "python": platform.python_version(), "platform": platform.platform(),
         "cpu_count": os.cpu_count(), "workers": args.workers or max(1, (os.cpu_count() or 1) // max(1, args.threads)),
         "threads_per_worker": _THREADS, "physical_memory_mb": physical_memory_mb(), "mem_gb": args.mem_gb,
-        "seed": SEED, "S_q": args.S_q, "tier": args.tier, "wall_seconds": wall, "cells": timings,
+        "seed": SEED, "S_q": args.S_q, "tier": parse_tier(args.tier)[0], "part": parse_tier(args.tier)[1],
+        "wall_seconds": wall, "cells": timings,
     }
 
 
@@ -570,21 +604,25 @@ def main() -> None:
     ap.add_argument("--threads", type=int, default=THREADS_DEFAULT, help="threads per worker (recorded)")
     ap.add_argument("--S_q", type=int, default=S_Q)
     ap.add_argument("--cells", default="", help="comma-separated cell names; default: all of tier 0")
-    ap.add_argument("--tier", type=int, default=0, choices=(0, 1), help="the tier to run (PLAN.md)")
+    ap.add_argument("--tier", default="0", choices=("0", "1", *TIER_PARTS),
+                    help="the tier to run, or a part of tier 1 (PLAN.md)")
     ap.add_argument("--out", default="", help="output directory; default output/tier<TIER>")
     ap.add_argument("--force", action="store_true", help="recompute every chosen cell, even one whose label matches")
     ap.add_argument("--no-build-cache", action="store_true",
                     help=f"build every prior afresh (default: the build cache at {DEFAULT_BUILD_CACHE})")
     args = ap.parse_args()
-    out = Path(args.out or ROOT / f"experiments/002-foreign-q-prediction/output/tier{args.tier}")
+    tier, part = parse_tier(args.tier)
+    out = Path(args.out or ROOT / f"experiments/002-foreign-q-prediction/output/tier{tier}")
     cells_dir = out / "cells"
     cells_dir.mkdir(parents=True, exist_ok=True)
 
-    cells = tier_cells(args.tier)
+    cells = tier_cells(tier, part)
     seeds = cell_seeds(all_cells())
     chosen = [c for c in cells if not args.cells or c.name in set(args.cells.split(","))]
+    # a part's table is its whole tier's (the other part's cells reused when they match)
+    table = tier_cells(tier) if part else chosen
     code = code_label()
-    labels = {c.name: cell_label(c, seeds[c.name], args.S_q, tier=args.tier, code=code) for c in chosen}
+    labels = {c.name: cell_label(c, seeds[c.name], args.S_q, tier=tier, code=code) for c in table}
     todo, stale = plan_cells(chosen, cells_dir, labels, args.force)
     print(f"tier {args.tier}: {len(chosen)} cells chosen, {len(todo)} to run, {len(chosen) - len(todo)} reused, "
           f"{_THREADS} threads per cell; src {code['src_hash'][:12]}, runner {code['runner_hash'][:12]}, "
@@ -598,8 +636,8 @@ def main() -> None:
 
     workers = args.workers or max(1, (os.cpu_count() or 1) // max(1, args.threads))
     budget = args.mem_gb * 1024 if args.mem_gb else 0.75 * physical_memory_mb()
-    peaks = known_peaks(out.parent, args.tier)
-    earlier = known_peaks(out.parent, args.tier - 1) if args.tier > 0 else {}
+    peaks = known_peaks(out.parent, tier)
+    earlier = known_peaks(out.parent, tier - 1) if tier > 0 else {}
     # an unmeasured cell counts as the heaviest measured one of its tier; with none measured,
     # as twice the heaviest of the tier before (a later tier builds and scores more), else as
     # the whole budget
@@ -617,7 +655,7 @@ def main() -> None:
     failures: dict = {}
 
     def submit(cell):
-        h = pool.submit(run_cell, cell, seeds[cell.name], args.S_q, args.tier)
+        h = pool.submit(run_cell, cell, seeds[cell.name], args.S_q, tier)
         submitted[h] = cell.name
         return h
 
@@ -647,7 +685,7 @@ def main() -> None:
 
     # the table takes only cells whose labels match this run's, so it never mixes code
     # versions, even if the code was edited while the run went on
-    results, excluded = collect(chosen, cells_dir, labels)
+    results, excluded, pending = assemble(table, chosen, cells_dir, labels)
     rows, timings = [], {}
     for res in results:
         rows += res["rows"]
@@ -657,10 +695,13 @@ def main() -> None:
     (out / "results_table.json").write_text(json.dumps(rows, indent=1, default=float))
     prov = provenance(args, code, timings, wall)
     prov["excluded"] = excluded
+    prov["pending"] = pending
     prov["failed"] = failures
     (out / "provenance.json").write_text(json.dumps(prov, indent=1))
     print(f"wrote {len(rows)} rows from {len(results)} cells to {out / 'results_table.json'} in {wall:.0f} s",
           flush=True)
+    for name, why in pending.items():
+        print(f"  pending (the other part): {name} ({', '.join(why)})", flush=True)
     if excluded:
         for name, why in excluded.items():
             print(f"  NOT IN THE TABLE: {name} ({', '.join(why)})", flush=True)

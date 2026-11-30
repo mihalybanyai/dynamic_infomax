@@ -227,6 +227,47 @@ def test_tier1_cells(run):
     assert curv == sorted(f"hypercone/curv{k}/D{D}" for k in ("0.5", "0.25") for D in (2, 3, 4))
 
 
+def test_tier1_parts_split_it_by_dimension(run):
+    """Tier 1 runs in two parts, each a night's run beside the suites (MB, 2026-11-30): 1a the
+    cells at `D <= 3`, 1b those at `D = 4`. Together they are tier 1's cells, each once, in
+    tier 1's order."""
+    whole = [c.name for c in run.tier_cells(1)]
+    a = [c.name for c in run.tier_cells(1, "1a")]
+    b = [c.name for c in run.tier_cells(1, "1b")]
+    assert not set(a) & set(b) and sorted(a + b) == sorted(whole)
+    assert a == [n for n in whole if n in set(a)] and b == [n for n in whole if n in set(b)]
+    assert all(c.D <= 3 for c in run.tier_cells(1, "1a")) and all(c.D == 4 for c in run.tier_cells(1, "1b"))
+    assert (len(a), len(b)) == (19, 7)
+    assert run.parse_tier("1a") == (1, "1a") and run.parse_tier("1b") == (1, "1b")
+    assert run.parse_tier("0") == (0, None) and run.parse_tier("1") == (1, None)
+
+
+def test_a_part_is_tier1_in_its_labels_and_streams(run):
+    """A part is tier 1 restricted, not a tier of its own: its cells carry tier 1's label and
+    seed streams, so either part's cells serve the other and a tier-1 run (PLAN.md, *Caches and
+    reuse*), and no finished draw moves."""
+    seeds = run.cell_seeds(run.all_cells())
+    tier, part = run.parse_tier("1b")
+    cell = run.tier_cells(tier, part)[0]
+    assert run.cell_label(cell, seeds[cell.name], run.S_Q, tier=tier) == run.cell_label(cell, seeds[cell.name], run.S_Q, tier=1)
+
+
+def test_a_parts_table_takes_every_matching_cell_of_the_tier(run, tmp_path):
+    """After 1a and then 1b into one directory the table is tier 1's whole table. A cell of the
+    other part not yet run (or run on other code) is pending, not a failure; a chosen cell left
+    out is a failure, as before."""
+    seeds = run.cell_seeds(run.all_cells())
+    code = run.code_label()
+    table = run.tier_cells(1)
+    labels = {c.name: run.cell_label(c, seeds[c.name], run.S_Q, tier=1, code=code) for c in table}
+    a, b = run.tier_cells(1, "1a"), run.tier_cells(1, "1b")
+    for c in a[:-1] + b[:-1]:  # one cell of each part missing
+        _write(run, tmp_path, c, labels[c.name])
+    results, excluded, pending = run.assemble(table, b, tmp_path, labels)
+    assert [r["cell"] for r in results] == [c.name for c in table if c not in (a[-1], b[-1])]
+    assert excluded == {b[-1].name: ["missing"]} and pending == {a[-1].name: ["missing"]}
+
+
 def test_tier0_streams_survive_into_tier1(run):
     """Tier 0's cells come first in the enumeration, so they keep the streams tier 0 used;
     tier 1's own cells follow, each with a stream of its own."""
