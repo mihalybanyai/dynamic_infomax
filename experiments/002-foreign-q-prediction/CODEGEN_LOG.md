@@ -140,6 +140,16 @@ clouds. The curvature cells at `D = 4` took 14 min each, for builds the cache do
 hold. Editing `run.py` changed the runner hash, so tier 1's cells will be recomputed on
 the next run.
 
+`cell.py` split out of `run.py` (MB, 2026-11-30; `8b09e5f`). The cell's computation moves
+unchanged into `cell.py`, and the label's `runner_hash` (all of `run.py`) becomes `cell_hash`
+(`cell.py` only), so editing the scheduler or the reports no longer recomputes cells. The
+build cache's keys hold only `src/infomax`, so it keeps every entry; the stored cells were
+already stale. Checks: the stored-rows test passes at both tiers (27 s); tier 0 reruns in
+58 s from the cache, and against `output/tier0_accepted` with every cell declared identical
+each of its 56 rows matches in every field but the build records' timings and cache use
+(`runs/tier0_cellsplit.log`, `runs/tier0_gate_cellsplit.log`). The gate had counted those two
+as moves, so no rerun could pass `--identical-cells`; it now ignores them (`6b54d27`).
+
 | Test | Cases | Status | Last-passing commit |
 |---|---|---|---|
 | `test_002_certificate.py` (spec §6.5) | 6 | passing (new, 2026-11-29) | e5d0ab4 |
@@ -147,6 +157,7 @@ the next run.
 | `test_002_compare.py` (the tier-0 gate) | 8 | passing (new, 2026-11-30) | b94c8f9 |
 | `test_002_report.py`: the tails (`test_tails_*`, `test_jeffreys_minus_pstar_*`, `test_the_tails_figure_is_written`), no order read with `p_proj` (`test_no_order_is_read_*`, `test_twin_moves_*`), the priors figure (`test_face_distance`, `test_prior_axis_*`, `test_face_mass`, `test_the_priors_figure_is_written`) | 9 | passing (new, 2026-11-30) | 416d775 |
 | `test_002_runner.py::test_a_cells_priors_are_saved_as_built`, `::test_priors_only_is_an_option` | 2 | passing (new, 2026-11-30) | 416d775 |
+| `test_002_compare.py::test_build_timings_do_not_count_as_a_move` | 1 | passing (new, 2026-11-30) | 6b54d27 |
 | `test_002_runner.py::test_tier1_parts_split_it_by_dimension`, `::test_a_part_is_tier1_in_its_labels_and_streams`, `::test_a_parts_table_takes_every_matching_cell_of_the_tier` | 3 | passing (new, 2026-11-30) | b9fcaac |
 | `test_002_report.py::test_a_partial_tier_names_its_pending_cells` | 1 | passing (new, 2026-11-30) | 774dcdb |
 | `test_002_runner.py::test_a_cell_records_its_warnings` | 1 | passing (new, 2026-11-29) | e5d0ab4 |
