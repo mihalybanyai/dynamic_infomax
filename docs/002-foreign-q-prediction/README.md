@@ -351,6 +351,20 @@ convergence*). Now:
   rcond to `1e-80`), which `np.linalg.solve` before had not reported. The spread is one of
   scale only, and the equilibrated solve repeats the pre-fix one: the eye test's exp-decay
   `p*` at `D = 3` converges in the pre-fix 7 rounds with 126 atoms and its capacity to `1e-15`.
+- A step that a weight going to zero cuts short (the ratio test, `a_max`) sets that weight to
+  exactly zero, and is not taken for a stall however little it gains (`_newton`, 2026-11-30).
+  Without the threshold, a light member blocks the step at its own weight's size: `w + a_max dw`
+  left rounding residues up to `1e-19`, which kept the member off the boundary to block the
+  next step again; or the member reached zero with its `f` above λ, stayed, and Newton stopped
+  on the step's gain (`< 1e-15`). Tier 1 showed it: `p*` at the hypercone curvature ¼, `D = 2`,
+  stopped at the round cap with 465 atoms and 0.011 nats of violation, where the pre-fix code
+  had converged in 6 s with 131. It now converges in 14 s with 131 atoms, its capacity the
+  pre-fix one to `1e-15`; the hypercone `D = 4` `p*` converges in 93 s, where it had stopped at
+  the cap. On 1,034 small random supports with light members (2-D, 2–4 atoms and 1–2 light
+  ones), the new step reaches a residual of `1e-6` on 35 where the old one stalled (6 need the
+  exact zero, 2 the rule on gain, 27 either), and on every one the old step reached; neither
+  reaches it on 174, where Newton stops on a stalled `I` (`test_002_numerics.py` holds one case
+  of each kind).
 
 Two first versions failed, and are recorded because each looked right. Every entrant seeded,
 with the boundary at a weight of `1e-10` of the largest: the threshold also caught the light
@@ -362,15 +376,31 @@ sets the damping's scale (`MU_FLOOR`), Newton crawled, and the solve stopped at 
 0.92 nats. Marquardt's per-member damping was also tried at that cell, and was slower (0.018
 nats at the cap, 526 atoms).
 
-The cone `D = 4` `p_lat` (T16(b)'s cell) now stops at the 24-round cap with 0.00145 nats of
-violation, three candidates above the 1e-3 at which violations are chased, its two-sided bound
-within the 2e-3 of §5.2's rule and its certificate passed (worst excess 0.08 nats). The pre-fix
-code converged there in exactly 24 rounds. T16(b) accepts a stop at the cap that the build
-reports (spec §5.2, MB, 2026-11-29). The square cone `D = 3`'s `p_lat`: 174 atoms,
-violation 7.7e-4, 0.4714 nats. The red team had proposed building the neighbour lists from
-positive-weight atoms instead, which would drop the entrants' Jacobian columns that Newton
-needs to give them weight; the solver keeps those columns. The 32-entrant comparison above was
-made on solves stopped by the old cap and has not been redone on converged ones.
+The cone `D = 4` `p_lat` (T16(b)'s cell) stops at the 24-round cap, its certificate passed
+(worst excess about 0.08 nats), its two-sided bound open by a margin that depends on its path:
+1.45e-3 nats in a trace at the default thread count, 3.5e-3 in the slow suite at two threads
+(the two part at the tenth round on rounding), 4.8e-3 at two threads with the exact zero above.
+Only the first is inside §5.2's 2e-3, so T16(b) fails there; it accepts a stop at the cap that
+the build reports (spec §5.2, MB, 2026-11-29). The pre-fix code converged there in exactly 24
+rounds. The square cone `D = 3`'s `p_lat`: 174 atoms, violation 7.7e-4, 0.4714 nats, with the
+exact zero too. The 32-entrant comparison above was made on solves stopped by the old cap and
+has not been redone on converged ones.
+
+Open (2026-11-30): the objective at fixed weights depends on the weightless members. A kernel
+table's neighbour lists hold every member within the cut-off, weightless ones included, and
+the quadrature's leading directions are the SVD of those neighbours' offsets (DD-K1, DD-K3).
+In a toy (60 weighted atoms on a 4-D sheet in 26 data dimensions) one weightless member moves
+`f` on the support by up to 0.017 nats and λ by up to 3.8e-4, beyond the solver's acceptance
+(1e-3 for entrants, 2e-3 on the support). In the cone `D = 4` solve λ fell by 6.6e-5 when four
+entrants joined at weight 0 (round 20), and the violators rose from 6 to 65 by round 24: the
+solve chases a target that moves with the support. The red team had proposed building the
+neighbour lists from positive-weight atoms, which would drop the entrants' Jacobian columns
+that Newton needs to give them weight; the solver keeps those columns. Taking the directions
+from the weighted atoms alone, keeping every column, would make `f` a function of the weights
+(discontinuous where a weight leaves zero), and would let the cone solve converge [guess][^w0].
+It changes the objective, and waits for MB.
+
+[^w0]: Settled by rebuilding the cone `D = 4` `p_lat` with the directions so taken (about 25 min).
 
 Certificates (2026-11-29, spec §6.5). Every Gaussian `p*`-type and `p_lat` build is checked when
 it is built by `certificate.check`, which imports nothing from the package: Monte Carlo over
