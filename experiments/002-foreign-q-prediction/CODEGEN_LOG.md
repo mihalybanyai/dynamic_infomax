@@ -126,6 +126,11 @@ its Monte-Carlo errors of 0.04–0.05, and that build error is not in the table.
 unmeasured. Scripts: `pproj_ess_probe.py`, `pproj_cell_vs_good.py` (session scratchpad).
 Waiting for MB.
 
+The slow cases both halves skipped (T4, T7(a), T23), at `4ef2520`: 14 passed in 7.4 min
+(`runs/slow_skipped_4ef2520.log`), with one expected warning, `p_LN^*`'s per-point estimate
+unvalidated above `D = 5` (OQ-14). Every case of the fast and slow suites has now passed on
+the source as at `8d6f7aa`.
+
 | Test | Cases | Status | Last-passing commit |
 |---|---|---|---|
 | `test_002_certificate.py` (spec §6.5) | 6 | passing (new, 2026-11-29) | e5d0ab4 |
@@ -205,16 +210,16 @@ Waiting for MB.
 | `test_002_priors.py::test_t19c_misbudget_worst_case_exceeds_capacity` | 1 | passing | e5d0ab4 |
 | `test_002_priors.py::test_t23_lognormal_is_as_defined` | 1 | passing | e5d0ab4 |
 | `test_002_priors.py::test_t23_tuned_lognormal_information_order` | 2 | passing | e5d0ab4 |
-| `test_002_priors.py::test_t23_tuned_lognormal_is_a_local_maximum` | 3 | passing (slow) | c742a06 |
+| `test_002_priors.py::test_t23_tuned_lognormal_is_a_local_maximum` | 3 | passing (slow) | 4ef2520 |
 | `test_002_priors.py::test_t3_pstar_equalizer` | 1 | passing | e5d0ab4 |
 | `test_002_priors.py::test_t4_jeffreys_cone_marginal` | 1 | passing | e5d0ab4 |
-| `test_002_priors.py::test_t4_sampled_jeffreys_normaliser_matches_brute_force` | 3 | passing (slow) | c742a06 |
-| `test_002_priors.py::test_t4_pointwise_marginals_agree` | 1 | passing (slow) | c742a06 |
+| `test_002_priors.py::test_t4_sampled_jeffreys_normaliser_matches_brute_force` | 3 | passing (slow) | 4ef2520 |
+| `test_002_priors.py::test_t4_pointwise_marginals_agree` | 1 | passing (slow) | 4ef2520 |
 | `test_002_priors.py::test_t4_jeffreys_normaliser_converges_on_whole_manifold` | 1 | passing | e5d0ab4 |
 | `test_002_priors.py::test_t4_jeffreys_normaliser_matches_an_independent_quadrature` | 1 | passing | e5d0ab4 |
 | `test_002_priors.py::test_t4_jeffreys_normalises` | 2 | passing | e5d0ab4 |
 | `test_002_priors.py::test_t4_jeffreys_density_matches_high_precision` | 5 | passing | e5d0ab4 |
-| `test_002_priors.py::test_t4_annealed_jeffreys_normaliser_matches_brute_force` | 1 | passing (slow) | c742a06 |
+| `test_002_priors.py::test_t4_annealed_jeffreys_normaliser_matches_brute_force` | 1 | passing (slow) | 4ef2520 |
 | `test_002_priors.py::test_t4_uniform_density_is_absolute` | 1 | passing | e5d0ab4 |
 | `test_002_priors.py::test_t7b_pstar_method_agreement` | 1 | passing (slow) (the adaptive pool) | cad3bfe |
 | `test_002_references.py::test_t12a_exp_decay_map_and_metric` | 1 | passing | e5d0ab4 |
@@ -239,8 +244,8 @@ Waiting for MB.
 | `test_002_scores.py::test_t7a_discrete_predictive_is_the_atom_sum` | 1 | passing | e5d0ab4 |
 | `test_002_scores.py::test_t7a_tapered_cone_marginal_matches_brute_force` | 4 | passing | e5d0ab4 |
 | `test_002_scores.py::test_t7a_sampled_marginal_matches_the_grid_at_thin_states` | 2 | passing (OQ-14's per-point estimate; Testing notes) | e5d0ab4 |
-| `test_002_scores.py::test_t7a_annealed_marginal_matches_the_grid_at_thin_states` | 2 | passing (slow) | c742a06 |
-| `test_002_scores.py::test_t7a_routed_marginal_at_thin_states_in_d5` | 2 | passing (slow) | c742a06 |
+| `test_002_scores.py::test_t7a_annealed_marginal_matches_the_grid_at_thin_states` | 2 | passing (slow) | 4ef2520 |
+| `test_002_scores.py::test_t7a_routed_marginal_at_thin_states_in_d5` | 2 | passing (slow) | 4ef2520 |
 | `test_002_scores.py::test_t7c_budget_through_the_noise` | 1 | passing | e5d0ab4 |
 | `test_002_scores.py::test_t7c_two_fold_divergence_by_explicit_monte_carlo` | 1 | passing | e5d0ab4 |
 | `test_002_scores.py::test_t8_floors_and_matched_prior` | 1 | passing | e5d0ab4 |
@@ -256,7 +261,7 @@ Waiting for MB.
 | `test_002_priors.py::test_t16b_two_sided_bound_at_the_cone_cell` | 1 | passing (slow), with the fourth quadrature direction: its `p_lat` stops at the cap as reported (bound 1.11e-3, certificate passed; docs DD-S1) | 6f839d2 |
 | `test_002_priors.py::test_t3_solver_reports_convergence` | 1 | passing (new, implementation red-team) | e5d0ab4 |
 | `test_002_priors.py::test_t4_grid_jeffreys_density_matches_high_precision` | 2 | passing (new, implementation red-team) | e5d0ab4 |
-| `test_002_priors.py::test_t4_sampled_jeffreys_normaliser_on_the_matched_box` | 4 | passing (slow) (new, implementation red-team) | c742a06 |
+| `test_002_priors.py::test_t4_sampled_jeffreys_normaliser_on_the_matched_box` | 4 | passing (slow) (new, implementation red-team) | 4ef2520 |
 | `test_002_priors.py::test_t4_sampled_jeffreys_refuses_a_start_outside_theta` | 1 | passing (new, implementation red-team) | e5d0ab4 |
 | `test_002_priors.py::test_t4_sparse_cloud_warns` | 1 | passing (new, implementation red-team) | e5d0ab4 |
 
