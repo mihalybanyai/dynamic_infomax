@@ -2239,7 +2239,7 @@ Computed and not kept in the table: the per-draw score arrays, the candidate set
 2. The table of mismatches per model, `D` and score, with its labels
    and the column summaries against `q̄` (§2.4, §2.5, §3.7), and the failure maps beside it.
 3. Along the rows: the gaps per protagonist and score, to Jeffreys and to the privileged-information priors, the pairwise gaps (§3.4), and the
-   exchange per pair of priors.
+   exchange per pair of priors. <span style="color: red">A gap between `p_proj` and another budget-conscious prior is given, but its order is not read. `p_proj` is a sampled cloud, and its build noise from seed to seed is not in the Monte-Carlo errors. On `R_N` that noise is as large as those gaps, as the twin cells show: they replicate their base cells with a fresh cloud (§2.1, §5.4). The report states the two sizes; below an implementation's own approximation error, an order between implementations is not worth buying.</span>
 4. Across `D`: each prior's loss on the nested natures beside the submodel's floor, in exp-decay in both boxes, and in the cones against the joint width
    (§1.2, §3.5).
 5. The insurance reading and the tightness of the mass bound (§3.2)<span style="color: red">; the tails, each prior's largest loss outside the worlds of `p*` and its relatives, against `D` (§3.6, points 1 and 4)</span>.
@@ -4280,3 +4280,17 @@ half. Against Jeffreys in those rows, `p*`'s median lead goes 0.32 → 0.70 → 
 `D = 2, 3, 4`, while its losses stay at 0.18–0.48. MB: these are the metrics in which the
 budget-conscious priors gain most. §6.1 adds `figures/tails.png`, §6.2 its coverage, and §6.4's
 item 5 the reading. In red; §6 stays draft.
+
+### 2026-11-30 — Clarification (§6.4; no order read between `p_proj` and `p*`)
+
+Tier 1's gate surfaced `p_proj`'s sampler ending below its effective-sample-size target at
+exp-decay `D = 4`, and two probes followed. The low sample size is harmless in itself. But
+clouds built from different seeds differ in `R_N` by 0.01–0.05 nats on broad natures, and by
+up to 0.17 nats on a few-atom one. This shows in the cell-to-twin change of the gap between
+`p*` and `p_proj`, beyond its Monte-Carlo errors; the errors do not carry it. The gaps between
+`p_proj` and `p*` are of that size, median 0.12 nats. Measuring the noise per cell would cost
+about an hour. Decided with MB: that precision is not worth buying, since any practical
+algorithm's approximation error would swamp it. So §6.4's item 3 gives these gaps without
+reading an order, and the report calls `p_proj` and `p*` equal within the build noise. This
+answers §3.6's point 2: `p*` shows no lead of its own over the smooth budget-conscious prior
+beyond the noise. In red; §6 stays draft.
