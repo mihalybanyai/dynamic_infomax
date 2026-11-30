@@ -120,3 +120,22 @@ def test_different_rows_fail(cmp, tmp_path):
     def drop(rows):
         rows.pop()
     assert cmp.compare(*_pair(tmp_path, drop))[0] == 1
+
+
+def test_build_timings_do_not_count_as_a_move(cmp, tmp_path):
+    """A cell declared identical may differ in its build records' wall-clock `seconds`, which no
+    rerun repeats, and in whether a build came from the cache, which returns the same build; any
+    other field of a build record still counts (2026-11-30)."""
+    def timed(rows, secs):
+        for r in rows:
+            r["builds"] = {"p*": {"seconds": secs, "cache": "hit" if secs > 0.06 else "miss", "converged": True,
+                                  "certificate": {"passed": True, "seconds": secs}}}
+    old = copy.deepcopy(ROWS)
+    timed(old, 0.05)
+    new = copy.deepcopy(ROWS)
+    timed(new, 0.07)
+    o, n = _run(tmp_path, "old", old, BUILDS), _run(tmp_path, "new", new, BUILDS)
+    assert cmp.compare(o, n, identical_cells=("hypercone/*",))[0] == 0
+    new[0]["builds"]["p*"]["converged"] = False
+    n2 = _run(tmp_path, "new2", new, BUILDS)
+    assert cmp.compare(o, n2, identical_cells=("hypercone/*",))[0] == 1

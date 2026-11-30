@@ -12,7 +12,8 @@ Reported, and the exit status:
 - 1, a hard failure: the two tables' rows differ; a build's certificate failed; a cell recorded
   a `RuntimeWarning` (or a subclass, such as scipy's `LinAlgWarning`; IR-3); a prior declared
   frozen (`--frozen`) moved in a row whose nature is not a moving prior; a cell declared
-  identical (`--identical-cells`, shell patterns) moved in any field;
+  identical (`--identical-cells`, shell patterns) moved in any field, the build records'
+  wall-clock seconds and cache use aside;
 - 2, to be read before the suites run: a score that moved by more than `--threshold` errors, or
   a build whose convergence flipped;
 - 0 otherwise. Every run lists, per score and prior, how many rows moved and by how much, the
@@ -33,6 +34,22 @@ from pathlib import Path
 SCORES: tuple[tuple[str, str, str], ...] = (("R_N", "R_mean", "R_mcse"), ("r_N", "r_mean", "r_mcse"))
 HARD_WARNINGS: frozenset[str] = frozenset({"RuntimeWarning", "LinAlgWarning"})
 """Categories that fail the gate: numpy's and scipy's numerical warnings (IR-3)."""
+
+
+TIMINGS: frozenset[str] = frozenset({"seconds", "cache"})
+"""Fields of a row's build records that say how the run went, not what it computed: the
+wall-clock seconds, which no rerun repeats, and whether a build came from the build cache,
+whose hit is the build a fresh one returns, bit for bit (docs DD-B1). A cell declared identical
+may differ in them (2026-11-30)."""
+
+
+def _untimed(v):
+    """`v` without the fields of `TIMINGS`, at any depth."""
+    if isinstance(v, dict):
+        return {k: _untimed(x) for k, x in v.items() if k not in TIMINGS}
+    if isinstance(v, list):
+        return [_untimed(x) for x in v]
+    return v
 
 
 def _load(d: Path) -> tuple[dict, dict, dict]:
@@ -56,12 +73,14 @@ def compare(old_dir: Path | str, new_dir: Path | str, *, threshold: float = 3.0,
         hard.append(f"the rows differ: {len(set(old) - set(new))} only in the old run, {len(set(new) - set(old))} only in the new")
     common = sorted(set(old) & set(new))
     same = sum(old[k] == new[k] for k in common)
+    same_untimed = sum(_untimed(old[k]) == _untimed(new[k]) for k in common)
     stats: dict = {}
     for k in common:
         a, b = old[k], new[k]
         cell, _, nature = k
         if any(fnmatch.fnmatch(cell, pat) for pat in identical_cells):
-            moved = sorted(f for f in set(a) | set(b) if a.get(f) != b.get(f))
+            moved = sorted(f for f in set(a) | set(b)
+                           if (_untimed(a.get(f)) != _untimed(b.get(f)) if f == "builds" else a.get(f) != b.get(f)))
             if moved:
                 hard.append(f"{cell}, nature {nature}: moved in a cell declared identical: {', '.join(moved)}")
         moving_nature = nature in (b.get("R_mean") or {}) and nature not in frozen_priors
@@ -99,8 +118,11 @@ def compare(old_dir: Path | str, new_dir: Path | str, *, threshold: float = 3.0,
         for w in ws:
             line = f"{cell}: {w['category']} x{w.get('count', 1)}: {w['message'][:140]}"
             (hard if w["category"] in HARD_WARNINGS else info).append(line)
-    info.insert(0, "every row bit-identical" if same == len(common) == len(old) == len(new)
-                else f"{same} of {len(common)} common rows bit-identical")
+    whole = len(common) == len(old) == len(new)
+    info.insert(0, "every row bit-identical" if same == len(common) and whole
+                else (f"every row bit-identical apart from its build records' timings and cache use ({same} bit-identical "
+                      "as written)") if same_untimed == len(common) and whole
+                else f"{same} of {len(common)} common rows bit-identical, {same_untimed} apart from timings and cache use")
     for (score, p), st in sorted(stats.items()):
         if st["moved"]:
             info.append(f"{score} {p}: moved in {st['moved']} of {st['rows']} rows, at most {st['z']:.1f} errors ({st['abs']:.3g})")
