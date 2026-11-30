@@ -131,11 +131,22 @@ The slow cases both halves skipped (T4, T7(a), T23), at `4ef2520`: 14 passed in 
 unvalidated above `D = 5` (OQ-14). Every case of the fast and slow suites has now passed on
 the source as at `8d6f7aa`.
 
+The priors themselves (spec §6.1, MB, 2026-11-30). The runner saves each cell's cast to
+`priors/<cell>.npz`, and `--priors-only` builds and saves a tier's casts without scoring
+(`416d775`). Tier 1's casts, exported that way with `run.py` as committed in `416d775`: 26 cells in 14 min, 31 MB
+(`runs/priors_tier1.log`), every expensive build from the cache. `p_proj` came out at the
+run's sample sizes, 0.34 and 0.72 at exp-decay `D = 4`, so the export rebuilt the run's
+clouds. The curvature cells at `D = 4` took 14 min each, for builds the cache does not
+hold. Editing `run.py` changed the runner hash, so tier 1's cells will be recomputed on
+the next run.
+
 | Test | Cases | Status | Last-passing commit |
 |---|---|---|---|
 | `test_002_certificate.py` (spec §6.5) | 6 | passing (new, 2026-11-29) | e5d0ab4 |
 | `test_002_numerics.py` (IR-3 in the solver: empty states refused, isolated members dropped, finite sums, the binomial's true infinity; the boundary a state, entrants seeded only when isolated, the equilibrated step, 2026-11-29; a step to the boundary exact and not a stall, the fourth quadrature direction against Sobol, 2026-11-30) | 17 | passing | 8d6f7aa |
 | `test_002_compare.py` (the tier-0 gate) | 8 | passing (new, 2026-11-30) | b94c8f9 |
+| `test_002_report.py`: the tails (`test_tails_*`, `test_jeffreys_minus_pstar_*`, `test_the_tails_figure_is_written`), no order read with `p_proj` (`test_no_order_is_read_*`, `test_twin_moves_*`), the priors figure (`test_face_distance`, `test_prior_axis_*`, `test_face_mass`, `test_the_priors_figure_is_written`) | 9 | passing (new, 2026-11-30) | 416d775 |
+| `test_002_runner.py::test_a_cells_priors_are_saved_as_built`, `::test_priors_only_is_an_option` | 2 | passing (new, 2026-11-30) | 416d775 |
 | `test_002_runner.py::test_tier1_parts_split_it_by_dimension`, `::test_a_part_is_tier1_in_its_labels_and_streams`, `::test_a_parts_table_takes_every_matching_cell_of_the_tier` | 3 | passing (new, 2026-11-30) | b9fcaac |
 | `test_002_report.py::test_a_partial_tier_names_its_pending_cells` | 1 | passing (new, 2026-11-30) | 774dcdb |
 | `test_002_runner.py::test_a_cell_records_its_warnings` | 1 | passing (new, 2026-11-29) | e5d0ab4 |
