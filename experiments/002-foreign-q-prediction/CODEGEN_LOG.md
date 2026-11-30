@@ -86,8 +86,19 @@ and `p_LN` moved only where the nature is `p*`, no score by more than 0.8 errors
 failed and no `RuntimeWarning`; two builds flipped, hypercone base `D = 4`'s `p*` to converged
 (violation 8.8e-4) and nested `D = 4`'s to the cap (1.16e-3) (`runs/tier0_gate_6e010c3.log`).
 The eye test's figures are byte-identical to the approved ones. Fast suite 335 passed in 28 min,
-no warning, its test times recorded (`runs/fast_suite_6e010c3.log`). The slow suite and tier 1
-wait for MB.
+no warning, its test times recorded (`runs/fast_suite_6e010c3.log`).
+
+The low half at `cad3bfe` (src as at `8d6f7aa`; PLAN steps 4–5). Slow suite `--dims 1-3`
+with T7(a) skipped, since its modules (Jeffreys', the log-normal's) reach neither the solver nor
+the kernel table: 9 passed in 4.8 min (`runs/slow_low_cad3bfe.log`). Tier 1a, 19 cells in
+1 h 51 min (`runs/tier1a_cad3bfe.log`): every certificate passed, no `RuntimeWarning`. Against
+`09926b5`'s tier 1 on the same cells no score moved by more than 2.7 errors, three builds
+flipped to converged (the curvature ¼ `D = 2` `p*` and `p*_10N`, the curvature ½ `D = 2`
+`p*_10N`) and none to the cap (`runs/tier1a_gate_cad3bfe.log`). Six builds stop at the cap, as
+at `09926b5`: `p*_10N` at exp-decay `D = 3` (1.89e-3, base, the twin reusing it) and at the
+curvature cells' `D = 3` (1.04e-2, 9.3e-3), `p_lat` at hypercone `D = 1` (6.5e-5, 2.6e-5). The
+exp-decay `D = 3` `p*_10N` sets the wall time: 6127 s, against 4213 s at `09926b5` and 2987 s
+before the fixes, at the same 24 rounds. The high half waits for MB.
 
 | Test | Cases | Status | Last-passing commit |
 |---|---|---|---|
@@ -104,7 +115,7 @@ wait for MB.
 | `test_002_diagnostics.py::test_t21c_full_loss_exceeds_the_relevant_datum_divergence` | 2 | passing | e5d0ab4 |
 | `test_002_diagnostics.py::test_t21c_jeffreys_cone_loss_formula` | 2 | passing | e5d0ab4 |
 | `test_002_diagnostics.py::test_t22a_moment_matched_predictive_is_as_defined` | 1 | passing | e5d0ab4 |
-| `test_002_diagnostics.py::test_t22a_split_on_every_row` | 2 | passing (slow) | c742a06 |
+| `test_002_diagnostics.py::test_t22a_split_on_every_row` | 2 | passing (slow) | cad3bfe |
 | `test_002_diagnostics.py::test_t22a_split_terms_vanish_on_the_diagonal` | 1 | passing | e5d0ab4 |
 | `test_002_diagnostics.py::test_t22b_beyond_cap_label` | 7 | passing | e5d0ab4 |
 | `test_002_diagnostics.py::test_t22b_capacity_gap_and_capacity` | 1 | passing | e5d0ab4 |
@@ -179,7 +190,7 @@ wait for MB.
 | `test_002_priors.py::test_t4_jeffreys_density_matches_high_precision` | 5 | passing | e5d0ab4 |
 | `test_002_priors.py::test_t4_annealed_jeffreys_normaliser_matches_brute_force` | 1 | passing (slow) | c742a06 |
 | `test_002_priors.py::test_t4_uniform_density_is_absolute` | 1 | passing | e5d0ab4 |
-| `test_002_priors.py::test_t7b_pstar_method_agreement` | 1 | passing (slow) (the adaptive pool) | c742a06 |
+| `test_002_priors.py::test_t7b_pstar_method_agreement` | 1 | passing (slow) (the adaptive pool) | cad3bfe |
 | `test_002_references.py::test_t12a_exp_decay_map_and_metric` | 1 | passing | e5d0ab4 |
 | `test_002_references.py::test_t12b_pstar_matches_atomicpriors` | 2 | passing | e5d0ab4 |
 | `test_002_references.py::test_t12c_capacity_at_reduced_noise` | 2 | passing | e5d0ab4 |
@@ -187,14 +198,14 @@ wait for MB.
 | `test_002_references.py::test_t12e_pproj_port_matches_transtrum` | 1 | passing | e5d0ab4 |
 | `test_002_references.py::test_t12f_atomic_path_not_below_atomicpriors` | 2 | passing (slow) | c742a06 |
 | `test_002_references.py::test_t18_plat_matches_tanaka` | 2 | passing | e5d0ab4 |
-| `test_002_references.py::test_t9_am_prior_side_dominance` | 4 | passing (slow) | c742a06 |
+| `test_002_references.py::test_t9_am_prior_side_dominance` | 4 | passing (slow); `D ≤ 3` passing at cad3bfe, `D = 4` in the high half | c742a06 |
 | `test_002_scores.py::test_t17_one_step_score` | 1 | passing | e5d0ab4 |
 | `test_002_scores.py::test_t17c_predictive_is_the_ratio_of_marginals` | 2 | passing | e5d0ab4 |
 | `test_002_scores.py::test_t17d_cumulative_score_depends_on_sigma_over_root_N_only` | 1 | passing | e5d0ab4 |
 | `test_002_scores.py::test_t1_redundancy_decomposition` | 1 | passing | e5d0ab4 |
 | `test_002_scores.py::test_t1b_score_matches_quadrature_in_the_1d_cone` | 1 | passing | e5d0ab4 |
 | `test_002_scores.py::test_t1c_mcse_is_the_standard_error_of_the_draws` | 1 | passing | e5d0ab4 |
-| `test_002_scores.py::test_t1d_floor_and_mismatch_errors_match_their_spread` | 1 | passing (slow) | c742a06 |
+| `test_002_scores.py::test_t1d_floor_and_mismatch_errors_match_their_spread` | 1 | passing (slow) | cad3bfe |
 | `test_002_scores.py::test_t1e_gap_error_comes_from_per_draw_differences` | 1 | passing | e5d0ab4 |
 | `test_002_scores.py::test_t20_round_robin_mismatches_are_non_negative` | 1 | passing | e5d0ab4 |
 | `test_002_scores.py::test_t7a_continuous_quadrature_matches_a_fine_atom_sum` | 3 | passing (reference grid fixed; Testing notes) | e5d0ab4 |
@@ -207,7 +218,7 @@ wait for MB.
 | `test_002_scores.py::test_t7c_budget_through_the_noise` | 1 | passing | e5d0ab4 |
 | `test_002_scores.py::test_t7c_two_fold_divergence_by_explicit_monte_carlo` | 1 | passing | e5d0ab4 |
 | `test_002_scores.py::test_t8_floors_and_matched_prior` | 1 | passing | e5d0ab4 |
-| `test_002_scores.py::test_t8_floors_on_every_row` | 2 | passing (slow) | c742a06 |
+| `test_002_scores.py::test_t8_floors_on_every_row` | 2 | passing (slow); `cheap` passing at cad3bfe, `cone` in the high half | c742a06 |
 | `test_002_scores.py::test_t8_qbar_wins_the_row_average_and_splits_the_mean` | 1 | passing | e5d0ab4 |
 | `test_002_diagnostics.py::test_t21a_mass_bound_with_a_sampled_prior` | 1 | passing (slow) (new, implementation red-team) | c742a06 |
 | `test_002_diagnostics.py::test_t22b_cap_marks_never_label_pstar` | 1 | passing (new, implementation red-team) | e5d0ab4 |
