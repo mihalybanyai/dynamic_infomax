@@ -61,13 +61,27 @@ IR-3 sweep, the solver's rework and the certificates (2026-11-29): the eye test 
 byte-identical with no solver warning (an intermediate run before `b5c9136`'s boundary fix
 showed `p*` at the round cap at `D = 3, 4`; docs DD-S1). Fast suite at `e5d0ab4`: 314 passed and
 1 failed on purpose, the stored runner rows, regenerated in `6e0ac87`, in 30 min, three
-workers, the cache cold, no solver warning (`runs/fast_suite_ir3.log`). The slow suite is
-running (`runs/slow_suite_ir3.log`).
+workers, the cache cold, no solver warning (`runs/fast_suite_ir3.log`). Slow suite at
+`6e0ac87`: 34 passed, 2 failed, T16(b) and T8's cone row, both on the cone `D = 4` `p_lat`,
+whose certificate caught the 20.5 nats a weight threshold left (`runs/slow_suite_ir3.log`;
+docs DD-S1, *Entrants*). The boundary became a state (`7f558df`), the stored rows moved
+(`5c72882`).
+
+The boundary as a state (2026-11-29/30). The chain's logs are named `5c72882`, its HEAD at
+the start; the slow suite and the tiers ran at `09926b5`, whose source is the same. Fast suite
+320 passed in 28 min; slow suite 35 passed and T16(b) failed: the cone `D = 4` `p_lat` stopped
+at the round cap with its bound open by 3.5e-3 nats, past §5.2's 2e-3. The tiers reran
+(outputs in `output/boundary_fix_09926b5/`): the square cone `D = 3` `p_lat` converged, and
+its `r_N` fell from 4–14 nats to about 0.45 under five natures; but 20 of 104 builds stopped
+at the cap, against 17 before, `p*` at the hypercone curvature ¼, `D = 2` among them, with
+465 atoms where it had converged with 131. Cause and fix (`3a02955`) in docs DD-S1
+(*Entrants*); the stored rows moved again (`456c525`). The objective's dependence on
+weightless members, found on the way, is open (docs DD-S1, *Open*).
 
 | Test | Cases | Status | Last-passing commit |
 |---|---|---|---|
 | `test_002_certificate.py` (spec §6.5) | 6 | passing (new, 2026-11-29) | e5d0ab4 |
-| `test_002_numerics.py` (IR-3 in the solver: empty states refused, isolated members dropped, finite sums, the binomial's true infinity) | 5 | passing (new, 2026-11-29) | e5d0ab4 |
+| `test_002_numerics.py` (IR-3 in the solver: empty states refused, isolated members dropped, finite sums, the binomial's true infinity; the boundary a state, entrants seeded only when isolated, the equilibrated step, 2026-11-29; a step to the boundary exact and not a stall, 2026-11-30) | 16 | passing | 3a02955 |
 | `test_002_runner.py::test_a_cell_records_its_warnings` | 1 | passing (new, 2026-11-29) | e5d0ab4 |
 | `test_002_diagnostics.py::test_t21a_mass_bound` | 2 | passing | e5d0ab4 |
 | `test_002_diagnostics.py::test_t21a_mass_bound_in_the_hypercone` | 1 (`D = 6`; 11, 26 left out, Testing notes) | passing (slow) | c742a06 |
@@ -188,7 +202,7 @@ running (`runs/slow_suite_ir3.log`).
 | `test_002_natures.py::test_t14f_qbar_nested_rows_live_on_the_nature_model` | 1 | passing (new, implementation red-team) | e5d0ab4 |
 | `test_002_natures.py::test_t14j_nested_nature_refuses_the_agent_submodel` | 1 | passing (new, implementation red-team) | e5d0ab4 |
 | `test_002_priors.py::test_t15e_stiffest_ranking_on_the_matched_box_is_its_own` | 1 | passing (new, implementation red-team) | e5d0ab4 |
-| `test_002_priors.py::test_t16b_two_sided_bound_at_the_cone_cell` | 1 | passing (slow) (new, implementation red-team) | c742a06 |
+| `test_002_priors.py::test_t16b_two_sided_bound_at_the_cone_cell` | 1 | failing (slow) since the boundary fix: a reported stop at the round cap accepted (MB, 2026-11-29), the bound open by 3.5e-3 at `09926b5`, past 2e-3; docs DD-S1, *Open* | c742a06 |
 | `test_002_priors.py::test_t3_solver_reports_convergence` | 1 | passing (new, implementation red-team) | e5d0ab4 |
 | `test_002_priors.py::test_t4_grid_jeffreys_density_matches_high_precision` | 2 | passing (new, implementation red-team) | e5d0ab4 |
 | `test_002_priors.py::test_t4_sampled_jeffreys_normaliser_on_the_matched_box` | 4 | passing (slow) (new, implementation red-team) | c742a06 |
