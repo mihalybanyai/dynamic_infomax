@@ -205,7 +205,8 @@ neighbours. Directions below `1e-3` of the leading one are dropped. Atoms more t
 noise units away are dropped too: their terms are below `e^-8` of the dominant one even
 at a three-sigma noise draw. In one dimension it is plain Gauss–Hermite (96 nodes).
 Against the mean of two 32 768-point Sobol estimates the error is at most 3.4e-4 nats over
-406 states (1.8e-4 with 64, 28, 12 nodes at twice the cost). The estimator is
+406 states (1.8e-4 with 64, 28, 12 nodes at twice the cost); where the data fill four
+directions it errs by up to 8.9e-3 (the cone `D = 4`, DD-S1, *Open*). The estimator is
 deterministic, so `per_state_redundancy` of a discrete prior ignores `rng` and `n_x`. A
 cheaper rule (32, 12², 6³ nodes, about 3e-3 nats) serves as the solver's fast objective.
 The derivation is in `tutorials/math/quadrature.md` §4.
@@ -386,23 +387,37 @@ rounds. The square cone `D = 3`'s `p_lat`: 174 atoms, violation 7.7e-4, 0.4714 n
 exact zero too. The 32-entrant comparison above was made on solves stopped by the old cap and
 has not been redone on converged ones.
 
-Open (2026-11-30): the objective at fixed weights depends on the weightless members. A kernel
-table's neighbour lists hold every member within the cut-off, weightless ones included, and
-the quadrature's leading directions are the SVD of those neighbours' offsets (DD-K1, DD-K3).
-In a toy (60 weighted atoms on a 4-D sheet in 26 data dimensions) one weightless member moves
-`f` on the support by up to 0.017 nats and λ by up to 3.8e-4, beyond the solver's acceptance
-(1e-3 for entrants, 2e-3 on the support). In the cone `D = 4` solve λ fell by 6.6e-5 when four
-entrants joined at weight 0 (round 20), and the violators rose from 6 to 65 by round 24: the
-solve chases a target that moves with the support. The red team had proposed building the
-neighbour lists from positive-weight atoms, which would drop the entrants' Jacobian columns
-that Newton needs to give them weight; the solver keeps those columns. Tried and reverted
-(2026-11-30): the directions from the weighted neighbours alone, and the 6 nearest counted
-among weighted atoms, keeping every column. A weightless member then changes no `f` (the toy:
-exactly 0), but `f` jumps where a weight reaches zero: in the 3-atom case of
-`test_a_step_to_the_boundary_ends_at_exactly_zero`, `I` falls by 3.5e-10 when the light atom
-reaches zero, the line search refuses that step, and Newton stalls at its start. A continuous
-variant would weight each neighbour's offset by its posterior weight; it changes `f` on every
-support, not only beside weightless members, and waits for MB.
+Open (2026-11-30): at the cone `D = 4` the per-state divergence errs by more than the solver
+resolves. Against the mean of two 32 768-point Sobol estimates, which agree to 1e-5, DD-K1's
+rule errs on every one of the 311 atoms of T16(b)'s `p_lat`: by up to 8.9e-3 nats at
+`s = 0.707` and 4.6e-3 at `s = 1`, λ by −6.9e-3 and −3.0e-3, so `p_lat`'s objective by about
+−3.9e-3. On the cone `D = 4` `p*` it errs by up to 4.5e-3, λ by −1.2e-3. At the cone `D = 3`
+and the eye test's exp-decay `D = 3` the largest errors are 1.5e-4 and 6.1e-4. The cone
+`D = 4`'s data fill four directions: the fourth singular value of a state's neighbour offsets
+is 7–17% of the first, above `TOP_REL` on 300 of 311 states, but the rule integrates at most
+three by Gauss–Hermite and takes the rest to second order. DD-K1 was checked where the span is
+two- or three-dimensional.
+
+The objective at fixed weights also depends on the weightless members. A kernel table's
+neighbour lists hold every member within the cut-off, weightless ones included, and the
+quadrature's directions are the SVD of those neighbours' offsets (DD-K1, DD-K3). In a toy (60
+weighted atoms on a 4-D sheet in 26 data dimensions) one weightless member moves `f` on the
+support by up to 0.017 nats, beyond the solver's acceptance, and λ by up to 3.8e-4. In the cone
+`D = 4` solve λ fell by 6.6e-5 when four entrants joined at weight 0 (round 20), and the
+violators rose from 6 to 65 by round 24. The solver keeps the entrants' Jacobian columns,
+which Newton needs to give them weight (the red team had proposed dropping them). Two remedies
+were tried on toys and reverted (2026-11-30):
+
+- Directions from the weighted neighbours alone, the 6 nearest counted among weighted atoms. A
+  weightless member then changes no `f`, exactly, but `f` jumps where a weight reaches zero: in
+  `test_a_step_to_the_boundary_ends_at_exactly_zero`'s case `I` falls by 3.5e-10 when the light
+  atom does, the line search refuses that step, and Newton stalls at its start.
+- Each neighbour's offset weighted by its posterior weight at the state. `f` is continuous, and a
+  weightless member moves λ by at most 7.8e-8, but the rule errs more: on the cone `D = 4` `p*`
+  by up to 8.9e-2 (old 6.8e-3), λ by +6.1e-3; on the eye test's `p*` by up to 1.4e-3 (old
+  6.1e-4), over the atoms and 100 nearby candidates.
+
+Neither touches the `D = 4` error, the larger of the two at T16(b)'s cell.
 
 Certificates (2026-11-29, spec §6.5). Every Gaussian `p*`-type and `p_lat` build is checked when
 it is built by `certificate.check`, which imports nothing from the package: Monte Carlo over
