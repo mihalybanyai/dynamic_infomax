@@ -6,7 +6,10 @@ to `D = 6`, and at ten times the budget). It is `p*`'s own algorithm on a coarse
 faces and of fitted simulations, thinned to one state per noise unit, then 30
 [Blahut–Arimoto](../GLOSSARY.md#blahut-arimoto-algorithm) rounds. It takes seconds to minutes
 where `p*` takes up to two hours, and it assumes what `p*`'s solver assumes: that Θ's faces are
-known. Mass on faces alone does not do it (Jeffreys collapsed onto faces does worse than
+known. It matches `p*`'s average, not its [minimax](../GLOSSARY.md#minimax) guarantee: under
+`pmp*` some states lose up to 0.7 nats more than the capacity (median over cells 0.23),
+under `p*` none more than 0.03
+(*The worst case*). Mass on faces alone does not do it (Jeffreys collapsed onto faces does worse than
 Jeffreys). With the cheap `p*`, an assumed-budget sweep shows the true budget is the minimax
 choice: a larger one gains about 0.06 nats on average and loses up to 0.36 in the worst row.
 **To decide (MB):** whether `pmp*` enters spec 002 (tier 2's fine-budget cells) or the daisy
@@ -134,6 +137,44 @@ the median and 0.63–0.87 at the 90th percentile (`priors_pmp.json`, from
 [`priors_pmp.py`](cheap-priors/priors_pmp.py)). `pmp*` is `p*` coarse-grained at the
 resolution: the same faces and the same profile, with atom positions free within a noise unit.
 
+## The worst case
+
+`p*`'s defining property is a guarantee: no state's divergence from its mixture `m`,
+`D(p_θ‖m)`, exceeds the capacity `C` (the
+[redundancy–capacity theorem](../GLOSSARY.md#redundancy-capacity-theorem)), so no nature makes
+it lose more than `C`. The other sections score averages, over natures' draws or over the prior
+itself. Here `pmp*_M` is compared with `p*_M` at their own budget `M`, and the worst case
+`max_θ D(p_θ‖m) − C_M` is taken over a candidate set (20 000 uniform draws, both priors' atoms,
+and in exp-decay 20 000 face draws), in the 15 cells of *The assumed budget* below:
+
+| | `M = N/10` | `M = N` |
+|---|---|---|
+| atoms of `p*_M` (capacity) | 15–42 (2.3–2.7 bits) | 96–210 (3.8–4.8 bits) |
+| information gap `C_M − I(pmp*_M)`, median (max) | 0.04 (0.08) | 0.02 (0.04) |
+| `p*` atom to nearest `pmp*` atom, noise units at `M`, mean | 0.23–0.53 | 0.34–0.50 |
+| worst case of `p*_M` | ≤ 0.03 | ≤ 0.03 |
+| worst case of `pmp*_M`, median (range) | 0.24 (0.04–0.57) | 0.23 (0.10–0.69) |
+
+1. **`pmp*` matches `p*`'s average, not its worst case.** Its information is within 0.08 nats of
+   the capacity, but some states sit up to 0.69 nats above it, where `p*` keeps every state
+   within 0.03. The atoms are in `p*`'s regions, not at its spots (the figure above).
+2. **The cause is the support, not the weights.** After 1000 Blahut–Arimoto rounds instead of
+   30, no state on the net exceeds the net's own information, as convergence requires, and the
+   worst case off the net moves by at most 0.02. The states it misses lie between or beyond the
+   net's atoms. The scale fits the net's covering radius of one noise unit: a state `d` noise
+   units from an isolated atom of weight `w` has divergence `−log w + d²/2`, half a nat above
+   the atom's at `d = 1` [guess][^hole].
+3. **Few atoms are no worse at their own budget.** At `N/10` the information gap is about twice
+   that at `N` and the worst case is the same. The large gap at `N/10` in *The assumed budget*
+   comes from scoring at `N`: an atom 0.4 noise units off at `N/10` is 1.3 off at `N`, where
+   `R_N` resolves it. Worlds of 2–5 atoms, below these cells' 15, are untested (*Open*).
+
+The averages in the other sections stand: a nature spreads over many states and so averages
+over the holes, and at `N` and `10N` the sweep's `pmp*_M` agree with the real `p*_M`. What `pmp*` lacks
+is the guarantee. Scripts [`own_budget.py`](cheap-priors/own_budget.py) (7 min) and
+[`worst_case.py`](cheap-priors/worst_case.py) (13 min), results `own_budget.json` and
+`worst_case.json`.
+
 ## The assumed budget
 
 Cheap `p*` makes a question answerable that spec 002 could only sample at three points: what
@@ -141,8 +182,9 @@ budget should a prior assume? `pmp*_M` is built for `M = N/10, N/3, N, 3N, 10N, 
 at the true budget `N` on every row of tier 1, on tier 1's own draws (whose `R_N` it reproduces
 bit for bit), in the 15 base, nested and curvature cells at `D = 2`–4. Jeffreys stands for
 `M = ∞`. At `N` and `10N`, `pmp*_M` lies within 0.007 and 0.003 nats of the real `p*_M` at the
-median (worst 0.11, 0.05); at `N/10` it does not (median 0.58), since with 13–30 atoms where
-each atom sits matters. That side rests on the real `p*_{N/10}` too, which agrees.
+median (worst 0.11, 0.05); at `N/10` it does not (median 0.58): its atoms, placed to within
+0.4 noise units at `N/10`, are 1.3 units off at `N`, which `R_N` resolves (*The worst case*).
+That side rests on the real `p*_{N/10}` too, which agrees.
 
 ![The gap to p* against the assumed budget, per cell kind and group of natures](cheap-priors/budget_sweep.png)
 
@@ -211,26 +253,37 @@ prior to parity with `p*` in what it assumes; it adds no new requirement.
 
 ## What this says about `p*`
 
-The score, and `p*`'s own information, see two things: a support covering, at the resolution,
-the faces and regions `p*` uses, and capacity weights on it. A net at one noise unit gives the
-first cheaply, given the faces, and 30 Blahut–Arimoto rounds give the second. What makes `p*`
-expensive is the fine candidate set at half a Fisher length and the solver's convergence on it:
-on these models that buys under 0.03 nats of information in exp-decay and under 0.08 in the
-cone. Discreteness itself buys nothing the
-score can see; the net is discrete only because Blahut–Arimoto works on a finite support.
+The averages, the score and `p*`'s own information, see two things: a support covering, at
+the resolution, the faces and regions `p*` uses, and capacity weights on it. A net at one noise
+unit gives the first cheaply, given the faces, and 30 Blahut–Arimoto rounds give the second.
+What makes `p*` expensive is the fine candidate set at half a
+[Fisher length](../GLOSSARY.md#fisher-length) and the solver's convergence on it. On these
+models that buys under 0.03 nats of information in exp-decay and under 0.08 in the cone, and
+up to 0.7 nats of worst case: the averages need atoms in the right regions, the guarantee needs
+them at the right spots. Discreteness itself buys nothing the averages can see; the net is
+discrete only because Blahut–Arimoto works on a finite support.
 
 ## Open
 
 - **The cone with a face-seeded pool**: its faces are a box's, trivial to draw; whether that
   closes the cone's 0.03–0.08 nats as it closed exp-decay's drift.
-- **The spacing.** `p*` sets its own; the net uses one noise unit. A cheap rule is the spacing
-  that maximises the net's own information.
+- **Placement.** Cheap ways to flatten the worst case, and what each costs: a finer net,
+  adding the worst states and re-weighting, moving atoms uphill in `D(p_θ‖m)`, blurring the
+  atoms. The spacing is one of them: `p*`'s candidates are half a Fisher length apart, the
+  net's one noise unit. Whether the guarantee needs discreteness is the open half of the
+  question that started this note.
+- **Worlds of 2–5 atoms**, the low budgets where objects or categories would emerge:
+  discreteness is above the resolution there, and `p*` is presumably cheap there itself.
 - **A model whose parametrisation hides its limits**, such as exp-decay in log-rates without the
   ordering: how much the fits alone recover, and what finding the limits costs.
 - **`one_U`'s source dependence**: its success may borrow from the uniform frame, as `one_J`'s
   failure shows one round keeps the source's imprint; the curvature cells would test it.
 - **`p_proj`'s missed corner at fine budgets**, for spec 002's tier 2: a defensive part that
   covers the faces (as the face-seeded pool does) would test the guess above.
+
+[^hole]: Settled by locating the worst states and measuring their distance to the net. The
+    formula is `D(p_θ‖w p_j) = −log w + d²/2` for two Gaussians of equal noise, the other atoms
+    neglected; neighbours lower it.
 
 [^mbam]: Settled by reading Transtrum & Qiu 2014 ("Model reduction by manifold boundaries",
     *PRL*), which is not in `resources/` or the literature map, or Quinn et al. 2023's account of
