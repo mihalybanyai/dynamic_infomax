@@ -7,7 +7,8 @@ faces and of fitted simulations, thinned to one state per noise unit, then 30
 [Blahut–Arimoto](../GLOSSARY.md#blahut-arimoto-algorithm) rounds. It takes seconds to minutes
 where `p*` takes up to two hours, and it assumes what `p*`'s solver assumes: that Θ's faces are
 known. Mass on faces alone does not do it (Jeffreys collapsed onto faces does worse than
-Jeffreys).
+Jeffreys). With the cheap `p*`, an assumed-budget sweep shows the true budget is the minimax
+choice: a larger one gains about 0.06 nats on average and loses up to 0.36 in the worst row.
 **To decide (MB):** whether `pmp*` enters spec 002 (tier 2's fine-budget cells) or the daisy
 chain's MB step.
 
@@ -132,6 +133,50 @@ where `p*`'s face atoms sit. Every `p*` atom has a `pmp*` atom within 0.34–0.6
 the median and 0.63–0.87 at the 90th percentile (`priors_pmp.json`, from
 [`priors_pmp.py`](cheap-priors/priors_pmp.py)). `pmp*` is `p*` coarse-grained at the
 resolution: the same faces and the same profile, with atom positions free within a noise unit.
+
+## The assumed budget
+
+Cheap `p*` makes a question answerable that spec 002 could only sample at three points: what
+budget should a prior assume? `pmp*_M` is built for `M = N/10, N/3, N, 3N, 10N, 30N` and scored
+at the true budget `N` on every row of tier 1, on tier 1's own draws (whose `R_N` it reproduces
+bit for bit), in the 15 base, nested and curvature cells at `D = 2`–4. Jeffreys stands for
+`M = ∞`. At `N` and `10N`, `pmp*_M` lies within 0.007 and 0.003 nats of the real `p*_M` at the
+median (worst 0.11, 0.05); at `N/10` it does not (median 0.58), since with 13–30 atoms where
+each atom sits matters. That side rests on the real `p*_{N/10}` too, which agrees.
+
+![The gap to p* against the assumed budget, per cell kind and group of natures](cheap-priors/budget_sweep.png)
+
+Over the 69 rows where no candidate is at home (rows in the worlds of `p*`, `p*_{N/10}`,
+`p*_{10N}` and Jeffreys set aside), the gap to `p*` in nats:
+
+| `M / N` | 0.1 | 0.3 | 1 | 3 | 10 | 30 | ∞ (Jeffreys) |
+|---|---|---|---|---|---|---|---|
+| mean | +0.94 | +0.24 | 0.00 | **−0.06** | **−0.06** | −0.05 | +0.43 |
+| worst | +2.42 | +0.72 | **+0.03** | +0.16 | +0.36 | +0.53 | +3.94 |
+| rows where best | 0 | 2 | 11 | 28 | 5 | 5 | 18 |
+
+1. **The true budget is the minimax choice.** It has the smallest worst case, as `p*`'s
+   construction promises. A larger assumed budget buys about 0.06 nats on average and pays up
+   to 0.16 (`3N`) or 0.36 (`10N`) in the worst row.
+2. **Under-budgeting costs far more than over-budgeting.** A factor of three below costs 0.24 on
+   average and 0.72 at worst; a factor of three above gains 0.06 on average.
+3. **The best budget depends on where the nature leans.** Natures that lean to the high
+   co-volume side want more budget, up to Jeffreys: `p_lat`'s world (−0.60 at `∞`), the cone's
+   thick half (−0.48). Natures on the thin side want the true budget: the thin half (+0.16 at
+   `10N`, +2.0 at `∞`), the vertex, few rates. The uniform's and `p_proj`'s worlds sit near
+   `3N`, with gains under 0.07.
+
+This answers why `p*_{10N}` beats `p*` in 70 of spec 002's 120 rows. Inflating the budget moves
+the hedge toward Jeffreys' bet on the high co-volume side. It wins where nature leans that way
+and loses where it leans the other way. `p*` takes no side, and that is its worst-case
+guarantee. Two caveats. At `30N` the pool is not saturated: half of it finds 83–97% as many
+atoms as all of it, so `30N` is slightly understated. And the counts are over this panel of
+natures, not prevalences.
+
+Script [`budget_sweep.py`](cheap-priors/budget_sweep.py), results `cheap-priors/budget_sweep/`,
+summary and figure [`summarise_sweep.py`](cheap-priors/summarise_sweep.py). Two workers, 1.7 h
+of wall time; the costliest cell, exp-decay `D = 4`, took 52 min, 38 of them on its `30N` net
+of 9047 atoms.
 
 ## Where the pool's faces come from
 

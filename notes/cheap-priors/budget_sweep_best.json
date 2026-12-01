@@ -1,0 +1,905 @@
+[
+ {
+  "cell": "exp_decay/base/D2",
+  "nature": "p*",
+  "group": "worlds of p* and its relatives",
+  "best": "1N",
+  "best_gap": 0.005172991631251079
+ },
+ {
+  "cell": "exp_decay/base/D2",
+  "nature": "p_J",
+  "group": "round robin",
+  "best": "\u221e (Jeffreys)",
+  "best_gap": -0.3563533457746387
+ },
+ {
+  "cell": "exp_decay/base/D2",
+  "nature": "p_U",
+  "group": "round robin",
+  "best": "10N",
+  "best_gap": -0.11482106471582605
+ },
+ {
+  "cell": "exp_decay/base/D2",
+  "nature": "p_LN",
+  "group": "round robin",
+  "best": "3N",
+  "best_gap": -0.019799328205226507
+ },
+ {
+  "cell": "exp_decay/base/D2",
+  "nature": "p_lat",
+  "group": "worlds of p* and its relatives",
+  "best": "\u221e (Jeffreys)",
+  "best_gap": -0.5002973181515883
+ },
+ {
+  "cell": "exp_decay/base/D2",
+  "nature": "p_proj",
+  "group": "worlds of p* and its relatives",
+  "best": "3N",
+  "best_gap": -0.05083327736345705
+ },
+ {
+  "cell": "exp_decay/base/D2",
+  "nature": "p*_N/10",
+  "group": "worlds of p* and its relatives",
+  "best": "0.1N",
+  "best_gap": -0.23191361464870294
+ },
+ {
+  "cell": "exp_decay/base/D2",
+  "nature": "p*_10N",
+  "group": "worlds of p* and its relatives",
+  "best": "10N",
+  "best_gap": -0.12399387002810322
+ },
+ {
+  "cell": "exp_decay/base/D2",
+  "nature": "p_LN^*",
+  "group": "worlds of p* and its relatives",
+  "best": "3N",
+  "best_gap": -0.042010540544766356
+ },
+ {
+  "cell": "exp_decay/base/D2",
+  "nature": "nested:few_rates",
+  "group": "nested and stress",
+  "best": "1N",
+  "best_gap": -0.007300094357992066
+ },
+ {
+  "cell": "exp_decay/base/D3",
+  "nature": "p*",
+  "group": "worlds of p* and its relatives",
+  "best": "1N",
+  "best_gap": 0.0023937044153434714
+ },
+ {
+  "cell": "exp_decay/base/D3",
+  "nature": "p_J",
+  "group": "round robin",
+  "best": "\u221e (Jeffreys)",
+  "best_gap": -0.9493943304203525
+ },
+ {
+  "cell": "exp_decay/base/D3",
+  "nature": "p_U",
+  "group": "round robin",
+  "best": "30N",
+  "best_gap": -0.25332204651053497
+ },
+ {
+  "cell": "exp_decay/base/D3",
+  "nature": "p_LN",
+  "group": "round robin",
+  "best": "10N",
+  "best_gap": -0.15317400480970453
+ },
+ {
+  "cell": "exp_decay/base/D3",
+  "nature": "p_lat",
+  "group": "worlds of p* and its relatives",
+  "best": "\u221e (Jeffreys)",
+  "best_gap": -0.7114772333663784
+ },
+ {
+  "cell": "exp_decay/base/D3",
+  "nature": "p_proj",
+  "group": "worlds of p* and its relatives",
+  "best": "10N",
+  "best_gap": -0.0850405694169412
+ },
+ {
+  "cell": "exp_decay/base/D3",
+  "nature": "p*_N/10",
+  "group": "worlds of p* and its relatives",
+  "best": "0.3N",
+  "best_gap": -0.2980120463210626
+ },
+ {
+  "cell": "exp_decay/base/D3",
+  "nature": "p*_10N",
+  "group": "worlds of p* and its relatives",
+  "best": "10N",
+  "best_gap": -0.14974986967369244
+ },
+ {
+  "cell": "exp_decay/base/D3",
+  "nature": "p_LN^*",
+  "group": "worlds of p* and its relatives",
+  "best": "10N",
+  "best_gap": -0.09300980278466425
+ },
+ {
+  "cell": "exp_decay/base/D3",
+  "nature": "nested:few_rates",
+  "group": "nested and stress",
+  "best": "0.3N",
+  "best_gap": -0.018262791634049407
+ },
+ {
+  "cell": "exp_decay/base/D4",
+  "nature": "p*",
+  "group": "worlds of p* and its relatives",
+  "best": "1N",
+  "best_gap": 0.008547343024725585
+ },
+ {
+  "cell": "exp_decay/base/D4",
+  "nature": "p_J",
+  "group": "round robin",
+  "best": "\u221e (Jeffreys)",
+  "best_gap": -1.2541825335053836
+ },
+ {
+  "cell": "exp_decay/base/D4",
+  "nature": "p_U",
+  "group": "round robin",
+  "best": "30N",
+  "best_gap": -0.4431679292509255
+ },
+ {
+  "cell": "exp_decay/base/D4",
+  "nature": "p_LN",
+  "group": "round robin",
+  "best": "30N",
+  "best_gap": -0.2158096312617107
+ },
+ {
+  "cell": "exp_decay/base/D4",
+  "nature": "p_lat",
+  "group": "worlds of p* and its relatives",
+  "best": "\u221e (Jeffreys)",
+  "best_gap": -0.5874564736922282
+ },
+ {
+  "cell": "exp_decay/base/D4",
+  "nature": "p_proj",
+  "group": "worlds of p* and its relatives",
+  "best": "3N",
+  "best_gap": -0.06710825294421224
+ },
+ {
+  "cell": "exp_decay/base/D4",
+  "nature": "p*_N/10",
+  "group": "worlds of p* and its relatives",
+  "best": "0.3N",
+  "best_gap": -0.27470837597061054
+ },
+ {
+  "cell": "exp_decay/base/D4",
+  "nature": "p*_10N",
+  "group": "worlds of p* and its relatives",
+  "best": "30N",
+  "best_gap": -0.18167452401018255
+ },
+ {
+  "cell": "exp_decay/base/D4",
+  "nature": "p_LN^*",
+  "group": "worlds of p* and its relatives",
+  "best": "30N",
+  "best_gap": -0.1954223647096725
+ },
+ {
+  "cell": "exp_decay/base/D4",
+  "nature": "nested:few_rates",
+  "group": "nested and stress",
+  "best": "0.3N",
+  "best_gap": -0.11815334553425348
+ },
+ {
+  "cell": "hypercone/base/D2",
+  "nature": "p*",
+  "group": "worlds of p* and its relatives",
+  "best": "3N",
+  "best_gap": 0.012467229523450044
+ },
+ {
+  "cell": "hypercone/base/D2",
+  "nature": "p_J",
+  "group": "round robin",
+  "best": "\u221e (Jeffreys)",
+  "best_gap": -0.2308589568412399
+ },
+ {
+  "cell": "hypercone/base/D2",
+  "nature": "p_U",
+  "group": "round robin",
+  "best": "3N",
+  "best_gap": -0.02139384152703093
+ },
+ {
+  "cell": "hypercone/base/D2",
+  "nature": "p_lat",
+  "group": "worlds of p* and its relatives",
+  "best": "\u221e (Jeffreys)",
+  "best_gap": -0.491130010069153
+ },
+ {
+  "cell": "hypercone/base/D2",
+  "nature": "p_proj",
+  "group": "worlds of p* and its relatives",
+  "best": "3N",
+  "best_gap": -0.006076954511729133
+ },
+ {
+  "cell": "hypercone/base/D2",
+  "nature": "p*_N/10",
+  "group": "worlds of p* and its relatives",
+  "best": "0.3N",
+  "best_gap": -0.04100602587629856
+ },
+ {
+  "cell": "hypercone/base/D2",
+  "nature": "p*_10N",
+  "group": "worlds of p* and its relatives",
+  "best": "10N",
+  "best_gap": -0.0280940396205701
+ },
+ {
+  "cell": "hypercone/base/D2",
+  "nature": "stress:interior",
+  "group": "nested and stress",
+  "best": "30N",
+  "best_gap": -0.06721006749626551
+ },
+ {
+  "cell": "hypercone/base/D3",
+  "nature": "p*",
+  "group": "worlds of p* and its relatives",
+  "best": "1N",
+  "best_gap": 0.008816216264810436
+ },
+ {
+  "cell": "hypercone/base/D3",
+  "nature": "p_J",
+  "group": "round robin",
+  "best": "\u221e (Jeffreys)",
+  "best_gap": -0.4172550209986108
+ },
+ {
+  "cell": "hypercone/base/D3",
+  "nature": "p_U",
+  "group": "round robin",
+  "best": "3N",
+  "best_gap": -0.013211450529799428
+ },
+ {
+  "cell": "hypercone/base/D3",
+  "nature": "p_lat",
+  "group": "worlds of p* and its relatives",
+  "best": "\u221e (Jeffreys)",
+  "best_gap": -0.7111168595979164
+ },
+ {
+  "cell": "hypercone/base/D3",
+  "nature": "p_proj",
+  "group": "worlds of p* and its relatives",
+  "best": "3N",
+  "best_gap": -0.01529146140831564
+ },
+ {
+  "cell": "hypercone/base/D3",
+  "nature": "p*_N/10",
+  "group": "worlds of p* and its relatives",
+  "best": "1N",
+  "best_gap": 0.004558665682737948
+ },
+ {
+  "cell": "hypercone/base/D3",
+  "nature": "p*_10N",
+  "group": "worlds of p* and its relatives",
+  "best": "10N",
+  "best_gap": -0.06286909539686796
+ },
+ {
+  "cell": "hypercone/base/D3",
+  "nature": "stress:interior",
+  "group": "nested and stress",
+  "best": "3N",
+  "best_gap": -0.015270913834348046
+ },
+ {
+  "cell": "hypercone/base/D4",
+  "nature": "p*",
+  "group": "worlds of p* and its relatives",
+  "best": "3N",
+  "best_gap": 0.013851984152976064
+ },
+ {
+  "cell": "hypercone/base/D4",
+  "nature": "p_J",
+  "group": "round robin",
+  "best": "\u221e (Jeffreys)",
+  "best_gap": -0.5749013699167002
+ },
+ {
+  "cell": "hypercone/base/D4",
+  "nature": "p_U",
+  "group": "round robin",
+  "best": "1N",
+  "best_gap": -0.00017778852991153114
+ },
+ {
+  "cell": "hypercone/base/D4",
+  "nature": "p_lat",
+  "group": "worlds of p* and its relatives",
+  "best": "\u221e (Jeffreys)",
+  "best_gap": -0.8628581395290913
+ },
+ {
+  "cell": "hypercone/base/D4",
+  "nature": "p_proj",
+  "group": "worlds of p* and its relatives",
+  "best": "3N",
+  "best_gap": -0.014680902157426776
+ },
+ {
+  "cell": "hypercone/base/D4",
+  "nature": "p*_N/10",
+  "group": "worlds of p* and its relatives",
+  "best": "0.3N",
+  "best_gap": -0.0017452269672852782
+ },
+ {
+  "cell": "hypercone/base/D4",
+  "nature": "p*_10N",
+  "group": "worlds of p* and its relatives",
+  "best": "10N",
+  "best_gap": -0.10397234618723897
+ },
+ {
+  "cell": "hypercone/base/D4",
+  "nature": "stress:interior",
+  "group": "nested and stress",
+  "best": "3N",
+  "best_gap": 0.0019269497079604906
+ },
+ {
+  "cell": "hypercone/nested/D2",
+  "nature": "p*",
+  "group": "worlds of p* and its relatives",
+  "best": "3N",
+  "best_gap": 0.00104415478536216
+ },
+ {
+  "cell": "hypercone/nested/D2",
+  "nature": "p_J",
+  "group": "round robin",
+  "best": "\u221e (Jeffreys)",
+  "best_gap": -0.21799109320255158
+ },
+ {
+  "cell": "hypercone/nested/D2",
+  "nature": "p_U",
+  "group": "round robin",
+  "best": "3N",
+  "best_gap": -0.020170618382631636
+ },
+ {
+  "cell": "hypercone/nested/D2",
+  "nature": "p_lat",
+  "group": "worlds of p* and its relatives",
+  "best": "\u221e (Jeffreys)",
+  "best_gap": -0.4818290998496702
+ },
+ {
+  "cell": "hypercone/nested/D2",
+  "nature": "p_proj",
+  "group": "worlds of p* and its relatives",
+  "best": "3N",
+  "best_gap": -0.006525173569070816
+ },
+ {
+  "cell": "hypercone/nested/D2",
+  "nature": "p*_N/10",
+  "group": "worlds of p* and its relatives",
+  "best": "0.3N",
+  "best_gap": -0.02913296437340408
+ },
+ {
+  "cell": "hypercone/nested/D2",
+  "nature": "p*_10N",
+  "group": "worlds of p* and its relatives",
+  "best": "10N",
+  "best_gap": -0.019357580385092818
+ },
+ {
+  "cell": "hypercone/nested/D2",
+  "nature": "nested:thin",
+  "group": "nested and stress",
+  "best": "1N",
+  "best_gap": -0.0045987053125086845
+ },
+ {
+  "cell": "hypercone/nested/D2",
+  "nature": "nested:thick",
+  "group": "nested and stress",
+  "best": "\u221e (Jeffreys)",
+  "best_gap": -0.3878520409621931
+ },
+ {
+  "cell": "hypercone/nested/D3",
+  "nature": "p*",
+  "group": "worlds of p* and its relatives",
+  "best": "1N",
+  "best_gap": 0.018251913948437896
+ },
+ {
+  "cell": "hypercone/nested/D3",
+  "nature": "p_J",
+  "group": "round robin",
+  "best": "\u221e (Jeffreys)",
+  "best_gap": -0.42372704003346184
+ },
+ {
+  "cell": "hypercone/nested/D3",
+  "nature": "p_U",
+  "group": "round robin",
+  "best": "3N",
+  "best_gap": -0.027655630621325998
+ },
+ {
+  "cell": "hypercone/nested/D3",
+  "nature": "p_lat",
+  "group": "worlds of p* and its relatives",
+  "best": "\u221e (Jeffreys)",
+  "best_gap": -0.7215119249399086
+ },
+ {
+  "cell": "hypercone/nested/D3",
+  "nature": "p_proj",
+  "group": "worlds of p* and its relatives",
+  "best": "10N",
+  "best_gap": -0.039674376574270975
+ },
+ {
+  "cell": "hypercone/nested/D3",
+  "nature": "p*_N/10",
+  "group": "worlds of p* and its relatives",
+  "best": "0.3N",
+  "best_gap": -0.07155253005787239
+ },
+ {
+  "cell": "hypercone/nested/D3",
+  "nature": "p*_10N",
+  "group": "worlds of p* and its relatives",
+  "best": "10N",
+  "best_gap": -0.03346481205130607
+ },
+ {
+  "cell": "hypercone/nested/D3",
+  "nature": "nested:thin",
+  "group": "nested and stress",
+  "best": "1N",
+  "best_gap": -0.00155106890840905
+ },
+ {
+  "cell": "hypercone/nested/D3",
+  "nature": "nested:thick",
+  "group": "nested and stress",
+  "best": "\u221e (Jeffreys)",
+  "best_gap": -0.48377977636604885
+ },
+ {
+  "cell": "hypercone/nested/D4",
+  "nature": "p*",
+  "group": "worlds of p* and its relatives",
+  "best": "3N",
+  "best_gap": 0.02282381335277578
+ },
+ {
+  "cell": "hypercone/nested/D4",
+  "nature": "p_J",
+  "group": "round robin",
+  "best": "\u221e (Jeffreys)",
+  "best_gap": -0.6502734392714796
+ },
+ {
+  "cell": "hypercone/nested/D4",
+  "nature": "p_U",
+  "group": "round robin",
+  "best": "3N",
+  "best_gap": -0.018103687643624328
+ },
+ {
+  "cell": "hypercone/nested/D4",
+  "nature": "p_lat",
+  "group": "worlds of p* and its relatives",
+  "best": "\u221e (Jeffreys)",
+  "best_gap": -0.8540678661625021
+ },
+ {
+  "cell": "hypercone/nested/D4",
+  "nature": "p_proj",
+  "group": "worlds of p* and its relatives",
+  "best": "3N",
+  "best_gap": -0.011674652877583696
+ },
+ {
+  "cell": "hypercone/nested/D4",
+  "nature": "p*_N/10",
+  "group": "worlds of p* and its relatives",
+  "best": "1N",
+  "best_gap": 0.10572984106828989
+ },
+ {
+  "cell": "hypercone/nested/D4",
+  "nature": "p*_10N",
+  "group": "worlds of p* and its relatives",
+  "best": "10N",
+  "best_gap": -0.04735748566024818
+ },
+ {
+  "cell": "hypercone/nested/D4",
+  "nature": "nested:thin",
+  "group": "nested and stress",
+  "best": "1N",
+  "best_gap": -0.01338598115160194
+ },
+ {
+  "cell": "hypercone/nested/D4",
+  "nature": "nested:thick",
+  "group": "nested and stress",
+  "best": "\u221e (Jeffreys)",
+  "best_gap": -0.4803669412660362
+ },
+ {
+  "cell": "hypercone/curv0.5/D2",
+  "nature": "p*",
+  "group": "worlds of p* and its relatives",
+  "best": "1N",
+  "best_gap": 0.011924291743355101
+ },
+ {
+  "cell": "hypercone/curv0.5/D2",
+  "nature": "p_J",
+  "group": "round robin",
+  "best": "\u221e (Jeffreys)",
+  "best_gap": -0.21416939486197958
+ },
+ {
+  "cell": "hypercone/curv0.5/D2",
+  "nature": "p_U",
+  "group": "round robin",
+  "best": "3N",
+  "best_gap": -0.05840809283726327
+ },
+ {
+  "cell": "hypercone/curv0.5/D2",
+  "nature": "p_lat",
+  "group": "worlds of p* and its relatives",
+  "best": "\u221e (Jeffreys)",
+  "best_gap": -0.3952970661189195
+ },
+ {
+  "cell": "hypercone/curv0.5/D2",
+  "nature": "p_proj",
+  "group": "worlds of p* and its relatives",
+  "best": "3N",
+  "best_gap": -0.014471173184699268
+ },
+ {
+  "cell": "hypercone/curv0.5/D2",
+  "nature": "p*_N/10",
+  "group": "worlds of p* and its relatives",
+  "best": "0.3N",
+  "best_gap": -0.18372192219938488
+ },
+ {
+  "cell": "hypercone/curv0.5/D2",
+  "nature": "p*_10N",
+  "group": "worlds of p* and its relatives",
+  "best": "10N",
+  "best_gap": -0.09524865596415641
+ },
+ {
+  "cell": "hypercone/curv0.5/D2",
+  "nature": "stress:vertex",
+  "group": "nested and stress",
+  "best": "1N",
+  "best_gap": 0.03341272260322079
+ },
+ {
+  "cell": "hypercone/curv0.5/D3",
+  "nature": "p*",
+  "group": "worlds of p* and its relatives",
+  "best": "1N",
+  "best_gap": 0.017524641954116058
+ },
+ {
+  "cell": "hypercone/curv0.5/D3",
+  "nature": "p_J",
+  "group": "round robin",
+  "best": "\u221e (Jeffreys)",
+  "best_gap": -0.38625469629855463
+ },
+ {
+  "cell": "hypercone/curv0.5/D3",
+  "nature": "p_U",
+  "group": "round robin",
+  "best": "3N",
+  "best_gap": -0.0852650908269548
+ },
+ {
+  "cell": "hypercone/curv0.5/D3",
+  "nature": "p_lat",
+  "group": "worlds of p* and its relatives",
+  "best": "\u221e (Jeffreys)",
+  "best_gap": -0.5963764615647974
+ },
+ {
+  "cell": "hypercone/curv0.5/D3",
+  "nature": "p_proj",
+  "group": "worlds of p* and its relatives",
+  "best": "3N",
+  "best_gap": -0.028373419975270615
+ },
+ {
+  "cell": "hypercone/curv0.5/D3",
+  "nature": "p*_N/10",
+  "group": "worlds of p* and its relatives",
+  "best": "0.3N",
+  "best_gap": -0.029457773332263147
+ },
+ {
+  "cell": "hypercone/curv0.5/D3",
+  "nature": "p*_10N",
+  "group": "worlds of p* and its relatives",
+  "best": "10N",
+  "best_gap": -0.12000905644642189
+ },
+ {
+  "cell": "hypercone/curv0.5/D3",
+  "nature": "stress:vertex",
+  "group": "nested and stress",
+  "best": "1N",
+  "best_gap": -0.04407653642694989
+ },
+ {
+  "cell": "hypercone/curv0.5/D4",
+  "nature": "p*",
+  "group": "worlds of p* and its relatives",
+  "best": "1N",
+  "best_gap": 0.011270229747348178
+ },
+ {
+  "cell": "hypercone/curv0.5/D4",
+  "nature": "p_J",
+  "group": "round robin",
+  "best": "\u221e (Jeffreys)",
+  "best_gap": -0.5073561537848285
+ },
+ {
+  "cell": "hypercone/curv0.5/D4",
+  "nature": "p_U",
+  "group": "round robin",
+  "best": "3N",
+  "best_gap": -0.05742857821126588
+ },
+ {
+  "cell": "hypercone/curv0.5/D4",
+  "nature": "p_lat",
+  "group": "worlds of p* and its relatives",
+  "best": "\u221e (Jeffreys)",
+  "best_gap": -0.6786429602607305
+ },
+ {
+  "cell": "hypercone/curv0.5/D4",
+  "nature": "p_proj",
+  "group": "worlds of p* and its relatives",
+  "best": "3N",
+  "best_gap": -0.04620889331950066
+ },
+ {
+  "cell": "hypercone/curv0.5/D4",
+  "nature": "p*_N/10",
+  "group": "worlds of p* and its relatives",
+  "best": "0.3N",
+  "best_gap": -0.18962132583423333
+ },
+ {
+  "cell": "hypercone/curv0.5/D4",
+  "nature": "p*_10N",
+  "group": "worlds of p* and its relatives",
+  "best": "10N",
+  "best_gap": -0.10694532171886699
+ },
+ {
+  "cell": "hypercone/curv0.5/D4",
+  "nature": "stress:vertex",
+  "group": "nested and stress",
+  "best": "1N",
+  "best_gap": 0.025081222746023524
+ },
+ {
+  "cell": "hypercone/curv0.25/D2",
+  "nature": "p*",
+  "group": "worlds of p* and its relatives",
+  "best": "1N",
+  "best_gap": 0.0014054722415125038
+ },
+ {
+  "cell": "hypercone/curv0.25/D2",
+  "nature": "p_J",
+  "group": "round robin",
+  "best": "\u221e (Jeffreys)",
+  "best_gap": -0.22761721662505272
+ },
+ {
+  "cell": "hypercone/curv0.25/D2",
+  "nature": "p_U",
+  "group": "round robin",
+  "best": "3N",
+  "best_gap": -0.0773417530277791
+ },
+ {
+  "cell": "hypercone/curv0.25/D2",
+  "nature": "p_lat",
+  "group": "worlds of p* and its relatives",
+  "best": "\u221e (Jeffreys)",
+  "best_gap": -0.3832163818740389
+ },
+ {
+  "cell": "hypercone/curv0.25/D2",
+  "nature": "p_proj",
+  "group": "worlds of p* and its relatives",
+  "best": "3N",
+  "best_gap": -0.0356814293262002
+ },
+ {
+  "cell": "hypercone/curv0.25/D2",
+  "nature": "p*_N/10",
+  "group": "worlds of p* and its relatives",
+  "best": "0.3N",
+  "best_gap": -0.08833081224244439
+ },
+ {
+  "cell": "hypercone/curv0.25/D2",
+  "nature": "p*_10N",
+  "group": "worlds of p* and its relatives",
+  "best": "10N",
+  "best_gap": -0.0927285696601107
+ },
+ {
+  "cell": "hypercone/curv0.25/D2",
+  "nature": "stress:vertex",
+  "group": "nested and stress",
+  "best": "1N",
+  "best_gap": -0.010691288119600092
+ },
+ {
+  "cell": "hypercone/curv0.25/D3",
+  "nature": "p*",
+  "group": "worlds of p* and its relatives",
+  "best": "1N",
+  "best_gap": 0.021825012514561447
+ },
+ {
+  "cell": "hypercone/curv0.25/D3",
+  "nature": "p_J",
+  "group": "round robin",
+  "best": "\u221e (Jeffreys)",
+  "best_gap": -0.3682653704676253
+ },
+ {
+  "cell": "hypercone/curv0.25/D3",
+  "nature": "p_U",
+  "group": "round robin",
+  "best": "3N",
+  "best_gap": -0.05801365952177393
+ },
+ {
+  "cell": "hypercone/curv0.25/D3",
+  "nature": "p_lat",
+  "group": "worlds of p* and its relatives",
+  "best": "\u221e (Jeffreys)",
+  "best_gap": -0.6048760458487704
+ },
+ {
+  "cell": "hypercone/curv0.25/D3",
+  "nature": "p_proj",
+  "group": "worlds of p* and its relatives",
+  "best": "3N",
+  "best_gap": -0.03442631377969656
+ },
+ {
+  "cell": "hypercone/curv0.25/D3",
+  "nature": "p*_N/10",
+  "group": "worlds of p* and its relatives",
+  "best": "0.3N",
+  "best_gap": -0.2314714606735437
+ },
+ {
+  "cell": "hypercone/curv0.25/D3",
+  "nature": "p*_10N",
+  "group": "worlds of p* and its relatives",
+  "best": "10N",
+  "best_gap": -0.0817042291224756
+ },
+ {
+  "cell": "hypercone/curv0.25/D3",
+  "nature": "stress:vertex",
+  "group": "nested and stress",
+  "best": "1N",
+  "best_gap": -0.007744340414427809
+ },
+ {
+  "cell": "hypercone/curv0.25/D4",
+  "nature": "p*",
+  "group": "worlds of p* and its relatives",
+  "best": "1N",
+  "best_gap": 0.022370402599497817
+ },
+ {
+  "cell": "hypercone/curv0.25/D4",
+  "nature": "p_J",
+  "group": "round robin",
+  "best": "\u221e (Jeffreys)",
+  "best_gap": -0.5348774670902301
+ },
+ {
+  "cell": "hypercone/curv0.25/D4",
+  "nature": "p_U",
+  "group": "round robin",
+  "best": "3N",
+  "best_gap": -0.06706307582062547
+ },
+ {
+  "cell": "hypercone/curv0.25/D4",
+  "nature": "p_lat",
+  "group": "worlds of p* and its relatives",
+  "best": "\u221e (Jeffreys)",
+  "best_gap": -0.6769282073691404
+ },
+ {
+  "cell": "hypercone/curv0.25/D4",
+  "nature": "p_proj",
+  "group": "worlds of p* and its relatives",
+  "best": "3N",
+  "best_gap": -0.05346305755804437
+ },
+ {
+  "cell": "hypercone/curv0.25/D4",
+  "nature": "p*_N/10",
+  "group": "worlds of p* and its relatives",
+  "best": "0.3N",
+  "best_gap": -0.05551559919445587
+ },
+ {
+  "cell": "hypercone/curv0.25/D4",
+  "nature": "p*_10N",
+  "group": "worlds of p* and its relatives",
+  "best": "10N",
+  "best_gap": -0.08679174222626782
+ },
+ {
+  "cell": "hypercone/curv0.25/D4",
+  "nature": "stress:vertex",
+  "group": "nested and stress",
+  "best": "1N",
+  "best_gap": -0.003044941004938841
+ }
+]
