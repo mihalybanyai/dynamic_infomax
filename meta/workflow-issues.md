@@ -311,8 +311,10 @@ a spec may need to carry fewer concepts, or be split by concern.
 Spec 002's coverage table (§4.2) promises exp-decay `p_ref` by quadrature at `D ≤ 4`, but
 its test subset (§5.4) runs T15(d) at `D = 2` only. The first implementation (`f8290d7`,
 2026-11-25) raised `NotImplementedError` at `D ≥ 3`, the tests passed, and `CODEGEN_LOG.md`
-marked `pref.py` "done" without the range. No tier's cast called `p_ref`, so the stub
-surfaced only when tier 2 was planned (2026-12-03). Candidate fixes: when a suite is derived,
+marked `pref.py` "done" without the range. The gap was written down the same day, as DD-A2 in
+`docs/002-foreign-q-prediction/README.md` ("Not implemented yet"), but in no open list a
+later session reads. No tier's cast called `p_ref`, so the stub surfaced only when tier 2 was
+planned (2026-12-03). Candidate fixes: when a suite is derived,
 every coverage-table cell gets at least a smoke test at its largest promised `D`; a stub's
 range is written into the log's status; the implementation red-team greps `src/` for
 `NotImplementedError` outside abstract methods.
