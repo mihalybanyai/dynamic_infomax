@@ -60,6 +60,9 @@ def model_args(cell: Cell) -> dict:
 
         return {"family": "hypercone", "D": D_MAX, "m": 26, "sigma": 1.0, "N": 1, "W": 50.0, "falloff": 0.5,
                 "submodel": cell.D}
+    if cell.variant.startswith("falloff"):  # the square cone's base cell at another fall-off (§5.4)
+        return {"family": "hypercone", "D": cell.D, "m": 26, "sigma": 1.0, "N": 1, "W": 50.0,
+                "falloff": float(cell.variant[len("falloff"):])}
     if cell.variant not in ("base", "twin"):
         raise ValueError(f"unknown cell variant {cell.variant!r}")
     if cell.family == "exp_decay":
@@ -171,15 +174,59 @@ def cast_names(tier: int, family: str) -> list[str]:
     return [n for n in names if family == "exp_decay" or n not in EXP_DECAY_ONLY]
 
 
-def _cast(model, tier: int, builds: dict, cast_seed: np.random.SeedSequence) -> tuple[dict, dict]:
-    """The cast and the builders' results, each build recorded in `builds`. `p_proj` and
-    `p_LN^*` draw from children of the cell's cast stream; the other builders take no
-    generator (fixed seeds)."""
+def cell_cast_names(cell: Cell, tier: int) -> list[str]:
+    """The cast of `cell` in `tier`, in order. Up to tier 1 the tier's cast (`cast_names`).
+    Tier 2 adds `p_ref` where it is new (spec §3.5, §4.2; MB, 2026-12-03): in exp-decay once per
+    ranking (`pref.rankings_at`), in the curvature cells once. In the square and fall-off cones
+    `p_ref = p_U` (§3.5) and is read off `p_U` (`pref_deltas`), not built again; the twins
+    replicate their base cells and take none; the fall-off cells, new in tier 2, take tier 0's
+    cast, which is what the budget-against-ordering reading needs."""
+    if tier <= 1:
+        return cast_names(tier, cell.family)
+    if cell.variant.startswith("falloff"):
+        return cast_names(0, cell.family)
+    names = cast_names(1, cell.family)
+    if cell.variant == "twin":
+        return names
+    if cell.family == "exp_decay":
+        from infomax.pref import rankings_at
+
+        return names + [f"p_ref[{r}]" for r in rankings_at(cell.D)]
+    if cell.variant.startswith("curv"):
+        return names + ["p_ref"]
+    return names
+
+
+def ordered_rows(model, cast: dict) -> list[tuple]:
+    """The cell's rows (`qfamily.cell_rows`) with `p_ref`'s own worlds last, after every row
+    tier 1 has, so the rows before them keep tier 1's order and seed streams."""
+    from infomax.qfamily import cell_rows
+
+    later = [n for n in cast if n.startswith("p_ref")]
+    rows = cell_rows(model, {n: p for n, p in cast.items() if n not in later})
+    return rows + [("own", cast[n]) for n in later]
+
+
+def pref_deltas(model, draws_R: dict, deltas: dict) -> dict:
+    """`delta_R_pref` for a row (§6.3): the row summaries' own (`deltas`), except in the cones
+    with the curvature knob off, where `p_ref = p_U` (§3.5, T15(b)) and it is `p*`'s paired gap
+    to `p_U`, under the key `p_ref`."""
+    if model.family == "hypercone" and model.curvature == 1.0 and "p*" in draws_R and "p_U" in draws_R:
+        d = np.asarray(draws_R["p*"], float) - np.asarray(draws_R["p_U"], float)
+        return {"p_ref": (float(d.mean()), float(np.std(d, ddof=1) / np.sqrt(d.size)))}
+    return deltas
+
+
+def _cast(model, tier: int, builds: dict, cast_seed: np.random.SeedSequence,
+          names: list[str] | None = None) -> tuple[dict, dict]:
+    """The cast and the builders' results, each build recorded in `builds`: the priors `names`,
+    by default the tier's cast (`cast_names`). `p_proj` and `p_LN^*` draw from children of the
+    cell's cast stream; the other builders take no generator (fixed seeds)."""
     from infomax.jeffreys import build_jeffreys
     from infomax.plat import build_plat
     from infomax.plognormal import build_pln, build_pln_star
     from infomax.pproj import build_pproj
-    from infomax.pref import build_uniform
+    from infomax.pref import build_pref, build_uniform
     from infomax.pstar import build_pstar
 
     rng = dict(zip(("p_proj", "p_LN^*"), cast_seed.spawn(2)))
@@ -194,7 +241,13 @@ def _cast(model, tier: int, builds: dict, cast_seed: np.random.SeedSequence) -> 
         "p*_10N": lambda: build_pstar(model, budget=10 * model.N),
         "p_LN^*": lambda: build_pln_star(model, np.random.default_rng(rng["p_LN^*"])),
     }
-    results = {n: record_build(builds, n, builders[n]) for n in cast_names(tier, model.family)}
+    names = cast_names(tier, model.family) if names is None else names
+    for n in names:
+        if n == "p_ref":
+            builders[n] = lambda: build_pref(model)
+        elif n.startswith("p_ref["):
+            builders[n] = lambda r=n[len("p_ref["):-1]: build_pref(model, r)
+    results = {n: record_build(builds, n, builders[n]) for n in names}
     cast = {n: (r.prior if n in RESULT_BUILDS else r) for n, r in results.items()}
     return cast, results
 
@@ -271,7 +324,7 @@ def priors_cell(cell: Cell, seed: np.random.SeedSequence, S_q: int, tier: int, p
         cast_seed, _, _ = seed.spawn(3)
         model, _ = _models(cell)
         builds: dict = {}
-        cast, _ = _cast(model, tier, builds, cast_seed)
+        cast, _ = _cast(model, tier, builds, cast_seed, cell_cast_names(cell, tier))
         saved = save_priors(priors_path(priors_dir, cell.name), cell.name, model, cast, seed, label)
     rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     return {"cell": cell.name, "seconds": time.perf_counter() - start, "priors": saved, "builds": builds,
@@ -296,14 +349,13 @@ def _run_cell(cell: Cell, seed: np.random.SeedSequence, S_q: int, tier: int = 0,
     computed with."""
     label = cell_label(cell, seed, S_q, tier=tier)
     from infomax.diagnostics import cap_marks, capacity_gap, row_inside_theta, row_summaries
-    from infomax.qfamily import cell_rows
     from infomax.score import score_cell
 
     start = time.perf_counter()
     cast_seed, gap_seed, rows_seed = seed.spawn(3)
     model, model_max = _models(cell)
     builds: dict = {}
-    cast, results = _cast(model, tier, builds, cast_seed)
+    cast, results = _cast(model, tier, builds, cast_seed, cell_cast_names(cell, tier))
     if priors_dir:
         save_priors(priors_path(priors_dir, cell.name), cell.name, model, cast, seed, label)
     pstar = results["p*"]
@@ -311,7 +363,7 @@ def _run_cell(cell: Cell, seed: np.random.SeedSequence, S_q: int, tier: int = 0,
     t_build = time.perf_counter() - start
     gap = capacity_gap(pstar, model, np.random.default_rng(gap_seed))
     names = {id(p): n for n, p in cast.items()}
-    rows = cell_rows(model, cast)
+    rows = ordered_rows(model, cast)
     row_seeds = rows_seed.spawn(len(rows))
     out = []
     for k, row in enumerate(rows):
@@ -362,6 +414,10 @@ def _run_cell(cell: Cell, seed: np.random.SeedSequence, S_q: int, tier: int = 0,
             # provenance
             "S_q": S_q, "seed_stream": {"cell": cell.name, "row": k}, "tier": tier,
         })
+        if tier >= 2:  # budget against ordering (§3.5, §6.3), from tier 2, where p_ref enters
+            out[-1]["delta_R_pref"] = _pairs(pref_deltas(model, sc.draws_R, summ.delta_R_pref))
+            out[-1]["pref_rankings"] = ([n[len("p_ref["):-1] for n in cast if n.startswith("p_ref[")]
+                                        if model.family == "exp_decay" else None)
     rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss  # bytes on macOS
     seconds = time.perf_counter() - start
     label.update(created=datetime.now().astimezone().isoformat(timespec="seconds"), seconds=seconds)

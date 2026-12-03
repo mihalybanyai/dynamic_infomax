@@ -363,6 +363,90 @@ def test_curvature_cells_drop_the_interior_row(run):
     assert ("stress", "interior") in cell_rows(base, cast) and ("stress", "vertex") not in cell_rows(base, cast)
 
 
+# --------------------------------------------------------------------------- tier 2 (PLAN.md)
+
+def test_tier2a_cells(run):
+    """Tier 2a (PLAN.md, *Tier 2 in parts*): tier 1's 26 cells, rerun with tier 2's cast, and
+    the square cone at fall-off `φ = 0.1` at `D = 2`–4 (at `D = 1` it has no cross-section and
+    is the base cell): 29 cells, none twice. For now 2a is all of tier 2."""
+    names = [c.name for c in run.tier_cells(2)]
+    assert len(names) == len(set(names)) == 29
+    assert [c.name for c in run.tier_cells(1)] == names[:26]
+    assert names[26:] == [f"hypercone/falloff0.1/D{D}" for D in (2, 3, 4)]
+    assert [c.name for c in run.tier_cells(2, "2a")] == names
+    assert run.parse_tier("2a") == (2, "2a") and run.parse_tier("2") == (2, None)
+
+
+def test_tier2_streams_keep_the_earlier_tiers(run):
+    """Tier 2's new cells follow tier 1's in the enumeration, so no tier-0 or tier-1 cell's
+    stream moves, and each new cell gets one of its own."""
+    cells = run.all_cells()
+    seeds = run.cell_seeds(cells)
+    ref = np.random.SeedSequence(run.SEED).spawn(len(cells))
+    earlier = run.tier0_cells() + run.tier1_only_cells()
+    assert cells[: len(earlier)] == earlier
+    for c, r in zip(cells, ref):
+        assert seeds[c.name].spawn_key == r.spawn_key
+
+
+def test_falloff_cells_follow_5_4(run):
+    """Spec §5.4's fall-off knob, `φ = 0.1`, on the square cone's base cell."""
+    base = run.model_args(run.Cell("hypercone", "base", 3))
+    assert run.model_args(run.Cell("hypercone", "falloff0.1", 3)) == {**base, "falloff": 0.1}
+
+
+def test_tier2_cast_per_cell(run):
+    """Tier 2's cast adds `p_ref` where it is new (spec §3.5, §4.2; MB, 2026-12-03): in
+    exp-decay once per ranking (none at `D = 1`, stiffest first at `D = 2` only), in the
+    curvature cells once. In the square and fall-off cones `p_ref = p_U` and is not built again;
+    the twins replicate their base cells and take none; the fall-off cells take tier 0's
+    cast. Tier 1's priors come first, in tier 1's order."""
+    C = run.Cell
+    t1e, t1c = run.cast_names(1, "exp_decay"), run.cast_names(1, "hypercone")
+    assert run.cell_cast_names(C("exp_decay", "base", 1), 2) == t1e
+    assert run.cell_cast_names(C("exp_decay", "base", 2), 2) == t1e + ["p_ref[slowest]", "p_ref[fastest]",
+                                                                       "p_ref[stiffest]"]
+    assert run.cell_cast_names(C("exp_decay", "base", 4), 2) == t1e + ["p_ref[slowest]", "p_ref[fastest]"]
+    assert run.cell_cast_names(C("exp_decay", "twin", 3), 2) == t1e
+    assert run.cell_cast_names(C("hypercone", "curv0.5", 2), 2) == t1c + ["p_ref"]
+    assert run.cell_cast_names(C("hypercone", "base", 3), 2) == t1c
+    assert run.cell_cast_names(C("hypercone", "nested", 3), 2) == t1c
+    assert run.cell_cast_names(C("hypercone", "falloff0.1", 3), 2) == run.cast_names(0, "hypercone")
+    for tier in (0, 1):
+        assert run.cell_cast_names(C("exp_decay", "base", 2), tier) == run.cast_names(tier, "exp_decay")
+
+
+def test_tier2_rows_put_p_refs_worlds_last(run):
+    """`p_ref`'s own worlds come after every row tier 1 has, so the rows before them keep tier
+    1's order and seed streams, and tier 1's priors score them as in tier 1."""
+    from infomax.models import build_model
+    from infomax.qfamily import cell_rows
+
+    model = build_model("exp_decay", 2, m=26, sigma=0.1, N=1)
+    t1 = {n: object() for n in run.cast_names(1, "exp_decay")}
+    cast = {**t1, "p_ref[slowest]": object(), "p_ref[fastest]": object()}
+    rows = run.ordered_rows(model, cast)
+    assert rows[: len(cell_rows(model, t1))] == cell_rows(model, t1)
+    assert rows[len(cell_rows(model, t1)):] == [("own", cast["p_ref[slowest]"]), ("own", cast["p_ref[fastest]"])]
+
+
+def test_p_refs_gap_in_the_cones_is_read_off_p_U(run):
+    """In the cones with the curvature knob off `p_ref = p_U` (§3.5, T15(b)), so
+    `delta_R_pref` is `p*`'s paired gap to `p_U` there, under the key `p_ref`; elsewhere it is
+    the row summaries' own."""
+    from infomax.models import build_model
+
+    rng = np.random.default_rng(0)
+    draws = {"p*": rng.normal(2.0, 1.0, 50), "p_U": rng.normal(1.5, 1.0, 50)}
+    d = draws["p*"] - draws["p_U"]
+    cone = build_model("hypercone", 2, m=26, sigma=1.0, N=1, W=50.0)
+    got = run.pref_deltas(cone, draws, {})
+    assert list(got) == ["p_ref"]
+    assert got["p_ref"][0] == pytest.approx(d.mean()) and got["p_ref"][1] == pytest.approx(d.std(ddof=1) / np.sqrt(50))
+    curv = build_model("hypercone", 2, m=26, sigma=0.1, N=1, W=5.0, falloff=0.05, curvature=0.5)
+    assert run.pref_deltas(curv, draws, {"p_ref": (0.1, 0.01)}) == {"p_ref": (0.1, 0.01)}
+
+
 def test_a_cell_records_its_warnings(run):
     """IR-3: a worker records the warnings a cell raises instead of discarding them, each
     distinct message once with its category and count."""

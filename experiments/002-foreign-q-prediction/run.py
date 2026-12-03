@@ -1,5 +1,6 @@
 """Experiment 002 runner: spec 002 (`specs/002-foreign-q-prediction.md`) §5.4 and §6, in the
-priority tiers of `PLAN.md`. Tiers 0 and 1 (`--tier`), tier 1 also in two parts, 1a and 1b.
+priority tiers of `PLAN.md`. Tiers 0, 1 and 2 (`--tier`), tier 1 also in two parts, 1a and
+1b, and tier 2 in parts by content, of which 2a is written.
 
 Tier 1 runs tier 0's cells and adds the twins of both families' base cells at `N = 4` (the
 same `σ/√N`) and the curvature cells (κ = ½, ¼ at `D = 2`–4, spec §5.4). Its cast adds
@@ -11,6 +12,14 @@ each a night's run beside the suites (MB, 2026-11-30): `--tier 1a` the cells at 
 and seed streams, and writes to tier 1's directory: its table is every tier-1 cell there whose
 label matches, so 1a and then 1b give tier 1's whole table, and a cell of the other part not
 yet run is listed as pending, not as a failure.
+
+Tier 2 asks whether the verdict survives the knobs, and adds `p_ref` (PLAN.md). It runs in
+parts by content, each saying something new (MB, 2026-11-30); a part's new cells form a block
+of their own in the enumeration of seed streams, after the earlier tiers' and parts', so a
+later part moves no finished draw. 2a is budget against ordering (spec §3.5): tier 1's cells
+rerun with `p_ref` added where it is new (`cell.cell_cast_names`), and the square cone at
+fall-off `phi = 0.1`, `D = 2`-4, with tier 0's cast. `p_ref`'s own worlds come after tier 1's
+rows, so tier 1's priors score tier 1's rows as in tier 1, bit for bit.
 
 Tier 0 is §3.7's verdict on `R_N`. Its cast is `p*`, `p_J`, `p_U` and, in exp-decay, `p_LN`.
 Its cells are the base cells of both families (exp-decay at `sigma = 0.1`, `N = 1`, the whole
@@ -57,7 +66,7 @@ is left out. Recorded peaks, which only order the schedule, are read from any ce
 
 Usage:
     uv run python experiments/002-foreign-q-prediction/run.py [--workers 0] [--mem-gb 0] [--S_q 500]
-        [--threads 2] [--tier 0|1|1a|1b] [--cells exp_decay/base/D2,hypercone/base/D4] [--out DIR] [--force]
+        [--threads 2] [--tier 0|1|1a|1b|2|2a] [--cells exp_decay/base/D2,hypercone/base/D4] [--out DIR] [--force]
         [--priors-only]
 """
 from __future__ import annotations
@@ -111,8 +120,8 @@ if str(Path(__file__).resolve().parent) not in sys.path:  # cell.py sits beside 
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 from cell import (  # noqa: E402, F401  the cell's computation (cell.py), re-exported for the tests
     EXP_DECAY_ONLY, PRIOR_DRAWS, RESULT_BUILDS, TIER0_CAST, TIER1_ADDED, Cell, _cast, _git, _models, _packages, _pairs,
-    _run_cell, cast_names, cell_label, code_label, load_priors, model_args, priors_cell, priors_path, record_build,
-    run_cell, save_priors, warning_records,
+    _run_cell, cast_names, cell_cast_names, cell_label, code_label, load_priors, model_args, ordered_rows,
+    pref_deltas, priors_cell, priors_path, record_build, run_cell, save_priors, warning_records,
 )
 
 RUNNER = Path(__file__).resolve()
@@ -145,16 +154,36 @@ def tier1_only_cells() -> list[Cell]:
     return sorted(cells, key=lambda c: (c.family, c.variant, c.D))
 
 
+FALLOFF_2A = (0.1,)
+"""Tier 2a's fall-off cells: the square cone's base cell at `phi = 0.1`, where the
+cross-section is jointly irrelevant (spec §3.5, §5.4)."""
+D_FALLOFF = (2, 3, 4)
+"""At `D = 1` the cone has no cross-section, and a fall-off cell would be the base cell."""
+
+
+def tier2a_only_cells() -> list[Cell]:
+    """The cells tier 2a adds (PLAN.md): the fall-off cells, in lexicographic order."""
+    cells = [Cell("hypercone", f"falloff{phi:g}", D) for phi in FALLOFF_2A for D in D_FALLOFF]
+    return sorted(cells, key=lambda c: (c.family, c.variant, c.D))
+
+
 def all_cells() -> list[Cell]:
     """Every cell of the tiers written so far, tier 0's first: the enumeration that fixes the
     seed streams. Tier 0's cells keep the streams tier 0 ran with; each later tier's cells
-    follow in lexicographic order. (Spec §5.4 asks for one lexicographic order over all cells;
-    tier-major order keeps a finished tier's draws when a later tier is added.)"""
-    return tier0_cells() + tier1_only_cells()
+    follow in lexicographic order, and within tier 2 each part's new cells as a block, in the
+    parts' order. (Spec §5.4 asks for one lexicographic order over all cells; tier-major order
+    keeps a finished tier's draws when a later tier is added.)"""
+    return tier0_cells() + tier1_only_cells() + tier2a_only_cells()
 
 
-TIER_PARTS: dict[str, tuple[int, int, int]] = {"1a": (1, 1, 3), "1b": (1, 4, 4)}
-"""Tier 1's parts (MB, 2026-11-30): the tier and the dimensions each runs."""
+TIER_PARTS: dict[str, tuple[int, object]] = {
+    "1a": (1, lambda c: c.D <= 3),
+    "1b": (1, lambda c: c.D == 4),
+    "2a": (2, lambda c: True),
+}
+"""The parts of a tier: the tier and which of its cells each runs. Tier 1's by dimension (MB,
+2026-11-30); tier 2's by content, 2a all of tier 2 so far (tier 1's cells and the fall-off
+cells). A later part of tier 2 will take its own block of cells."""
 
 
 def parse_tier(arg: str) -> tuple[int, str | None]:
@@ -166,19 +195,21 @@ def parse_tier(arg: str) -> tuple[int, str | None]:
 
 def tier_cells(tier: int, part: str | None = None) -> list[Cell]:
     """The cells a tier runs: each tier adds to the one before (PLAN.md); a part, those of its
-    tier at the part's dimensions, in the tier's order."""
+    tier it selects, in the tier's order."""
     if tier == 0:
         cells = tier0_cells()
     elif tier == 1:
+        cells = tier0_cells() + tier1_only_cells()
+    elif tier == 2:
         cells = all_cells()
     else:
         raise ValueError(f"tier {tier} is not written yet")
     if part is None:
         return cells
-    t, lo, hi = TIER_PARTS[part]
+    t, selects = TIER_PARTS[part]
     if t != tier:
         raise ValueError(f"part {part} is not a part of tier {tier}")
-    return [c for c in cells if lo <= c.D <= hi]
+    return [c for c in cells if selects(c)]
 
 
 def cell_seeds(cells: list[Cell]) -> dict[str, np.random.SeedSequence]:
@@ -391,7 +422,7 @@ def main() -> None:
     ap.add_argument("--threads", type=int, default=THREADS_DEFAULT, help="threads per worker (recorded)")
     ap.add_argument("--S_q", type=int, default=S_Q)
     ap.add_argument("--cells", default="", help="comma-separated cell names; default: all of tier 0")
-    ap.add_argument("--tier", default="0", choices=("0", "1", *TIER_PARTS),
+    ap.add_argument("--tier", default="0", choices=("0", "1", "2", *TIER_PARTS),
                     help="the tier to run, or a part of tier 1 (PLAN.md)")
     ap.add_argument("--out", default="", help="output directory; default output/tier<TIER>")
     ap.add_argument("--force", action="store_true", help="recompute every chosen cell, even one whose label matches")
