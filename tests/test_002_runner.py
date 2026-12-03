@@ -335,6 +335,25 @@ def test_peaks_are_read_per_tier(run, labels, tmp_path):
     assert run.known_peaks(tmp_path, tier=1) == {a.name: 900.0}
 
 
+def test_an_unmeasured_cell_expects_twice_its_own_earlier_peak(run):
+    """A cell unmeasured in its tier expects twice its own peak in the tier before; only a cell
+    measured in neither falls back to the tier's heaviest, else to twice the heaviest of the
+    tier before. Tier 2a's first run took every cell at twice tier 1's heaviest (4.2 GB) in a
+    6 GB budget, so its cells ran one at a time while none passed 2.1 GB (2026-12-03)."""
+    budget = 6144.0
+    names = ["a", "b", "c"]
+    # measured in this tier: its own peak; else twice its own earlier one; else the tier's heaviest
+    got = run.expected_peaks(names, {"a": 500.0}, {"a": 300.0, "b": 400.0, "x": 2100.0}, budget)
+    assert got == {"a": 500.0, "b": 800.0, "c": 500.0}
+    # none measured in this tier: twice the heaviest earlier, capped at the budget
+    got = run.expected_peaks(names, {}, {"a": 300.0, "b": 400.0, "x": 2100.0}, budget)
+    assert got == {"a": 600.0, "b": 800.0, "c": 4200.0}
+    got = run.expected_peaks(["c"], {}, {"x": 4000.0}, budget)
+    assert got == {"c": budget}
+    # nothing measured anywhere: the whole budget, so the cell runs alone
+    assert run.expected_peaks(["c"], {}, {}, budget) == {"c": budget}
+
+
 def test_a_failing_cell_is_recorded_not_fatal(run):
     """A cell that raises is recorded with its error and the run goes on; the table then lacks
     it, and the run exits with status 1 (`collect`). One cell must not cost a long run the

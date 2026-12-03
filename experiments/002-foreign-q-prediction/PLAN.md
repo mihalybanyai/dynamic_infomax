@@ -144,7 +144,8 @@ here means the hypercone at `D ≥ 4` [estimate: the whole chain about 7.5–8 h
    fixed number of threads (`--threads`, recorded), so results do not depend on the
    scheduling: serial and parallel runs agree bit for bit. Cells are scheduled under a memory
    budget (75% of physical memory by default), largest expected peak first, from the peaks
-   earlier runs recorded; an unmeasured cell counts as the heaviest measured one. Thin points
+   earlier runs recorded; a cell unmeasured in its tier expects twice its own peak in the
+   tier before, and only one measured in neither the tier's heaviest. Thin points
    within a cell are not split across workers.
 2. **A persistent build cache keyed by `σ/√N`**, which twin cells and the mis-budgeted `p*`
    share: implemented for the tests (docs DD-B1, 2026-11-27), on in `run.py` since 2026-11-28,

@@ -31,7 +31,8 @@ split is skipped: it decomposes the mismatch of `r_N`, which tier 0 does not sco
 
 Cells run in worker processes, a fresh one per cell, scheduled under a memory budget (largest
 expected peak first, each started when it fits; expected peaks come from earlier runs' records
-under `output/`, an unmeasured cell counting as the heaviest measured one), each with a fixed
+under `output/`; a cell unmeasured in its tier expects twice its own peak in the tier before,
+see `expected_peaks`), each with a fixed
 number of numba and BLAS threads
 (`--threads`, recorded), so that the workers share the cores and the summation order does not
 change with the number of workers. Each worker builds its own cast; no prior crosses a process
@@ -335,6 +336,16 @@ def known_peaks(output_root: Path, tier: int = 0) -> dict:
     return peaks
 
 
+def expected_peaks(names: list[str], peaks: dict, earlier: dict, budget_mb: float) -> dict:
+    """Each cell's expected peak (MB): its own in this tier; unmeasured, twice its own in the
+    tier before (a later tier builds and scores more); measured in neither, the heaviest of this
+    tier, else twice the heaviest of the tier before, else the whole budget, all capped at the
+    budget. Twice the tier's heaviest for every cell ran tier 2a one cell at a time (2026-12-03)."""
+    fallback = max(peaks.values(), default=min(budget_mb, 2 * max(earlier.values(), default=budget_mb)))
+    return {n: peaks[n] if n in peaks else (min(budget_mb, 2 * earlier[n]) if n in earlier else fallback)
+            for n in names}
+
+
 def physical_memory_mb() -> float:
     try:
         return os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 2**20
@@ -377,8 +388,8 @@ def _priors_only(chosen: list[Cell], seeds: dict, args, tier: int, priors_dir: P
     workers = args.workers or max(1, (os.cpu_count() or 1) // max(1, args.threads))
     budget = args.mem_gb * 1024 if args.mem_gb else 0.75 * physical_memory_mb()
     peaks = known_peaks(out.parent, tier)
-    fallback = max(peaks.values(), default=budget)
-    expected = {c.name: peaks.get(c.name, fallback) for c in chosen}
+    earlier = known_peaks(out.parent, tier - 1) if tier > 0 else {}
+    expected = expected_peaks([c.name for c in chosen], peaks, earlier, budget)
     print(f"priors only, tier {args.tier}: {len(chosen)} cells to {priors_dir}, up to {workers} at once within "
           f"{budget / 1024:.1f} GB", flush=True)
     pool = ProcessPoolExecutor(max_workers=workers, mp_context=mp.get_context("spawn"), max_tasks_per_child=1)
@@ -462,11 +473,7 @@ def main() -> None:
     budget = args.mem_gb * 1024 if args.mem_gb else 0.75 * physical_memory_mb()
     peaks = known_peaks(out.parent, tier)
     earlier = known_peaks(out.parent, tier - 1) if tier > 0 else {}
-    # an unmeasured cell counts as the heaviest measured one of its tier; with none measured,
-    # as twice the heaviest of the tier before (a later tier builds and scores more), else as
-    # the whole budget
-    fallback = max(peaks.values(), default=min(budget, 2 * max(earlier.values(), default=budget)))
-    expected = {c.name: peaks.get(c.name, fallback) for c in todo}
+    expected = expected_peaks([c.name for c in todo], peaks, earlier, budget)
     print(f"scheduler: up to {workers} cells at once within {budget / 1024:.1f} GB; expected peaks "
           + ", ".join(f"{c.name} {expected[c.name] / 1024:.1f} GB" + ("" if c.name in peaks else " (unmeasured)") for c in todo),
           flush=True)
