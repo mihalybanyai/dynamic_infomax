@@ -339,6 +339,66 @@ def test_t7a_routed_marginal_at_thin_states_in_d5(name):
     assert all(abs(v) <= 0.1 for v in off.values()), off
 
 
+FACES_D4 = {
+    "no decay": [1.0, 1.0, 1.0, 1.0],
+    "two gone, two frozen": [0.0, 0.0, 1.0, 1.0],
+    "one gone, three frozen": [0.0, 1.0, 1.0, 1.0],
+    "two gone, two coincident": [0.0, 0.0, 0.964274, 0.964274],
+    "all coincident": [0.355854, 0.355854, 0.355854, 0.355854],
+}
+"""States on the faces of exp-decay's `Θ` at `D = 4`, ordered `ξ`: among `p*`'s heaviest atoms
+in the base cell (tier 2a), where `p_ref` is thin."""
+
+
+@pytest.mark.slow
+@pytest.mark.dim(4)
+@pytest.mark.parametrize("ranking", ["slowest", "fastest"])
+def test_t7a_pref_thin_points_in_ordered_coordinates_or_annealed(ranking):
+    """T7(a) (§4.4, 2026-12-03): `p_ref` at `D = 4`, carried as a cloud, routes its thin points
+    by ranking, since its density stays finite where its ranked rate meets another; a cloud of
+    a prior that vanishes there keeps the unordered per-point estimate. On data at the faces of
+    `FACES_D4` where `p_ref` is thin:
+    - slowest first takes the per-point estimate in ordered coordinates, which keeps at least
+      `ANNEAL_BELOW` effective draws at most data (the unordered form kept a median of 12 of
+      1000 in tier 2a's cell) and, where it does, agrees with the mean of two annealed runs
+      within 0.4 nats per datum and 0.15 on the mean (two annealed runs differ by up to 0.17);
+    - fastest first takes the annealed estimate directly: at these faces the ordered form kept
+      8-22% of its draws effective and still sat up to 0.6 nats low, and the unordered form
+      mostly kept under 5% (2026-12-04)."""
+    from infomax.mixture import mixture_logpdf
+    from infomax.pref import build_pref
+    from infomax.sampled import ANNEAL_BELOW, N0_THIN, N_PER_POINT, sampled_from
+
+    model = cheap_model(D=4)
+    s = model.sigma_eff
+    prior = build_pref(model, ranking)
+    assert prior.thin_route == ("ordered" if ranking == "slowest" else "annealed")
+    assert sampled_from(build_uniform(model), model, "p_U").thin_route == "unordered"
+    keep = prior.weights > 0
+    Y, lw = model.y(prior.atoms[keep]), prior.log_weights[keep]
+    thin = []
+    for k, theta in enumerate(FACES_D4.values()):
+        y = model.y(np.asarray(theta, dtype=float)[None])[0]
+        x = y + s * np.random.default_rng(20261203 + k).standard_normal((8, y.size))
+        m = x.shape[-1]
+        n0 = np.exp(2 * (mixture_logpdf(x, Y, lw, s) + 0.5 * m * np.log(2 * np.pi * s**2))
+                    - (mixture_logpdf(x, Y, 2 * lw, s / np.sqrt(2)) + 0.5 * m * np.log(np.pi * s**2)))
+        thin.append(x[n0 < N0_THIN])
+    x = np.concatenate(thin)
+    assert len(x) >= 10, f"only {len(x)} thin data: the test does not reach the thin route"
+    annealed = prior.annealed_log_marginal(model, x, s)[0]
+    if ranking == "fastest":
+        assert np.array_equal(log_marginal(prior, model, x), annealed)
+        return
+    lm, ess = prior.per_point_log_marginal(model, x, s)
+    ref = 0.5 * (annealed + prior.annealed_log_marginal(model, x, s, replicate=1)[0])
+    kept = ess * N_PER_POINT >= ANNEAL_BELOW
+    assert kept.mean() >= 0.5, f"{kept.sum()} of {len(x)} data keep {ANNEAL_BELOW:g} effective draws"
+    d = lm[kept] - ref[kept]
+    assert np.max(np.abs(d)) <= 0.4, np.round(d, 3)
+    assert abs(d.mean()) <= 0.15, np.round(d, 3)
+
+
 @pytest.mark.parametrize("name", ["p_J", "p_U"])
 @pytest.mark.parametrize("D", [4, 6])
 def test_t7a_tapered_cone_marginal_matches_brute_force(D, name):

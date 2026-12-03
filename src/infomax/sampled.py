@@ -106,6 +106,9 @@ bytes; the estimates are deterministic functions of the point, so the memo chang
 ANNEAL_BELOW: float = 50.0
 """A per-point estimate with fewer effective draws than this is replaced by the annealed one
 (at `D = 5` the bell-shaped proposal kept 0.1% on one of Jeffreys' faces, 2026-11-26)."""
+THIN_ROUTES: tuple[str, ...] = ("unordered", "ordered", "annealed")
+"""The estimates a sampled prior's thin points can take first (`SampledPrior.thin_route`; §4.4,
+2026-12-03)."""
 
 # the annealed per-point estimate (§4.4, OQ-14)
 N_ANNEAL: int = 2000
@@ -227,8 +230,18 @@ class SampledPrior(CloudPrior):
     normalised log density (`log_density`), for the per-point marginal (§4.4)."""
 
     def __init__(self, name: str, model: Model, atoms: np.ndarray, weights: np.ndarray, log_density, *,
-                 log_normaliser: float = 0.0, log_normaliser_se: float = 0.0) -> None:
+                 log_normaliser: float = 0.0, log_normaliser_se: float = 0.0,
+                 thin_route: str = "unordered") -> None:
         super().__init__(name, atoms, weights)
+        if thin_route not in THIN_ROUTES:
+            raise ValueError(f"thin_route is one of {THIN_ROUTES}, not {thin_route!r}")
+        self.thin_route = thin_route
+        """The estimate a thin point takes first (§4.4): the per-point estimate in unordered
+        log decay times, for a prior whose density vanishes where two rates meet (Jeffreys);
+        in ordered ones, for one whose density stays finite there and whose posterior the
+        ordered form fits (`p_ref[slowest]` at `D = 4`); or the annealed estimate directly,
+        where neither form holds (`p_ref[fastest]` at `D = 4`). A per-point estimate keeping
+        fewer than `ANNEAL_BELOW` effective draws still hands its point to the annealed one."""
         self.model = model
         self._log_density = log_density
         self.log_normaliser = float(log_normaliser)
@@ -284,11 +297,14 @@ class SampledPrior(CloudPrior):
             head = (_model_key(model), round(float(s), 14))
             keys = [head + (x[i].tobytes(),) for i in idx]
             todo = np.array([k not in self._memo for k in keys], dtype=bool)
-            if todo.any():
+            if todo.any() and self.thin_route == "annealed":
+                lm = self.annealed_log_marginal(model, x[idx[todo]], s)[0]
+            elif todo.any():
                 lm, ess = self.per_point_log_marginal(model, x[idx[todo]], s)
                 weak = ~np.isfinite(lm) | (ess * N_PER_POINT < ANNEAL_BELOW)
                 if weak.any():
                     lm[weak] = self.annealed_log_marginal(model, x[idx[todo]][weak], s)[0]
+            if todo.any():
                 if len(self._memo) + int(todo.sum()) > MEMO_MAX:
                     self._memo.clear()
                 for k, v in zip((k for k, t in zip(keys, todo) if t), lm):
@@ -329,7 +345,8 @@ class SampledPrior(CloudPrior):
             digest = hashlib.blake2b(x[i].tobytes() + bytes([variant]), digest_size=16).digest()
             rng = np.random.default_rng(np.frombuffer(digest, dtype=np.uint32))
             l0 = lw + log_normal_iso(x[i], Y, s)
-            out[i], ess[i] = self._per_point_one(model, x[i], s, atoms[np.argsort(-l0)[:N_STARTS]], rng, variant)
+            one = self._per_point_one_ordered if self.thin_route == "ordered" else self._per_point_one
+            out[i], ess[i] = one(model, x[i], s, atoms[np.argsort(-l0)[:N_STARTS]], rng, variant)
         return out, ess
 
     def _per_point_one(self, model: Model, x: np.ndarray, s: float, starts: np.ndarray,
@@ -416,6 +433,96 @@ class SampledPrior(CloudPrior):
         share = float(1.0 / np.sum((w / w.sum()) ** 2) / N_PER_POINT)
         lm = log_dfact - np.log(len(group)) + scipy.special.logsumexp(lw) - np.log(N_PER_POINT)
         return float(lm), share
+
+    def _per_point_one_ordered(self, model: Model, x: np.ndarray, s: float, starts: np.ndarray,
+                               rng: np.random.Generator, variant: int) -> tuple[float, float]:
+        """The per-point estimate in ordered coordinates `u = (theta_(1), log gaps)`, those of the
+        annealed estimate (§4.4, 2026-12-03), for a prior whose density stays finite where two
+        of its rates meet. There a posterior mode can sit on the wall between two orderings,
+        where the unordered form's Laplace fit fails; in `u` the walls lie at infinity. The
+        target is the ordered density times the Jacobians of `xi(theta)` and `theta(u)`, times
+        the likelihood, so no relabelling is summed and no `D!` enters. Modes, Laplace scales
+        and the proposal are the unordered form's (`_per_point_one`)."""
+        D = self.atoms.shape[1]
+        nu, core = T_NU[variant], CORE_SCALE[variant]
+        lo_t = max(THETA_RANGE[0], float(_theta_of(float(np.min(model.box.low)))))
+        hi_t = min(THETA_RANGE[1], float(_theta_of(float(np.max(model.box.high)))))
+        gap_lo, gap_hi = np.log(1e-13), np.log(hi_t - lo_t)
+
+        def log_f(u):
+            # IR-3: the target is -inf, a true value, (a) outside the search region, where
+            # every rate is 0 or 1 or two rates are one value in double precision, so the
+            # estimate counts no mass there (THETA_RANGE; gaps below _u_of_theta's floor),
+            # and (b) where the prior's density is 0 (two of p_ref's other rates meeting) or
+            # xi leaves Theta. The bounds keep exp(log gap) from overflowing in _theta_of_u.
+            u = np.atleast_2d(np.asarray(u, dtype=float))
+            out = np.full(len(u), -np.inf)
+            idx = np.flatnonzero((u[:, 0] >= lo_t) & np.all((u[:, 1:] >= gap_lo) & (u[:, 1:] <= gap_hi), axis=-1))
+            th = _theta_of_u(u[idx])
+            keep = th[:, -1] <= hi_t
+            idx, th = idx[keep], th[keep]
+            if idx.size:
+                xi, lj = _xi_and_log_jac(th)
+                fin = np.isfinite(lj)  # a rate below TH_MIN: 0 exactly, the density in log time 0
+                idx, xi, lj = idx[fin], xi[fin], lj[fin]
+                if idx.size:
+                    out[idx] = (self.log_density(xi) + lj + np.sum(u[idx, 1:], axis=-1)
+                                + log_normal_iso(x, model.y(xi), s))
+            if np.any(np.isnan(out)) or np.any(out == np.inf):
+                raise FloatingPointError("ordered per-point estimate: a NaN or +inf log posterior")
+            return out
+
+        best = {"f": None, "x": None}
+
+        def obj(t):
+            v = -float(log_f(t)[0])
+            if not np.isfinite(v):  # a state of zero target: the optimiser takes a large finite value
+                return 1e300
+            if best["f"] is None or v < best["f"]:
+                best["f"], best["x"] = v, np.array(t, dtype=float)
+            return v
+
+        bounds = [(lo_t, hi_t)] + [(gap_lo, gap_hi)] * (D - 1)
+        lo_b, hi_b = np.array([b[0] for b in bounds]), np.array([b[1] for b in bounds])
+        modes = []
+        for u0 in np.clip(_u_of_theta(_theta_of(np.sort(starts, axis=-1))), lo_b, hi_b):
+            best["f"], best["x"] = None, None
+            r = scipy.optimize.minimize(obj, u0, method="L-BFGS-B", bounds=bounds)
+            if best["x"] is not None and r.fun > best["f"] + 1e-9:
+                scipy.optimize.minimize(obj, best["x"], method="Powell", bounds=bounds,
+                                        options={"maxfev": 400 * D, "xtol": 1e-4, "ftol": 1e-10})
+            if best["x"] is not None:
+                modes.append((float(best["f"]), best["x"]))
+        modes.sort(key=lambda m: m[0])
+        uniq = []
+        for val, mu in modes:
+            if all(np.max(np.abs(mu - w)) > 1e-3 for _, w in uniq):
+                uniq.append((val, mu))
+        if not uniq:
+            return -np.inf, 0.0  # IR-3: no state of positive target found; the routed marginal anneals
+        comps, log_a = [], []
+        for val, mu in uniq[:MAX_MODES]:
+            Sigma = _laplace_cov(obj, mu)
+            comps.append((mu, np.linalg.cholesky(core**2 * Sigma), np.linalg.cholesky(WIDE_SCALE**2 * Sigma)))
+            log_a.append(-val + 0.5 * np.linalg.slogdet(Sigma)[1])
+        log_a = np.asarray(log_a) - scipy.special.logsumexp(log_a)
+        k = rng.choice(len(comps), size=N_PER_POINT, p=np.exp(log_a))
+        wide = rng.uniform(size=N_PER_POINT) < WIDE_SHARE
+        z = np.empty((N_PER_POINT, D))
+        for j, (mu, Lc, Lw) in enumerate(comps):
+            for L, sel in ((Lc, (k == j) & ~wide), (Lw, (k == j) & wide)):
+                n = int(sel.sum())
+                z[sel] = mu + (rng.standard_normal((n, D)) @ L.T) * np.sqrt(nu / rng.chisquare(nu, (n, 1)))
+        log_q = np.full(N_PER_POINT, -np.inf)  # IR-3: log of the empty sum, logaddexp's identity
+        for j, (mu, Lc, Lw) in enumerate(comps):
+            for L, share in ((Lc, 1.0 - WIDE_SHARE), (Lw, WIDE_SHARE)):
+                log_q = np.logaddexp(log_q, log_a[j] + np.log(share) + _mvt_logpdf(z, mu, L, nu))
+        lw = log_f(z) - log_q  # -inf where the target is 0: a draw of zero weight
+        if not np.isfinite(lw).any():
+            return -np.inf, 0.0  # IR-3: every draw of zero weight, the estimate truly 0; the routed marginal anneals
+        w = np.exp(lw - lw.max())
+        share = float(1.0 / np.sum((w / w.sum()) ** 2) / N_PER_POINT)
+        return float(scipy.special.logsumexp(lw) - np.log(N_PER_POINT)), share
 
     def annealed_log_marginal(self, model: Model, x: np.ndarray, s: float | None = None, *,
                               replicate: int = 0) -> tuple[np.ndarray, np.ndarray]:
@@ -882,10 +989,11 @@ def _anneal_jeffreys(model: Model, log_q0, draw_q0, lo: np.ndarray, hi: np.ndarr
     return atoms, log_z, float(np.sqrt(var))
 
 
-def sampled_from(prior, model: Model, name: str) -> SampledPrior:
+def sampled_from(prior, model: Model, name: str, *, thin_route: str = "unordered") -> SampledPrior:
     """A continuous prior with a direct sampler and a normalised density (`p_U`, `p_LN`)
-    carried as an equal-weight cloud of `N_CLOUD` of its draws (§4.4)."""
+    carried as an equal-weight cloud of `N_CLOUD` of its draws (§4.4); `thin_route` as
+    `SampledPrior`'s."""
     rng = np.random.default_rng(SAMPLED_SEED + 100 + model.D)
     atoms = prior.sample(N_CLOUD, rng)
     return SampledPrior(name, model, atoms, np.full(len(atoms), 1.0 / len(atoms)), prior.log_density,
-                        log_normaliser=getattr(prior, "log_normaliser", 0.0))
+                        log_normaliser=getattr(prior, "log_normaliser", 0.0), thin_route=thin_route)

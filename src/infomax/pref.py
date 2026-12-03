@@ -599,7 +599,10 @@ def build_pref(model: Model, ranking: str | None = None, *, transversal: np.ndar
         # carried as a cloud of its exact draws, as Jeffreys is (docs DD-A2, DD-Q4)
         from infomax.sampled import sampled_from
 
-        cloud = sampled_from(prior, model, name)
+        # its density stays finite where the ranked rate meets another: slowest first's thin
+        # points take the per-point estimate in ordered coordinates, fastest first's the
+        # annealed one, since neither per-point form holds at its faces (§4.4, 2026-12-03)
+        cloud = sampled_from(prior, model, name, thin_route="ordered" if ranking == "slowest" else "annealed")
         cloud.table = table
         return cloud
     if ranking in ("slowest", "fastest"):

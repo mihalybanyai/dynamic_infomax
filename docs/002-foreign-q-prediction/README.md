@@ -517,6 +517,26 @@ with a normalised log density.
   50 draws effective, the routed marginal hands the point to the annealed estimate below
   (an earlier draft said it warned below 20; red team m8). `cloud()` gives the plain cloud, which screens in
   `worst_case_bias_pressure`.
+- *Thin routes* (`SampledPrior.thin_route`, `THIN_ROUTES`; spec §4.4, 2026-12-03). The estimate a
+  thin point takes first: `"unordered"`, the per-point estimate above (every cloud but
+  `p_ref`'s); `"ordered"`, the per-point estimate in the annealed estimate's coordinates
+  `u = (theta_(1), log gaps)` (`_per_point_one_ordered`; `p_ref[slowest]` at `D = 4`);
+  `"annealed"`, the annealed estimate directly (`p_ref[fastest]` at `D = 4`). In the ordered
+  form the target is the ordered density times the Jacobians of `xi(theta)` and `theta(u)`
+  (the latter `Σ log gaps`), times the likelihood, with no relabelling and no `D!`; modes,
+  Laplace scales and the t mixture are the unordered form's. The search is bounded to
+  `theta` in `THETA_RANGE` and gaps in `[1e-13, span]`, and draws outside get zero weight:
+  there every rate is 0 or 1, or two are one value, in double precision. Measured on `p*`'s
+  face states (`tests/test_002_scores.py::FACES_D4`) against three annealed runs: for slowest
+  first the ordered form keeps 8–40% effective and lies within 0.18 nats, where the unordered
+  one kept about 1% and was mostly 0.3–1.7 nats low. For fastest first neither form holds: at
+  a gone rate with three frozen, and at all four coincident, the ordered one kept 8–22% and
+  sat up to 0.6 nats low; 10 starts instead of 3, or T4's heavier-tailed variant, left 4 of
+  11–14 kept data beyond 0.25 nats. Why the unordered form fails for `p_ref` is a guess:
+  Jeffreys' density vanishes where two rates meet, so each posterior mode sits inside one
+  ordering, while `p_ref`'s stays finite where its ranked rate meets another, so a mode can
+  sit on the wall between orderings, where the unordered Laplace fit breaks; locating the
+  weak points' modes relative to those walls would settle it.
 - *Annealed* (`annealed_log_marginal`). Where the bell-shaped estimate keeps fewer than
   `ANNEAL_BELOW = 50` effective draws, `_lmn` uses a sequential Monte Carlo sampler. 2000
   particles are resampled from the cloud. The likelihood's power climbs in steps that keep
