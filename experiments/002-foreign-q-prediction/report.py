@@ -329,8 +329,21 @@ def budget_readings(rows: list[dict], key: str, S: str, viol: dict) -> dict:
 PREF_HOME = {"p_ref": ("p_ref", "p_U")}
 """The worlds where `p_ref` is at home, by ranking key of `delta_R_pref`: in the cones the key
 is `p_ref`, which equals `p_U` there with the curvature knob off (§3.5)."""
-FALLOFF = {"hypercone/base": 1.0, "hypercone/nested": 0.5, "hypercone/falloff0.1": 0.1}
+FALLOFF = {"hypercone/base": 1.0, "hypercone/twin": 1.0, "hypercone/nested": 0.5, "hypercone/falloff0.1": 0.1}
 """The cones' fall-off `phi` per cell kind, against which a loss to `p_ref` is read (§3.7)."""
+
+
+def pref_label(kind: str, ranking: str) -> str:
+    """Item 7's `p_ref` column: the ranking in exp-decay; in the cones `= p_U` at the cone's
+    fall-off, where it is read off `p_U`; elsewhere (the curvature cells) built."""
+    if ranking != "p_ref":
+        return f"{ranking} first"
+    return f"`= p_U` (φ = {FALLOFF[kind]:g})" if kind in FALLOFF else "built"
+
+
+def tier_label(prov: dict) -> str:
+    """The tier a table holds, by its part when it holds one part (`2a`)."""
+    return str(prov.get("part") or int(prov.get("tier", 0)))
 
 
 def _pref_home(ranking: str) -> tuple[str, ...]:
@@ -960,8 +973,8 @@ def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | No
 
     # ---- headline
     rd = {(p, S): prior_readings(rows, p, S, viol) for p in prots for S in Ss}
-    w(f"# Experiment 002 — report (partial: tier {tier})\n")
-    w(f"**Status.** Partial: tier {tier} of [`PLAN.md`](PLAN.md) at {S_q} draws per row: {len(rows)} rows in "
+    w(f"# Experiment 002 — report (partial: tier {tier_label(prov)})\n")
+    w(f"**Status.** Partial: tier {tier_label(prov)} of [`PLAN.md`](PLAN.md) at {S_q} draws per row: {len(rows)} rows in "
       f"{len({cell_of(r) for r in rows})} cells, scored on " + " and ".join(SCORE_NAME[S] for S in Ss) + ". Generated "
       f"by `report.py` from `{table_dir}` (git `{prov['git_head'][:7]}`{', dirty' if prov['git_dirty'] else ''}, "
       f"source hash `{prov['src_hash'][:12]}`, seed {prov['seed']}; its cells took "
@@ -1285,8 +1298,7 @@ def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | No
                 vals = [g[0] for r in rows if kind_of(r) == kind and r["D"] >= 2 and r["nature"] != "p*"
                         and r["nature"] not in _pref_home(ranking)
                         for g in [(r.get("delta_R_pref") or {}).get(ranking)] if g]
-                label = (f"`= p_U` (φ = {FALLOFF[kind]:g})" if kind in FALLOFF else "built") if ranking == "p_ref" \
-                    else f"{ranking} first"
+                label = pref_label(kind, ranking)
                 counts = " | ".join(_abt(prd[(kind, ranking, D)]) if (kind, ranking, D) in prd else "—" for D in Ds)
                 median = f"{np.median(vals):+.2f}" if vals else "—"
                 w(f"| {SHORT[kind]} | {label} | {counts} | {median} |")
@@ -1420,7 +1432,7 @@ def main() -> None:
     default = next((HERE / "output" / d for d in ("tier2", "tier1", "tier0_S2000")
                     if (HERE / "output" / d / "results_table.json").exists()), HERE / "output" / "tier0_S2000")
     ap.add_argument("--table", default=str(default))
-    ap.add_argument("--check", default=",".join(str(HERE / "output" / d) for d in ("tier0", "tier0_S2000")),
+    ap.add_argument("--check", default=",".join(str(HERE / "output" / d) for d in ("tier0", "tier0_S2000", "tier1")),
                     help="earlier runs of the same cells, comma-separated; '' for none")
     args = ap.parse_args()
     table = Path(args.table)

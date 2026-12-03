@@ -331,6 +331,24 @@ def test_pref_readings_skip_the_two_home_worlds(rep):
     assert rd[("hypercone/base", "p_ref", 2)] == {"ahead": 0, "tie": 0, "behind": 1}
 
 
+def test_item_7_names_where_p_ref_is_read_off_p_U(rep):
+    """In the square and fall-off cones, twins included, `p_ref = p_U` and is read off `p_U`;
+    only the curvature cells build it. Tier 2a's first report called the square-cone twin's
+    `p_ref` built (2026-12-03)."""
+    assert rep.pref_label("hypercone/base", "p_ref") == "`= p_U` (φ = 1)"
+    assert rep.pref_label("hypercone/twin", "p_ref") == "`= p_U` (φ = 1)"
+    assert rep.pref_label("hypercone/falloff0.1", "p_ref") == "`= p_U` (φ = 0.1)"
+    assert rep.pref_label("hypercone/curv0.5", "p_ref") == "built"
+    assert rep.pref_label("exp_decay/base", "fastest") == "fastest first"
+
+
+def test_a_parts_report_names_the_part(rep):
+    """A table from one part of a tier is titled by the part (`2a`), not the whole tier."""
+    assert rep.tier_label({"tier": 2, "part": "2a"}) == "2a"
+    assert rep.tier_label({"tier": 1, "part": None}) == "1"
+    assert rep.tier_label({"tier": 0}) == "0"
+
+
 def test_a_lead_under_only_some_rankings_is_reported_as_such(rep):
     """§3.7: in exp-decay `p*` is read against `p_ref` under each ranking, and a lead that holds
     under only some is reported as such: per row outside every compared prior's world, whether
