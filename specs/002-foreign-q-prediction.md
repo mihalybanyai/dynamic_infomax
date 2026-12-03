@@ -7,8 +7,8 @@
 | [1.2 Generative model](#12-generative-model) | reviewed | 261124 |
 | [2. Objective](#2-objective) | draft | 261129 |
 | [3. The case for transfer (and how it could fail)](#3-the-case-for-transfer-and-how-it-could-fail) | reviewed | 261127 |
-| [4. Algorithm](#4-algorithm) | reviewed | 261127 |
-| [5. Properties to verify](#5-properties-to-verify) | draft | 261129 |
+| [4. Algorithm](#4-algorithm) | draft | 261203 |
+| [5. Properties to verify](#5-properties-to-verify) | draft | 261203 |
 | [6. Report](#6-report) | draft | 261130 |
 | [7. Open questions](#7-open-questions) | reviewed | 261127 |
 | [8. References](#8-references) | reviewed | 261121 |
@@ -1587,7 +1587,7 @@ ordered `Θ`, held in `ξ`.
 | `p_J` | closed form, every `D`; with curvature on, quadrature, `2 ≤ D ≤ 4` | quadrature to `D = 3`, adaptive importance sampling from `D = 4`; extended precision above `D ≈ 12` |
 | `p_U` | every `D` | every `D` |
 | `p_LN`, `p_LN^*` | not carried | every `D` |
-| `p_ref` | `= p_U` with curvature off; quadrature with curvature on, `2 ≤ D ≤ 4` | quadrature, `D ≤ 4` |
+| `p_ref` | `= p_U` with curvature off; quadrature with curvature on, `2 ≤ D ≤ 4` | quadrature, `D ≤ 4`<span style="color: red">; at `D = 4` carried as a cloud of exact draws, as `p_J` from `D = 4`, since the grid loses 2–6% of its mass</span> |
 
 [^4-stiff]: `ψ` ranks the stiffest direction `v(θ)` when its Fisher gradient `g^{-1}dψ`
     is parallel to `v`, that is, when `dψ ∝ ω` with `ω = g v`; equivalently, the level
@@ -2101,7 +2101,7 @@ ratification. The order in which the cells run, in three priority tiers with the
   world; T14, T20 and T22 over all rows of that cell). T2 over the `D`-sweep of the
   constant cross-section. T6 and T21 at `D ∈ {6, 11, 26}` in the hypercone, except T21(a) at `D = 6` only: at `D = 11, 26` building the cast is expected to be infeasible, `p*`'s at least, whose candidate set passes `10^6` points and whose atomic path has not run in the hypercone (MB, 2026-11-26). T7b and T7c at
   small `(D, N)`. T9 and T11 over the `D`-sweep. T12 at the frozen cells of §5.5. T13(d)
-  at one curvature cell, T13(e) at `D ∈ {1, 5}`. T15(d), T15(e) and T23 at the cheap cell; T15(d), (e) also on the matched box at `D = 2`, T23(b) also at exp-decay `D = 6`, T4's matched-box check at `D = 4`–7, T16(b) also at the cone cell `D = 4`, and T21(a) also with the sampled `p_J` at exp-decay `D = 4`. T16 at
+  at one curvature cell, T13(e) at `D ∈ {1, 5}`. T15(d), T15(e) and T23 at the cheap cell; T15(d), (e) also on the matched box at `D = 2`<span style="color: red">, and T15(d) also at `D = 3` (both boxes) and `D = 4`, the coverage table's largest</span>, T23(b) also at exp-decay `D = 6`, T4's matched-box check at `D = 4`–7, T16(b) also at the cone cell `D = 4`, and T21(a) also with the sampled `p_J` at exp-decay `D = 4`. T16 at
   `N ∈ {0, 1, 4}` in the 1-D bounded channel and at the cheap cell. T18 on its two
   Bernoulli grids. At `N = 1`, `σ_eff = σ`, so the tests of the noise-dependent pieces (T13(a), (c), T15(a), T21(a), T22(a), T23) also run at a *twin* of their cell, with the same `σ_eff` and `N = 4`: `(σ, N) = (0.2, 4)` for the cheap cell, `(2, 4)` for the cone's base cell. Scoring the cheap cell and its twin with the same priors and seed checks §2.1's invariance: the same `R` per draw, a different `r`. The experiment script runs every cell of the sweep.
 
@@ -4306,3 +4306,13 @@ out of all the optimisations in each environment, at least qualitatively. §6.1 
 `priors/<cell>.npz`, each cell's cast as built, and `figures/priors_<kind>.png`, which draws it:
 at `D = 2` over `Θ`, and at the other `D` along the direction of the co-volume gradient. §6.2
 gives their coverage, and §6.4's item 2 shows the figures beside the table. In red; §6 stays draft.
+
+### 2026-12-03 — Refinement (§4.2, §5.4; exp-decay `p_ref` at `D = 3, 4`)
+
+The coverage table promised exp-decay `p_ref` by quadrature at `D ≤ 4`, but no test asked
+for more than `D = 2`, and the code stopped there (docs DD-A2). Tier 2 needs it. Built at
+`D = 3, 4`, it loses 0.1–0.4% of its mass on the exp-decay grid at `D = 3` and 2–6% at
+`D = 4`, the mechanism and size of Jeffreys' loss (5% at `D = 4`; docs, *Testing notes*),
+since both densities vanish where two rates coincide. As Jeffreys is from `D = 4` (MB,
+2026-11-26), `p_ref` at `D = 4` is carried as a cloud of exact draws (§4.2's coverage table).
+§5.4's test subset adds T15(d) at `D = 3` and `D = 4`. In red; §4 back to draft, §5 stays draft.
