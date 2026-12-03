@@ -590,6 +590,134 @@ def test_t15d_exp_decay_pref_matches_the_berger_bernardo_formula(ranking, box):
     np.testing.assert_allclose(got - got[0], want - want[0], atol=5e-3)
 
 
+@pytest.mark.parametrize(
+    "D,box",
+    [(3, "full"), (3, "matched"), pytest.param(4, "full", marks=[pytest.mark.slow, pytest.mark.dim(4)])],
+)
+def test_t15d_exp_decay_pref_beyond_d2_normalises_and_differs(D, box):
+    """T15(d) at `D = 3, 4`, which the coverage table promises (§4.2: quadrature to `D = 4`;
+    docs DD-A2): each coordinate ranking's `p_ref` normalises and the two differ, and
+    stiffest first refuses, since it enters at `D = 2` only (§4.2, `[^4-stiff]`). On the
+    whole manifold and, at `D = 3`, on the matched box, which the box knob's cells use
+    (§5.4)."""
+    rng = np.random.default_rng(20261203)
+    model = cheap_model(D=D, box=box)
+    theta = model.box.sample_uniform(100_000, rng)
+    log_u = build_uniform(model).log_density(theta)
+    dens = {}
+    for ranking in ("slowest", "fastest"):
+        log_p = build_pref(model, ranking).log_density(theta)
+        assert np.all(np.isfinite(log_p))
+        ratio = np.exp(log_p - log_u)
+        assert abs(ratio.mean() - 1.0) <= 4 * ratio.std() / np.sqrt(ratio.size)
+        dens[ranking] = log_p
+    assert np.max(np.abs(dens["slowest"] - dens["fastest"])) > 1e-2, "slowest and fastest give the same prior"
+    with pytest.raises(ValueError, match="stiffest"):
+        build_pref(model, "stiffest")
+
+
+@pytest.mark.parametrize("ranking", ["slowest", "fastest"])
+@pytest.mark.parametrize("D", [3, pytest.param(4, marks=[pytest.mark.slow, pytest.mark.dim(4)])])
+def test_t15d_exp_decay_pref_draws_follow_its_density(D, ranking):
+    """Exp-decay `p_ref` at `D >= 3` is sampled from its formula's structure (docs DD-A2): the
+    ranked rate from its tabulated marginal, the others by rejection. Its draws (at `D = 4`, the
+    cloud it is carried as) against self-normalised importance sampling of its density from
+    uniform draws: the means of the fastest and slowest rates and of the log of the smallest
+    gap between rates agree within four combined standard errors, and every draw lies in
+    `Theta`."""
+    rng = np.random.default_rng(20261204)
+    model = cheap_model(D=D)
+    prior = build_pref(model, ranking)
+    x = prior.atoms if D == 4 else prior.sample(20_000, rng)
+    assert np.all(np.diff(x, axis=1) >= 0) and np.all((x >= 0) & (x <= 1))
+    u = model.box.sample_uniform(400_000, rng)
+    lw = prior.log_density(u) - build_uniform(model).log_density(u)
+    w = np.exp(lw - lw.max())
+    w /= w.sum()
+    stats = (lambda t: t[:, 0], lambda t: t[:, -1], lambda t: np.log(np.min(np.diff(t, axis=1), axis=1)))
+    for h in stats:
+        a, b = h(x), h(u)
+        mb = float(w @ b)
+        se = math.sqrt(a.var() / a.size + float(w @ (w * (b - mb) ** 2)))
+        assert abs(a.mean() - mb) <= 4 * se, (a.mean(), mb, se)
+
+
+def _gram_schmidt_norms(*xs: float, D: int = 3) -> list[float]:
+    """The squared norms of exp-decay's columns `t xi^(t-1) / D` at the rates `xs` (`sigma`
+    omitted: a constant factor), each made orthogonal to the ones before by modified
+    Gram–Schmidt, written out independently of `pref.py`'s Householder QR. Their product is
+    the Gram determinant, and the last is the Schur complement of the last rate; computed
+    this way neither cancels below rounding where the rates nearly coincide."""
+    basis, norms = [], []
+    for x in xs:
+        v = TIMES * x ** (TIMES - 1) / D
+        for b in basis:
+            v = v - (b @ v) * b
+        n2 = float(v @ v)
+        norms.append(n2)
+        basis.append(v / math.sqrt(n2))
+    return norms
+
+
+def _gram_det(*xs: float, D: int = 3) -> float:
+    """The Gram determinant of the columns at `xs` (`_gram_schmidt_norms`)."""
+    return math.prod(_gram_schmidt_norms(*xs, D=D))
+
+
+def _berger_bernardo_log_density_d3(xi: np.ndarray, ranking: str, lo: float, hi: float) -> float:
+    """`log p_ref` at `D = 3` in exp-decay, up to a constant, from the formula of
+    `[^3-schur]`: `j(lambda|psi) exp{∫ j(.|psi) log sqrt(S)}`, with `j` the conditional
+    Jeffreys density on the two other rates and `S` the Schur complement of the ranked one,
+    here the last Gram–Schmidt norm of `psi`'s column after the other two. Slowest first ranks `xi_3` with the
+    others on `lo <= l1 <= l2 <= psi`; fastest first ranks `xi_1` with `psi <= l1 <= l2 <= hi`.
+    The rate next to `psi` is integrated by adaptive quadrature (QUADPACK) up to `1e-6` of the
+    range from `psi`, where the Schur complement's logarithmic singularity leaves a tail below
+    `1e-4`; the other by 200-point Gauss–Legendre, its integrand smooth."""
+    gx, gw = np.polynomial.legendre.leggauss(200)
+
+    def inner(a: float, b: float, other: float, psi: float, with_log: bool) -> float:
+        u = 0.5 * (b - a) * (gx + 1.0) + a
+        w = 0.5 * (b - a) * gw
+        norms = np.array([_gram_schmidt_norms(ui, other, psi) for ui in u])
+        f = np.sqrt(norms[:, 0] * norms[:, 1])
+        if with_log:
+            f = f * 0.5 * np.log(norms[:, 2])
+        return float(w @ f)
+
+    quad = lambda f, a, b: scipy.integrate.quad(f, a, b, limit=200, epsabs=1e-10, epsrel=1e-7)[0]
+    if ranking == "slowest":
+        psi, lam = xi[2], (xi[0], xi[1])
+        cut = psi - 1e-6 * (psi - lo)
+        Z = quad(lambda l2: inner(lo, l2, l2, psi, False), lo, cut)
+        L = quad(lambda l2: inner(lo, l2, l2, psi, True), lo, cut)
+    else:
+        psi, lam = xi[0], (xi[1], xi[2])
+        cut = psi + 1e-6 * (hi - psi)
+        Z = quad(lambda l1: inner(l1, hi, l1, psi, False), cut, hi)
+        L = quad(lambda l1: inner(l1, hi, l1, psi, True), cut, hi)
+    return 0.5 * math.log(_gram_det(*lam)) - math.log(Z) + L / Z
+
+
+@pytest.mark.parametrize("box", ["full", "matched"])
+@pytest.mark.parametrize("ranking", ["slowest", "fastest"])
+def test_t15d_exp_decay_pref_matches_the_berger_bernardo_formula_at_d3(ranking, box):
+    """T15(d) at `D = 3` (docs DD-A2): each coordinate ranking's `p_ref` follows the formula
+    of `[^3-schur]`, computed in the test from Gram determinants and nested quadratures that
+    share nothing with `pref.py`'s, at a few states. Log-density differences are compared,
+    so the normaliser drops out (pinned by the test above). Tolerance 5e-3, as at `D = 2`
+    (auto-chosen)."""
+    model = cheap_model(D=3, box=box)
+    lo, hi = float(model.box.low[0]), float(model.box.high[0])
+    if box == "full":
+        pts = np.array([[0.2, 0.5, 0.8], [0.1, 0.4, 0.9], [0.3, 0.6, 0.7], [0.05, 0.5, 0.95], [0.4, 0.45, 0.85]])
+    else:
+        pts = np.array([[0.40, 0.55, 0.75], [0.38, 0.60, 0.80], [0.50, 0.60, 0.70], [0.45, 0.50, 0.81],
+                        [0.39, 0.70, 0.78]])
+    want = np.array([_berger_bernardo_log_density_d3(x, ranking, lo, hi) for x in pts])
+    got = build_pref(model, ranking).log_density(pts)
+    np.testing.assert_allclose(got - got[0], want - want[0], atol=5e-3)
+
+
 @pytest.mark.parametrize("box", ["full", "matched"])
 def test_t15e_stiffest_ranking_ignores_transversal(box):
     """T15(e): at `D = 2` the stiffest-first `p_ref` does not depend on the transversal from

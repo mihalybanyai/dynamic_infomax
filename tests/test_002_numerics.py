@@ -297,3 +297,26 @@ def test_a_four_dimensional_span_takes_a_fourth_quadrature_direction():
     ref = 0.5 * sum(kl_to_mixture(states, Y, lw, 1.0, method="sobol", n_q=32768, seed=sd, chunk=4) for sd in (11, 12))
     f = kl_to_mixture(states, Y, lw, 1.0)
     assert np.max(np.abs(f - ref)) < 5e-4, f - ref
+
+
+@pytest.mark.parametrize("D", [3, pytest.param(4, marks=[pytest.mark.slow, pytest.mark.dim(4)])])
+@pytest.mark.parametrize("ranking", ["slowest", "fastest"])
+def test_pref_tables_against_direct_quadrature(D, ranking):
+    """Exp-decay `p_ref` at `D >= 3` (docs DD-A2) takes `log Z(psi)` and `E(psi)`, the
+    normaliser of the conditional Jeffreys factor and the exponent of `[^3-schur]`'s formula,
+    from a table in the log distance of `psi` to the end where the other rates' range
+    collapses. At random `psi` across the table, the interpolated values lie within 1e-4 of
+    the direct nested quadrature they tabulate."""
+    from infomax.models import build_model
+    from infomax.pref import _nuisance_integrals, _RankedTable
+
+    model = build_model("exp_decay", D, m=26, sigma=0.1, N=1)
+    table = _RankedTable(model, ranking)
+    lo, hi = float(model.box.low[0]), float(model.box.high[0])
+    rng = np.random.default_rng(20261203)
+    d = (hi - lo) / (1.0 + np.exp(-rng.uniform(table.z_min, table.z_max, 40)))  # across the table, both ends
+    psi = lo + d if ranking == "slowest" else hi - d
+    want_logZ, want_E = _nuisance_integrals(model, psi, ranking)
+    got_logZ, got_E = table(psi)
+    np.testing.assert_allclose(got_logZ, want_logZ, atol=1e-4)
+    np.testing.assert_allclose(got_E, want_E, atol=1e-4)

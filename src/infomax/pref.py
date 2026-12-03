@@ -16,6 +16,14 @@ RANKINGS: tuple[str, ...] = ("slowest", "fastest", "stiffest")
 """Exp-decay rankings (OQ-8); "stiffest" only at D = 2 (§4.2)."""
 
 
+def rankings_at(D: int) -> tuple[str, ...]:
+    """The exp-decay rankings `p_ref` is built for at dimension `D` (§4.2, OQ-8): none at
+    `D = 1`, where every ranking gives Jeffreys; stiffest first at `D = 2` only."""
+    if D <= 1:
+        return ()
+    return RANKINGS if D == 2 else ("slowest", "fastest")
+
+
 def build_uniform(model: Model):
     """`p_U`: uniform on `Theta` in its own coordinates (§4.2).
 
@@ -115,6 +123,251 @@ def _bb_coordinate_log_density(model: Model, xi: np.ndarray, ranking: str, *, ch
         Jl = _columns(model, lam[ok])
         # IR-3: log0 gives -inf where lambda's column vanishes, a density truly 0
         val[ok] = 0.5 * log0(np.sum(Jl * Jl, axis=-1)) - np.log(norm) + E
+        out[a : a + chunk] = val
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Exp-decay at D = 3, 4: the two coordinate rankings, tabulated in the ranked rate
+# ---------------------------------------------------------------------------
+
+NUISANCE_GL: int = 32
+"""Gauss–Legendre nodes per axis of the other rates' integrals at `D >= 3` (docs DD-A2):
+against 40 nodes, log-density errors below 1e-3 at `D = 4`."""
+TABLE_NODES: int = 96
+"""Nodes of the table in `z = log(d / (range - d))`, `d` the ranked rate's distance to the
+end where the other rates' range collapses: crowded towards both ends, where `log Z` and `E`
+vary fastest (docs DD-A2). Spline error below 1e-5 at `D = 3, 4`."""
+TABLE_D_MIN: float = 1e-3
+"""The table's smallest `d`, relative to the box's range. Below it the direct quadrature loses
+precision at `D = 4` (the other rates' columns become nearly collinear); `log Z` and `E` are
+extrapolated linearly in `z`, the power law they follow there, over a part of `Theta` that
+holds about 1e-6 of the mass (docs DD-A2)."""
+TABLE_E_MIN: float = 1e-6
+"""The table's smallest distance to the far end, relative to the box's range. Within it the
+values are held at the table's last: at `xi = 0`, fastest first's far end, they still move as
+a small power of `psi` (the columns' `xi^(t - 1)` at times just above 1), by about 0.01 over an
+interval of `psi` this narrow, which holds no measurable mass."""
+
+
+def _ranked_split(model: Model, xi: np.ndarray, ranking: str) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """The ranked rate `psi`, the other rates `lambda` (in order), and `psi`'s distance to
+    the end of the box at which the other rates' range collapses: `lo` for slowest first
+    (`psi = xi_D`, `lo <= lambda <= psi`), `hi` for fastest first (`psi = xi_1`,
+    `psi <= lambda <= hi`)."""
+    lo, hi = float(model.box.low[0]), float(model.box.high[0])
+    if ranking == "slowest":
+        return xi[:, -1], xi[:, :-1], xi[:, -1] - lo
+    return xi[:, 0], xi[:, 1:], hi - xi[:, 0]
+
+
+def _nuisance_integrals(model: Model, psi: np.ndarray, ranking: str, n: int = NUISANCE_GL) -> tuple[np.ndarray, np.ndarray]:
+    """`log Z(psi)` and `E(psi)` of `[^3-schur]`'s formula for exp-decay at `D >= 3`:
+    `Z = ∫ sqrt(det G(lambda)) dlambda` over the other rates' ordered range, and
+    `E = ∫ sqrt(det G) (1/2) log S(psi, lambda) dlambda / Z`, with `G` the Gram matrix of the
+    other rates' columns (it depends on them alone, since each column depends on its own
+    rate) and `S` the Schur complement of `psi`, the squared residual of its column off theirs.
+
+    Nested Gauss–Legendre on the ordered range: the rate next to `psi` at
+    `psi -+ (range) v^2`, which removes the logarithmic singularity of `S` where it meets
+    `psi` (as at `D = 2`), and each further rate a fraction `u` of the way from its neighbour
+    to the far end. Every node lies strictly inside the range, so `det G` and `S` are
+    positive there; a vanishing one raises."""
+    lo, hi = float(model.box.low[0]), float(model.box.high[0])
+    k = model.D - 1
+    x, w = np.polynomial.legendre.leggauss(n)
+    x, w = 0.5 * (x + 1.0), 0.5 * w
+    U = np.stack([g.ravel() for g in np.meshgrid(*[x] * k, indexing="ij")], axis=-1)
+    W = np.prod(np.stack([g.ravel() for g in np.meshgrid(*[w] * k, indexing="ij")], axis=-1), axis=-1)
+    psi = np.atleast_1d(np.asarray(psi, dtype=float))
+    logZ, E = np.empty(psi.size), np.empty(psi.size)
+    for i, p in enumerate(psi):
+        lam = np.empty((U.shape[0], k))
+        if ranking == "slowest":
+            span = p - lo
+            lam[:, k - 1] = p - span * U[:, 0] ** 2
+            jac = 2.0 * span * U[:, 0]
+            for j in range(k - 2, -1, -1):
+                reach = lam[:, j + 1] - lo
+                lam[:, j] = lo + reach * U[:, k - 1 - j]
+                jac = jac * reach
+        else:
+            span = hi - p
+            lam[:, 0] = p + span * U[:, 0] ** 2
+            jac = 2.0 * span * U[:, 0]
+            for j in range(1, k):
+                reach = hi - lam[:, j - 1]
+                lam[:, j] = lam[:, j - 1] + reach * U[:, j]
+                jac = jac * reach
+        if not span > 0:
+            raise ValueError("p_ref: the other rates' range is a point; the density there is 0")
+        Q, R = np.linalg.qr(np.swapaxes(_columns(model, lam), -1, -2))  # (q, m, k)
+        detG = np.prod(np.diagonal(R, axis1=-2, axis2=-1) ** 2, axis=-1)
+        cp = _columns(model, p)
+        resid = cp - np.einsum("qmk,qk->qm", Q, np.einsum("qmk,m->qk", Q, cp))
+        S = np.sum(resid * resid, axis=-1)
+        if not (np.all(detG > 0) and np.all(S > 0)):
+            raise FloatingPointError("p_ref: a Gram determinant or Schur complement that vanishes inside the range")
+        weight = W * jac * np.sqrt(detG)
+        Z = float(np.sum(weight))
+        logZ[i] = np.log(Z)
+        E[i] = float(np.sum(weight * 0.5 * np.log(S))) / Z
+    return logZ, E
+
+
+class _RankedTable:
+    """`log Z` and `E` (`_nuisance_integrals`) for one ranking, tabulated at `TABLE_NODES`
+    points evenly spaced in `z = log(d / (range - d))` from `d = TABLE_D_MIN` to
+    `range - d = TABLE_E_MIN` (both relative to the box's range) and interpolated by cubic
+    splines in `z`; extrapolated linearly in `z` below the table and held at its last values
+    beyond it (docs DD-A2)."""
+
+    def __init__(self, model: Model, ranking: str) -> None:
+        from scipy.interpolate import CubicSpline
+
+        lo, hi = float(model.box.low[0]), float(model.box.high[0])
+        self.lo, self.hi, self.span = lo, hi, hi - lo
+        self.ranking = ranking
+        self.d_min, self.e_min = TABLE_D_MIN * self.span, TABLE_E_MIN * self.span
+        self.z_min = float(np.log(TABLE_D_MIN / (1.0 - TABLE_D_MIN)))
+        self.z_max = float(np.log((1.0 - TABLE_E_MIN) / TABLE_E_MIN))
+        z = np.linspace(self.z_min, self.z_max, TABLE_NODES)
+        d = self.span / (1.0 + np.exp(-z))
+        psi = lo + d if ranking == "slowest" else hi - d
+        logZ, E = _nuisance_integrals(model, psi, ranking)
+        self._splines = (CubicSpline(z, logZ), CubicSpline(z, E))
+
+    def z_of(self, psi: np.ndarray) -> np.ndarray:
+        """`z` at `psi`, `psi` strictly between the box's ends."""
+        d = psi - self.lo if self.ranking == "slowest" else self.hi - psi
+        return np.log(d) - np.log(self.span - d)
+
+    def __call__(self, psi: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        """`(log Z, E)` at `psi`, at a positive distance from the collapsing end."""
+        psi = np.asarray(psi, dtype=float)
+        d = psi - self.lo if self.ranking == "slowest" else self.hi - psi
+        if not np.all(d > 0):
+            raise ValueError("p_ref: psi at the end where the other rates' range collapses")
+        far = self.span - d <= self.e_min  # held at the table's last values (TABLE_E_MIN)
+        z = np.full(psi.shape, self.z_max)
+        z[~far] = self.z_of(psi[~far])
+        below = z < self.z_min
+        out = []
+        for spline in self._splines:
+            v = spline(np.maximum(z, self.z_min))
+            v[below] += spline(self.z_min, 1) * (z[below] - self.z_min)
+            out.append(v)
+        return out[0], out[1]
+
+
+PSI_CDF_NODES: int = 20001
+"""Nodes of the ranked rate's distribution function (`_RankedLaw`), evenly spaced in `z`."""
+PSI_Z_BELOW: float = 12.0
+"""How far below the table, in `z`, the ranked rate's law runs: to `d` about `6e-9` of the
+range, past which it holds no measurable mass (`exp(E)` falls as a power of `d` there)."""
+REJECTION_BATCH: int = 200_000
+"""Proposals per batch of `_RankedLaw.sample`."""
+
+
+def _log_trapezoid(lf: np.ndarray, x: np.ndarray) -> float:
+    """`log ∫ exp(lf) dx` by the trapezoid rule on the nodes `x`."""
+    top = float(np.max(lf))
+    g = np.exp(lf - top)
+    return top + float(np.log(np.sum(0.5 * (g[1:] + g[:-1]) * np.diff(x))))
+
+
+class _RankedLaw:
+    """The normaliser and an exact sampler of exp-decay `p_ref` at `D >= 3` (docs DD-A2).
+
+    Integrating the other rates out of `[^3-schur]`'s formula leaves `exp(E(psi))`, since the
+    conditional Jeffreys factor `sqrt(det G) / Z(psi)` integrates to one over their range. So
+    the normaliser is `log ∫ exp(E(psi)) dpsi`, by the trapezoid rule in `z` on
+    `PSI_CDF_NODES` points.
+
+    A draw proposes the others uniformly on their ordered range, of volume `V(psi)`, and
+    accepts with probability `sqrt(det G(lambda)) / c_max^(D-1)`, where `c_max` is the largest
+    column norm on the range. By Hadamard's inequality `sqrt(det G) <= prod |c_i|`, and with
+    every observation time at least 1 the column norm increases with the rate, so `c_max` is
+    the norm at the range's upper end. Given `psi` the accepted others follow the conditional
+    Jeffreys law, and `psi` is accepted at the rate `a(psi) = Z(psi) / (V(psi) c_max^(D-1))`.
+    So `psi` is proposed from `exp(E(psi)) / a(psi)` (inverse distribution function, linear
+    between nodes), and the accepted draws' `psi` follow `exp(E(psi))`."""
+
+    def __init__(self, model: Model, ranking: str, table: _RankedTable) -> None:
+        if not np.all(model.times >= 1.0):
+            raise ValueError("p_ref's sampler bounds the columns' norms assuming every observation time is at least 1")
+        self.model, self.ranking, self.table = model, ranking, table
+        z = np.linspace(table.z_min - PSI_Z_BELOW, table.z_max, PSI_CDF_NODES)
+        d = table.span / (1.0 + np.exp(-z))
+        psi = self._psi(d)
+        logZ, E = table(psi)
+        log_dpsi = np.log(d) + np.log1p(-d / table.span)  # dpsi/dz
+        self.log_normaliser = _log_trapezoid(E + log_dpsi, z)
+        k = model.D - 1
+        _, b = self._range(psi)
+        log_accept = (logZ - k * np.log(d) + float(np.sum(np.log(np.arange(1, k + 1))))
+                      - k * np.log(np.linalg.norm(_columns(model, b), axis=-1)))
+        lq = E + log_dpsi - log_accept
+        g = np.exp(lq - np.max(lq))
+        cdf = np.concatenate([[0.0], np.cumsum(0.5 * (g[1:] + g[:-1]) * np.diff(z))])
+        self._z, self._cdf = z, cdf / cdf[-1]
+
+    def _range(self, psi: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        """The other rates' range `[a, b]` given `psi`; its length is `d`."""
+        t = self.table
+        if self.ranking == "slowest":
+            return np.full(psi.shape, t.lo), psi
+        return psi, np.full(psi.shape, t.hi)
+
+    def _psi(self, d: np.ndarray) -> np.ndarray:
+        t = self.table
+        return t.lo + d if self.ranking == "slowest" else t.hi - d
+
+    def sample(self, n: int, rng: np.random.Generator) -> np.ndarray:
+        model, t, k = self.model, self.table, self.model.D - 1
+        out, have = [], 0
+        while have < n:
+            z = np.interp(rng.random(REJECTION_BATCH), self._cdf, self._z)
+            psi = self._psi(t.span / (1.0 + np.exp(-z)))
+            a, b = self._range(psi)
+            lam = np.sort(a[:, None] + (b - a)[:, None] * rng.random((psi.size, k)), axis=1)
+            cols = _columns(model, lam)  # (n, k, m)
+            log_cmax = np.log(np.linalg.norm(_columns(model, b), axis=-1))
+            log_norms = np.log(np.linalg.norm(cols, axis=-1))
+            # two stages, one acceptance `sqrt(det G) / c_max^k`: the norms' product first
+            # (cheap), then the Gram determinant's share of it, for the survivors only
+            keep = np.log(rng.random(psi.size)) < np.sum(log_norms, axis=1) - k * log_cmax
+            _, R = np.linalg.qr(np.swapaxes(cols[keep], -1, -2))
+            log_vol = np.sum(np.log(np.abs(np.diagonal(R, axis1=-2, axis2=-1))), axis=-1)
+            second = np.log(rng.random(int(keep.sum()))) < log_vol - np.sum(log_norms[keep], axis=1)
+            idx = np.flatnonzero(keep)[second]
+            draws = np.column_stack([lam[idx], psi[idx]]) if self.ranking == "slowest" else np.column_stack([psi[idx], lam[idx]])
+            out.append(draws)
+            have += draws.shape[0]
+        return np.concatenate(out)[:n]
+
+
+def _bb_ranked_log_density(model: Model, xi: np.ndarray, ranking: str, table: _RankedTable,
+                           *, chunk: int = 20000) -> np.ndarray:
+    """Unnormalised `log p_ref` at `D >= 3` for slowest or fastest first:
+    `(1/2) log det G(lambda) - log Z(psi) + E(psi)`, the formula of `[^3-schur]` with the
+    conditional Jeffreys factor `sqrt(det G) / Z` (docs DD-A2)."""
+    xi = np.atleast_2d(np.asarray(xi, dtype=float))
+    out = np.empty(xi.shape[0])
+    for a in range(0, xi.shape[0], chunk):
+        psi, lam, d = _ranked_split(model, xi[a : a + chunk], ranking)
+        # IR-3: where two rates coincide, sqrt(det G) vanishes, and where the other rates'
+        # range is a point (d = 0) so does the conditional density: log 0, a true value
+        # (the density is 0 on these sets of measure zero); everything else on the rows
+        # that have neither
+        val = np.full(psi.size, -np.inf)
+        ok = (d > 0) & np.all(np.diff(lam, axis=1) > 0, axis=1)
+        _, R = np.linalg.qr(np.swapaxes(_columns(model, lam[ok]), -1, -2))
+        r = np.abs(np.diagonal(R, axis1=-2, axis2=-1))
+        if not np.all(r > 0):
+            raise FloatingPointError("p_ref: a Gram determinant that vanishes off the diagonal")
+        logZ, E = table(psi[ok])
+        val[ok] = np.sum(np.log(r), axis=-1) - logZ + E
         out[a : a + chunk] = val
     return out
 
@@ -329,8 +582,26 @@ def build_pref(model: Model, ranking: str | None = None, *, transversal: np.ndar
         prior = build_jeffreys(model)
         prior.name = f"p_ref[{ranking}]"
         return prior
-    if model.D != 2:
-        raise NotImplementedError("exp-decay p_ref at D >= 3 is not implemented yet (coverage table: D <= 4)")
+    if model.D >= 3:
+        if ranking == "stiffest":
+            raise ValueError("stiffest first enters at D = 2 only: its hyperplane field does not integrate (§4.2)")
+        if model.D > 4:
+            raise ValueError("exp-decay p_ref is built by quadrature at D <= 4 (coverage table, §4.2)")
+        name = f"p_ref[{ranking}]"
+        table = _RankedTable(model, ranking)
+        law = _RankedLaw(model, ranking, table)
+        prior = GridPrior002(name, model, lambda xi: _bb_ranked_log_density(model, xi, ranking, table),
+                             sampler=law.sample, log_normaliser=law.log_normaliser)
+        prior.table = table
+        if model.D == 3:
+            return prior
+        # at D = 4 the grid loses 2-6% of the mass, as it does Jeffreys' (5%), and the prior is
+        # carried as a cloud of its exact draws, as Jeffreys is (docs DD-A2, DD-Q4)
+        from infomax.sampled import sampled_from
+
+        cloud = sampled_from(prior, model, name)
+        cloud.table = table
+        return cloud
     if ranking in ("slowest", "fastest"):
         prior = GridPrior002(f"p_ref[{ranking}]", model, lambda xi: _bb_coordinate_log_density(model, xi, ranking))
         return prior

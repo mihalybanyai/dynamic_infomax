@@ -723,8 +723,51 @@ gave 3.2890 against 3.2886. At `D = 5` it gave 3.3254 ± 0.0013 nats by direct M
 against AtomicPriors.jl's 3.2987 ± 0.0018 (2026-11-26). The hypercone's face states are
 untested.
 
-**DD-A2 — Exp-decay `p_ref` beyond `D = 2`.** Not implemented yet (the coverage table
-asks for `D ≤ 4`): `build_pref` raises `NotImplementedError` at `D ≥ 3`.
+**DD-A2 — Exp-decay `p_ref` at `D = 3, 4`.** (`pref._nuisance_integrals`, `_RankedTable`,
+`_RankedLaw`, `_bb_ranked_log_density`.) Stubbed at `D ≥ 3` from 2026-11-25 to 2026-12-03,
+since no test asked for more than `D = 2`. Each column of exp-decay's Jacobian depends on its
+own rate only, so the Gram matrix `G` of the other rates' columns does not depend on the
+ranked rate `psi`. `[^3-schur]`'s formula is then
+`log p_ref = (1/2) log det G(lambda) - log Z(psi) + E(psi) - log N`, with
+`Z = ∫ sqrt(det G)` over the other rates' ordered range and
+`E = ∫ sqrt(det G) (1/2) log S / Z`, `S` the Schur complement of `psi`.
+- *`Z` and `E`.* Nested Gauss–Legendre, 32 nodes per axis: the rate next to `psi` at
+  `psi -+ (range) v^2`, which removes `log S`'s singularity where it meets `psi` (as at
+  `D = 2`); each further rate a fraction of the way from its neighbour to the far end. `det G`
+  and `S` come from a Householder QR, `S` as the squared residual of `psi`'s column, so neither
+  cancels. Against 40 nodes, errors below 1e-3; against Gram–Schmidt determinants and
+  adaptive quadrature written in the test, the log densities agree to 7e-6 at `D = 3`.
+- *The table.* `Z` and `E` depend on `psi` alone and are tabulated at 96 points evenly spaced in
+  `z = log(d / (range - d))`, `d` the distance of `psi` to the end where the other rates'
+  range collapses, and splined in `z` (errors below 1e-5). The variable crowds both ends: the
+  collapsing end, where both follow power laws of `d`, and `xi = 0`, where the columns'
+  `xi^(t - 1)` at times just above 1 make them move as a small power of `psi`. The table runs
+  from `d = 1e-3` of the range, below which the quadrature loses precision at `D = 4`, and
+  extrapolates linearly in `z` there; within `1e-6` of the far end it holds its last values.
+  Both regions hold no measurable mass. Each value then costs a QR of the other rates'
+  columns, not a quadrature: at `D = 4` a quadrature costs 70 ms, and the priors export's
+  20000 draws would have cost 40 minutes.
+- *The normaliser.* Integrating the other rates out leaves `exp(E(psi))`, so `N` is a 1-D
+  integral (trapezoid rule on 20001 points in `z`). The exp-decay grid (DD-Q1) misses
+  0.38% (slowest first) and 0.09% (fastest) of it at `D = 3`, and 5.9% and 2.4% at `D = 4`,
+  converging slowly from below; Monte Carlo from uniform draws agrees with the 1-D value
+  (1.061 ± 0.006 against 1.0594 at `D = 4`).
+- *Draws.* Exact rejection. The other rates are proposed uniformly on their range, of volume
+  `V`, and accepted with probability `sqrt(det G) / c_max^(D - 1)`: by Hadamard's inequality
+  `sqrt(det G) <= prod |c_i|`, and with every observation time at least 1 a column's norm
+  increases with its rate, so `c_max` is the norm at the range's upper end. Given `psi` the
+  accepted rates follow the conditional Jeffreys law, and `psi` is accepted at the rate
+  `a(psi) = Z / (V c_max^(D - 1))`, known from the table. So `psi` is proposed from
+  `exp(E) / a` and the accepted draws' `psi` follow `exp(E)`. (Proposing `psi` from `exp(E)`
+  and rejecting jointly shifted its mean from 0.72 to 0.65 at `D = 3`, caught by the draws
+  test.) Overall acceptance at `D = 4` is a fraction of a percent; a cheap first stage on the
+  columns' norms spares the QR for most proposals.
+- *Where it is carried.* At `D = 3` as a grid prior (DD-Q1), whose renormalised node weights
+  misplace at most 0.4% of the mass, as Jeffreys' do at `D = 3` (0.2%). At `D = 4` as a cloud
+  of 20000 exact draws (`sampled.sampled_from`, DD-Q4), as Jeffreys is from `D = 4`, since the
+  grid would misplace 2–6% (spec §4.2's coverage table, 2026-12-03). Builds take 0.1 s at
+  `D = 3` and 16–28 s at `D = 4`. Stiffest first refuses at `D ≥ 3` (§4.2), and every ranking
+  refuses at `D ≥ 5`, beyond the coverage table.
 
 **DD-J1 — The fixtures' Julia environment.** (`tests/fixtures/atomicpriors/Project.toml`,
 `Manifest.toml`.) AtomicPriors.jl is unregistered and `resources/AtomicPriors.jl` is
