@@ -59,6 +59,24 @@ a report on 1a alone names 1b's cells as not yet in it. The claims say which par
   plan-level detail (*The runner, the report and their tests*).
 - *Budget*: up to 4–5 hours on the development laptop.
 
+**Tier 2 in parts** (MB, 2026-11-30): chunks that each say something new, `p_ref` first and
+`p_proj` on the new cells deferred, since at `D ≤ 4` it would mostly repeat what tier 1 showed.
+A part's new cells form a block of their own in the enumeration of seed streams, after the
+earlier tiers' and parts', so a later part moves no finished draw; a part's cells carry tier 2's
+label, as tier 1's parts carry tier 1's.
+
+- *2a, budget against ordering* (spec §3.5, §6.4 item 7; settings MB, 2026-12-03): tier 1's 26
+  cells rerun whole with `p_ref` added where it is new, once per OQ-8 ranking in exp-decay
+  (none at `D = 1`, stiffest first at `D = 2` only) and once in the curvature cells; in the
+  square and fall-off cones `p_ref = p_U` and is read off `p_U`; the twins take none. Plus the
+  square cone at fall-off `φ = 0.1`, `D = 2`–4, with tier 0's cast (at `D = 1` there is no
+  cross-section). `p_ref`'s own worlds come after tier 1's rows, so tier 1's priors score tier
+  1's rows bit for bit: a regression check for free. Exp-decay `p_ref` at `D = 3, 4` needed
+  code first (docs DD-A2).
+- *2b*: the remaining one-knob cells (`σ`, `N`, box, taper, and the nested natures at
+  `φ = 0.1`), with tier 0's cast and `p_ref`, split coarse against fine resolution.
+- *2c*: `D ≥ 5` on the atomic path, once 2a and 2b are read.
+
 ### Cost and run order
 
 Measured on the development laptop (8 cores, 8 GB), 2026-11-26, sharing the machine with
@@ -81,6 +99,10 @@ threads.
   the scoring and the uncached builds (`p_proj`, `p_LN^*`) only.
 - **Tier 2:** about 70 cells, and `D ≥ 5`: the atomic-path `p*` (5–9 min at `D = 5`) and, for
   Jeffreys at `D ≥ 9`, annealed per-point estimates of about 10 s per thin point. Measure first.
+  2a: tier 1's cells with the build cache warm cost their scoring and the uncached builds,
+  about 1.5 h of compute, plus `p_ref`'s rows and three cheap cells [estimate: under an hour of
+  wall time with three workers]; `p_ref`'s builds take 0.1 s at `D = 3` and 16–28 s at
+  `D = 4`.
 
 **The run order after a code change** (MB, 2026-11-30). Cheapest and broadest first, each step
 a gate for the next:
@@ -222,7 +244,8 @@ New 2026-11-28, written down after the fact.
   fresh processes under a memory budget, from peaks recorded in earlier runs of the same tier.
   `--tier 1a` and `--tier 1b` run tier 1's parts (*Tier 1 in two parts*): a part's table is every
   tier-1 cell in the directory whose label matches, and a cell of the other part not in it is
-  recorded as pending, not as a failure.
+  recorded as pending, not as a failure. `--tier 2a` runs tier 2's first part (*Tier 2 in
+  parts*); a cell's cast is set per cell from tier 2 on (`cell.cell_cast_names`).
 - **`compare.py`.** The tier-0 gate (*The run order after a code change*): one run's table against
   an earlier one's; exit 1 on a hard failure (rows differ, a certificate failed, a
   `RuntimeWarning`, a frozen prior or identical cell moved), 2 on a move to read, 0 otherwise.
@@ -234,8 +257,8 @@ New 2026-11-28, written down after the fact.
 
 | File | Pins |
 |---|---|
-| `tests/test_002_runner.py` | the label and reuse (*Caches and reuse*); the seed streams, tier 0's kept in tier 1; the tier-1 cells, the twins' shared `σ/√N`, the curvature cells' settings; the cast's order; the tier in the label; peaks per tier; the build records; tier 1's parts, their labels and streams, and a part's table |
-| `tests/test_002_report.py` | the readings: two errors, §5.4's escalation, the exchange, the trend, the θ1-only prediction; §6.4's items in order; a partial tier's pending cells named |
+| `tests/test_002_runner.py` | the label and reuse (*Caches and reuse*); the seed streams, tier 0's kept in tier 1; the tier-1 cells, the twins' shared `σ/√N`, the curvature cells' settings; the cast's order; the tier in the label; peaks per tier; the build records; tier 1's parts, their labels and streams, and a part's table; tier 2a's cells, streams and per-cell cast, `p_ref`'s rows last, its gap read off `p_U` in the cones |
+| `tests/test_002_report.py` | the readings: two errors, §5.4's escalation, the exchange, the trend, the θ1-only prediction; §6.4's items in order; a partial tier's pending cells named; item 7's readings, a lead under only some rankings, `p_ref`'s place in tables and figures |
 | `tests/test_002_compare.py` | the tier-0 gate: bit-identity, a move read beyond the threshold, frozen priors and identical cells, certificates and warnings, convergence flips, different rows |
 | `tests/test_buildcache.py` | the build cache: labels, a lock per key (two processes, one build), the listing |
 | `tests/test_002_numerics.py` | numerical helpers replaced for speed against independent references (docs DD-K5) |
