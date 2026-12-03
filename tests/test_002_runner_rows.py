@@ -5,7 +5,8 @@ Two cheap cells per tier, 100 draws, run through `run.py` itself in a subprocess
 settings, and with them the last bits of every sum, are the runner's (2 threads). Every field
 of every row must equal the stored one exactly; only the build records, which hold timings,
 are left out. Tier 0's cells take seconds; tier 1's cast includes `p_lat`, about two minutes
-on a cold build cache, so that case is slow.
+on a cold build cache, so that case is slow, and so is tier 2's (tier 2a: exp-decay `D = 2`
+with tier 1's cast and its three `p_ref`s, and a fall-off cell, about two and a half minutes).
 
 The stored rows are regenerated only on purpose, when a change is meant to move the numbers,
 as the AtomicPriors fixtures are (PLAN.md, *Caches and reuse*):
@@ -30,6 +31,8 @@ FIXTURES = ROOT / "tests" / "fixtures" / "runner002"
 CASES = [
     pytest.param(0, "exp_decay/base/D2,hypercone/nested/D2", id="tier0"),
     pytest.param(1, "exp_decay/base/D1,hypercone/nested/D1", id="tier1", marks=[pytest.mark.slow, pytest.mark.dim(1)]),
+    pytest.param(2, "exp_decay/base/D2,hypercone/falloff0.1/D2", id="tier2",
+                 marks=[pytest.mark.slow, pytest.mark.dim(2)]),
 ]
 
 
