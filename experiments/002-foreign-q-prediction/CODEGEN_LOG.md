@@ -27,8 +27,8 @@ per `workflows/implement-spec.md`. Design decisions are in
 | src/infomax/certificate.py | done (2026-11-29, spec §6.5; `tests/test_002_certificate.py`) | e5d0ab4 |
 | src/infomax/diagnostics.py | done (IR-3 sweep, 2026-11-29: no suppression, laundering or flag infinity) | e5d0ab4 |
 | tests/fixtures/atomicpriors/generate.jl | done | 88a8b84 |
-| experiments/002-foreign-q-prediction/run.py | tier 0 written (cells in parallel, `R_N` only, §3.3's split skipped; the cap label and convergence per row since the implementation red-team; each cell labelled and reused only on a match, PLAN *Caches and reuse*, 2026-11-28; the build cache on and every build's convergence and cache use recorded, 2026-11-28); later tiers, figures and report pending ; workers record warnings and every build's certificate (2026-11-29); tier 1's parts, `--tier 1a`/`1b` (2026-11-30); the cell's computation in `cell.py` (2026-11-30); tier 2a, `--tier 2a`, with the cast set per cell (2026-12-03) | 815badd |
-| experiments/002-foreign-q-prediction/report.py | partial: §6.4's items 1–4, 6, 8, 9 and 10 from tier 1, items 5 and 7 marked pending (2026-11-29); heat maps per cell kind and score, `mismatch_vs_D.png`, `budget_value.png`; a build whose violation exceeds the solver's acceptance counts as unconverged whatever its flag; `tests/test_002_report.py` passes on the uncommitted change ; the certificates in the notes (2026-11-29); a partial tier's pending cells named (2026-11-30); item 7 from tier 2, and `p_ref` in the tables and figures (2026-12-03) | 468d13f |
+| experiments/002-foreign-q-prediction/run.py | tier 0 written (cells in parallel, `R_N` only, §3.3's split skipped; the cap label and convergence per row since the implementation red-team; each cell labelled and reused only on a match, PLAN *Caches and reuse*, 2026-11-28; the build cache on and every build's convergence and cache use recorded, 2026-11-28); later tiers, figures and report pending ; workers record warnings and every build's certificate (2026-11-29); tier 1's parts, `--tier 1a`/`1b` (2026-11-30); the cell's computation in `cell.py` (2026-11-30); tier 2a, `--tier 2a`, with the cast set per cell (2026-12-03); a cell unmeasured in its tier expects twice its own earlier peak (2026-12-03) | 6e06a2c |
+| experiments/002-foreign-q-prediction/report.py | partial: §6.4's items 1–4, 6, 8, 9 and 10 from tier 1, items 5 and 7 marked pending (2026-11-29); heat maps per cell kind and score, `mismatch_vs_D.png`, `budget_value.png`; a build whose violation exceeds the solver's acceptance counts as unconverged whatever its flag; `tests/test_002_report.py` passes on the uncommitted change ; the certificates in the notes (2026-11-29); a partial tier's pending cells named (2026-11-30); item 7 from tier 2, and `p_ref` in the tables and figures (2026-12-03); the status names a table's part, tier 1 among the default checks, the square-cone twin's `p_ref` read off `p_U` (2026-12-03) | caa2cb9 |
 | experiments/002-foreign-q-prediction/compare.py | done (2026-11-30): the tier-0 gate, PLAN *The run order after a code change*; `tests/test_002_compare.py` | b94c8f9 |
 
 ## Test status
@@ -169,6 +169,25 @@ tier 2's first part, the report its item 7. Checks:
   `p_U` repeats bit for bit), and the runner's and the report's files ran whole (37 and 33
   passed).
 
+Tier 2a's run at `7c86c9e`: 29 cells, 253 rows, exit 0, 2 h 36 min of compute in 3 h 04 min
+of wall time, 29 min of it the laptop asleep (`runs/tier2a_7c86c9e.log`). Checks: tier 1's 228
+rows repeat bit for bit on every common prior (REPORT §10); all 107 certificates pass; no
+warning beyond `p_proj`'s effective sample size and `p*`'s round cap, as in tier 1. Report at
+`caa2cb9`. Two costs:
+- the scheduler ran the cells one at a time: each unmeasured cell expected twice tier 1's
+  heaviest peak, 4.2 GB in a 6 GB budget, while none passed 2.1 GB. Fixed at `6e06a2c`: a
+  cell expects twice its own peak in the tier before;
+- exp-decay base `D = 4` took 6333 s, 6049 s of it scoring, against about 800 s in tier 1b.
+  `p_ref`'s clouds send thin points to the annealed estimate (about 0.5 s each), Jeffreys'
+  cloud none; worst is `p_ref[fastest]` in `p_ref[slowest]`'s world, 145 of 640 data
+  (10 states per world, `D = 4`). One call to `p_ref`'s density costs 112 µs, Jeffreys' 207
+  µs, so the cost is the routing, not the formula. Why the per-point proposal fits
+  `p_ref[fastest]` badly there is a [guess][^pref-route]. Tier 2b's exp-decay `D = 4` cells
+  carry the same cost: IR-2 applies before 2b runs.
+
+[^pref-route]: settled by plotting `p_ref[fastest]`'s posterior at a few of those data against
+    the Laplace proposal, and by profiling one whole row of the cell.
+
 | Test | Cases | Status | Last-passing commit |
 |---|---|---|---|
 | `test_002_certificate.py` (spec §6.5) | 6 | passing (new, 2026-11-29) | e5d0ab4 |
@@ -184,6 +203,8 @@ tier 2's first part, the report its item 7. Checks:
 | `test_002_runner.py`: tier 2a (`test_tier2a_cells`, `test_tier2_streams_keep_the_earlier_tiers`, `test_falloff_cells_follow_5_4`, `test_tier2_cast_per_cell`, `test_tier2_rows_put_p_refs_worlds_last`, `test_p_refs_gap_in_the_cones_is_read_off_p_U`) | 6 | passing (new, 2026-12-03) | 815badd |
 | `test_002_report.py`: item 7 (`test_tier2_fills_item_7`, `test_pref_readings_*`, `test_a_lead_under_only_some_rankings_*`, `test_p_ref_is_drawn_*`) | 4 | passing (new, 2026-12-03) | 468d13f |
 | `test_002_runner_rows.py::test_rows_match_the_stored_rows[tier2]` | 1 | passing (new, 2026-12-03; slow) | 7265e14 |
+| `test_002_runner.py::test_an_unmeasured_cell_expects_twice_its_own_earlier_peak` | 1 | passing (new, 2026-12-03) | 6e06a2c |
+| `test_002_report.py::test_item_7_names_where_p_ref_is_read_off_p_U`, `::test_a_parts_report_names_the_part` | 2 | passing (new, 2026-12-03) | caa2cb9 |
 | `test_002_runner.py::test_tier1_parts_split_it_by_dimension`, `::test_a_part_is_tier1_in_its_labels_and_streams`, `::test_a_parts_table_takes_every_matching_cell_of_the_tier` | 3 | passing (new, 2026-11-30) | b9fcaac |
 | `test_002_report.py::test_a_partial_tier_names_its_pending_cells` | 1 | passing (new, 2026-11-30) | 774dcdb |
 | `test_002_runner.py::test_a_cell_records_its_warnings` | 1 | passing (new, 2026-11-29) | e5d0ab4 |
