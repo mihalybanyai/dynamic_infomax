@@ -12,8 +12,8 @@ under `p*` none more than 0.03
 (*The worst case*). Mass on faces alone does not do it (Jeffreys collapsed onto faces does worse than
 Jeffreys). With the cheap `p*`, an assumed-budget sweep shows the true budget is the minimax
 choice: a larger one gains about 0.06 nats on average and loses up to 0.36 in the worst row.
-**To decide (MB):** whether `pmp*` enters spec 002 (tier 2's fine-budget cells) or the daisy
-chain's MB step.
+**Shelved** (MB, 2026-12-03): spec 002's implementation round closes without `pmp*`; this note
+and its open questions are revisited in the daisy chain spec.
 
 *Origin: MB's questions in chat, 2026-11-30, after spec 002's priors figures: what does
 discreteness buy, and is there a dumb algorithm that puts mass on faces cheaply and comes close
@@ -263,17 +263,38 @@ up to 0.7 nats of worst case: the averages need atoms in the right regions, the 
 them at the right spots. Discreteness itself buys nothing the averages can see; the net is
 discrete only because Blahut–Arimoto works on a finite support.
 
-## Open
+## Open, shelved for the daisy chain spec
 
 - **The cone with a face-seeded pool**: its faces are a box's, trivial to draw; whether that
   closes the cone's 0.03–0.08 nats as it closed exp-decay's drift.
-- **Placement.** Cheap ways to flatten the worst case, and what each costs: a finer net,
-  adding the worst states and re-weighting, moving atoms uphill in `D(p_θ‖m)`, blurring the
-  atoms. The spacing is one of them: `p*`'s candidates are half a Fisher length apart, the
-  net's one noise unit. Whether the guarantee needs discreteness is the open half of the
-  question that started this note.
+- **Placement.** Cheap ways to flatten the worst case (*The worst case*), each paying with
+  something else:
+  - a finer or more regular net (`p*`'s candidates are half a Fisher length apart, the net's
+    one noise unit): atoms, about `2^d` times as many for faces of dimension `d`;
+  - adding the worst states and re-weighting (`p*`'s atomic path in miniature): evaluations,
+    and it fixes only the holes its sample hits;
+  - blurring the atoms: average information and discreteness. If it flattens the worst case
+    cheaply, the guarantee does not need discreteness: the open half of the question that
+    started this note;
+  - moving atoms uphill in `f(θ) = D(p_θ‖m)`, the one that moves a few atoms rather than adding
+    many (MB's direction).
+- **The uphill mover.** The slope is free in data space:
+  `∇_y f = (y − E_z[ȳ(y + σz)])/σ²`, with `ȳ(x)` the posterior mean of the atoms' predictions
+  given data `x`, which the quadrature for `f` already computes. It is a repulsion from the
+  neighbours, weighted by their responsibilities, of range about one noise unit; `p*`'s
+  optimality conditions read as force balance on the prediction surface, with Θ's faces as
+  walls. Back to θ, from least to most dumb: the fitter `pmp*` already uses (a Gauss–Newton,
+  natural-gradient step that keeps atoms on faces), a secant Jacobian from neighbouring pool
+  states, or random moves kept when `f` rises (wasteful in sloppy models, where equal steps in θ
+  differ by orders of magnitude in prediction). Move by `∇f`, not by `∇I = w_j ∇f`, so that
+  atoms of zero weight drift into the holes. Its costs: no new atoms (the cone's net has about
+  half `p*`'s), tens of rounds [guess], local equilibria. It is close to a particle
+  Blahut–Arimoto [recalled: Dauwels 2005][^dauwels]. Test: the fitter and random-move versions on
+  *The worst case*'s 30 cases, with its certificate and timings; minutes.
 - **Worlds of 2–5 atoms**, the low budgets where objects or categories would emerge:
-  discreteness is above the resolution there, and `p*` is presumably cheap there itself.
+  discreteness is above the resolution there, and `p*` is presumably cheap there itself
+  [guess], settled by timing a `p*` build at `N/100` in a sweep cell. If so, the cheap
+  approximation is needed only where it works.
 - **A model whose parametrisation hides its limits**, such as exp-decay in log-rates without the
   ordering: how much the fits alone recover, and what finding the limits costs.
 - **`one_U`'s source dependence**: its success may borrow from the uniform frame, as `one_J`'s
@@ -284,6 +305,10 @@ discrete only because Blahut–Arimoto works on a finite support.
 [^hole]: Settled by locating the worst states and measuring their distance to the net. The
     formula is `D(p_θ‖w p_j) = −log w + d²/2` for two Gaussians of equal noise, the other atoms
     neglected; neighbours lower it.
+
+[^dauwels]: Settled by reading Dauwels 2005, "Numerical computation of the capacity of
+    continuous memoryless channels", which is not in `resources/`: whether it moves particles
+    by gradient steps alternated with the weights' update.
 
 [^mbam]: Settled by reading Transtrum & Qiu 2014 ("Model reduction by manifold boundaries",
     *PRL*), which is not in `resources/` or the literature map, or Quinn et al. 2023's account of
