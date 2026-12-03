@@ -17,7 +17,7 @@ per `workflows/implement-spec.md`. Design decisions are in
 | src/infomax/pstar.py | done (2026-11-29: certificate, spec §6.5) | e5d0ab4 |
 | src/infomax/plat.py | done (2026-11-29: certificate, spec §6.5; the upper bound reads true infinities) | e5d0ab4 |
 | src/infomax/pproj.py | done | 88a8b84 |
-| src/infomax/pref.py | done (IR-3 sweep, 2026-11-29: no suppression, laundering or flag infinity: the Schur complement as a squared residual) | e5d0ab4 |
+| src/infomax/pref.py | done (IR-3 sweep, 2026-11-29: no suppression, laundering or flag infinity: the Schur complement as a squared residual); exp-decay `p_ref` at `D = 3, 4`, a stub at `D ≥ 3` until 2026-12-03 (docs DD-A2) | ed952ee |
 | src/infomax/plognormal.py | done (IR-3 sweep, 2026-11-29: no suppression, laundering or flag infinity) | e5d0ab4 |
 | src/infomax/jeffreys.py | done (IR-3 sweep, 2026-11-29: no suppression, laundering or flag infinity) | e5d0ab4 |
 | src/infomax/sampled.py | done (IR-3 sweep, 2026-11-29: no suppression, laundering or flag infinity; a failed annealed estimate raises) | e5d0ab4 |
@@ -27,8 +27,8 @@ per `workflows/implement-spec.md`. Design decisions are in
 | src/infomax/certificate.py | done (2026-11-29, spec §6.5; `tests/test_002_certificate.py`) | e5d0ab4 |
 | src/infomax/diagnostics.py | done (IR-3 sweep, 2026-11-29: no suppression, laundering or flag infinity) | e5d0ab4 |
 | tests/fixtures/atomicpriors/generate.jl | done | 88a8b84 |
-| experiments/002-foreign-q-prediction/run.py | tier 0 written (cells in parallel, `R_N` only, §3.3's split skipped; the cap label and convergence per row since the implementation red-team; each cell labelled and reused only on a match, PLAN *Caches and reuse*, 2026-11-28; the build cache on and every build's convergence and cache use recorded, 2026-11-28); later tiers, figures and report pending ; workers record warnings and every build's certificate (2026-11-29); tier 1's parts, `--tier 1a`/`1b` (2026-11-30) | b9fcaac |
-| experiments/002-foreign-q-prediction/report.py | partial: §6.4's items 1–4, 6, 8, 9 and 10 from tier 1, items 5 and 7 marked pending (2026-11-29); heat maps per cell kind and score, `mismatch_vs_D.png`, `budget_value.png`; a build whose violation exceeds the solver's acceptance counts as unconverged whatever its flag; `tests/test_002_report.py` passes on the uncommitted change ; the certificates in the notes (2026-11-29); a partial tier's pending cells named (2026-11-30) | 774dcdb |
+| experiments/002-foreign-q-prediction/run.py | tier 0 written (cells in parallel, `R_N` only, §3.3's split skipped; the cap label and convergence per row since the implementation red-team; each cell labelled and reused only on a match, PLAN *Caches and reuse*, 2026-11-28; the build cache on and every build's convergence and cache use recorded, 2026-11-28); later tiers, figures and report pending ; workers record warnings and every build's certificate (2026-11-29); tier 1's parts, `--tier 1a`/`1b` (2026-11-30); the cell's computation in `cell.py` (2026-11-30); tier 2a, `--tier 2a`, with the cast set per cell (2026-12-03) | 815badd |
+| experiments/002-foreign-q-prediction/report.py | partial: §6.4's items 1–4, 6, 8, 9 and 10 from tier 1, items 5 and 7 marked pending (2026-11-29); heat maps per cell kind and score, `mismatch_vs_D.png`, `budget_value.png`; a build whose violation exceeds the solver's acceptance counts as unconverged whatever its flag; `tests/test_002_report.py` passes on the uncommitted change ; the certificates in the notes (2026-11-29); a partial tier's pending cells named (2026-11-30); item 7 from tier 2, and `p_ref` in the tables and figures (2026-12-03) | 468d13f |
 | experiments/002-foreign-q-prediction/compare.py | done (2026-11-30): the tier-0 gate, PLAN *The run order after a code change*; `tests/test_002_compare.py` | b94c8f9 |
 
 ## Test status
@@ -150,6 +150,25 @@ each of its 56 rows matches in every field but the build records' timings and ca
 (`runs/tier0_cellsplit.log`, `runs/tier0_gate_cellsplit.log`). The gate had counted those two
 as moves, so no rerun could pass `--identical-cells`; it now ignores them (`6b54d27`).
 
+Tier 2a's code (MB, 2026-12-03; `5600b46`..`7265e14`). Exp-decay `p_ref` at `D = 3, 4` replaces
+a stub that no test had reached (docs DD-A2; `meta/workflow-issues.md`): at `D = 4` it is a cloud
+of exact draws, since the grid loses 2–6% of its mass (spec §4.2, as Jeffreys). The runner gains
+tier 2's first part, the report its item 7. Checks:
+- the new `p_ref` tests, fast and slow (`D = 4`), 15 passed; the formula at `D = 3` agrees with
+  an independent computation to 7e-6 against a tolerance of 5e-3;
+- a tier-2 run of exp-decay base and the curvature cell at `D = 2`, against a tier-1 run of the
+  same cells at 100 draws: tier 1's priors score tier 1's 18 rows bit for bit (730 values);
+- the stored rows: tier 2's new case, and tier 1's again, pass;
+- the tier-0 gate at `24b5fcb`, every cell declared identical: clean, every row matching apart
+  from build timings and cache use (178 s; `runs/tier0_gate_tier2a.log`);
+- the eye test is skipped: it builds `p*` and Jeffreys only, whose modules' import closures
+  hold neither `pref.py` nor the runner (`buildcache.module_deps`), so this change cannot move
+  it. The suites are skipped but for the cases above, on the same ground (MB, 2026-12-03: no
+  need to rerun them): no case outside them calls `build_pref` at `D ≥ 3`, the only code path
+  that changed in `src` (`build_uniform`, `D = 2` and the cones are untouched, and tier 0's
+  `p_U` repeats bit for bit), and the runner's and the report's files ran whole (37 and 33
+  passed).
+
 | Test | Cases | Status | Last-passing commit |
 |---|---|---|---|
 | `test_002_certificate.py` (spec §6.5) | 6 | passing (new, 2026-11-29) | e5d0ab4 |
@@ -158,6 +177,13 @@ as moves, so no rerun could pass `--identical-cells`; it now ignores them (`6b54
 | `test_002_report.py`: the tails (`test_tails_*`, `test_jeffreys_minus_pstar_*`, `test_the_tails_figure_is_written`), no order read with `p_proj` (`test_no_order_is_read_*`, `test_twin_moves_*`), the priors figure (`test_face_distance`, `test_prior_axis_*`, `test_face_mass`, `test_the_priors_figure_is_written`) | 9 | passing (new, 2026-11-30) | 416d775 |
 | `test_002_runner.py::test_a_cells_priors_are_saved_as_built`, `::test_priors_only_is_an_option` | 2 | passing (new, 2026-11-30) | 416d775 |
 | `test_002_compare.py::test_build_timings_do_not_count_as_a_move` | 1 | passing (new, 2026-11-30) | 6b54d27 |
+| `test_002_priors.py::test_t15d_exp_decay_pref_beyond_d2_normalises_and_differs` | 3 | passing (new, 2026-12-03; `D = 4` slow) | ed952ee |
+| `test_002_priors.py::test_t15d_exp_decay_pref_draws_follow_its_density` | 4 | passing (new, 2026-12-03; `D = 4` slow) | ed952ee |
+| `test_002_priors.py::test_t15d_exp_decay_pref_matches_the_berger_bernardo_formula_at_d3` | 4 | passing (new, 2026-12-03) | ed952ee |
+| `test_002_numerics.py::test_pref_tables_against_direct_quadrature` | 4 | passing (new, 2026-12-03; `D = 4` slow) | ed952ee |
+| `test_002_runner.py`: tier 2a (`test_tier2a_cells`, `test_tier2_streams_keep_the_earlier_tiers`, `test_falloff_cells_follow_5_4`, `test_tier2_cast_per_cell`, `test_tier2_rows_put_p_refs_worlds_last`, `test_p_refs_gap_in_the_cones_is_read_off_p_U`) | 6 | passing (new, 2026-12-03) | 815badd |
+| `test_002_report.py`: item 7 (`test_tier2_fills_item_7`, `test_pref_readings_*`, `test_a_lead_under_only_some_rankings_*`, `test_p_ref_is_drawn_*`) | 4 | passing (new, 2026-12-03) | 468d13f |
+| `test_002_runner_rows.py::test_rows_match_the_stored_rows[tier2]` | 1 | passing (new, 2026-12-03; slow) | 7265e14 |
 | `test_002_runner.py::test_tier1_parts_split_it_by_dimension`, `::test_a_part_is_tier1_in_its_labels_and_streams`, `::test_a_parts_table_takes_every_matching_cell_of_the_tier` | 3 | passing (new, 2026-11-30) | b9fcaac |
 | `test_002_report.py::test_a_partial_tier_names_its_pending_cells` | 1 | passing (new, 2026-11-30) | 774dcdb |
 | `test_002_runner.py::test_a_cell_records_its_warnings` | 1 | passing (new, 2026-11-29) | e5d0ab4 |
