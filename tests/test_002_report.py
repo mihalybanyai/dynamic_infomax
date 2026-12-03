@@ -349,6 +349,34 @@ def test_a_parts_report_names_the_part(rep):
     assert rep.tier_label({"tier": 0}) == "0"
 
 
+def test_a_wide_heat_map_is_split_by_group_of_natures(rep):
+    """A heat map stays readable at page width: panels per row fall with a panel's width, and
+    a map with more than `MAX_PANEL_ROWS` rows of panels is split into one figure per group of
+    natures (§3.7's groups). Tier 2a's exp-decay map, four panels of eleven priors across,
+    was unreadable (MB, 2026-12-03)."""
+    wide = ["p*", "p*_N/10", "p*_10N", "p_proj", "p_LN^*", "p_J", "p_U", "p_LN",
+            "p_ref[slowest]", "p_ref[fastest]", "p_ref[stiffest]"]
+    parts = rep.heatmap_parts(wide + ["p_lat", "nested:few_rates"], wide)
+    assert [p[0] for p in parts] == ["relatives", "round_robin", "other"]
+    assert parts[0][2] == ["p*", "p*_N/10", "p*_10N", "p_lat", "p_proj", "p_LN^*"]
+    assert parts[1][2] == ["p_J", "p_U", "p_LN", "p_ref[slowest]", "p_ref[fastest]", "p_ref[stiffest]"]
+    assert parts[2][2] == ["nested:few_rates"]
+    assert all(p[3] == min(2, len(p[2])) and -(-len(p[2]) // p[3]) <= rep.MAX_PANEL_ROWS for p in parts)
+    narrow = ["p*", "p*_N/10", "p*_10N", "p_proj", "p_J", "p_U", "p_ref"]
+    parts = rep.heatmap_parts(narrow + ["p_lat", "stress:vertex"], narrow)
+    assert len(parts) == 1 and parts[0][0] == "" and parts[0][3] == 3
+    assert rep.heatmap_file("exp_decay/base", "R", "round_robin") == "mismatch_cumulative_exp_decay_base_round_robin.png"
+    assert rep.heatmap_file("exp_decay/base", "R") == "mismatch_cumulative_exp_decay_base.png"
+
+
+def test_the_priors_maps_wrap_into_balanced_rows(rep):
+    """At most `MAP_COLS` maps a row, the rows as even as they can be."""
+    assert rep.map_grid(12) == (2, 6)
+    assert rep.map_grid(8) == (2, 4)
+    assert rep.map_grid(6) == (1, 6)
+    assert rep.map_grid(7) == (2, 4)
+
+
 def test_a_lead_under_only_some_rankings_is_reported_as_such(rep):
     """§3.7: in exp-decay `p*` is read against `p_ref` under each ranking, and a lead that holds
     under only some is reported as such: per row outside every compared prior's world, whether

@@ -18,19 +18,59 @@ Mismatches are `D_KL(m_q‖m_π)` in nats on `R_N` (spec (2.1.2)) and the poster
 
 One map per [nature](../../GLOSSARY.md#nature): the agent's `D` in rows, priors in columns in three groups, the budget-conscious priors, Jeffreys, and the privileged-information priors. Below a cut near the 90th percentile (3 nats on `R_N`, 0.75 on `r_N`) the mismatch is blue on a square-root scale; above it, red on a log scale. `home` marks the prior the nature equals. Outlines: orange, the lowest mismatch away from home in the row; yellow, within two errors of it; green, the best prior without privileged information where a privileged one is the lowest. † marks a mismatch beyond the cap (spec §3.7: `p*` wins that cell by theorem, and its size is the finding); the hypercone's nested natures lie outside the agent's `Θ` and carry none. `q̄`, the reference for the column summaries (§2.5), and the failure maps join later. `p_lat` is shown on `r_N` only, the score it is built for: on `R_N` its losses where it keeps little mass are set by the solver, not by its criterion (spec §2.2), and the table keeps them.
 
-![Exp-decay, base cell, mismatch on R_N](figures/mismatch_cumulative_exp_decay_base.png)
+*Worlds of `p*` and its relatives.*
+
+![Exp-decay, base cell, worlds of p* and its relatives, mismatch on R_N](figures/mismatch_cumulative_exp_decay_base_relatives.png)
+
+*The other priors' worlds.*
+
+![Exp-decay, base cell, the other priors' worlds, mismatch on R_N](figures/mismatch_cumulative_exp_decay_base_round_robin.png)
+
+*Nested and stress natures.*
+
+![Exp-decay, base cell, nested and stress natures, mismatch on R_N](figures/mismatch_cumulative_exp_decay_base_other.png)
 
 <details><summary>Exp-decay, base cell, on `r_N`</summary>
 
-![Exp-decay, base cell, mismatch on r_N](figures/mismatch_one_step_exp_decay_base.png)
+*Worlds of `p*` and its relatives.*
+
+![Exp-decay, base cell, worlds of p* and its relatives, mismatch on r_N](figures/mismatch_one_step_exp_decay_base_relatives.png)
+
+*The other priors' worlds.*
+
+![Exp-decay, base cell, the other priors' worlds, mismatch on r_N](figures/mismatch_one_step_exp_decay_base_round_robin.png)
+
+*Nested and stress natures.*
+
+![Exp-decay, base cell, nested and stress natures, mismatch on r_N](figures/mismatch_one_step_exp_decay_base_other.png)
 
 </details>
 
 <details><summary>Exp-decay, twin cell (`N = 4`)</summary>
 
-![Exp-decay, twin cell (`N = 4`), mismatch on R_N](figures/mismatch_cumulative_exp_decay_twin.png)
+*Worlds of `p*` and its relatives.*
 
-![Exp-decay, twin cell (`N = 4`), mismatch on r_N](figures/mismatch_one_step_exp_decay_twin.png)
+![Exp-decay, twin cell (`N = 4`), worlds of p* and its relatives, mismatch on R_N](figures/mismatch_cumulative_exp_decay_twin_relatives.png)
+
+*The other priors' worlds.*
+
+![Exp-decay, twin cell (`N = 4`), the other priors' worlds, mismatch on R_N](figures/mismatch_cumulative_exp_decay_twin_round_robin.png)
+
+*Nested and stress natures.*
+
+![Exp-decay, twin cell (`N = 4`), nested and stress natures, mismatch on R_N](figures/mismatch_cumulative_exp_decay_twin_other.png)
+
+*Worlds of `p*` and its relatives.*
+
+![Exp-decay, twin cell (`N = 4`), worlds of p* and its relatives, mismatch on r_N](figures/mismatch_one_step_exp_decay_twin_relatives.png)
+
+*The other priors' worlds.*
+
+![Exp-decay, twin cell (`N = 4`), the other priors' worlds, mismatch on r_N](figures/mismatch_one_step_exp_decay_twin_round_robin.png)
+
+*Nested and stress natures.*
+
+![Exp-decay, twin cell (`N = 4`), nested and stress natures, mismatch on r_N](figures/mismatch_one_step_exp_decay_twin_other.png)
 
 </details>
 

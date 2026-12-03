@@ -435,10 +435,56 @@ def _slug(kind: str) -> str:
     return kind.replace("/", "_").replace(".", "")
 
 
-def heatmap_file(kind: str, S: str) -> str:
-    """The heat map's file name; the score is spelt out, since `r` and `R` name one file on a
-    case-insensitive file system (macOS)."""
-    return f"mismatch_{'cumulative' if S == 'R' else 'one_step'}_{_slug(kind)}.png"
+def heatmap_file(kind: str, S: str, part: str = "") -> str:
+    """The heat map's file name, with its part when the map is split (`heatmap_parts`); the
+    score is spelt out, since `r` and `R` name one file on a case-insensitive file system
+    (macOS)."""
+    return f"mismatch_{'cumulative' if S == 'R' else 'one_step'}_{_slug(kind)}{'_' + part if part else ''}.png"
+
+
+PANEL_COLUMNS: float = 30.0
+"""Heat-map columns across one figure: a map takes this over a panel's width in panels a row
+(one to four), so a figure of eleven priors shows two panels a row, not four."""
+MAX_PANEL_ROWS: int = 3
+"""A heat map with more rows of panels than this is split into one figure per group of
+natures, so each reads at page width (MB, 2026-12-03)."""
+HEATMAP_PARTS: tuple[tuple[str, str], ...] = (
+    ("relatives", "Worlds of `p*` and its relatives"), ("round_robin", "The other priors' worlds"),
+    ("other", "Nested and stress natures"))
+
+
+def _heatmap_columns(priors: list[str]) -> tuple[list[float], float]:
+    """Each prior's column position in a panel, with a gap between groups, and the width."""
+    xs, x, prev = [], 0.0, None
+    for p in priors:
+        g = next(k for k, v in PRIOR_GROUPS.items() if p in v)
+        if prev is not None and g != prev:
+            x += 0.35
+        xs.append(x)
+        x += 1.0
+        prev = g
+    return xs, xs[-1] + 1.0
+
+
+def heatmap_parts(natures: list[str], priors: list[str]) -> list[tuple[str, str, list[str], int]]:
+    """A heat map's figures: `(part, caption, natures, panels a row)`, one part named `""` when
+    the map fits in `MAX_PANEL_ROWS` rows of panels, else one per group of natures
+    (`HEATMAP_PARTS`, after §3.7's groups)."""
+    ncol = max(1, min(4, int(PANEL_COLUMNS // _heatmap_columns(priors)[1])))
+    order = _nature_order(set(natures))
+    if -(-len(order) // ncol) <= MAX_PANEL_ROWS:
+        return [("", "", order, min(ncol, len(order)))]
+
+    def part(n: str) -> str:
+        g = group_of({"nature": n})
+        return "relatives" if g == "worlds of p* and its relatives" else ("round_robin" if g == "round robin" else "other")
+
+    out = []
+    for slug, caption in HEATMAP_PARTS:
+        ns = [n for n in order if part(n) == slug]
+        if ns:
+            out.append((slug, caption, ns, min(ncol, len(ns))))
+    return out
 
 
 def _cells_provenance(prov: dict) -> str:
@@ -513,8 +559,16 @@ def _cell_colour(v: float, S: str, vmax: float, plt):
     return plt.get_cmap("Reds")(0.35 + 0.6 * float(x)), float(x) > 0.35
 
 
-def figure_mismatch_by_nature(rows: list[dict], path: Path, kind: str, S: str = "R") -> None:
-    """Item 2's heat maps for one cell kind and score, one per nature: the agent's `D` in rows,
+def kind_heatmap_parts(rows: list[dict], kind: str, S: str) -> list[tuple[str, str, list[str], int]]:
+    """`heatmap_parts` for one cell kind and score of the table."""
+    natures = sorted({r["nature"] for r in rows if kind_of(r) == kind})
+    return heatmap_parts(natures, _priors([r for r in rows if kind_of(r) == kind], S))
+
+
+def figure_mismatch_by_nature(rows: list[dict], path: Path, kind: str, S: str = "R",
+                              natures: list[str] | None = None, ncol: int | None = None, caption: str = "") -> None:
+    """Item 2's heat maps for one cell kind and score, one per nature (`natures`, by default
+    all; `ncol` panels a row, by default `heatmap_parts`'): the agent's `D` in rows,
     priors in columns in their three groups. Below `CUT[S]` the mismatch is blue on a
     square-root scale; above it, red on a log scale. Home cells are grey. Outlines: orange, the
     lowest mismatch away from home; yellow, within two errors of it (the errors combined as
@@ -527,19 +581,13 @@ def figure_mismatch_by_nature(rows: list[dict], path: Path, kind: str, S: str = 
 
     cells = _cells(rows)
     vmax = _vmax(rows, S)
-    natures = _nature_order({n for D in cells[kind] for n in cells[kind][D]})
     Ds = sorted(cells[kind])
     ps = _priors([r for r in rows if kind_of(r) == kind], S)
-    xs, x, prev = [], 0.0, None
-    for p in ps:
-        g = next(k for k, v in PRIOR_GROUPS.items() if p in v)
-        if prev is not None and g != prev:
-            x += 0.35
-        xs.append(x)
-        x += 1.0
-        prev = g
-    width = xs[-1] + 1.0
-    ncol = min(4, len(natures))
+    if natures is None:
+        natures = _nature_order({n for D in cells[kind] for n in cells[kind][D]})
+    if ncol is None:
+        ncol = heatmap_parts(natures, ps)[0][3]
+    xs, width = _heatmap_columns(ps)
     nrow = -(-len(natures) // ncol)
     fig, axes = plt.subplots(nrow, ncol, figsize=(0.55 * width * ncol + 1.6, 0.42 * len(Ds) * nrow + 1.0 * nrow),
                              squeeze=False, constrained_layout=True)
@@ -593,7 +641,8 @@ def figure_mismatch_by_nature(rows: list[dict], path: Path, kind: str, S: str = 
         cb2 = fig.colorbar(red, ax=axes, shrink=0.45, pad=0.01, aspect=18)
         cb2.set_label(f"> {CUT[S]:g} nats (log)", fontsize=7.5)
         cb2.ax.tick_params(labelsize=7)
-    fig.suptitle(f"{SHORT[kind]}: mismatch on {S}_N.  Outlines: orange best away from home, yellow within two "
+    part = f" ({caption.replace('`', '').lower()})" if caption else ""
+    fig.suptitle(f"{SHORT[kind]}{part}: mismatch on {S}_N.  Outlines: orange best away from home, yellow within two "
                  "errors of it, green best without privileged information", fontsize=8.5)
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path, dpi=140)
@@ -853,6 +902,17 @@ def _priors_file(kind: str) -> str:
     return f"priors_{_slug(kind)}.png"
 
 
+MAP_COLS: int = 6
+"""At most this many priors' maps a row in the priors figure (MB, 2026-12-03: twelve in one row
+were unreadable)."""
+
+
+def map_grid(n: int) -> tuple[int, int]:
+    """Rows and columns for `n` maps: at most `MAP_COLS` a row, the rows as even as they can be."""
+    rows = max(1, -(-n // MAP_COLS))
+    return rows, -(-n // rows)
+
+
 def figure_priors(priors_dir: Path, kind: str, path: Path) -> None:
     """§6.1's `priors_<kind>.png`: at `D = 2` every prior over `Theta`, atoms as dots sized by
     weight (a cloud of more than `MAX_DOTS` as shading), draws as shading in the prior's hue; below, at the other `D`, each prior's cumulative
@@ -866,13 +926,18 @@ def figure_priors(priors_dir: Path, kind: str, path: Path) -> None:
     map_D = 2 if 2 in loaded else None
     cdf_Ds = [D for D in sorted(loaded) if D != map_D]
     n_map = len([p for p in seen if map_D and p in loaded[map_D][1]])
-    fig = plt.figure(figsize=(max(1.9 * max(n_map, 1), 3.4 * max(len(cdf_Ds), 1)), 5.6 if map_D and cdf_Ds else 2.9),
+    m_rows, m_cols = map_grid(n_map)
+    map_h = 2.7 * m_rows if map_D else 0.0
+    fig = plt.figure(figsize=(max(2.1 * max(m_cols, 1), 3.4 * max(len(cdf_Ds), 1)), map_h + (2.9 if cdf_Ds else 0.0)),
                      constrained_layout=True)
-    subs = fig.subfigures(2, 1, height_ratios=[1, 1.15]) if map_D and cdf_Ds else [fig]
+    subs = fig.subfigures(2, 1, height_ratios=[map_h, 2.9]) if map_D and cdf_Ds else [fig]
     if map_D:
         meta, pr = loaded[map_D]
         names = [p for p in seen if p in pr]
-        axes = subs[0].subplots(1, len(names), squeeze=False)[0]
+        grid = subs[0].subplots(m_rows, m_cols, squeeze=False)
+        for ax in grid.flat[len(names):]:
+            ax.axis("off")
+        axes = grid.flat[:len(names)]
         lo, hi = meta["box_low"], meta["box_high"]
         for ax, p in zip(axes, names):
             st, w, k = pr[p]
@@ -903,9 +968,12 @@ def figure_priors(priors_dir: Path, kind: str, path: Path) -> None:
                 st, w, _ = pr[p]
                 x = prior_axis(meta, st)
                 o = np.argsort(x, kind="stable")
-                c, _, ls = _prior_style(p)
+                c, mk, ls = _prior_style(p)
+                # p_ref's rankings share p_U's hue and a line style (COPY_STYLE), so only a marker
+                # tells them apart along the line
+                marks = {"marker": mk, "markevery": 0.1, "markersize": 4} if p in COPY_STYLE else {}
                 ax.step(np.concatenate([[x[o][0]], x[o]]), np.concatenate([[0.0], np.cumsum(w[o]) / w.sum()]),
-                        where="post", color=c, linestyle=ls, linewidth=1.4, label=p)
+                        where="post", color=c, linestyle=ls, linewidth=1.4, label=p, **marks)
             if meta["family"] == "hypercone":
                 ax.set_xlabel("θ1 (the relevant axis)", fontsize=8)
             else:
@@ -1036,7 +1104,11 @@ def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | No
         for S in Ss:
             if S == "r" and main:
                 w(f"<details><summary>{KINDS[kind]}, on `r_N`</summary>\n")
-            w(f"![{KINDS[kind]}, mismatch on {S}_N](figures/{heatmap_file(kind, S)})\n")
+            for slug, caption, _, _ in kind_heatmap_parts(rows, kind, S):
+                if caption:
+                    w(f"*{caption}.*\n")
+                w(f"![{KINDS[kind]}{', ' + caption.replace('`', '').lower() if caption else ''}, mismatch on {S}_N]"
+                  f"(figures/{heatmap_file(kind, S, slug)})\n")
             if S == "r" and main:
                 w("</details>\n")
         if not main:
@@ -1448,7 +1520,8 @@ def main() -> None:
     figs = HERE / "figures"
     for kind in _kinds(rows):
         for S in _scores(rows):
-            figure_mismatch_by_nature(rows, figs / heatmap_file(kind, S), kind, S)
+            for slug, caption, natures, ncol in kind_heatmap_parts(rows, kind, S):
+                figure_mismatch_by_nature(rows, figs / heatmap_file(kind, S, slug), kind, S, natures, ncol, caption)
     figure_mismatch_vs_D(rows, figs / "mismatch_vs_D.png")
     figure_tails(rows, figs / "tails.png", violations(prov))
     priors = {}
