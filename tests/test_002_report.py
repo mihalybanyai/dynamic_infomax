@@ -297,3 +297,63 @@ def test_face_mass(rep):
     ed = {"family": "exp_decay", "D": 2, "box_low": [0.0, 0.0], "box_high": [1.0, 1.0], "ordered": True}
     st = np.array([[0.2, 0.2], [0.2, 0.6], [0.0, 0.6]])
     assert rep.face_mass(ed, st, np.array([1.0, 1.0, 2.0])) == pytest.approx(0.75)
+
+
+# --------------------------------------------------------------------------- budget against ordering
+
+def test_tier2_fills_item_7(rep):
+    assert "## 7. " in rep.pending_items_markdown(tier=1)
+    assert "## 7. " not in rep.pending_items_markdown(tier=2)
+
+
+def _pref_row(cell, nature, deltas):
+    return {"nature": nature, "D": int(cell.rsplit("D", 1)[1]), "seed_stream": {"cell": cell, "row": 0},
+            "delta_R_pref": {k: list(v) for k, v in deltas.items()}}
+
+
+def test_pref_readings_skip_the_two_home_worlds(rep):
+    """Item 7 (spec §3.5, §3.7): `δR(p*, p_ref)` per cell kind, ranking and `D`, in every row where
+    neither prior is at home: not `p*`'s world, nor the compared `p_ref`'s (in the cones,
+    where `p_ref = p_U`, `p_U`'s), with `p*`'s violation in the cell added to the errors."""
+    rows = [
+        _pref_row("exp_decay/base/D2", "p_J", {"slowest": (-0.5, 0.1), "fastest": (0.05, 0.1)}),
+        _pref_row("exp_decay/base/D3", "p_U", {"slowest": (-0.03, 0.01), "fastest": (0.5, 0.1)}),
+        _pref_row("exp_decay/base/D3", "p*", {"slowest": (-1.0, 0.1), "fastest": (-1.0, 0.1)}),
+        _pref_row("exp_decay/base/D3", "p_ref[slowest]", {"slowest": (2.0, 0.1), "fastest": (1.0, 0.1)}),
+        _pref_row("hypercone/base/D2", "p_U", {"p_ref": (1.0, 0.1)}),
+        _pref_row("hypercone/base/D2", "stress:interior", {"p_ref": (0.5, 0.1)}),
+    ]
+    rd = rep.pref_readings(rows, {("exp_decay/base/D3", "p*"): 0.02})
+    assert rd[("exp_decay/base", "slowest", 2)]["ahead"] == 1
+    assert rd[("exp_decay/base", "slowest", 3)] == {"ahead": 0, "tie": 1, "behind": 0}  # within 2 errors + 0.02
+    assert rd[("exp_decay/base", "fastest", 2)] == {"ahead": 0, "tie": 1, "behind": 0}
+    assert rd[("exp_decay/base", "fastest", 3)] == {"ahead": 0, "tie": 0, "behind": 2}  # p_ref[slowest]'s world counts
+    assert rd[("hypercone/base", "p_ref", 2)] == {"ahead": 0, "tie": 0, "behind": 1}
+
+
+def test_a_lead_under_only_some_rankings_is_reported_as_such(rep):
+    """§3.7: in exp-decay `p*` is read against `p_ref` under each ranking, and a lead that holds
+    under only some is reported as such: per row outside every compared prior's world, whether
+    `p*` leads under all the cell's rankings, some, or none."""
+    rows = [
+        _pref_row("exp_decay/base/D2", "p_J", {"slowest": (-0.5, 0.1), "fastest": (0.05, 0.1), "stiffest": (-0.4, 0.1)}),
+        _pref_row("exp_decay/base/D3", "p_J", {"slowest": (-0.5, 0.1), "fastest": (-0.6, 0.1)}),
+        _pref_row("exp_decay/base/D3", "p_U", {"slowest": (0.5, 0.1), "fastest": (0.0, 0.1)}),
+        _pref_row("exp_decay/base/D3", "p_ref[fastest]", {"slowest": (-0.5, 0.1), "fastest": (-0.6, 0.1)}),
+        _pref_row("hypercone/base/D2", "p_J", {"p_ref": (-1.0, 0.1)}),
+    ]
+    agree = rep.ranking_agreement(rows, {})
+    assert agree == {"exp_decay/base": {"all": 1, "some": 1, "none": 1}}
+
+
+def test_p_ref_is_drawn_and_tabled_with_the_privileged_priors(rep):
+    """`p_ref` belongs to the privileged-information priors (spec §2.2): it takes their place in
+    every table, and `p_U`'s green in every figure, told apart by marker and line style, as
+    `p*`'s copies are by `p*`'s blue (no eighth hue passes the palette's checks)."""
+    for p in ("p_ref", "p_ref[slowest]", "p_ref[fastest]", "p_ref[stiffest]"):
+        assert p in rep.PRIOR_GROUPS["privileged information"] and p in rep.PRIORS_DRAWN
+        colour, marker, line = rep._prior_style(p)
+        assert colour == rep.STYLE["p_U"][0] and (marker, line) != rep.STYLE["p_U"][1:]
+    markers = {rep._prior_style(p)[1] for p in ("p_ref", "p_ref[slowest]", "p_ref[fastest]", "p_ref[stiffest]")}
+    assert len(markers) == 4
+    assert "hypercone/falloff0.1" in rep.KINDS and "hypercone/falloff0.1" in rep.SHORT

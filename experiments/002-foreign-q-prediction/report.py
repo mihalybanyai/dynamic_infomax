@@ -1,7 +1,7 @@
-"""Experiment 002's report: `REPORT.md` from the runner's tables (spec §6.4), tiers 0 and 1.
+"""Experiment 002's report: `REPORT.md` from the runner's tables (spec §6.4), tiers 0 to 2.
 
 Reads `results_table.json` and `provenance.json` from a run's output directory (by default
-the highest tier run, `output/tier1`), and earlier runs of the same cells as checks
+the highest tier run), and earlier runs of the same cells as checks
 (`--check`). Writes `REPORT.md` and its figures beside this file. Items of §6.4 that the
 tier does not fill are kept in place and marked with the tier that fills them.
 
@@ -45,11 +45,12 @@ ITEMS: list[tuple[str, str]] = [
 """§6.4's ten items, in order, with what a tier-0 report holds of each; tier 1 fills 6 and 8."""
 
 TIER1_FILLS = (6, 8)
+TIER2_FILLS = (7,)
 
 PRIOR_GROUPS: dict[str, tuple[str, ...]] = {
     "budget-conscious": ("p*", "p*_N/10", "p*_10N", "p_lat", "p_proj", "p_LN^*"),
     "Jeffreys": ("p_J",),
-    "privileged information": ("p_U", "p_LN"),
+    "privileged information": ("p_U", "p_LN", "p_ref", "p_ref[slowest]", "p_ref[fastest]", "p_ref[stiffest]"),
 }
 """The cast in three groups (MB, 2026-11-29): the budget-conscious priors, Jeffreys on its own,
 and the privileged-information priors (spec §2.2). Every table and figure keeps this order."""
@@ -116,11 +117,13 @@ KINDS = {
     "hypercone/base": "Square cone, base cell",
     "hypercone/twin": "Square cone, twin cell (`N = 4`)",
     "hypercone/nested": "Cone at fall-off 0.5 (the nested natures' cells)",
+    "hypercone/falloff0.1": "Square cone at fall-off 0.1",
     "hypercone/curv0.5": "Curvature cell, κ = ½",
     "hypercone/curv0.25": "Curvature cell, κ = ¼",
 }
 SHORT = {"exp_decay/base": "exp-decay", "exp_decay/twin": "exp-decay twin", "hypercone/base": "square cone",
-         "hypercone/twin": "square-cone twin", "hypercone/nested": "fall-off cone", "hypercone/curv0.5": "curvature ½",
+         "hypercone/twin": "square-cone twin", "hypercone/nested": "fall-off cone",
+         "hypercone/falloff0.1": "fall-off 0.1 cone", "hypercone/curv0.5": "curvature ½",
          "hypercone/curv0.25": "curvature ¼"}
 MAIN_KINDS = ("exp_decay/base", "hypercone/base", "hypercone/nested")
 NESTED_HALVES = {"nested:thin": (0.0, W_CONE / 2), "nested:thick": (W_CONE / 2, W_CONE)}
@@ -323,6 +326,46 @@ def budget_readings(rows: list[dict], key: str, S: str, viol: dict) -> dict:
     return out
 
 
+PREF_HOME = {"p_ref": ("p_ref", "p_U")}
+"""The worlds where `p_ref` is at home, by ranking key of `delta_R_pref`: in the cones the key
+is `p_ref`, which equals `p_U` there with the curvature knob off (§3.5)."""
+FALLOFF = {"hypercone/base": 1.0, "hypercone/nested": 0.5, "hypercone/falloff0.1": 0.1}
+"""The cones' fall-off `phi` per cell kind, against which a loss to `p_ref` is read (§3.7)."""
+
+
+def _pref_home(ranking: str) -> tuple[str, ...]:
+    return PREF_HOME.get(ranking, (f"p_ref[{ranking}]",))
+
+
+def pref_readings(rows: list[dict], viol: dict) -> dict:
+    """Item 7: `delta_R_pref = R_N(p*) - R_N(p_ref)` per `(cell kind, ranking, D)`, in every
+    row where neither is at home (§3.5, §3.7), with `p*`'s remaining violation in the cell added
+    to the errors (`p_ref`'s builds are quadratures, with none)."""
+    out: dict = defaultdict(_blank)
+    for r in rows:
+        if r["nature"] == "p*":
+            continue
+        for ranking, g in (r.get("delta_R_pref") or {}).items():
+            if r["nature"] in _pref_home(ranking):
+                continue
+            out[(kind_of(r), ranking, r["D"])][read(g[0], g[1], viol.get((cell_of(r), "p*"), 0.0))] += 1
+    return out
+
+
+def ranking_agreement(rows: list[dict], viol: dict) -> dict:
+    """§3.7: in exp-decay, per row outside `p*`'s world and every compared `p_ref`'s, whether
+    `p*` leads `p_ref` under all the cell's rankings, some, or none; per cell kind."""
+    out: dict = defaultdict(lambda: {"all": 0, "some": 0, "none": 0})
+    for r in rows:
+        d = r.get("delta_R_pref") or {}
+        if len(d) < 2 or r["nature"] == "p*" or any(r["nature"] in _pref_home(k) for k in d):
+            continue
+        extra = viol.get((cell_of(r), "p*"), 0.0)
+        n = sum(read(g[0], g[1], extra) == "ahead" for g in d.values())
+        out[kind_of(r)]["all" if n == len(d) else "none" if n == 0 else "some"] += 1
+    return dict(out)
+
+
 def pooled(rd: dict, b: str = "D≥2") -> dict:
     c = Counter()
     for k, v in rd.items():
@@ -403,7 +446,8 @@ def pending_items_markdown(tier: int = 0) -> str:
         return s[0].upper() + s[1:]
 
     return "\n".join(f"## {k}. {t}\n\nPending. {why(s)}.\n" for k, (t, s) in enumerate(ITEMS, 1)
-                     if s.startswith("pending") and not (tier >= 1 and k in TIER1_FILLS))
+                     if s.startswith("pending") and not (tier >= 1 and k in TIER1_FILLS)
+                     and not (tier >= 2 and k in TIER2_FILLS))
 
 
 def _nature_order(natures: set) -> list[str]:
@@ -722,11 +766,17 @@ def figure_tails(rows: list[dict], path: Path, viol: dict | None = None) -> None
 MAX_DOTS = 2000
 """A discrete prior with more atoms than this (`p_proj`'s cloud, a sampled Jeffreys) is drawn
 as shading, like draws: as dots it would fill the panel."""
-PRIORS_DRAWN: tuple[str, ...] = ("p*", "p*_N/10", "p*_10N", "p_lat", "p_proj", "p_LN^*", "p_J", "p_U", "p_LN")
+PRIORS_DRAWN: tuple[str, ...] = ("p*", "p*_N/10", "p*_10N", "p_lat", "p_proj", "p_LN^*", "p_J", "p_U", "p_LN",
+                                 "p_ref", "p_ref[slowest]", "p_ref[fastest]", "p_ref[stiffest]")
 """The priors figure's order: the cast's three groups (`PRIOR_GROUPS`), `p*`'s copies beside it."""
-COPY_STYLE = {"p*_N/10": ("#1d4e9e", "v", ":"), "p*_10N": ("#1d4e9e", "^", "--")}
-"""The mis-budgeted copies of `p*` in the priors figure: `p*`'s blue, told apart by marker and
-line style, as in the budget figure, and named in every panel's title."""
+COPY_STYLE = {"p*_N/10": ("#1d4e9e", "v", ":"), "p*_10N": ("#1d4e9e", "^", "--"),
+              "p_ref": ("#1baf7a", "h", ":"), "p_ref[slowest]": ("#1baf7a", "<", ":"),
+              "p_ref[fastest]": ("#1baf7a", ">", ":"), "p_ref[stiffest]": ("#1baf7a", "*", ":")}
+"""Priors drawn in another's hue, told apart by marker and line style and named in every
+panel's title: the mis-budgeted copies of `p*` in `p*`'s blue, as in the budget figure, and
+`p_ref` in `p_U`'s green, which it equals in the cones (§3.5). No eighth hue passes the
+palette's checks beside the seven (dataviz validator, all pairs: normal-vision floor below
+15 for every green tried)."""
 
 
 def face_distance(xi: np.ndarray) -> np.ndarray:
@@ -783,6 +833,7 @@ def priors_files(priors_dir: Path, kind: str) -> dict:
 
 def _prior_style(p: str) -> tuple[str, str, str]:
     return STYLE.get(p) or COPY_STYLE.get(p) or ("#6b6a63", "o", "-")
+
 
 
 def _priors_file(kind: str) -> str:
@@ -1214,6 +1265,38 @@ def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | No
             w(f"| {SHORT[key[0]]} | {key[1]} | {_abt(rc.get(key, _blank()))} | {_abt(rf.get(key, _blank()))} |")
         w("\n(On `R_N`, `D ≥ 2`.)\n")
 
+    # ---- 7 (tier 2)
+    if tier >= 2:
+        w(f"## 7. {ITEMS[6][0]}\n")
+        w("`p*` against the [reference prior]({G}#reference-prior) `p_ref`, which ranks the parameters by interest "
+          "instead of using the budget (spec §3.5): `δR = R_N(p*) − R_N(p_ref)`, ahead when negative. In the cones "
+          "`p_ref = p_U`, the control where ranking is free: a tie or a loss is the expected result there, read "
+          "against the fall-off `φ`, since in the square cone part of a loss is `p*`'s own tilt (§3.7). In the "
+          "curvature cells `p_ref` is built. In exp-decay there is one `p_ref` per OQ-8 ranking: slowest rate first, "
+          "fastest first, and at `D = 2` stiffest first. Rows where neither prior is at home; ahead / tie / behind, "
+          "and the median `δR` over the rows at `D ≥ 2`.\n".replace("{G}", G))
+        prd = pref_readings(rows, viol)
+        Ds = sorted({k[2] for k in prd})
+        w("| cell kind | `p_ref` | " + " | ".join(f"`D = {D}`" for D in Ds) + " | median `δR`, `D ≥ 2` |")
+        w("|---|---|" + "---|" * (len(Ds) + 1))
+        order = [k for k in KINDS if any(x[0] == k for x in prd)]
+        for kind in order:
+            for ranking in [x for x in ("slowest", "fastest", "stiffest", "p_ref") if any(k[:2] == (kind, x) for k in prd)]:
+                vals = [g[0] for r in rows if kind_of(r) == kind and r["D"] >= 2 and r["nature"] != "p*"
+                        and r["nature"] not in _pref_home(ranking)
+                        for g in [(r.get("delta_R_pref") or {}).get(ranking)] if g]
+                label = (f"`= p_U` (φ = {FALLOFF[kind]:g})" if kind in FALLOFF else "built") if ranking == "p_ref" \
+                    else f"{ranking} first"
+                counts = " | ".join(_abt(prd[(kind, ranking, D)]) if (kind, ranking, D) in prd else "—" for D in Ds)
+                median = f"{np.median(vals):+.2f}" if vals else "—"
+                w(f"| {SHORT[kind]} | {label} | {counts} | {median} |")
+        w("")
+        agree = ranking_agreement(rows, viol)
+        for kind, c in agree.items():
+            w(f"In {SHORT[kind]}, over the rows outside every compared prior's world, `p*` leads `p_ref` under every "
+              f"ranking in {c['all']}, under some in {c['some']} and under none in {c['none']} (§3.7: a lead under only "
+              "some rankings is reported as such).\n")
+
     # ---- 8 (tier 1)
     if tier >= 1 and any(r.get("mean_shift") for r in rows):
         w(f"## 8. {ITEMS[7][0]}\n")
@@ -1334,7 +1417,8 @@ def pending_markdown(prov: dict) -> str:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    default = HERE / "output" / ("tier1" if (HERE / "output" / "tier1" / "results_table.json").exists() else "tier0_S2000")
+    default = next((HERE / "output" / d for d in ("tier2", "tier1", "tier0_S2000")
+                    if (HERE / "output" / d / "results_table.json").exists()), HERE / "output" / "tier0_S2000")
     ap.add_argument("--table", default=str(default))
     ap.add_argument("--check", default=",".join(str(HERE / "output" / d) for d in ("tier0", "tier0_S2000")),
                     help="earlier runs of the same cells, comma-separated; '' for none")
