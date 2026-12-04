@@ -225,10 +225,35 @@ Tier 2a's rerun at `25f9d34`: 29 cells, 253 rows, exit 0, 1 h 30 min of wall tim
   about 1.4× its time alone (exp-decay twin `D = 4`, 904 → 1295 s).
 
 The cost cut is smaller than hoped: exp-decay base `D = 4` took 5395 s against 6333 s, 15%
-less, and now sets the run's wall time alone. What remains is mostly `p_ref[fastest]`'s
-annealed points [guess][^pref-cost]. Tier 2b's exp-decay `D = 4` cells carry it, so IR-2
-applies again before 2b runs; the 200 000-draw cloud above (1.7× on the dominant cost) is the
-route measured so far.
+less, and now sets the run's wall time alone.
+
+Where the rest goes (IR-2, 2026-12-04; scripts `count.py`, `trial.py`, `trial2.py` in the
+session scratchpad, not kept). Counted on the cell's own draws, priced at the uncontended rates
+of the routing paragraph above:
+- `p_ref[fastest]` sends 4749 points to the annealed estimate (1935 at `x̄`, 2814 at the
+  predictive's second point `c`), about 2700 s;
+- `p_ref[slowest]`'s 3964 thin points take the ordered estimate (about 280 s); about 1000 of
+  them, three in four at `c`, still fall to the annealed one (about 580 s);
+- `p_J`'s 4980 take its per-point estimate (about 300 s); none of 300 sampled fell further.
+So two thirds of the scoring is annealed runs, three in five of them at `c`.
+
+Two routes measured on `p_ref[fastest]` in `p*`'s world, against 8000 particles (the mean of
+two runs):
+- *the predictive by continuation*. At `N = 1`, `c = (x̄ + x′)/2` at noise `σ/√2` is one
+  observation beyond `x̄`, and `log m(x′ | x̄)` is the log of the mean of `N(x′; y(θ), σ²)` over
+  `x̄`'s posterior. Tempering `x′`'s likelihood in from particles of that posterior takes 2.6
+  steps instead of 12: 0.15 s a point against 0.69. On 24 points it sat at +0.013 ± 0.040 nats
+  (mean ± sd) from the reference, where the current route, a difference of two estimates, sat
+  at +0.001 ± 0.062. Where `x̄` is not thin and the start is the cloud weighted by the
+  likelihood, +0.002 ± 0.047 on 20 points (from an annealed run at `x̄`, +0.002 ± 0.022).
+  Projected: the cell from 5395 s to about 3800 s;
+- *fewer particles*: 1000 instead of 2000 halve the time, at −0.007 ± 0.066 against
+  +0.003 ± 0.049 (24 points at `c`); 500 particles, or 5 moves instead of 10, about ± 0.11.
+  With the continuation, the cell at about 3200 s.
+
+Both change the estimator (spec §4.4), so they wait for MB. Tier 2b's cells take tier 0's cast
+and `p_ref`, whose worlds hold 48% of `p_ref[fastest]`'s thin points here, so an exp-decay
+`D = 4` cell of 2b should cost about 2000 s on the current route [guess][^2b-cost].
 
 The first rerun, at `cb1abd2`, failed at exp-decay base `D = 4` with an overflow
 (`runs/tier2a_cb1abd2_failed.log`). The ordered search's Powell polish took parabolic steps on
@@ -243,7 +268,8 @@ slow cases); at `cb1abd2` it passed, 188 cases in 13 min (session terminal, unlo
 IR-3 risk: the unordered per-point estimate keeps its 1e300 stand-in, left unchanged so that
 the other priors' numbers do not move; its Powell polish can overflow the same way.
 
-[^pref-cost]: settled by timing one row of the cell per ranking, on the cell's cast.
+[^2b-cost]: settled by counting the thin points of one `σ` and one `N` cell of 2b once they are
+    coded: a smaller `σ` or a larger `N` thins more points.
 
 [^pref-walls]: Jeffreys' density vanishes wherever two rates meet, so each posterior mode sits
     inside one ordering; `p_ref`'s stays finite where the ranked rate meets another, so a mode
