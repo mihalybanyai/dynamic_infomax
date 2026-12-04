@@ -27,7 +27,7 @@ per `workflows/implement-spec.md`. Design decisions are in
 | src/infomax/certificate.py | done (2026-11-29, spec §6.5; `tests/test_002_certificate.py`) | e5d0ab4 |
 | src/infomax/diagnostics.py | done (IR-3 sweep, 2026-11-29: no suppression, laundering or flag infinity) | e5d0ab4 |
 | tests/fixtures/atomicpriors/generate.jl | done | 88a8b84 |
-| experiments/002-foreign-q-prediction/run.py | tier 0 written (cells in parallel, `R_N` only, §3.3's split skipped; the cap label and convergence per row since the implementation red-team; each cell labelled and reused only on a match, PLAN *Caches and reuse*, 2026-11-28; the build cache on and every build's convergence and cache use recorded, 2026-11-28); later tiers, figures and report pending ; workers record warnings and every build's certificate (2026-11-29); tier 1's parts, `--tier 1a`/`1b` (2026-11-30); the cell's computation in `cell.py` (2026-11-30); tier 2a, `--tier 2a`, with the cast set per cell (2026-12-03); a cell unmeasured in its tier expects twice its own earlier peak (2026-12-03) | 6e06a2c |
+| experiments/002-foreign-q-prediction/run.py | tier 0 written (cells in parallel, `R_N` only, §3.3's split skipped; the cap label and convergence per row since the implementation red-team; each cell labelled and reused only on a match, PLAN *Caches and reuse*, 2026-11-28; the build cache on and every build's convergence and cache use recorded, 2026-11-28); later tiers, figures and report pending ; workers record warnings and every build's certificate (2026-11-29); tier 1's parts, `--tier 1a`/`1b` (2026-11-30); the cell's computation in `cell.py` (2026-11-30); tier 2a, `--tier 2a`, with the cast set per cell (2026-12-03); a cell unmeasured in its tier expects twice its own earlier peak (2026-12-03); tier 2b's one-knob cells, `--tier 2b-coarse`/`2b-fine` (2026-12-04) | c8d9e7f |
 | experiments/002-foreign-q-prediction/report.py | partial: §6.4's items 1–4, 6, 8, 9 and 10 from tier 1, items 5 and 7 marked pending (2026-11-29); heat maps per cell kind and score, `mismatch_vs_D.png`, `budget_value.png`; a build whose violation exceeds the solver's acceptance counts as unconverged whatever its flag; `tests/test_002_report.py` passes on the uncommitted change ; the certificates in the notes (2026-11-29); a partial tier's pending cells named (2026-11-30); item 7 from tier 2, and `p_ref` in the tables and figures (2026-12-03); the status names a table's part, tier 1 among the default checks, the square-cone twin's `p_ref` read off `p_U` (2026-12-03); wide heat maps split by group of natures, the priors maps wrapped (2026-12-03) | 06ab232 |
 | experiments/002-foreign-q-prediction/compare.py | done (2026-11-30): the tier-0 gate, PLAN *The run order after a code change*; `tests/test_002_compare.py` | b94c8f9 |
 
@@ -310,6 +310,26 @@ it. At `D = 4`, `p*`'s build grew about as `σ_eff^{−3.8}` from the base cell 
 and `p_ref` would take about 1000 s an exp-decay `D = 4` cell at base resolution and about
 3000 s at the fine ones, where most points go thin.
 
+Tier 2b's probes, settling [^2b-cost] (`c8d9e7f`, `runs/tier2b_probe_*.log`). Revised
+estimate [guess]: 2b-coarse about 30 min of wall time; 2b-fine about 1.5–2 h and 4 h of compute,
+its longest cell exp-decay `N = 8`, `D = 4`, at about 40 min of scoring, its priors now cached.
+
+- *Thin shares* at exp-decay `D = 4`, over 1000 points drawn from five of the cell's natures
+  (`p*`'s left out), at the marginal's `x̄` / at the predictive's point: `p_J` 0.16 / 0.31 at
+  base and 0.88 / 0.93 at `N = 8`; `p_ref[slowest]` 0.04 / 0.13 and 0.55 / 0.61;
+  `p_ref[fastest]` 0.13 / 0.23 and 0.65 / 0.70; `σ = 0.05` and `N = 2` fall between. A thin
+  point costs 0.07–0.35 s at every resolution. The cell already runs 33–42% thin at base, so its
+  thin count about doubles at `N = 8` [guess].
+- *Builds* at `D = 4` (the cell's priors, nearly all `p*`): exp-decay 215 s at `N = 2` and
+  5313 s at `N = 8` (1242 atoms; the fit said 2500 s, and between the two the cost grows about
+  as `σ_eff^{−4.6}`); cone 81 s and 823 s (the fit said 1090 s). All four are in the build
+  cache for 2b-fine.
+- *Round cap.* Exp-decay `N = 8`'s solve stopped at the 24-round cap with 0.0016 nats of
+  violation, under the `2·10^{−3}` at which the solver accepts the equalizer. Spec §4.2 lets
+  such a build stand when its certificate (§6.5) passes; the cell run checks it.
+- *Sleep.* The run took 3.0 h of wall clock for 1.5 h awake: the machine slept, on battery.
+  A long run goes under `caffeinate -i`.
+
 [^2b-cost]: settled by counting the thin points of one `σ` and one `N` cell of 2b once they are
     coded, and timing `p*`'s build at the finest (`N = 8`, `D = 4`): a smaller `σ` or a larger
     `N` thins more points.
@@ -331,6 +351,7 @@ and `p_ref` would take about 1000 s an exp-decay `D = 4` cell at base resolution
 | `test_002_priors.py::test_t15d_exp_decay_pref_draws_follow_its_density` | 4 | passing (new, 2026-12-03; `D = 4` slow) | ed952ee |
 | `test_002_priors.py::test_t15d_exp_decay_pref_matches_the_berger_bernardo_formula_at_d3` | 4 | passing (new, 2026-12-03) | ed952ee |
 | `test_002_numerics.py::test_pref_tables_against_direct_quadrature` | 4 | passing (new, 2026-12-03; `D = 4` slow) | ed952ee |
+| `test_002_runner.py`: tier 2b (`test_tier2b_cells`, `test_tier2b_parts_split_it_by_resolution`, `test_one_knob_cells_follow_5_4`, `test_one_knob_cells_build_their_models`; `test_tier2a_cells` and `test_tier2_cast_per_cell` extended) | 4 | passing (new, 2026-12-04) | c8d9e7f |
 | `test_002_runner.py`: tier 2a (`test_tier2a_cells`, `test_tier2_streams_keep_the_earlier_tiers`, `test_falloff_cells_follow_5_4`, `test_tier2_cast_per_cell`, `test_tier2_rows_put_p_refs_worlds_last`, `test_p_refs_gap_in_the_cones_is_read_off_p_U`) | 6 | passing (new, 2026-12-03) | 815badd |
 | `test_002_report.py`: item 7 (`test_tier2_fills_item_7`, `test_pref_readings_*`, `test_a_lead_under_only_some_rankings_*`, `test_p_ref_is_drawn_*`) | 4 | passing (new, 2026-12-03) | 468d13f |
 | `test_002_runner_rows.py::test_rows_match_the_stored_rows[tier2]` | 1 | passing (new, 2026-12-03; slow) | 7265e14 |
