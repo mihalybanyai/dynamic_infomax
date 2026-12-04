@@ -526,7 +526,13 @@ with a normalised log density.
   (the latter `Σ log gaps`), times the likelihood, with no relabelling and no `D!`; modes,
   Laplace scales and the t mixture are the unordered form's. The search is bounded to
   `theta` in `THETA_RANGE` and gaps in `[1e-13, span]`, and draws outside get zero weight:
-  there every rate is 0 or 1, or two are one value, in double precision. Measured on `p*`'s
+  there every rate is 0 or 1, or two are one value, in double precision. The mode search sees
+  a state of zero target as a finite wall, `PER_POINT_WALL = 1e6` above the best start's
+  objective, and each Laplace scale comes from one batch of probes, a unit covariance where
+  one meets a zero target (`_laplace_cov_of`). The unordered form's 1e300 stand-in, kept here
+  at first, overflowed in Powell's line search at the predictive's noise `σ/√2` and failed
+  tier 2a's rerun (2026-12-04; `test_ordered_per_point_stays_finite_where_the_target_vanishes`).
+  The unordered form keeps it, so its numbers stay as they are; it has not overflowed. Measured on `p*`'s
   face states (`tests/test_002_scores.py::FACES_D4`) against three annealed runs: for slowest
   first the ordered form keeps 8–40% effective and lies within 0.18 nats, where the unordered
   one kept about 1% and was mostly 0.3–1.7 nats low. For fastest first neither form holds: at

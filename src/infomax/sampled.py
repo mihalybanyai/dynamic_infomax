@@ -106,6 +106,11 @@ bytes; the estimates are deterministic functions of the point, so the memo chang
 ANNEAL_BELOW: float = 50.0
 """A per-point estimate with fewer effective draws than this is replaced by the annealed one
 (at `D = 5` the bell-shaped proposal kept 0.1% on one of Jeffreys' faces, 2026-11-26)."""
+PER_POINT_WALL: float = 1e6
+"""In the ordered per-point estimate's mode search, a state of zero target stands as a wall
+this far above the best start's objective (§4.4): finite, so the optimisers' arithmetic stays
+finite where a 1e300 stand-in overflowed in Powell's line search (2026-12-04, IR-3), and far
+above any objective the search meets near a mode (under 1e4 at `D = 4`)."""
 THIN_ROUTES: tuple[str, ...] = ("unordered", "ordered", "annealed")
 """The estimates a sampled prior's thin points can take first (`SampledPrior.thin_route`; §4.4,
 2026-12-03)."""
@@ -157,6 +162,25 @@ def _clusters(mu: np.ndarray, scale: np.ndarray) -> list[np.ndarray]:
             return blocks
         inner = max(blocks, key=len)[1:]
         cuts.add(int(inner[np.argmax(gaps[inner - 1])]))
+
+
+def _laplace_cov_of(log_f, mu: np.ndarray, h: float = 1e-3) -> np.ndarray:
+    """`_laplace_cov` for `-log_f`, its probes evaluated in one call: the inverse of the
+    finite-difference Hessian at `mu`, eigenvalues floored at `EIG_FLOOR`; a unit covariance,
+    by an explicit branch, where a probe meets a state of zero target (a mode on a wall)."""
+    D = mu.size
+    E = np.eye(D) * h
+    pairs = [(i, j) for i in range(D) for j in range(i, D)]
+    probes = np.array([mu + a * E[i] + b * E[j] for i, j in pairs for a, b in ((1, 1), (1, -1), (-1, 1), (-1, -1))])
+    v = log_f(probes)
+    if not np.all(np.isfinite(v)):
+        return np.eye(D)
+    H = np.empty((D, D))
+    for k, (i, j) in enumerate(pairs):
+        pp, pm, mp, mm = v[4 * k: 4 * k + 4]
+        H[i, j] = H[j, i] = -(pp - pm - mp + mm) / (4 * h * h)
+    w, V = np.linalg.eigh(H)
+    return (V / np.maximum(w, EIG_FLOOR)) @ V.T
 
 
 def _block_permutations(blocks: list[np.ndarray]) -> np.ndarray:
@@ -472,20 +496,28 @@ class SampledPrior(CloudPrior):
                 raise FloatingPointError("ordered per-point estimate: a NaN or +inf log posterior")
             return out
 
+        bounds = [(lo_t, hi_t)] + [(gap_lo, gap_hi)] * (D - 1)
+        lo_b, hi_b = np.array([b[0] for b in bounds]), np.array([b[1] for b in bounds])
+        u_starts = np.clip(_u_of_theta(_theta_of(np.sort(starts, axis=-1))), lo_b, hi_b)
+        f_starts = -log_f(u_starts)
+        if not np.isfinite(f_starts).any():
+            return -np.inf, 0.0  # IR-3: no start of positive target, the search has nowhere to begin; the routed marginal anneals
+        wall = float(np.min(f_starts[np.isfinite(f_starts)])) + PER_POINT_WALL
         best = {"f": None, "x": None}
 
         def obj(t):
             v = -float(log_f(t)[0])
-            if not np.isfinite(v):  # a state of zero target: the optimiser takes a large finite value
-                return 1e300
+            if not np.isfinite(v):
+                # a state of zero target is a wall of finite height for the search alone, so
+                # the optimisers' arithmetic stays finite (IR-3, PER_POINT_WALL); the estimate
+                # below reads log_f's true -inf
+                return wall
             if best["f"] is None or v < best["f"]:
                 best["f"], best["x"] = v, np.array(t, dtype=float)
             return v
 
-        bounds = [(lo_t, hi_t)] + [(gap_lo, gap_hi)] * (D - 1)
-        lo_b, hi_b = np.array([b[0] for b in bounds]), np.array([b[1] for b in bounds])
         modes = []
-        for u0 in np.clip(_u_of_theta(_theta_of(np.sort(starts, axis=-1))), lo_b, hi_b):
+        for u0 in u_starts:
             best["f"], best["x"] = None, None
             r = scipy.optimize.minimize(obj, u0, method="L-BFGS-B", bounds=bounds)
             if best["x"] is not None and r.fun > best["f"] + 1e-9:
@@ -502,7 +534,7 @@ class SampledPrior(CloudPrior):
             return -np.inf, 0.0  # IR-3: no state of positive target found; the routed marginal anneals
         comps, log_a = [], []
         for val, mu in uniq[:MAX_MODES]:
-            Sigma = _laplace_cov(obj, mu)
+            Sigma = _laplace_cov_of(log_f, mu)
             comps.append((mu, np.linalg.cholesky(core**2 * Sigma), np.linalg.cholesky(WIDE_SCALE**2 * Sigma)))
             log_a.append(-val + 0.5 * np.linalg.slogdet(Sigma)[1])
         log_a = np.asarray(log_a) - scipy.special.logsumexp(log_a)

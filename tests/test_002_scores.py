@@ -399,6 +399,32 @@ def test_t7a_pref_thin_points_in_ordered_coordinates_or_annealed(ranking):
     assert abs(d.mean()) <= 0.15, np.round(d, 3)
 
 
+PREF_OVERFLOW_X = [0.4828287239613487, 0.4401767370445867, 0.4252276171312065, 0.34249249422053124, 0.41818512127268564, 0.4267324453449646, 0.4011973090500406, 0.4568511973082728, 0.4383144088768089, 0.3115076122504681, 0.3618623955689548, 0.36878850689523196, 0.3606530689131028, 0.23821714372500258, 0.2452108393260667, 0.3764736595403964, 0.3808967397750204, 0.31250626716031676, 0.18824441892489116, 0.29913909017781853, 0.2264231485874102, 0.42208618923993935, 0.32056942983846914, 0.2806437754809983, 0.4830410529925441, 0.24721129873433273]
+"""A datum in `p_U`'s world at exp-decay `D = 4`, at the predictive's noise `sigma / sqrt(2)`,
+where `p_ref[slowest]`'s ordered per-point estimate overflowed (2026-12-04)."""
+
+
+@pytest.mark.slow
+@pytest.mark.dim(4)
+def test_ordered_per_point_stays_finite_where_the_target_vanishes():
+    """IR-3 (2026-12-04): at `PREF_OVERFLOW_X` the ordered per-point estimate's Powell polish did
+    parabolic arithmetic on the objective's 1e300 stand-in for a zero target, overflowed, and
+    failed tier 2a's exp-decay `D = 4` cell. The search now sees a finite wall instead, and the
+    estimate is finite; where it keeps `ANNEAL_BELOW` effective draws it agrees with the
+    annealed one within 0.4 nats."""
+    from infomax.pref import build_pref
+    from infomax.sampled import ANNEAL_BELOW, N_PER_POINT
+
+    model = cheap_model(D=4)
+    s = model.sigma_eff / np.sqrt(2)
+    prior = build_pref(model, "slowest")
+    x = np.asarray(PREF_OVERFLOW_X)[None]
+    lm, ess = prior.per_point_log_marginal(model, x, s)
+    assert np.isfinite(lm[0])
+    if ess[0] * N_PER_POINT >= ANNEAL_BELOW:
+        assert abs(lm[0] - prior.annealed_log_marginal(model, x, s)[0][0]) <= 0.4
+
+
 @pytest.mark.parametrize("name", ["p_J", "p_U"])
 @pytest.mark.parametrize("D", [4, 6])
 def test_t7a_tapered_cone_marginal_matches_brute_force(D, name):
