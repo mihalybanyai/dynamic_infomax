@@ -1,6 +1,6 @@
 """Experiment 002 runner: spec 002 (`specs/002-foreign-q-prediction.md`) §5.4 and §6, in the
 priority tiers of `PLAN.md`. Tiers 0, 1 and 2 (`--tier`), tier 1 also in two parts, 1a and
-1b, and tier 2 in parts by content, of which 2a is written.
+1b, and tier 2 in parts by content: 2a, then 2b in two, 2b-coarse and 2b-fine.
 
 Tier 1 runs tier 0's cells and adds the twins of both families' base cells at `N = 4` (the
 same `σ/√N`) and the curvature cells (κ = ½, ¼ at `D = 2`–4, spec §5.4). Its cast adds
@@ -168,23 +168,59 @@ def tier2a_only_cells() -> list[Cell]:
     return sorted(cells, key=lambda c: (c.family, c.variant, c.D))
 
 
+SIGMAS_2B: dict[str, tuple[float, ...]] = {"exp_decay": (0.05, 0.2, 0.4), "hypercone": (0.5, 2.0, 4.0)}
+"""Tier 2b's noise cells at `N = 1` (spec §5.4), the base `σ` (0.1, 1) left out."""
+NS_2B: tuple[int, ...] = (2, 4, 8)
+"""Tier 2b's budget cells at the family's base `σ` (spec §5.4)."""
+TAPERS_2B: tuple[float, ...] = (0.5, 0.0)
+"""The cone's taper at onset and off (the constant cross-section), spec §5.4."""
+FALLOFF_2B: tuple[float, ...] = (0.5,)
+"""The square cone at fall-off ½ (MB, 2026-12-04): with 2a's 0.1, the knob's values of §5.4."""
+NESTED_FALLOFF_2B: tuple[float, ...] = (0.1,)
+"""The nested natures' `D_max` cone at fall-off 0.1; tier 0's nested cells are at ½."""
+
+
+def tier2b_only_cells() -> list[Cell]:
+    """The cells tier 2b adds (PLAN.md, *Tier 2 in parts*): the one-knob cells of spec §5.4,
+    each its family's base cell with one knob moved, in lexicographic order. Taper and fall-off
+    from `D = 2`, where the cone has a cross-section."""
+    cells = [Cell(f, f"sigma{s:g}", D) for f, ss in SIGMAS_2B.items() for s in ss for D in D_TIER0]
+    cells += [Cell(f, f"N{n}", D) for f in ("exp_decay", "hypercone") for n in NS_2B for D in D_TIER0]
+    cells += [Cell("exp_decay", "matched", D) for D in D_TIER0]
+    cells += [Cell("hypercone", f"taper{t:g}", D) for t in TAPERS_2B for D in D_FALLOFF]
+    cells += [Cell("hypercone", f"falloff{phi:g}", D) for phi in FALLOFF_2B for D in D_FALLOFF]
+    cells += [Cell("hypercone", f"nested_falloff{phi:g}", D) for phi in NESTED_FALLOFF_2B for D in D_TIER0]
+    return sorted(cells, key=lambda c: (c.family, c.variant, c.D))
+
+
+def _below_base_resolution(c: Cell) -> bool:
+    """Whether a cell's `σ/√N` is below its family's base cell's: 2b's fine part."""
+    a, b = model_args(c), model_args(Cell(c.family, "base", c.D))
+    return a["sigma"] / a["N"] ** 0.5 < b["sigma"] / b["N"] ** 0.5
+
+
 def all_cells() -> list[Cell]:
     """Every cell of the tiers written so far, tier 0's first: the enumeration that fixes the
     seed streams. Tier 0's cells keep the streams tier 0 ran with; each later tier's cells
     follow in lexicographic order, and within tier 2 each part's new cells as a block, in the
     parts' order. (Spec §5.4 asks for one lexicographic order over all cells; tier-major order
     keeps a finished tier's draws when a later tier is added.)"""
-    return tier0_cells() + tier1_only_cells() + tier2a_only_cells()
+    return tier0_cells() + tier1_only_cells() + tier2a_only_cells() + tier2b_only_cells()
 
+
+_TIER2A = frozenset(c.name for c in tier0_cells() + tier1_only_cells() + tier2a_only_cells())
+_TIER2B = frozenset(c.name for c in tier2b_only_cells())
 
 TIER_PARTS: dict[str, tuple[int, object]] = {
     "1a": (1, lambda c: c.D <= 3),
     "1b": (1, lambda c: c.D == 4),
-    "2a": (2, lambda c: True),
+    "2a": (2, lambda c: c.name in _TIER2A),
+    "2b-coarse": (2, lambda c: c.name in _TIER2B and not _below_base_resolution(c)),
+    "2b-fine": (2, lambda c: c.name in _TIER2B and _below_base_resolution(c)),
 }
 """The parts of a tier: the tier and which of its cells each runs. Tier 1's by dimension (MB,
-2026-11-30); tier 2's by content, 2a all of tier 2 so far (tier 1's cells and the fall-off
-cells). A later part of tier 2 will take its own block of cells."""
+2026-11-30); tier 2's by content: 2a tier 1's cells and the fall-off cells at 0.1, 2b the
+one-knob cells, coarse resolution first (MB, 2026-12-04)."""
 
 
 def parse_tier(arg: str) -> tuple[int, str | None]:
@@ -434,7 +470,7 @@ def main() -> None:
     ap.add_argument("--S_q", type=int, default=S_Q)
     ap.add_argument("--cells", default="", help="comma-separated cell names; default: all of tier 0")
     ap.add_argument("--tier", default="0", choices=("0", "1", "2", *TIER_PARTS),
-                    help="the tier to run, or a part of tier 1 (PLAN.md)")
+                    help="the tier to run, or a part of tier 1 or 2 (PLAN.md)")
     ap.add_argument("--out", default="", help="output directory; default output/tier<TIER>")
     ap.add_argument("--force", action="store_true", help="recompute every chosen cell, even one whose label matches")
     ap.add_argument("--priors-only", action="store_true",

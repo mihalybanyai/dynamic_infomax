@@ -75,6 +75,13 @@ label, as tier 1's parts carry tier 1's.
   code first (docs DD-A2).
 - *2b*: the remaining one-knob cells (`σ`, `N`, box, taper, and the nested natures at
   `φ = 0.1`), with tier 0's cast and `p_ref`, split coarse against fine resolution.
+  Settings (MB, 2026-12-04): 65 cells, each its family's base cell with one knob moved, at
+  `D = 1`–4: `σ ∈ {0.05, 0.2, 0.4}` in exp-decay and `{0.5, 2, 4}` in the cone; `N ∈ {2, 4, 8}`;
+  exp-decay's matched box; the cone's taper at ½ and 0 (`D = 2`–4); the square cone at
+  fall-off ½ (`D = 2`–4), which with 2a's 0.1 completes §5.4's values; the nested natures at
+  fall-off 0.1. Two parts with one stream block: *2b-coarse*, the 33 cells at or above their
+  family's base `σ/√N`, then *2b-fine*, the 32 below it (`σ` down, `N > 1`), where nearly
+  all the cost lies.
 - *2c*: `D ≥ 5` on the atomic path, once 2a and 2b are read.
 
 ### Cost and run order

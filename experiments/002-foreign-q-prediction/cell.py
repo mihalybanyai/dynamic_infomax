@@ -55,23 +55,38 @@ def model_args(cell: Cell) -> dict:
     if cell.variant.startswith("curv"):
         return {"family": "hypercone", "D": cell.D, "m": 26, "sigma": 0.1, "N": 1, "W": 5.0, "falloff": 0.05,
                 "curvature": float(cell.variant[len("curv"):])}
-    if cell.variant == "nested":
+    v = cell.variant
+    if v == "nested" or v.startswith("nested_falloff"):  # the latter: tier 2b's nested natures at another fall-off
         from infomax.qfamily import D_MAX
 
-        return {"family": "hypercone", "D": D_MAX, "m": 26, "sigma": 1.0, "N": 1, "W": 50.0, "falloff": 0.5,
+        falloff = 0.5 if v == "nested" else float(v[len("nested_falloff"):])
+        return {"family": "hypercone", "D": D_MAX, "m": 26, "sigma": 1.0, "N": 1, "W": 50.0, "falloff": falloff,
                 "submodel": cell.D}
-    if cell.variant.startswith("falloff"):  # the square cone's base cell at another fall-off (§5.4)
+    if v.startswith("falloff"):  # the square cone's base cell at another fall-off (§5.4)
         return {"family": "hypercone", "D": cell.D, "m": 26, "sigma": 1.0, "N": 1, "W": 50.0,
-                "falloff": float(cell.variant[len("falloff"):])}
-    if cell.variant not in ("base", "twin"):
-        raise ValueError(f"unknown cell variant {cell.variant!r}")
+                "falloff": float(v[len("falloff"):])}
     if cell.family == "exp_decay":
         args = {"family": "exp_decay", "D": cell.D, "m": 26, "sigma": 0.1, "N": 1}
     else:
         args = {"family": "hypercone", "D": cell.D, "m": 26, "sigma": 1.0, "N": 1, "W": 50.0}
-    if cell.variant == "twin":  # the same σ/√N at N = 4 (spec §5.4)
+    if v == "twin":  # the same σ/√N at N = 4 (spec §5.4)
         args["sigma"], args["N"] = 2 * args["sigma"], 4
+    elif v.startswith("sigma"):  # tier 2b's one-knob cells (§5.4): the base cell with one knob moved
+        args["sigma"] = float(v[len("sigma"):])
+    elif v.startswith("N") and v[1:].isdigit():
+        args["N"] = int(v[1:])
+    elif v == "matched" and cell.family == "exp_decay":
+        args["box"] = "matched"
+    elif v.startswith("taper") and cell.family == "hypercone":
+        args["taper"] = float(v[len("taper"):])
+    elif v != "base":
+        raise ValueError(f"unknown cell variant {v!r} in {cell.family}")
     return args
+
+
+ONE_KNOB_PREFIXES: tuple[str, ...] = ("sigma", "N", "matched", "taper", "nested_falloff")
+"""Tier 2b's variants besides the fall-off cells (PLAN.md, *Tier 2 in parts*): like them, they
+take tier 0's cast and `p_ref`."""
 
 
 def _models(cell: Cell):
@@ -180,11 +195,19 @@ def cell_cast_names(cell: Cell, tier: int) -> list[str]:
     ranking (`pref.rankings_at`), in the curvature cells once. In the square and fall-off cones
     `p_ref = p_U` (§3.5) and is read off `p_U` (`pref_deltas`), not built again; the twins
     replicate their base cells and take none; the fall-off cells, new in tier 2, take tier 0's
-    cast, which is what the budget-against-ordering reading needs."""
+    cast, which is what the budget-against-ordering reading needs. So do 2b's one-knob cells
+    (`ONE_KNOB_PREFIXES`), with `p_ref` per ranking in exp-decay (MB, 2026-12-04)."""
     if tier <= 1:
         return cast_names(tier, cell.family)
     if cell.variant.startswith("falloff"):
         return cast_names(0, cell.family)
+    if cell.variant.startswith(ONE_KNOB_PREFIXES):
+        names = cast_names(0, cell.family)
+        if cell.family == "exp_decay":
+            from infomax.pref import rankings_at
+
+            names += [f"p_ref[{r}]" for r in rankings_at(cell.D)]
+        return names
     names = cast_names(1, cell.family)
     if cell.variant == "twin":
         return names

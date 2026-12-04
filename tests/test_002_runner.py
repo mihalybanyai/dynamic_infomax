@@ -387,13 +387,111 @@ def test_curvature_cells_drop_the_interior_row(run):
 def test_tier2a_cells(run):
     """Tier 2a (PLAN.md, *Tier 2 in parts*): tier 1's 26 cells, rerun with tier 2's cast, and
     the square cone at fall-off `φ = 0.1` at `D = 2`–4 (at `D = 1` it has no cross-section and
-    is the base cell): 29 cells, none twice. For now 2a is all of tier 2."""
-    names = [c.name for c in run.tier_cells(2)]
-    assert len(names) == len(set(names)) == 29
+    is the base cell): 29 cells, none twice, tier 2's first 29."""
+    names = [c.name for c in run.tier_cells(2)][:29]
+    assert len(set(names)) == 29
     assert [c.name for c in run.tier_cells(1)] == names[:26]
     assert names[26:] == [f"hypercone/falloff0.1/D{D}" for D in (2, 3, 4)]
     assert [c.name for c in run.tier_cells(2, "2a")] == names
     assert run.parse_tier("2a") == (2, "2a") and run.parse_tier("2") == (2, None)
+
+
+TIER2B_VARIANTS = {
+    "exp_decay": [("sigma0.05", (1, 2, 3, 4)), ("sigma0.2", (1, 2, 3, 4)), ("sigma0.4", (1, 2, 3, 4)),
+                  ("N2", (1, 2, 3, 4)), ("N4", (1, 2, 3, 4)), ("N8", (1, 2, 3, 4)), ("matched", (1, 2, 3, 4))],
+    "hypercone": [("sigma0.5", (1, 2, 3, 4)), ("sigma2", (1, 2, 3, 4)), ("sigma4", (1, 2, 3, 4)),
+                  ("N2", (1, 2, 3, 4)), ("N4", (1, 2, 3, 4)), ("N8", (1, 2, 3, 4)),
+                  ("taper0.5", (2, 3, 4)), ("taper0", (2, 3, 4)), ("falloff0.5", (2, 3, 4)),
+                  ("nested_falloff0.1", (1, 2, 3, 4))],
+}
+"""Tier 2b's one-knob cells (spec §5.4; PLAN.md, *Tier 2 in parts*; MB, 2026-12-04): `σ` and `N`
+varied alone in both families, exp-decay's matched box, the cone's taper at onset and off, the
+square cone at fall-off ½ and the nested natures at fall-off 0.1. Taper and fall-off from `D = 2`,
+where the cone has a cross-section."""
+
+
+def test_tier2b_cells(run):
+    """Tier 2b's 65 cells follow 2a's 29 in tier 2, none twice, in lexicographic order, so they
+    form a stream block of their own after 2a's and move none of its draws."""
+    want = sorted(((f, v, D) for f, vs in TIER2B_VARIANTS.items() for v, Ds in vs for D in Ds))
+    got = run.tier2b_only_cells()
+    assert [(c.family, c.variant, c.D) for c in got] == want and len(got) == 65
+    cells = run.tier_cells(2)
+    assert cells[29:] == got and [c.name for c in cells[:29]] == [c.name for c in run.tier_cells(2, "2a")]
+    names = [c.name for c in cells]
+    assert len(names) == len(set(names)) == 94
+    assert run.all_cells()[:29] == run.tier0_cells() + run.tier1_only_cells() + run.tier2a_only_cells()
+    assert run.all_cells()[29:] == got
+
+
+def test_tier2b_parts_split_it_by_resolution(run):
+    """2b runs coarse first (MB, 2026-12-04): `2b-coarse` the cells at or above their family's
+    base `σ/√N` (`σ` up, the box, the taper, the fall-offs), `2b-fine` those below it (`σ` down,
+    `N > 1`). Together they are 2b's cells, each once, in tier 2's order."""
+    whole = [c.name for c in run.tier2b_only_cells()]
+    coarse = run.tier_cells(2, "2b-coarse")
+    fine = run.tier_cells(2, "2b-fine")
+    a, b = [c.name for c in coarse], [c.name for c in fine]
+    assert not set(a) & set(b) and sorted(a + b) == sorted(whole) and (len(a), len(b)) == (33, 32)
+    assert a == [n for n in whole if n in set(a)] and b == [n for n in whole if n in set(b)]
+
+    def s_eff(c):
+        m = run.model_args(c)
+        return m["sigma"] / np.sqrt(m["N"])
+
+    for c in coarse:
+        assert s_eff(c) >= s_eff(run.Cell(c.family, "base", c.D))
+    for c in fine:
+        assert s_eff(c) < s_eff(run.Cell(c.family, "base", c.D))
+    assert run.parse_tier("2b-coarse") == (2, "2b-coarse") and run.parse_tier("2b-fine") == (2, "2b-fine")
+
+
+def test_one_knob_cells_follow_5_4(run):
+    """Each 2b cell is its family's base cell with one knob moved (spec §5.4); the nested cell at
+    fall-off 0.1 is the nested cell's `D_max` cone at that fall-off. `N = 4` shares its
+    `σ/√N` with the family's smallest `σ`, so their `R_N` and `p*` agree (spec §2.1)."""
+    C = run.Cell
+    for fam, vs in TIER2B_VARIANTS.items():
+        for v, Ds in vs:
+            D = Ds[-1]
+            base = run.model_args(C(fam, "nested" if v.startswith("nested") else "base", D))
+            got = run.model_args(C(fam, v, D))
+            if v.startswith("sigma"):
+                want = {**base, "sigma": float(v[len("sigma"):])}
+            elif v.startswith("N"):
+                want = {**base, "N": int(v[1:])}
+            elif v == "matched":
+                want = {**base, "box": "matched"}
+            elif v.startswith("taper"):
+                want = {**base, "taper": float(v[len("taper"):])}
+            else:  # the fall-offs
+                want = {**base, "falloff": float(v.rsplit("falloff", 1)[1])}
+            assert got == want, (fam, v)
+    for fam, small in (("exp_decay", "sigma0.05"), ("hypercone", "sigma0.5")):
+        a, b = run.model_args(C(fam, "N4", 3)), run.model_args(C(fam, small, 3))
+        assert a["sigma"] / np.sqrt(a["N"]) == pytest.approx(b["sigma"] / np.sqrt(b["N"]))
+    with pytest.raises(ValueError):
+        run.model_args(C("exp_decay", "taper0.5", 3))
+    with pytest.raises(ValueError):
+        run.model_args(C("hypercone", "matched", 3))
+
+
+def test_one_knob_cells_build_their_models(run):
+    """Every 2b cell's arguments build a model whose knob reads as set, so no argument is
+    dropped between the runner and `build_model`."""
+    for fam, vs in TIER2B_VARIANTS.items():
+        for v, Ds in vs:
+            cell = run.Cell(fam, v, Ds[0])
+            model, full = run._models(cell)
+            m = run.model_args(cell)
+            target = full if full is not None else model
+            assert target.sigma == m["sigma"] and target.N == m["N"]
+            if v == "matched":
+                assert float(model.box.low[0]) > 0.0 and float(model.box.high[0]) < 1.0
+            if v.startswith("taper"):
+                assert model.taper == m["taper"]
+            if "falloff" in v:
+                assert target.falloff == m["falloff"]
 
 
 def test_tier2_streams_keep_the_earlier_tiers(run):
@@ -431,6 +529,14 @@ def test_tier2_cast_per_cell(run):
     assert run.cell_cast_names(C("hypercone", "base", 3), 2) == t1c
     assert run.cell_cast_names(C("hypercone", "nested", 3), 2) == t1c
     assert run.cell_cast_names(C("hypercone", "falloff0.1", 3), 2) == run.cast_names(0, "hypercone")
+    # 2b: tier 0's cast and p_ref (PLAN.md): built per ranking in exp-decay, read off p_U in the cones
+    t0e, t0c = run.cast_names(0, "exp_decay"), run.cast_names(0, "hypercone")
+    assert run.cell_cast_names(C("exp_decay", "sigma0.05", 1), 2) == t0e
+    assert run.cell_cast_names(C("exp_decay", "N8", 4), 2) == t0e + ["p_ref[slowest]", "p_ref[fastest]"]
+    assert run.cell_cast_names(C("exp_decay", "matched", 2), 2) == t0e + ["p_ref[slowest]", "p_ref[fastest]",
+                                                                          "p_ref[stiffest]"]
+    for v in ("sigma2", "N2", "taper0", "falloff0.5", "nested_falloff0.1"):
+        assert run.cell_cast_names(C("hypercone", v, 3), 2) == t0c
     for tier in (0, 1):
         assert run.cell_cast_names(C("exp_decay", "base", 2), tier) == run.cast_names(tier, "exp_decay")
 
