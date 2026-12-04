@@ -267,6 +267,10 @@ PSI_Z_BELOW: float = 12.0
 range, past which it holds no measurable mass (`exp(E)` falls as a power of `d` there)."""
 REJECTION_BATCH: int = 200_000
 """Proposals per batch of `_RankedLaw.sample`."""
+PREF_N_ANNEAL: int = 1000
+"""Particles of `p_ref`'s annealed estimate at `D = 4` (§4.4, 2026-12-04): on 24 of fastest
+first's thin points in tier 2a's cell they sat at -0.007 +- 0.066 nats from 8000 particles,
+against +0.003 +- 0.049 for 2000, at half the cost."""
 
 
 def _log_trapezoid(lf: np.ndarray, x: np.ndarray) -> float:
@@ -601,8 +605,10 @@ def build_pref(model: Model, ranking: str | None = None, *, transversal: np.ndar
 
         # its density stays finite where the ranked rate meets another: slowest first's thin
         # points take the per-point estimate in ordered coordinates, fastest first's the
-        # annealed one, since neither per-point form holds at its faces (§4.4, 2026-12-03)
-        cloud = sampled_from(prior, model, name, thin_route="ordered" if ranking == "slowest" else "annealed")
+        # annealed one, since neither per-point form holds at its faces (§4.4, 2026-12-03);
+        # its annealed estimate takes PREF_N_ANNEAL particles (§4.4, 2026-12-04)
+        cloud = sampled_from(prior, model, name, thin_route="ordered" if ranking == "slowest" else "annealed",
+                             n_anneal=PREF_N_ANNEAL)
         cloud.table = table
         return cloud
     if ranking in ("slowest", "fastest"):

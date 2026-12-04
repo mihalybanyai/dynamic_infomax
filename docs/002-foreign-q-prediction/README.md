@@ -551,6 +551,33 @@ with a normalised log density.
   accepted. `log m` is the sum of the steps' log mean incremental weights. The coordinates
   are ordered log decay times as `u = (theta_(1), log gaps)`. Seeded by the point's bytes;
   `replicate` gives an independent run. About 1.2 s per point at `D = 5`, with 10–30 steps.
+  The particle count is the prior's own, `SampledPrior.n_anneal`: `N_ANNEAL = 2000` unless the
+  builder says otherwise; `p_ref` at `D = 4` takes `PREF_N_ANNEAL = 1000` (2026-12-04). On 24 of
+  `p_ref[fastest]`'s thin points at `c` in tier 2a's cell, against 8000 particles (the mean of two
+  runs), 2000 sat at +0.003 ± 0.049 nats (mean ± sd), 1000 at −0.007 ± 0.066, 500 at about
+  ± 0.11, and 2000 with 5 moves instead of 10 at about ± 0.11. `_annealed_one` is one tempering
+  core: from `n` cloud draws, or from given particles with a base likelihood kept in the target
+  (the continuation below); the plain path's arithmetic is as before, and at the default count
+  it repeats the earlier estimate bit for bit.
+- *Predictive by continuation* (`continued_log_predictive`; spec §4.4, 2026-12-04). For a prior
+  whose thin points anneal directly (`thin_route = "annealed"`, `p_ref[fastest]` at `D = 4`),
+  `log_predictive` takes a pair whose combined point `c` is thin by continuation. With
+  `a = sigma_eff^2` and `b = sigma^2`, `m(x' | x-bar)` is the mean of `N(x'; y(theta), b)` over the
+  posterior at `x-bar`, noise `a`. The run starts from particles of that posterior and tempers
+  `x'`'s likelihood in from power 0 to 1, with the annealed estimate's step rule and moves;
+  `N(x-bar; y, a)` stays in the target throughout. Its `log Z` is the predictive itself, not a
+  difference of two estimates. The start is the annealed run's final particles where `x-bar`
+  is thin (replicate 0's, kept in a memo of `POSTERIOR_MEMO_MAX = 2048` per prior, or drawn
+  again, identically, when dropped), and otherwise `n_anneal` draws of the cloud resampled by
+  `x-bar`'s likelihood. Pairs pass to the routed marginals' difference where `c` is not thin.
+  Seeded by the pair's bytes. Measured in tier 2a's cell on `p_ref[fastest]`, `p*`'s world,
+  against 8000 particles, at 2000 particles: 2.6 steps instead of 12, 0.15 s a pair against
+  0.69; +0.013 ± 0.040 nats on 24 pairs, where the routed difference sat at +0.001 ± 0.062;
+  from the weighted cloud, +0.002 ± 0.047 on 20 pairs, from an annealed run at `x-bar`,
+  +0.002 ± 0.022. Against `p_LN`'s grid at `D = 3` at 1000 particles, +0.007 ± 0.035 on 16
+  pairs, at most 0.073, in 2–5 steps. Only `p_ref[fastest]` takes it: `p_J`'s and
+  `p_ref[slowest]`'s thin predictive points take their per-point estimates, cheaper where they
+  hold, and their annealed fallbacks start from the prior as before.
 - *Superseded.* `kernel_log_marginal`: Gaussian kernels around up to 200 likelihood-weighted
   cloud draws, 20% defensive kernel density, 1000 draws. Its centres come from the cloud, so
   at thin states it misses the posterior. It is kept for the thin-states figure. Before it,

@@ -361,7 +361,8 @@ def test_t7a_pref_thin_points_in_ordered_coordinates_or_annealed(ranking):
     - slowest first takes the per-point estimate in ordered coordinates, which keeps at least
       `ANNEAL_BELOW` effective draws at most data (the unordered form kept a median of 12 of
       1000 in tier 2a's cell) and, where it does, agrees with the mean of two annealed runs
-      within 0.4 nats per datum and 0.15 on the mean (two annealed runs differ by up to 0.17);
+      within 0.4 nats per datum and 0.15 on the mean (two annealed runs at 2000 particles
+      differ by up to 0.17);
     - fastest first takes the annealed estimate directly: at these faces the ordered form kept
       8-22% of its draws effective and still sat up to 0.6 nats low, and the unordered form
       mostly kept under 5% (2026-12-04)."""
@@ -391,7 +392,7 @@ def test_t7a_pref_thin_points_in_ordered_coordinates_or_annealed(ranking):
         assert np.array_equal(log_marginal(prior, model, x), annealed)
         return
     lm, ess = prior.per_point_log_marginal(model, x, s)
-    ref = 0.5 * (annealed + prior.annealed_log_marginal(model, x, s, replicate=1)[0])
+    ref = 0.5 * np.sum([prior.annealed_log_marginal(model, x, s, replicate=r, n_particles=2000)[0] for r in (0, 1)], axis=0)
     kept = ess * N_PER_POINT >= ANNEAL_BELOW
     assert kept.mean() >= 0.5, f"{kept.sum()} of {len(x)} data keep {ANNEAL_BELOW:g} effective draws"
     d = lm[kept] - ref[kept]
@@ -423,6 +424,153 @@ def test_ordered_per_point_stays_finite_where_the_target_vanishes():
     assert np.isfinite(lm[0])
     if ess[0] * N_PER_POINT >= ANNEAL_BELOW:
         assert abs(lm[0] - prior.annealed_log_marginal(model, x, s)[0][0]) <= 0.4
+
+
+def _thin_at(prior, model, x: np.ndarray, s: float) -> np.ndarray:
+    """Where the routed marginal leaves the cloud: the likelihood-weighted cloud keeps fewer
+    than `N0_THIN` effective draws (§4.4)."""
+    from infomax.mixture import mixture_logpdf
+    from infomax.sampled import N0_THIN
+
+    keep = prior.weights > 0
+    Y, lw = model.y(prior.atoms[keep]), prior.log_weights[keep]
+    m = x.shape[-1]
+    n0 = np.exp(2 * (mixture_logpdf(x, Y, lw, s) + 0.5 * m * np.log(2 * np.pi * s**2))
+                - (mixture_logpdf(x, Y, 2 * lw, s / np.sqrt(2)) + 0.5 * m * np.log(np.pi * s**2)))
+    return n0 < N0_THIN
+
+
+def _predictive_pairs(model, states, n: int, seed: int) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """`n` draws of `(x-bar, x')` at each state of `states`, and the predictive's combined
+    point `c` (§4.4); and each pair's state index."""
+    a, b = model.sigma_eff**2, model.sigma**2
+    xb, xp, lab = [], [], []
+    for k, theta in enumerate(states):
+        y = model.y(np.asarray(theta, dtype=float)[None])[0]
+        rng = np.random.default_rng(seed + k)
+        xb.append(y + model.sigma_eff * rng.standard_normal((n, y.size)))
+        xp.append(y + model.sigma * rng.standard_normal((n, y.size)))
+        lab.append(np.full(n, k))
+    xb, xp = np.concatenate(xb), np.concatenate(xp)
+    return xb, xp, (b * xb + a * xp) / (a + b), np.concatenate(lab)
+
+
+def test_t7a_predictive_by_continuation_matches_the_grid_at_thin_states():
+    """T7(a) (§4.4, 2026-12-04): a sampled prior whose thin points go to the annealed estimate
+    directly takes the predictive's thin points by continuation, tempering `x'`'s likelihood
+    in from `x-bar`'s posterior, since `m(x' | x-bar)` is the mean of `N(x'; y, sigma^2)` over
+    it. On `p_LN` at `D = 3`, carried as such a cloud with 1000 particles, the predictive at
+    the thin states of `THIN_STATES_D3` is the continuation where `c` is thin and the cloud's
+    route elsewhere, and its mean over each state's data agrees with the grid's exact
+    predictive within 0.1 nats, T4's bar."""
+    from infomax.sampled import sampled_from
+
+    model = cheap_model(D=3)
+    grid = build_pln(model)
+    cloud = sampled_from(grid, model, "p_LN", thin_route="annealed", n_anneal=1000)
+    states = [v for k, v in THIN_STATES_D3.items() if k != "typical"]
+    xb, xp, c, lab = _predictive_pairs(model, states, 4, 20261204)
+    thin_c = _thin_at(cloud, model, c, np.sqrt(model.sigma_eff**2 * model.sigma**2 / (model.sigma_eff**2 + model.sigma**2)))
+    assert thin_c.sum() >= 6, f"only {thin_c.sum()} thin predictive points: the test does not reach the continuation"
+    got = cloud.log_predictive(model, xp, xb)
+    assert np.all(np.isfinite(got))
+    assert np.array_equal(got[thin_c], cloud.continued_log_predictive(model, xp[thin_c], xb[thin_c])[0])
+    off = got - grid.log_predictive(model, xp, xb)
+    per_state = {k: float(off[lab == k].mean()) for k in range(len(states))}
+    assert all(abs(v) <= 0.1 for v in per_state.values()), per_state
+
+
+def test_the_predictive_reuses_the_marginals_particles(monkeypatch):
+    """§4.4 (2026-12-04): the scores ask for `log m(x-bar)` before the predictive (`score_cell`).
+    Where the thin points anneal directly, the annealed runs at thin `x-bar` keep their final
+    particles (`POSTERIOR_MEMO_MAX`), and the predictive's continuation starts from them. The
+    runs are deterministic functions of the point, so the predictive is the same bit for bit
+    whether its particles come from the memo, are drawn again on a cold prior, or are drawn
+    again after the memo is cleared; and on the warm prior every annealed run is a
+    continuation, none drawn again from the prior at `x-bar`."""
+    from infomax import sampled
+    from infomax.sampled import sampled_from
+
+    model = cheap_model(D=3)
+    grid = build_pln(model)
+    a, b = model.sigma_eff**2, model.sigma**2
+    states = [v for k, v in THIN_STATES_D3.items() if k != "typical"]
+    xb, xp, c, _ = _predictive_pairs(model, states, 2, 20261206)
+
+    def fresh():
+        return sampled_from(grid, model, "p_LN", thin_route="annealed", n_anneal=1000)
+
+    cold = fresh()
+    thin_x = _thin_at(cold, model, xb, model.sigma_eff)
+    both = thin_x & _thin_at(cold, model, c, np.sqrt(a * b / (a + b)))
+    assert both.sum() >= 3, f"only {both.sum()} pairs thin at both points: the test does not reach the memo"
+    want = cold.log_predictive(model, xp, xb)
+
+    warm = fresh()
+    warm.log_marginal(model, xb)
+    assert len(warm._posterior) == thin_x.sum()
+    from_prior = []
+    run = warm._annealed_one
+
+    def spy(*args, **kwargs):
+        from_prior.append(kwargs.get("start") is None)
+        return run(*args, **kwargs)
+
+    warm._annealed_one = spy
+    assert np.array_equal(warm.log_predictive(model, xp, xb), want)
+    assert from_prior and not any(from_prior), from_prior
+
+    monkeypatch.setattr(sampled, "POSTERIOR_MEMO_MAX", 1)
+    evicted = fresh()
+    evicted.log_marginal(model, xb)
+    assert len(evicted._posterior) == 1
+    assert np.array_equal(evicted.log_predictive(model, xp, xb), want)
+
+
+def test_a_sampled_prior_carries_its_annealed_particle_count():
+    """§4.4 (2026-12-04): the annealed estimate's particle count is the sampled prior's own,
+    `N_ANNEAL` unless its builder says otherwise (`p_ref` at `D = 4` takes 1000); a count
+    below two cannot carry a covariance and is refused."""
+    from infomax.sampled import N_ANNEAL, sampled_from
+
+    model = cheap_model(D=2)
+    p_u = build_uniform(model)
+    assert sampled_from(p_u, model, "p_U").n_anneal == N_ANNEAL
+    assert sampled_from(p_u, model, "p_U", n_anneal=1000).n_anneal == 1000
+    with pytest.raises(ValueError):
+        sampled_from(p_u, model, "p_U", n_anneal=1)
+
+
+@pytest.mark.slow
+@pytest.mark.dim(4)
+def test_t7a_pref_fastest_predictive_by_continuation():
+    """T7(a) (§4.4, 2026-12-04): `p_ref[fastest]` at `D = 4` anneals with 1000 particles and
+    takes its predictive's thin points by continuation. On pairs drawn at the faces of
+    `FACES_D4` whose combined point is thin, the predictive agrees with the difference of two
+    annealed estimates at 4000 particles, each the mean of two runs, within 0.3 nats per pair
+    and 0.1 on the mean. In tier 2a's cell, against 8000 particles, the continuation sat at
+    +0.013 +- 0.040 nats and that difference at +0.001 +- 0.062 (at 2000 particles)."""
+    from infomax.mixture import log_normal_iso
+    from infomax.pref import build_pref
+
+    model = cheap_model(D=4)
+    prior = build_pref(model, "fastest")
+    assert prior.thin_route == "annealed" and prior.n_anneal == 1000
+    assert build_pref(model, "slowest").n_anneal == 1000
+    a, b = model.sigma_eff**2, model.sigma**2
+    xb, xp, c, _ = _predictive_pairs(model, list(FACES_D4.values()), 6, 20261205)
+    sel = np.flatnonzero(_thin_at(prior, model, c, np.sqrt(a * b / (a + b))))[:16]
+    assert len(sel) >= 10, f"only {len(sel)} thin predictive points: the test does not reach the continuation"
+    got = prior.log_predictive(model, xp[sel], xb[sel])
+
+    def ref(x, s):
+        return np.mean([prior.annealed_log_marginal(model, x, s, replicate=r, n_particles=4000)[0] for r in (2, 3)], axis=0)
+
+    want = (log_normal_iso(xb[sel], xp[sel], np.sqrt(a + b)) + ref(c[sel], np.sqrt(a * b / (a + b)))
+            - ref(xb[sel], np.sqrt(a)))
+    d = got - want
+    assert np.max(np.abs(d)) <= 0.3, np.round(d, 3)
+    assert abs(d.mean()) <= 0.1, np.round(d, 3)
 
 
 @pytest.mark.parametrize("name", ["p_J", "p_U"])

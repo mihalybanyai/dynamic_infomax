@@ -126,7 +126,12 @@ ANNEAL_MAX_STEPS: int = 2000
 """Settings chosen at D = 5 against p_LN's exact grid and at D = 7 on two-run agreement, among
 (particles, ESS share, moves) in {(1000, .5, 5), (1000, .9, 5), (1000, .5, 20), (1000, .9, 20),
 (2000, .8, 10), (500, .95, 20)}: run-to-run spread 0.06-0.08 nats at D = 5 faces, 1.2 s per
-point (2026-11-26)."""
+point (2026-11-26). A sampled prior may take fewer particles (`SampledPrior.n_anneal`)."""
+POSTERIOR_MEMO_MAX: int = 2048
+"""Final particles of the annealed runs at `x-bar` kept per sampled prior whose thin points
+anneal directly, for the predictive's continuation (§4.4, 2026-12-04): about 32 KB each at
+1000 particles and `D = 4`. The runs are deterministic functions of the point, so a particle
+set dropped from the memo is drawn again, identically."""
 
 
 def _theta_of(xi):
@@ -255,17 +260,25 @@ class SampledPrior(CloudPrior):
 
     def __init__(self, name: str, model: Model, atoms: np.ndarray, weights: np.ndarray, log_density, *,
                  log_normaliser: float = 0.0, log_normaliser_se: float = 0.0,
-                 thin_route: str = "unordered") -> None:
+                 thin_route: str = "unordered", n_anneal: int = N_ANNEAL) -> None:
         super().__init__(name, atoms, weights)
         if thin_route not in THIN_ROUTES:
             raise ValueError(f"thin_route is one of {THIN_ROUTES}, not {thin_route!r}")
+        if int(n_anneal) != n_anneal or n_anneal < 2:
+            raise ValueError(f"n_anneal is an integer of at least 2 (a covariance), not {n_anneal!r}")
+        self.n_anneal = int(n_anneal)
+        """Particles of this prior's annealed estimate: `N_ANNEAL`, or 1000 for `p_ref` at
+        `D = 4`, where they sat at -0.007 +- 0.066 nats from 8000 particles against +0.003 +-
+        0.049 for 2000 (§4.4, 2026-12-04)."""
         self.thin_route = thin_route
         """The estimate a thin point takes first (§4.4): the per-point estimate in unordered
         log decay times, for a prior whose density vanishes where two rates meet (Jeffreys);
         in ordered ones, for one whose density stays finite there and whose posterior the
         ordered form fits (`p_ref[slowest]` at `D = 4`); or the annealed estimate directly,
         where neither form holds (`p_ref[fastest]` at `D = 4`). A per-point estimate keeping
-        fewer than `ANNEAL_BELOW` effective draws still hands its point to the annealed one."""
+        fewer than `ANNEAL_BELOW` effective draws still hands its point to the annealed one.
+        Where the thin points anneal directly, the predictive's thin points continue from
+        `x-bar`'s posterior (`continued_log_predictive`)."""
         self.model = model
         self._log_density = log_density
         self.log_normaliser = float(log_normaliser)
@@ -277,6 +290,7 @@ class SampledPrior(CloudPrior):
         sd = np.sqrt(self.weights @ (self.atoms - self.weights @ self.atoms) ** 2)
         self._kde_bw = np.maximum(1.06 * sd * n_kde ** (-1.0 / (D + 4)), 1e-6)
         self._memo: dict = {}
+        self._posterior: dict = {}
 
     def log_density(self, theta: np.ndarray) -> np.ndarray:
         return self._log_density(np.atleast_2d(np.asarray(theta, dtype=float)))
@@ -306,13 +320,7 @@ class SampledPrior(CloudPrior):
         effective draws. `log_marginal` and `log_predictive` both come through here; thin points'
         values are memoised (`MEMO_MAX`)."""
         x = np.atleast_2d(np.asarray(x, dtype=float))
-        keep = self.weights > 0
-        Y, lw = model.y(self.atoms[keep]), self.log_weights[keep]
-        m = x.shape[-1]
-        lse1 = mixture_logpdf(x, Y, lw, s) + 0.5 * m * np.log(2.0 * np.pi * s**2)
-        lse2 = mixture_logpdf(x, Y, 2.0 * lw, s / np.sqrt(2.0)) + 0.5 * m * np.log(np.pi * s**2)
-        out = lse1 - 0.5 * m * np.log(2.0 * np.pi * s**2)
-        thin = np.exp(2.0 * lse1 - lse2) < N0_THIN
+        out, thin = self._cloud_and_thin(model, x, s)
         if thin.any():
             if model.D > PER_POINT_MAX_D:
                 warnings.warn(f"{self.name}: the per-point estimate is not validated above D = {PER_POINT_MAX_D} "
@@ -340,6 +348,83 @@ class SampledPrior(CloudPrior):
                               f"{int(thin.sum())} thin points; the cloud's value is used there")
             out[idx[ok]] = lm[ok]
         return out
+
+    def _cloud_and_thin(self, model: Model, x: np.ndarray, s: float) -> tuple[np.ndarray, np.ndarray]:
+        """The cloud's `log m(x)` at noise `s`, and where it is thin: where the cloud weighted
+        by the likelihood keeps fewer than `N0_THIN` effective draws (§4.4)."""
+        keep = self.weights > 0
+        Y, lw = model.y(self.atoms[keep]), self.log_weights[keep]
+        m = x.shape[-1]
+        lse1 = mixture_logpdf(x, Y, lw, s) + 0.5 * m * np.log(2.0 * np.pi * s**2)
+        lse2 = mixture_logpdf(x, Y, 2.0 * lw, s / np.sqrt(2.0)) + 0.5 * m * np.log(np.pi * s**2)
+        return lse1 - 0.5 * m * np.log(2.0 * np.pi * s**2), np.exp(2.0 * lse1 - lse2) < N0_THIN
+
+    def log_predictive(self, model: Model, x_prime: np.ndarray, xbar: np.ndarray) -> np.ndarray:
+        """`log m(x' | x-bar)` (§4.4): the routed marginals' difference, as for any prior; where
+        the thin points anneal directly, the predictive's thin points (those whose combined
+        point `c` is thin) by continuation from `x-bar`'s posterior instead."""
+        if self.thin_route != "annealed" or not np.isfinite(model.sigma_eff):
+            return super().log_predictive(model, x_prime, xbar)
+        x_prime = np.asarray(x_prime, dtype=float)
+        xbar = np.asarray(xbar, dtype=float)
+        lead = xbar.shape[:-1]
+        xp = x_prime.reshape(-1, x_prime.shape[-1])
+        xb = xbar.reshape(-1, xbar.shape[-1])
+        a, b = model.sigma_eff**2, model.sigma**2
+        c = (b * xb + a * xp) / (a + b)
+        _, thin = self._cloud_and_thin(model, c, np.sqrt(a * b / (a + b)))
+        out = np.empty(len(xb))
+        if (~thin).any():
+            out[~thin] = super().log_predictive(model, xp[~thin], xb[~thin])
+        if thin.any():
+            out[thin] = self.continued_log_predictive(model, xp[thin], xb[thin])[0]
+        return out.reshape(lead)
+
+    def continued_log_predictive(self, model: Model, x_prime: np.ndarray, xbar: np.ndarray, *,
+                                 replicate: int = 0, n_particles: int | None = None
+                                 ) -> tuple[np.ndarray, np.ndarray]:
+        """`log m(x' | x-bar)` for each pair of rows by continuation (§4.4, 2026-12-04), and
+        each pair's number of tempering steps. The predictive is the mean of
+        `N(x'; y(theta), sigma^2)` over `x-bar`'s posterior at noise `sigma_eff`, so the
+        estimate starts from particles of that posterior and tempers in `x'`'s likelihood
+        alone, with the annealed estimate's steps and moves; `x-bar`'s likelihood stays in the
+        target throughout. The particles are the annealed run's own where `x-bar` is thin (the
+        routed marginal's run, from the memo or drawn again), and otherwise the cloud weighted
+        by `x-bar`'s likelihood, resampled. Each pair's draws come from a generator seeded by
+        the pair itself; `replicate` selects an independent continuation."""
+        x_prime = np.atleast_2d(np.asarray(x_prime, dtype=float))
+        xbar = np.atleast_2d(np.asarray(xbar, dtype=float))
+        n = self.n_anneal if n_particles is None else int(n_particles)
+        sa, sb = float(model.sigma_eff), float(model.sigma)
+        _, thin = self._cloud_and_thin(model, xbar, sa)
+        keep = self.weights > 0
+        Y, atoms, lw0 = model.y(self.atoms[keep]), self.atoms[keep], self.log_weights[keep]
+        out, steps = np.empty(len(xbar)), np.empty(len(xbar))
+        for i in range(len(xbar)):
+            digest = hashlib.blake2b(xbar[i].tobytes() + x_prime[i].tobytes() + b"continue" + bytes([replicate]),
+                                     digest_size=16).digest()
+            rng = np.random.default_rng(np.frombuffer(digest, dtype=np.uint32))
+            if thin[i]:
+                start = self._posterior_particles(model, xbar[i], sa, n)
+            else:
+                lw = lw0 + log_normal_iso(xbar[i], Y, sa)
+                w = np.exp(lw - lw.max())
+                start = _u_of_theta(_theta_of(np.sort(atoms[rng.choice(len(atoms), size=n, p=w / w.sum())], axis=-1)))
+            out[i], _, steps[i], _ = self._annealed_one(model, x_prime[i], sb, rng, n, start=start, base=(xbar[i], sa))
+        if not np.all(np.isfinite(out)):
+            raise FloatingPointError(f"{self.name}: a non-finite continued predictive")
+        return out, steps
+
+    def _posterior_particles(self, model: Model, x: np.ndarray, s: float, n: int) -> np.ndarray:
+        """The final particles of the annealed run at `x` (replicate 0): the routed marginal's
+        own, from the memo, or the same run drawn again."""
+        key = (_model_key(model), round(float(s), 14), x.tobytes())
+        u = self._posterior.get(key)
+        if u is not None and len(u) == n:
+            return u
+        rng = np.random.default_rng(np.frombuffer(
+            hashlib.blake2b(x.tobytes() + b"anneal" + bytes([0]), digest_size=16).digest(), dtype=np.uint32))
+        return self._annealed_one(model, x, s, rng, n)[3]
 
     def per_point_log_marginal(self, model: Model, x: np.ndarray, s: float | None = None, *,
                                variant: int = 0) -> tuple[np.ndarray, np.ndarray]:
@@ -557,12 +642,12 @@ class SampledPrior(CloudPrior):
         return float(scipy.special.logsumexp(lw) - np.log(N_PER_POINT)), share
 
     def annealed_log_marginal(self, model: Model, x: np.ndarray, s: float | None = None, *,
-                              replicate: int = 0) -> tuple[np.ndarray, np.ndarray]:
+                              replicate: int = 0, n_particles: int | None = None) -> tuple[np.ndarray, np.ndarray]:
         """`log m(x)` at noise `s` for each row of `x` by annealed importance sampling with
         resampling (a sequential Monte Carlo sampler), and each point's number of tempering
         steps (§4.4, OQ-14).
 
-        It needs no proposal near the posterior. `N_ANNEAL` particles start from the cloud,
+        It needs no proposal near the posterior. `n_anneal` particles start from the cloud,
         resampled by weight, as draws from the prior. The likelihood is raised to a power `beta`
         that climbs from 0 to 1, each step chosen so that the incremental weights keep
         `ANNEAL_ESS` of the particles effective; `log m` is the sum of the steps' log mean
@@ -572,14 +657,22 @@ class SampledPrior(CloudPrior):
         decay times written as the smallest and the logs of the gaps, which are unconstrained
         and free of relabelling symmetry; the target is the ordered density times the
         Jacobians. `replicate` selects an independent run (a different seed); each point's
-        draws come from a generator seeded by the point itself."""
+        draws come from a generator seeded by the point itself. `n_particles` defaults to the
+        prior's `n_anneal`. Where the thin points anneal directly, replicate 0's final particles
+        at the prior's own count are kept for the predictive's continuation."""
         s = model.sigma_eff if s is None else float(s)
         x = np.atleast_2d(np.asarray(x, dtype=float))
+        n = self.n_anneal if n_particles is None else int(n_particles)
+        keep_posterior = self.thin_route == "annealed" and replicate == 0 and n == self.n_anneal
         out, steps = np.empty(len(x)), np.empty(len(x))
         for i in range(len(x)):
             digest = hashlib.blake2b(x[i].tobytes() + b"anneal" + bytes([replicate]), digest_size=16).digest()
             rng = np.random.default_rng(np.frombuffer(digest, dtype=np.uint32))
-            out[i], _, steps[i] = self._annealed_one(model, x[i], s, rng)
+            out[i], _, steps[i], u = self._annealed_one(model, x[i], s, rng, n)
+            if keep_posterior:
+                if len(self._posterior) >= POSTERIOR_MEMO_MAX:
+                    self._posterior.clear()
+                self._posterior[(_model_key(model), round(float(s), 14), x[i].tobytes())] = u
         return out, steps
 
     def annealed_bracket(self, model: Model, x: np.ndarray, s: float | None = None, *,
@@ -597,11 +690,17 @@ class SampledPrior(CloudPrior):
         for i in range(len(x)):
             digest = hashlib.blake2b(x[i].tobytes() + b"anneal" + bytes([replicate]), digest_size=16).digest()
             rng = np.random.default_rng(np.frombuffer(digest, dtype=np.uint32))
-            lo[i], hi[i], _ = self._annealed_one(model, x[i], s, rng)
+            lo[i], hi[i], _, _ = self._annealed_one(model, x[i], s, rng, self.n_anneal)
         return lo, hi
 
-    def _annealed_one(self, model: Model, x: np.ndarray, s: float,
-                      rng: np.random.Generator) -> tuple[float, float, int]:
+    def _annealed_one(self, model: Model, x: np.ndarray, s: float, rng: np.random.Generator, n: int, *,
+                      start: np.ndarray | None = None, base: tuple | None = None
+                      ) -> tuple[float, float, int, np.ndarray]:
+        """One annealed run tempering in `x`'s likelihood at noise `s`: the forward and backward
+        estimates, the step count and the final particles. It starts from `n` draws of the
+        cloud, or from the particles `start` (in `u`), drawn from the prior times `base`'s
+        likelihood; `base = (x0, s0)` keeps `N(x0; y, s0^2)` in the target throughout (the
+        predictive's continuation)."""
         D = self.atoms.shape[1]
         lo, hi = np.asarray(model.box.low, float), np.asarray(model.box.high, float)
 
@@ -619,17 +718,24 @@ class SampledPrior(CloudPrior):
             ok = np.isfinite(lp)
             ll = np.zeros(len(u))
             if ok.any():
-                ll[ok] = log_normal_iso(x, model.y(xi[ok]), s)
+                y = model.y(xi[ok])
+                ll[ok] = log_normal_iso(x, y, s)
+                if base is not None:
+                    lp[ok] += log_normal_iso(base[0], y, base[1])
             return lp, ll, ok
 
-        keep = self.weights > 0
-        atoms, w0 = self.atoms[keep], self.weights[keep] / self.weights[keep].sum()
-        u = _u_of_theta(_theta_of(np.sort(atoms[rng.choice(len(atoms), size=N_ANNEAL, p=w0)], axis=-1)))
+        if start is None:
+            keep = self.weights > 0
+            atoms, w0 = self.atoms[keep], self.weights[keep] / self.weights[keep].sum()
+            u = _u_of_theta(_theta_of(np.sort(atoms[rng.choice(len(atoms), size=n, p=w0)], axis=-1)))
+        else:
+            u = np.array(start, dtype=float)
+            n = len(u)
         lp, ll, ok = prior_and_lik(u)
         if not ok.any():
             raise RuntimeError("annealed estimate: no particle inside the prior's support")
         if not ok.all():  # draws that lose their density on the way to u (rates within 1e-13)
-            j = rng.choice(np.flatnonzero(ok), size=N_ANNEAL)
+            j = rng.choice(np.flatnonzero(ok), size=n)
             u, lp, ll = u[j], lp[j], ll[j]
         beta, log_z, log_z_back, n_steps, scale = 0.0, 0.0, 0.0, 0, 2.38 / np.sqrt(D)
 
@@ -643,31 +749,31 @@ class SampledPrior(CloudPrior):
             if n_steps > ANNEAL_MAX_STEPS:
                 raise RuntimeError(f"annealed estimate: beta did not reach 1 in {ANNEAL_MAX_STEPS} steps")
             d_hi = 1.0 - beta
-            if ess(d_hi) >= ANNEAL_ESS * N_ANNEAL:
+            if ess(d_hi) >= ANNEAL_ESS * n:
                 d = d_hi
             else:
                 a, b = 0.0, d_hi
                 for _ in range(40):
                     mid = 0.5 * (a + b)
-                    a, b = (mid, b) if ess(mid) >= ANNEAL_ESS * N_ANNEAL else (a, mid)
+                    a, b = (mid, b) if ess(mid) >= ANNEAL_ESS * n else (a, mid)
                 d = max(a, 1e-12)
             inc = d * ll
-            log_z += float(scipy.special.logsumexp(inc) - np.log(N_ANNEAL))
+            log_z += float(scipy.special.logsumexp(inc) - np.log(n))
             beta = 1.0 if d == d_hi else beta + d
             w = np.exp(inc - inc.max())
             j = _systematic(w / w.sum(), rng)
             u, lp, ll = u[j], lp[j], ll[j]
             L = np.linalg.cholesky(np.atleast_2d(np.cov(u.T)) + 1e-10 * np.eye(D))
             for _ in range(ANNEAL_MOVES):
-                prop = u + scale * (rng.standard_normal((N_ANNEAL, D)) @ L.T)
+                prop = u + scale * (rng.standard_normal((n, D)) @ L.T)
                 lp_p, ll_p, ok_p = prior_and_lik(prop)
-                log_u = np.log(rng.uniform(size=N_ANNEAL))
-                acc = np.zeros(N_ANNEAL, dtype=bool)  # a proposal of zero density is never accepted
+                log_u = np.log(rng.uniform(size=n))
+                acc = np.zeros(n, dtype=bool)  # a proposal of zero density is never accepted
                 acc[ok_p] = log_u[ok_p] < (lp_p[ok_p] + beta * ll_p[ok_p]) - (lp[ok_p] + beta * ll[ok_p])
                 u[acc], lp[acc], ll[acc] = prop[acc], lp_p[acc], ll_p[acc]
                 scale = float(np.clip(scale * np.exp(acc.mean() - 0.25), 0.02, 3.0))
-            log_z_back -= float(scipy.special.logsumexp(-d * ll) - np.log(N_ANNEAL))
-        return log_z, log_z_back, n_steps
+            log_z_back -= float(scipy.special.logsumexp(-d * ll) - np.log(n))
+        return log_z, log_z_back, n_steps, u
 
     def kernel_log_marginal(self, model: Model, x: np.ndarray, rng: np.random.Generator, *,
                             kernel: str = "full") -> tuple[np.ndarray, np.ndarray]:
@@ -1021,11 +1127,13 @@ def _anneal_jeffreys(model: Model, log_q0, draw_q0, lo: np.ndarray, hi: np.ndarr
     return atoms, log_z, float(np.sqrt(var))
 
 
-def sampled_from(prior, model: Model, name: str, *, thin_route: str = "unordered") -> SampledPrior:
+def sampled_from(prior, model: Model, name: str, *, thin_route: str = "unordered",
+                 n_anneal: int = N_ANNEAL) -> SampledPrior:
     """A continuous prior with a direct sampler and a normalised density (`p_U`, `p_LN`)
-    carried as an equal-weight cloud of `N_CLOUD` of its draws (§4.4); `thin_route` as
-    `SampledPrior`'s."""
+    carried as an equal-weight cloud of `N_CLOUD` of its draws (§4.4); `thin_route` and
+    `n_anneal` as `SampledPrior`'s."""
     rng = np.random.default_rng(SAMPLED_SEED + 100 + model.D)
     atoms = prior.sample(N_CLOUD, rng)
     return SampledPrior(name, model, atoms, np.full(len(atoms), 1.0 / len(atoms)), prior.log_density,
-                        log_normaliser=getattr(prior, "log_normaliser", 0.0), thin_route=thin_route)
+                        log_normaliser=getattr(prior, "log_normaliser", 0.0), thin_route=thin_route,
+                        n_anneal=n_anneal)
