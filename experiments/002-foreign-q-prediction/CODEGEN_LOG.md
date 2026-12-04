@@ -17,10 +17,10 @@ per `workflows/implement-spec.md`. Design decisions are in
 | src/infomax/pstar.py | done (2026-11-29: certificate, spec §6.5) | e5d0ab4 |
 | src/infomax/plat.py | done (2026-11-29: certificate, spec §6.5; the upper bound reads true infinities) | e5d0ab4 |
 | src/infomax/pproj.py | done | 88a8b84 |
-| src/infomax/pref.py | done (IR-3 sweep, 2026-11-29: no suppression, laundering or flag infinity: the Schur complement as a squared residual); exp-decay `p_ref` at `D = 3, 4`, a stub at `D ≥ 3` until 2026-12-03 (docs DD-A2); at `D = 4` its cloud routes thin points by ranking (2026-12-03, spec §4.4) | cb1abd2 |
+| src/infomax/pref.py | done (IR-3 sweep, 2026-11-29: no suppression, laundering or flag infinity: the Schur complement as a squared residual); exp-decay `p_ref` at `D = 3, 4`, a stub at `D ≥ 3` until 2026-12-03 (docs DD-A2); at `D = 4` its cloud routes thin points by ranking (2026-12-03, spec §4.4) and anneals with 1000 particles (2026-12-04) | 3a572fc |
 | src/infomax/plognormal.py | done (IR-3 sweep, 2026-11-29: no suppression, laundering or flag infinity) | e5d0ab4 |
 | src/infomax/jeffreys.py | done (IR-3 sweep, 2026-11-29: no suppression, laundering or flag infinity) | e5d0ab4 |
-| src/infomax/sampled.py | done (IR-3 sweep, 2026-11-29: no suppression, laundering or flag infinity; a failed annealed estimate raises); a thin route per prior, the ordered per-point estimate with a finite wall (2026-12-03, docs DD-Q4); the unordered estimate's 1e300 stand-in is an open IR-3 risk | 25f9d34 |
+| src/infomax/sampled.py | done (IR-3 sweep, 2026-11-29: no suppression, laundering or flag infinity; a failed annealed estimate raises); a thin route per prior, the ordered per-point estimate with a finite wall (2026-12-03, docs DD-Q4); the unordered estimate's 1e300 stand-in is an open IR-3 risk; the predictive by continuation and a particle count per prior (2026-12-04) | 3a572fc |
 | src/infomax/qfamily.py | done (2026-11-29: the curvature cells' row rule moved in from the runner) | e5d0ab4 |
 | src/infomax/score.py | done (`split=False` added 2026-11-28; T10 and the runner tests pass on the uncommitted change) | c742a06 |
 | src/infomax/buildcache.py | done (labels, a lock per key and the listing, 2026-11-28; `tests/test_buildcache.py` passes on the uncommitted change) | c742a06 |
@@ -268,8 +268,51 @@ slow cases); at `cb1abd2` it passed, 188 cases in 13 min (session terminal, unlo
 IR-3 risk: the unordered per-point estimate keeps its 1e300 stand-in, left unchanged so that
 the other priors' numbers do not move; its Powell polish can overflow the same way.
 
+Both routes implemented on MB's go (2026-12-04; spec `7da1db8`, code `3a572fc`), where they were
+measured. The continuation takes a predictive pair whose combined point is thin wherever a
+prior's thin points anneal directly, so `p_ref[fastest]` only. `p_ref` at `D = 4` takes 1000
+particles in both rankings (`PREF_N_ANNEAL`). `p_J` keeps 2000: its `D ≥ 5` setting was chosen
+at 2000, and its `D = 4` numbers stay bit for bit. Checks:
+- the refactored annealed estimate against `HEAD`'s module, on `p_LN`'s cloud at `D = 3` thin
+  states, at the default 2000: values, steps, bracket, routed marginal and predictive the same
+  bit for bit (scratch `bitcheck.py`);
+- against `p_LN`'s grid at `D = 3`, at 1000 particles: +0.007 ± 0.035 nats on 16 thin pairs, at
+  most 0.073, in 2–5 steps (`test_t7a_predictive_by_continuation_matches_the_grid_at_thin_states`,
+  bar 0.1 on each state's mean);
+- at `D = 4`, `p_ref[fastest]` on pairs at `FACES_D4`, against 4000 particles (the mean of two
+  runs): −0.022 ± 0.090 on 16 pairs, at most 0.218, in 2–5 steps
+  (`test_t7a_pref_fastest_predictive_by_continuation`, bars 0.3 per pair and 0.1 on the mean).
+  Wider than the trial's 0.040 in the cell's `p*` world: 1000 particles, and harsher faces;
+- the particles' memo: the predictive is the same bit for bit from the memo, from a cold prior
+  and after the memo is cleared, and a warm prior draws no run at `x̄` again
+  (`test_the_predictive_reuses_the_marginals_particles`, added when MB asked what the fast suite
+  reached: neither new test had reached the memo);
+- the slow `p_ref` cases at `D = 4`, 4 passed in 6.4 min on `3a572fc`'s source before the
+  commit (`runs/slow_continuation_uncommitted.log`);
+- the tier-0 gate, every cell declared identical: clean (`runs/tier0_gate_continuation.log`).
+The fast suite was stopped unfinished (MB, 2026-12-04). Apart from the new fast cases, no fast
+case reaches the continuation or `p_ref`'s particle count. The paths it does reach, the thin
+test and the plain routed marginal, were checked bit for bit against `HEAD` directly.
+
+Tier 2a rerun on `3a572fc` (MB asked for the whole tier, to check that nothing else moved;
+`runs/tier2a_3a572fc.log`): 70 min of wall time and 2.3 h of compute, against 90 min and 2.7 h
+at `25f9d34`. Exp-decay base `D = 4` took 3115 s, against 5395 s (projected: 3200 s). Against
+`25f9d34`'s table (`compare.py`, every other cell and prior declared unmoved), 241 of 253 rows
+are bit-identical apart from timings. The 12 that move are that cell's, in `p_ref`'s columns
+only: `R_N` by at most 0.007 nats and `r_N` by at most 0.018 (0.2 errors). The gate's two hard
+lines, `p_proj`'s effective sample size at exp-decay `D = 4`, are in the earlier table too, at
+the same values. Report `35774c3`, item 7's counts unchanged.
+
+Tier 2b on this route: about 3–4 h of wall time and 8 h of compute, on §5.4's knobs, about 60
+cells [guess][^2b-cost]. The fine cells (exp-decay `σ = 0.05`, `N = 2, 4, 8`) carry most of
+it. At `D = 4`, `p*`'s build grew about as `σ_eff^{−3.8}` from the base cell (under 60 s at
+0.1) to `p*_10N` (3856 s at 0.032), so about 45 min at exp-decay `N = 8`. Scoring tier 0's cast
+and `p_ref` would take about 1000 s an exp-decay `D = 4` cell at base resolution and about
+3000 s at the fine ones, where most points go thin.
+
 [^2b-cost]: settled by counting the thin points of one `σ` and one `N` cell of 2b once they are
-    coded: a smaller `σ` or a larger `N` thins more points.
+    coded, and timing `p*`'s build at the finest (`N = 8`, `D = 4`): a smaller `σ` or a larger
+    `N` thins more points.
 
 [^pref-walls]: Jeffreys' density vanishes wherever two rates meet, so each posterior mode sits
     inside one ordering; `p_ref`'s stays finite where the ranked rate meets another, so a mode
@@ -296,6 +339,10 @@ the other priors' numbers do not move; its Powell polish can overflow the same w
 | `test_002_report.py::test_a_wide_heat_map_is_split_by_group_of_natures`, `::test_the_priors_maps_wrap_into_balanced_rows` | 2 | passing (new, 2026-12-03) | 06ab232 |
 | `test_002_scores.py::test_t7a_pref_thin_points_in_ordered_coordinates_or_annealed` | 2 (`slowest`, `fastest`) | passing (new, 2026-12-03; slow, `D = 4`; `runs/slow_pref_route_25f9d34.log`) | 25f9d34 |
 | `test_002_scores.py::test_ordered_per_point_stays_finite_where_the_target_vanishes` | 1 (the failing datum) | passing (new, 2026-12-04; slow, `D = 4`; IR-3 regression) | 25f9d34 |
+| `test_002_scores.py::test_t7a_predictive_by_continuation_matches_the_grid_at_thin_states` | 1 | passing (new, 2026-12-04) | 3a572fc |
+| `test_002_scores.py::test_the_predictive_reuses_the_marginals_particles` | 1 | passing (new, 2026-12-04) | 3a572fc |
+| `test_002_scores.py::test_a_sampled_prior_carries_its_annealed_particle_count` | 1 | passing (new, 2026-12-04) | 3a572fc |
+| `test_002_scores.py::test_t7a_pref_fastest_predictive_by_continuation` | 1 | passing (new, 2026-12-04; slow, `D = 4`) | 3a572fc |
 | `test_002_runner.py::test_tier1_parts_split_it_by_dimension`, `::test_a_part_is_tier1_in_its_labels_and_streams`, `::test_a_parts_table_takes_every_matching_cell_of_the_tier` | 3 | passing (new, 2026-11-30) | b9fcaac |
 | `test_002_report.py::test_a_partial_tier_names_its_pending_cells` | 1 | passing (new, 2026-11-30) | 774dcdb |
 | `test_002_runner.py::test_a_cell_records_its_warnings` | 1 | passing (new, 2026-11-29) | e5d0ab4 |
