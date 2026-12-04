@@ -17,10 +17,10 @@ per `workflows/implement-spec.md`. Design decisions are in
 | src/infomax/pstar.py | done (2026-11-29: certificate, spec §6.5) | e5d0ab4 |
 | src/infomax/plat.py | done (2026-11-29: certificate, spec §6.5; the upper bound reads true infinities) | e5d0ab4 |
 | src/infomax/pproj.py | done | 88a8b84 |
-| src/infomax/pref.py | done (IR-3 sweep, 2026-11-29: no suppression, laundering or flag infinity: the Schur complement as a squared residual); exp-decay `p_ref` at `D = 3, 4`, a stub at `D ≥ 3` until 2026-12-03 (docs DD-A2) | ed952ee |
+| src/infomax/pref.py | done (IR-3 sweep, 2026-11-29: no suppression, laundering or flag infinity: the Schur complement as a squared residual); exp-decay `p_ref` at `D = 3, 4`, a stub at `D ≥ 3` until 2026-12-03 (docs DD-A2); at `D = 4` its cloud routes thin points by ranking (2026-12-03, spec §4.4) | cb1abd2 |
 | src/infomax/plognormal.py | done (IR-3 sweep, 2026-11-29: no suppression, laundering or flag infinity) | e5d0ab4 |
 | src/infomax/jeffreys.py | done (IR-3 sweep, 2026-11-29: no suppression, laundering or flag infinity) | e5d0ab4 |
-| src/infomax/sampled.py | done (IR-3 sweep, 2026-11-29: no suppression, laundering or flag infinity; a failed annealed estimate raises) | e5d0ab4 |
+| src/infomax/sampled.py | done (IR-3 sweep, 2026-11-29: no suppression, laundering or flag infinity; a failed annealed estimate raises); a thin route per prior, the ordered per-point estimate with a finite wall (2026-12-03, docs DD-Q4); the unordered estimate's 1e300 stand-in is an open IR-3 risk | 25f9d34 |
 | src/infomax/qfamily.py | done (2026-11-29: the curvature cells' row rule moved in from the runner) | e5d0ab4 |
 | src/infomax/score.py | done (`split=False` added 2026-11-28; T10 and the runner tests pass on the uncommitted change) | c742a06 |
 | src/infomax/buildcache.py | done (labels, a lock per key and the listing, 2026-11-28; `tests/test_buildcache.py` passes on the uncommitted change) | c742a06 |
@@ -207,7 +207,43 @@ draws can sit that far low, so `p_ref`'s mismatches where its data are thin (the
 and its relatives) may be overstated. Against the 200 000-draw cloud, `log m` at `p*`'s-world
 data moved by +0.08 nats on average, up to 2.1 at one datum. The worlds where `p_ref` does
 well have few thin points (0–12 of 100), and there the larger cloud moved the mean by at most
-0.004 nats. Not yet implemented: it changes the estimator (spec §4.4), so it waits for MB.
+0.004 nats. Implemented on MB's go (2026-12-03), by ranking (spec §4.4, `f244b11`; `cb1abd2`):
+`p_ref[slowest]` takes the ordered form, which on 31 thin points at `p*`'s face states kept
+8–40% of its draws and agreed with three annealed runs within 0.18 nats. For `p_ref[fastest]` it
+kept 8–22% yet sat up to 0.6 nats low at "one gone, three frozen" and "all coincident", and ten
+starts or a `t3` proposal did not help, so that ranking goes to the annealed estimate
+directly.
+
+Tier 2a's rerun at `25f9d34`: 29 cells, 253 rows, exit 0, 1 h 30 min of wall time
+(`runs/tier2a_25f9d34.log`), every cell recomputed since `sampled.py` changed. Checks:
+- against `7c86c9e`, every cell but exp-decay base `D = 4` declared identical: 241 of 253 rows
+  match apart from build timings and cache use. The 12 that move are that cell's, in `p_ref`'s
+  columns only, by at most 0.8 errors (0.08 nats). In the worlds of `p*` and its relatives
+  they drop by 0.01–0.08 nats, so the overstatement feared above was small. The gate's hard
+  lines are `p_proj`'s two known sample sizes (above); item 7's counts do not change;
+- the scheduler ran three cells at once, at most 3.0 GB each; a cell sharing the machine took
+  about 1.4× its time alone (exp-decay twin `D = 4`, 904 → 1295 s).
+
+The cost cut is smaller than hoped: exp-decay base `D = 4` took 5395 s against 6333 s, 15%
+less, and now sets the run's wall time alone. What remains is mostly `p_ref[fastest]`'s
+annealed points [guess][^pref-cost]. Tier 2b's exp-decay `D = 4` cells carry it, so IR-2
+applies again before 2b runs; the 200 000-draw cloud above (1.7× on the dominant cost) is the
+route measured so far.
+
+The first rerun, at `cb1abd2`, failed at exp-decay base `D = 4` with an overflow
+(`runs/tier2a_cb1abd2_failed.log`). The ordered search's Powell polish took parabolic steps on
+the 1e300 stand-in for a vanishing target. Fixed at the source (IR-3, `25f9d34`): outside the
+target's support the objective is a finite wall, `PER_POINT_WALL` = 1e6 above the best start,
+and the Laplace covariance falls back to the unit matrix where a probe meets a zero target.
+The regression test runs on the failing datum. Checks: the 28 cells that finished before the
+failure matched `7c86c9e` row for row; after the fix, 6600 data over `p_ref`'s worlds at
+`D = 4` gave finite values (scratch sweep). The fast suite was not rerun for `25f9d34`: the fix
+touches only the ordered path, which no fast case reaches (`p_ref` at `D = 4` is built only in
+slow cases); at `cb1abd2` it passed, 188 cases in 13 min (session terminal, unlogged). Open
+IR-3 risk: the unordered per-point estimate keeps its 1e300 stand-in, left unchanged so that
+the other priors' numbers do not move; its Powell polish can overflow the same way.
+
+[^pref-cost]: settled by timing one row of the cell per ranking, on the cell's cast.
 
 [^pref-walls]: Jeffreys' density vanishes wherever two rates meet, so each posterior mode sits
     inside one ordering; `p_ref`'s stays finite where the ranked rate meets another, so a mode
@@ -232,6 +268,8 @@ well have few thin points (0–12 of 100), and there the larger cloud moved the 
 | `test_002_runner.py::test_an_unmeasured_cell_expects_twice_its_own_earlier_peak` | 1 | passing (new, 2026-12-03) | 6e06a2c |
 | `test_002_report.py::test_item_7_names_where_p_ref_is_read_off_p_U`, `::test_a_parts_report_names_the_part` | 2 | passing (new, 2026-12-03) | caa2cb9 |
 | `test_002_report.py::test_a_wide_heat_map_is_split_by_group_of_natures`, `::test_the_priors_maps_wrap_into_balanced_rows` | 2 | passing (new, 2026-12-03) | 06ab232 |
+| `test_002_scores.py::test_t7a_pref_thin_points_in_ordered_coordinates_or_annealed` | 2 (`slowest`, `fastest`) | passing (new, 2026-12-03; slow, `D = 4`; `runs/slow_pref_route_25f9d34.log`) | 25f9d34 |
+| `test_002_scores.py::test_ordered_per_point_stays_finite_where_the_target_vanishes` | 1 (the failing datum) | passing (new, 2026-12-04; slow, `D = 4`; IR-3 regression) | 25f9d34 |
 | `test_002_runner.py::test_tier1_parts_split_it_by_dimension`, `::test_a_part_is_tier1_in_its_labels_and_streams`, `::test_a_parts_table_takes_every_matching_cell_of_the_tier` | 3 | passing (new, 2026-11-30) | b9fcaac |
 | `test_002_report.py::test_a_partial_tier_names_its_pending_cells` | 1 | passing (new, 2026-11-30) | 774dcdb |
 | `test_002_runner.py::test_a_cell_records_its_warnings` | 1 | passing (new, 2026-11-29) | e5d0ab4 |
