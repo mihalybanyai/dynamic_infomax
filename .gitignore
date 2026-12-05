@@ -27,6 +27,8 @@ env/
 *.blg
 *.fdb_latexmk
 *.fls
+*.bcf
+*.run.xml
 
 # Editors
 .vscode/
