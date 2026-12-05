@@ -1,0 +1,155 @@
+% =====================================================================
+%  Research essay template
+%  Engine: pdfLaTeX, bibliography: Biber (Overleaf picks both up automatically)
+% =====================================================================
+\documentclass[
+  11pt,
+  a4paper,
+  DIV=10,            % text-block width: roughly 65-75 characters per line
+  parskip=false,     % indented paragraphs without gaps: best for continuous reading
+  headings=small,    % quieter headings than KOMA's default
+  footnotes=multiple,
+]{scrartcl}
+
+% ---- Fonts and microtypography ---------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}               % load before the maths font
+\usepackage{newpxtext}             % Palatino-style text face
+\usepackage{newpxmath}             % matching maths (includes the AMS symbols)
+\linespread{1.06}                  % Palatino reads better with a little extra leading
+\recalctypearea                    % recompute the text block for this font and leading
+\usepackage[final]{microtype}      % margin protrusion and font expansion
+
+% ---- Headings, captions, footnotes (KOMA-Script commands) -------------
+\setkomafont{disposition}{\rmfamily\bfseries}   % serif headings, not KOMA's sans
+\setkomafont{caption}{\small}
+\setkomafont{captionlabel}{\bfseries}
+\deffootnote{1.2em}{1.2em}{\makebox[1.2em][l]{\thefootnotemark}}
+
+% Footnotes are marked * † ‡ ... and restart on every page, so they
+% never clash with the numbered superscript citations.
+\renewcommand*{\thefootnote}{\fnsymbol{footnote}}
+\usepackage{perpage}
+\MakePerPage{footnote}
+
+% ---- Figures ---------------------------------------------------------
+\usepackage{graphicx}
+
+% ---- Citations: superscript numbers, references collected at the end --
+\usepackage[
+  backend=biber,
+  style=numeric-comp,
+  sorting=none,           % numbered in order of first citation, like endnotes
+  autocite=superscript,   % \autocite{key} gives a superscript placed after punctuation
+  giveninits=true,
+  maxbibnames=8,
+  url=false, isbn=false,
+]{biblatex}
+\addbibresource{references.bib}
+\DeclareFieldFormat{labelnumberwidth}{#1.}   % list reads "1." like endnotes, not "[1]"
+
+
+% ---- Links and cross-references (load last) --------------------------
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+\urlstyle{same}                    % DOIs and URLs in the text face
+
+% ---- Essay metadata --------------------------------------------------
+\newcommand*{\EssayTitle}{The principle of anticipation in constructing learning problems}
+\newcommand*{\EssayAuthor}{Mih\'aly B\'anyai}
+\newcommand*{\EssayDate}{05.12.2026}
+\newcommand*{\EssayCollaborators}{J\'ozsef Fiser}
+\newcommand*{\EssayPlace}{the Center for Cognitive Computation, Central European University, Budapest}
+\newcommand{\EssayNote}{%
+  Correspondence: with any comment contact me at \href{mihaly.s.banyai@gmail.com}{mihaly.s.banyai@gmail.com}
+  
+  I would like to acknowledge the contribution of ÁK, TS, ND, PD, KS and Claude.}
+
+\hypersetup{pdftitle={\EssayTitle}, pdfauthor={\EssayAuthor}}
+
+% ---- The opening block (replaces \maketitle and the abstract) ---------
+\makeatletter
+\newcommand{\MakeEssayHead}{%
+  \begingroup
+  \centering
+  {\LARGE\EssayTitle\par}
+  \vspace{2.2\baselineskip}
+  {\small\itshape written by}\footnote{\EssayNote}\par
+  \vspace{0.35\baselineskip}
+  \textsc{\EssayAuthor}\enspace{\small\itshape on}\enspace\EssayDate\par
+  \vspace{1.4\baselineskip}
+  {\small\itshape about joint work with}\par
+  \vspace{0.35\baselineskip}
+  \textsc{\EssayCollaborators}\par
+  \vspace{0.15\baselineskip}
+  {\small\itshape at}\enspace\EssayPlace\par
+  \vspace{1.6\baselineskip}
+  \rule{5em}{0.4pt}\par
+  \endgroup
+  \vspace{1.6\baselineskip}
+  \@afterindentfalse\@afterheading   % first paragraph starts flush left
+}
+\makeatother
+
+% =====================================================================
+\begin{document}
+
+\MakeEssayHead
+
+\textsc{Solving a problem consists of first realising there is something to be done}, then deciding what exactly is that, then iterating on potential solutions, and finally deciding it's not worth spending more on the issue. 
+
+We can use computational models of learning, inference and decision making, such as Bayesian inference (BI) or reinforcement learning (RL), to describe what agents do once they face a fully formalised problem they ought to solve. This means they enter the picture at a point when a huge part of the process that starts at getting dropped into the situation and ends with a solution being executed has already been implemented.  
+
+Large parts of learning theory (both the kind about artifical agents and the kind about human or animal cognition) try to 
+
+\textsc{The opening paragraph} runs straight on from the head, with no
+abstract and no page break. It is set flush left, like the first
+paragraph after a heading, and every later paragraph is indented. An
+aside goes in a footnote,\footnote{Footnotes are marked with symbols, so
+a superscript number in the text always means a reference.} and a
+reference is cited with \verb|\autocite|, which puts its superscript
+number after the punctuation.\autocite{shannon1948}
+
+Several sources cited together are compressed into a
+range.\autocite{barlow1961,linsker1988,tishby1999} The numbers follow the
+order of first citation, so the reference list at the end reads like a
+set of endnotes.
+
+\section{A first section}
+
+Equations are numbered and cross-referenced as in any paper. The mutual
+information between a stimulus $X$ and a response $Y$ is
+\begin{equation}
+  I(X;Y) = \sum_{x,y} p(x,y)\,\log\frac{p(x,y)}{p(x)\,p(y)},
+  \label{eq:mi}
+\end{equation}
+and \cref{eq:mi} can be maximised under a cost on the response,
+\begin{equation}
+  \max_{p(y\mid x)}\; I(X;Y) - \beta\,\mathbb{E}\bigl[c(Y)\bigr].
+  \label{eq:infomax}
+\end{equation}
+
+\subsection{A subsection}
+
+Figures float as usual and are referred to with \verb|\cref|, as in
+\cref{fig:example}. Captions are set a size smaller than the text.
+
+\begin{figure}[tb]
+  \centering
+  \includegraphics[width=0.7\linewidth]{example-image}
+  \caption{A placeholder figure. Replace \texttt{example-image} with your
+    own file.}
+  \label{fig:example}
+\end{figure}
+
+\section{A second section}
+
+The text continues for as many sections as the argument needs. A
+citation can also sit mid-sentence, as in Tishby and colleagues'
+formulation\autocite{tishby1999} of the same trade-off, when that reads
+better.\footnote{Footnote symbols restart on every page, so this one is
+marked $\ast$ again; a second footnote on the same page would get $\dagger$.}
+
+\printbibliography[title={References}]
+
+\end{document}
