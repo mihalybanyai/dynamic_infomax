@@ -330,6 +330,15 @@ its longest cell exp-decay `N = 8`, `D = 4`, at about 40 min of scoring, its pri
 - *Sleep.* The run took 3.0 h of wall clock for 1.5 h awake: the machine slept, on battery.
   A long run goes under `caffeinate -i`.
 
+Tier 2b-coarse (`runs/tier2b-coarse_d3251c0.log`; git `81e51e0`, code as at `c8d9e7f`): 33
+cells, 169 rows, in 32 min of wall time and 1.0 h of compute (estimate: 30 min). No warnings;
+every `p*` converged and passed its certificate; every value finite. The longest cell,
+exp-decay `matched` `D = 4`, took 1665 s, nearly all scoring. One build is out of line: the
+cone `σ = 2`, `D = 4` `p*` took 942 s, against 5 s at `σ = 4` and 60 s at `σ = 2`, `D = 3`;
+the fit predicts about 5 s. It converged and passed, so this is a cost, not a result; its
+cause is open. Tier 2's table now holds these cells only: 2a's, on the previous `cell.py`, wait
+for a 2a rerun, and the 3a572fc table is kept in `output/tier2_3a572fc/`.
+
 [^2b-cost]: settled by counting the thin points of one `σ` and one `N` cell of 2b once they are
     coded, and timing `p*`'s build at the finest (`N = 8`, `D = 4`): a smaller `σ` or a larger
     `N` thins more points.
