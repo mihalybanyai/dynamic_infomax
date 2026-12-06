@@ -28,7 +28,7 @@ per `workflows/implement-spec.md`. Design decisions are in
 | src/infomax/diagnostics.py | done (IR-3 sweep, 2026-11-29: no suppression, laundering or flag infinity) | e5d0ab4 |
 | tests/fixtures/atomicpriors/generate.jl | done | 88a8b84 |
 | experiments/002-foreign-q-prediction/run.py | tier 0 written (cells in parallel, `R_N` only, §3.3's split skipped; the cap label and convergence per row since the implementation red-team; each cell labelled and reused only on a match, PLAN *Caches and reuse*, 2026-11-28; the build cache on and every build's convergence and cache use recorded, 2026-11-28); later tiers, figures and report pending ; workers record warnings and every build's certificate (2026-11-29); tier 1's parts, `--tier 1a`/`1b` (2026-11-30); the cell's computation in `cell.py` (2026-11-30); tier 2a, `--tier 2a`, with the cast set per cell (2026-12-03); a cell unmeasured in its tier expects twice its own earlier peak (2026-12-03); tier 2b's one-knob cells, `--tier 2b-coarse`/`2b-fine` (2026-12-04) | c8d9e7f |
-| experiments/002-foreign-q-prediction/report.py | partial: §6.4's items 1–4, 6, 8, 9 and 10 from tier 1, items 5 and 7 marked pending (2026-11-29); heat maps per cell kind and score, `mismatch_vs_D.png`, `budget_value.png`; a build whose violation exceeds the solver's acceptance counts as unconverged whatever its flag; `tests/test_002_report.py` passes on the uncommitted change ; the certificates in the notes (2026-11-29); a partial tier's pending cells named (2026-11-30); item 7 from tier 2, and `p_ref` in the tables and figures (2026-12-03); the status names a table's part, tier 1 among the default checks, the square-cone twin's `p_ref` read off `p_U` (2026-12-03); wide heat maps split by group of natures, the priors maps wrapped (2026-12-03); tier 2b's kinds registered, an unknown kind raises, item 4 in both boxes and both fall-offs, 2b folded and kept out of the tails figure and the pooled counts (2026-12-06) | f4431e3 |
+| experiments/002-foreign-q-prediction/report.py | partial: §6.4's items 1–4, 6, 8, 9 and 10 from tier 1, items 5 and 7 marked pending (2026-11-29); heat maps per cell kind and score, `mismatch_vs_D.png`, `budget_value.png`; a build whose violation exceeds the solver's acceptance counts as unconverged whatever its flag; `tests/test_002_report.py` passes on the uncommitted change ; the certificates in the notes (2026-11-29); a partial tier's pending cells named (2026-11-30); item 7 from tier 2, and `p_ref` in the tables and figures (2026-12-03); the status names a table's part, tier 1 among the default checks, the square-cone twin's `p_ref` read off `p_U` (2026-12-03); wide heat maps split by group of natures, the priors maps wrapped (2026-12-03); tier 2b's kinds registered, an unknown kind raises, item 4 in both boxes and both fall-offs, 2b folded and kept out of the tails figure and the pooled counts (2026-12-06); a table's parts read off its rows (2026-12-06) | b9b3555 |
 | experiments/002-foreign-q-prediction/compare.py | done (2026-11-30): the tier-0 gate, PLAN *The run order after a code change*; `tests/test_002_compare.py` | b94c8f9 |
 
 ## Test status
@@ -349,6 +349,20 @@ its certificate passed, as did every other build's. Cells that share `σ/√N` (
 `N = 4` and 3696 s at `N = 8`, the critical path (4671 s). (2) Scoring at `D = 4`, 2100–4100 s
 a cell against 2000–2700 s estimated. Tier 2's table holds 2b's 65 cells, 341 rows.
 
+Tier 2a rerun on `c697da9` (`runs/tier2a_c697da9.log`), since `c8d9e7f`'s edit to `cell.py` changed
+every cell's label. MB asked whether a rerun was needed: under both versions of `cell.py`, 2a's
+29 cells get the same model arguments and cast, so it could not move them; PLAN's *Caches and
+reuse* keeps a value across a label change only by a pin, which `run.py` has for builds and not
+for cells, so MB chose the rerun (2026-12-06). 75 min of wall time. Against 3a572fc's table
+(`compare.py --identical-cells`, every 2a cell; `runs/tier2a_gate_c697da9.log`), all 253 rows
+are bit-identical apart from timings and cache use. The gate's hard lines are 2b's 341 rows,
+absent from the old table, and `p_proj`'s two effective-sample-size warnings, at the old values.
+Tier 2's table now holds 94 cells, 594 rows; report `e6d5e6d`. Its cap line reads `R_N(p*)` 3.6
+errors above `C_N` (cone `σ = 0.5`, `D = 1`, in `p*`'s world). That is noise: the cone's `N = 4`,
+`D = 1`, on the same `p*` build, reads −0.4, and over the 94 `p*` worlds the excess averages
++0.01 ± 0.10 errors. Their spread is 1.23 errors (2a's alone: 1.25), so the Monte-Carlo
+errors run about 20% small there [guess: in other rows too].
+
 [^2b-cost]: settled by counting the thin points of one `σ` and one `N` cell of 2b once they are
     coded, and timing `p*`'s build at the finest (`N = 8`, `D = 4`): a smaller `σ` or a larger
     `N` thins more points.
@@ -378,6 +392,7 @@ a cell against 2000–2700 s estimated. Tier 2's table holds 2b's 65 cells, 341 
 | `test_002_report.py::test_item_7_names_where_p_ref_is_read_off_p_U`, `::test_a_parts_report_names_the_part` | 2 | passing (new, 2026-12-03) | caa2cb9 |
 | `test_002_report.py::test_a_wide_heat_map_is_split_by_group_of_natures`, `::test_the_priors_maps_wrap_into_balanced_rows` | 2 | passing (new, 2026-12-03) | 06ab232 |
 | `test_002_report.py`: tier 2b's kinds (`test_every_cell_kind_is_registered`, `test_an_unregistered_kind_fails_loudly`, `test_item_4_reads_both_boxes_and_both_fall_offs`, `test_the_tails_figure_keeps_to_the_kinds_before_2b`, `test_pooled_counts_keep_to_the_kinds_before_2b`) | 5 | passing (new, 2026-12-06) | f4431e3 |
+| `test_002_report.py::test_a_table_of_several_parts_names_them` | 1 | passing (new, 2026-12-06) | b9b3555 |
 | `test_002_scores.py::test_t7a_pref_thin_points_in_ordered_coordinates_or_annealed` | 2 (`slowest`, `fastest`) | passing (new, 2026-12-03; slow, `D = 4`; `runs/slow_pref_route_25f9d34.log`) | 25f9d34 |
 | `test_002_scores.py::test_ordered_per_point_stays_finite_where_the_target_vanishes` | 1 (the failing datum) | passing (new, 2026-12-04; slow, `D = 4`; IR-3 regression) | 25f9d34 |
 | `test_002_scores.py::test_t7a_predictive_by_continuation_matches_the_grid_at_thin_states` | 1 | passing (new, 2026-12-04) | 3a572fc |
