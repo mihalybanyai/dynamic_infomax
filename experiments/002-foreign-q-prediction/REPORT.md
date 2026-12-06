@@ -23,13 +23,11 @@
 
 **Among the budget-conscious priors** (second table).
 - *Undershooting the budget costs; overshooting does not.* `p*` beats the prior built for a tenth of the budget in 79 of 85 rows. The one built for ten times the budget is never beaten by `p*` in exp-decay or the curvature cells, and beats it in 18 of 31 exp-decay rows.
-- *`p_proj` and `p*` tie* in the cones, and in all but 4 of 24 curvature-cell rows. In exp-decay `p_proj` leads in 13 of 31 rows by 0.18–0.36 nats, in Jeffreys', the uniform's and `p_ref`'s worlds at `D = 2`–4. Each twin, built with a fresh `p_proj` cloud, reproduces the gap within 0.05 nats, so it is beyond the build noise for which §6.4 item 3 reads no order.
+- *`p_proj` beats `p*` in exp-decay, and ties it elsewhere.* Read beyond its build noise as well (0.17 nats, the twins' largest move; spec §6.4 item 3, MB), `p_proj` leads in 9 of 31 exp-decay rows by 0.22–0.36 nats: Jeffreys', the uniform's and `p_ref[fastest]`'s worlds at `D = 3, 4`. Each twin, built with a fresh cloud, reproduces its gap within 0.05 nats. In the cones the two tie, and in the curvature cells in all but one row. So `p*`'s discreteness buys nothing over the smooth budget-conscious prior here (§3.6, point 2).
 - *`p_LN^*`, the log-normal tuned to the budget,* trails `p*` on `R_N` (behind in 15 of 31 exp-decay rows, ahead in 7) but leads it on `r_N` (15 of 31); its largest loss grows like Jeffreys' (3.87 nats at `D = 4`), so it does not insure.
 - *`p_lat`, built for `r_N`,* leads `p*` there in exp-decay's and the curvature cells' other worlds (11 of 31; 11 of 24), and ties with or trails it in the cones.
 
 **The one-step score `r_N`** (last column). Its losses are a twentieth of `R_N`'s (Jeffreys' median 0.04 nats outside its own world), and most rows tie. Where they do not, `p*` leads Jeffreys on the nested and stress natures (few rates, the thin half, the vertex) and trails in the other priors' worlds (the uniform's and `p_ref`'s above all).
-
-**To decide (MB), from this summary.** Whether `p_proj`'s lead in exp-decay, reproduced by the twins, is read as an order, against §6.4 item 3.
 
 **Where `p*` stands** (`R_N` unless named; `D ≥ 2`, outside the worlds of `p*` and its relatives; ahead / tie / behind, a gap counting beyond two errors, a fifth of the larger loss and 0.05 nats; against `p_ref`, each ranking counted, and in the cones `p_ref = p_U`).
 
@@ -45,12 +43,12 @@
 | Square cone, taper 0 (Jeffreys is the uniform) | 0 / 5 / 1 | 0 / 6 / 0 | 0 / 6 / 0 | 0 / 4 / 2 |
 | Curvature cells (`κ` = ½, ¼) | 12 / 6 / 0 | 7 / 5 / 6 | 7 / 5 / 0 | 3 / 4 / 11 |
 
-**`p*` against the other budget-conscious priors** (tier 1's cells, where the cast holds them; as above; against `p_proj` the floor is its build noise, the twins' largest move, 0.17 nats, spec §6.4 item 3; `p_lat` is read on `r_N` only).
+**`p*` against the other budget-conscious priors** (tier 1's cells, where the cast holds them; as above; against `p_proj` beyond its build noise as well, the twins' largest move, 0.17 nats, spec §6.4 item 3; `p_lat` is read on `r_N` only).
 
 | rival | exp-decay | square and fall-off cones | curvature cells |
 |---|---|---|---|
-| `p_proj`, `R_N` | 0 / 18 / 13 | 0 / 30 / 0 | 0 / 20 / 4 |
-| `p_proj`, `r_N` | 0 / 30 / 1 | 0 / 30 / 0 | 0 / 24 / 0 |
+| `p_proj`, `R_N` | 0 / 22 / 9 | 0 / 30 / 0 | 0 / 23 / 1 |
+| `p_proj`, `r_N` | 0 / 31 / 0 | 0 / 30 / 0 | 0 / 24 / 0 |
 | `p_LN^*`, `R_N` | 15 / 9 / 7 | — | — |
 | `p_LN^*`, `r_N` | 5 / 11 / 15 | — | — |
 | `p_lat`, `r_N` | 5 / 15 / 11 | 5 / 25 / 0 | 2 / 11 / 11 |
@@ -2027,11 +2025,11 @@ Each budget-conscious prior's gap to Jeffreys, `Δ^J = S(π) − S(p_J)`, counte
 | pair | `R_N`: ahead / tie / behind | `r_N`: ahead / tie / behind |
 |---|---|---|
 | `p*` vs `p_lat` | not read | 50 / 73 / 31 |
-| `p*` vs `p_proj` | not read: build noise | not read: build noise |
-| `p_lat` vs `p_proj` | not read | not read: build noise |
+| `p*` vs `p_proj` | 12 / 120 / 22 | 0 / 154 / 0 |
+| `p_lat` vs `p_proj` | not read | 0 / 148 / 6 |
 | `p*` vs `p_LN^*` | 30 / 12 / 13 | 12 / 18 / 25 |
 
-`p_proj` is a sampled cloud whose build noise is not in the errors and, on `R_N`, is as large as these gaps (the headline gives both sizes); no order between it and another budget-conscious prior is read (spec §6.4, item 3).
+`p_proj` is a sampled cloud whose build noise is not in the errors: 0.17 nats on `R_N`, the largest move of its gap to `p*` from a cell to its twin. Between it and another budget-conscious prior a gap is read beyond two errors plus that noise (spec §6.4, item 3; MB, 2026-12-06).
 
 **The exchange** (spec §2.4): what the first prior loses in the second's world minus what the second loses in the first's; negative, the first loses less away. Cells at `D ≥ 2` by reading.
 
@@ -2039,7 +2037,7 @@ Each budget-conscious prior's gap to Jeffreys, `Δ^J = S(π) − S(p_J)`, counte
 |---|---|---|
 | `p*` vs `p_J` | 70 / 5 / 0 | 33 / 42 / 0 |
 | `p*` vs `p_U` | 25 / 50 / 0 | 15 / 60 / 0 |
-| `p*` vs `p_proj` | not read: build noise | not read: build noise |
+| `p*` vs `p_proj` | 0 / 21 / 0 | 0 / 21 / 0 |
 | `p*` vs `p_lat` | not read | 9 / 12 / 0 |
 | `p_proj` vs `p_J` | 20 / 1 / 0 | 8 / 13 / 0 |
 

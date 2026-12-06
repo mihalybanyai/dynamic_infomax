@@ -18,10 +18,8 @@
 
 **Among the budget-conscious priors** (second table).
 - *Undershooting the budget costs; overshooting does not.* `p*` beats the prior built for a tenth of the budget in 79 of 85 rows. The one built for ten times the budget is never beaten by `p*` in exp-decay or the curvature cells, and beats it in 18 of 31 exp-decay rows.
-- *`p_proj` and `p*` tie* in the cones, and in all but 4 of 24 curvature-cell rows. In exp-decay `p_proj` leads in 13 of 31 rows by 0.18–0.36 nats, in Jeffreys', the uniform's and `p_ref`'s worlds at `D = 2`–4. Each twin, built with a fresh `p_proj` cloud, reproduces the gap within 0.05 nats, so it is beyond the build noise for which §6.4 item 3 reads no order.
+- *`p_proj` beats `p*` in exp-decay, and ties it elsewhere.* Read beyond its build noise as well (0.17 nats, the twins' largest move; spec §6.4 item 3, MB), `p_proj` leads in 9 of 31 exp-decay rows by 0.22–0.36 nats: Jeffreys', the uniform's and `p_ref[fastest]`'s worlds at `D = 3, 4`. Each twin, built with a fresh cloud, reproduces its gap within 0.05 nats. In the cones the two tie, and in the curvature cells in all but one row. So `p*`'s discreteness buys nothing over the smooth budget-conscious prior here (§3.6, point 2).
 - *`p_LN^*`, the log-normal tuned to the budget,* trails `p*` on `R_N` (behind in 15 of 31 exp-decay rows, ahead in 7) but leads it on `r_N` (15 of 31); its largest loss grows like Jeffreys' (3.87 nats at `D = 4`), so it does not insure.
 - *`p_lat`, built for `r_N`,* leads `p*` there in exp-decay's and the curvature cells' other worlds (11 of 31; 11 of 24), and ties with or trails it in the cones.
 
 **The one-step score `r_N`** (last column). Its losses are a twentieth of `R_N`'s (Jeffreys' median 0.04 nats outside its own world), and most rows tie. Where they do not, `p*` leads Jeffreys on the nested and stress natures (few rates, the thin half, the vertex) and trails in the other priors' worlds (the uniform's and `p_ref`'s above all).
-
-**To decide (MB), from this summary.** Whether `p_proj`'s lead in exp-decay, reproduced by the twins, is read as an order, against §6.4 item 3.
