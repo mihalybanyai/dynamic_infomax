@@ -339,6 +339,16 @@ the fit predicts about 5 s. It converged and passed, so this is a cost, not a re
 cause is open. Tier 2's table now holds these cells only: 2a's, on the previous `cell.py`, wait
 for a 2a rerun, and the 3a572fc table is kept in `output/tier2_3a572fc/`.
 
+Tier 2b-fine (`runs/tier2b-fine_fef3385.log`; code as at `c8d9e7f`): 32 cells, 172 rows, in
+3.1 h of wall time and 5.8 h of compute, against 1.5–2 h and 4 h estimated. Every value is
+finite. The one warning is the cached exp-decay `N = 8`, `D = 4` build's round cap (0.0016 nats);
+its certificate passed, as did every other build's. Cells that share `σ/√N` (`N = 4` and
+`σ = 0.05`; on the cone `N = 4` and `σ = 0.5`) should agree in `R_N`, which depends on
+`σ/√N` only: 8 of 160 prior-and-nature pairs differ by more than 2 Monte-Carlo errors, none by
+3. The estimate missed two costs. (1) Exp-decay's `D = 3` builds, which it left out: 499 s at
+`N = 4` and 3696 s at `N = 8`, the critical path (4671 s). (2) Scoring at `D = 4`, 2100–4100 s
+a cell against 2000–2700 s estimated. Tier 2's table holds 2b's 65 cells, 341 rows.
+
 [^2b-cost]: settled by counting the thin points of one `σ` and one `N` cell of 2b once they are
     coded, and timing `p*`'s build at the finest (`N = 8`, `D = 4`): a smaller `σ` or a larger
     `N` thins more points.
