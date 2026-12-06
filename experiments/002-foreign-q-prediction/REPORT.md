@@ -3462,6 +3462,8 @@ In exp-decay σ = 0.2, over the rows outside every compared prior's world, `p*` 
 
 In exp-decay σ = 0.4, over the rows outside every compared prior's world, `p*` leads `p_ref` under every ranking in 0, under some in 0 and under none in 12 (§3.7: a lead under only some rankings is reported as such).
 
+Across tier 2b's knobs, `δR(p*, p_ref)` is drawn per nature in item 10's knob figures, below the gap to Jeffreys.
+
 ## 8. The two terms of §3.3 and the calibration histogram
 
 §3.3's split of the one-step mismatch into the mean shift (where the predictive is centred) and the spread mismatch (how wide it is), each prior's terms averaged over the cell's rows where it is away. §3.3's `[guess]` is that the mean shift dominates Jeffreys' mismatch at large `D`. The calibration histogram is not computed yet.
@@ -3541,19 +3543,60 @@ Test status per test, with the commit it last passed at: [`CODEGEN_LOG.md`](CODE
 
 </details>
 
-<details><summary>Tier 2b's one-knob cells (17 kinds), on `R_N` and `r_N`</summary>
+**Tier 2b across its knobs** (§2.4 reads the table per model, `σ` and `N`; §5.4's knobs). `p*` against Jeffreys (§3.7's verdict) and against `p_ref` (item 7) on `R_N`, as one knob moves from the base cell, at `D = 2` and 4: one line per nature present in every cell of the knob, where neither compared prior is at home; below zero `p*` does better; two errors as bars. The `σ` cells (filled) and the `N` cells (open) share the axis `σ/√N`, on which `R_N` depends alone (§2.1), so they replicate each other where they meet; the dotted line is the base cell. 2b's cast holds `p*` and none of the other protagonists; `r_N`, on which `σ` and `N` part ways, is not drawn.
 
-**`R_N`.**
+![p* against Jeffreys and p_ref across resolution](figures/knobs_resolution.png)
 
-| prior | group | exp-decay σ = 0.05 | exp-decay σ = 0.2 | exp-decay σ = 0.4 | exp-decay N = 2 | exp-decay N = 4 | exp-decay N = 8 | exp-decay, window's box | square cone σ = 0.5 | square cone σ = 2 | square cone σ = 4 | square cone N = 2 | square cone N = 4 | square cone N = 8 | square cone taper ½ | square cone taper 0 | fall-off 0.5 cone | fall-off cone at 0.1 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `p*` | round robin | 6 / 4 / 3 | 3 / 4 / 6 | 3 / 1 / 9 | 8 / 1 / 4 | 8 / 2 / 3 | 10 / 1 / 2 | 1 / 2 / 10 | 3 / 0 / 0 | 3 / 0 / 0 | 3 / 0 / 0 | 3 / 0 / 0 | 3 / 0 / 0 | 3 / 0 / 0 | 1 / 2 / 0 | 0 / 0 / 3 | 3 / 0 / 0 | 3 / 0 / 0 |
-| `p*` | few rates (nested) | 3 / 0 / 0 | 1 / 0 / 2 | 0 / 0 / 3 | 3 / 0 / 0 | 3 / 0 / 0 | 3 / 0 / 0 | 3 / 0 / 0 | — | — | — | — | — | — | — | — | — | — |
-| `p*` | interior (stress) | — | — | — | — | — | — | — | 2 / 0 / 1 | 2 / 1 / 0 | 3 / 0 / 0 | 2 / 0 / 1 | 2 / 0 / 1 | 2 / 0 / 1 | 1 / 0 / 2 | 0 / 0 / 3 | 2 / 0 / 1 | — |
-| `p*` | thick (nested) | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | 0 / 0 / 3 |
-| `p*` | thin (nested) | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | 3 / 0 / 0 |
+![p* against Jeffreys and p_ref across the box, the taper and the fall-off](figures/knobs_shape.png)
 
-**`r_N`.**
+<details><summary>The verdict counts per knob value: `p*` against Jeffreys on `R_N`, `D ≥ 2`, ahead / tie / behind</summary>
+
+**exp-decay, by `σ/√N`.**
+
+| group | N = 8 (0.0354) | N = 4 (0.05) | σ = 0.05 (0.05) | N = 2 (0.0707) | base (0.1) | σ = 0.2 (0.2) | σ = 0.4 (0.4) |
+|---|---|---|---|---|---|---|---|
+| round robin | 10 / 1 / 2 | 8 / 2 / 3 | 6 / 4 / 3 | 8 / 1 / 4 | 5 / 4 / 4 | 3 / 4 / 6 | 3 / 1 / 9 |
+| few rates (nested) | 3 / 0 / 0 | 3 / 0 / 0 | 3 / 0 / 0 | 3 / 0 / 0 | 3 / 0 / 0 | 1 / 0 / 2 | 0 / 0 / 3 |
+
+**square cone, by `σ/√N`.**
+
+| group | N = 8 (0.354) | N = 4 (0.5) | σ = 0.5 (0.5) | N = 2 (0.707) | base (1) | σ = 2 (2) | σ = 4 (4) |
+|---|---|---|---|---|---|---|---|
+| round robin | 3 / 0 / 0 | 3 / 0 / 0 | 3 / 0 / 0 | 3 / 0 / 0 | 3 / 0 / 0 | 3 / 0 / 0 | 3 / 0 / 0 |
+| interior (stress) | 2 / 0 / 1 | 2 / 0 / 1 | 2 / 0 / 1 | 2 / 0 / 1 | 2 / 1 / 0 | 2 / 1 / 0 | 3 / 0 / 0 |
+
+**exp-decay, by box.**
+
+| group | whole manifold (base) | window's range |
+|---|---|---|
+| round robin | 5 / 4 / 4 | 1 / 2 / 10 |
+| few rates (nested) | 3 / 0 / 0 | 3 / 0 / 0 |
+
+**square cone, by taper.**
+
+| group | 1 (base) | ½ | 0 |
+|---|---|---|---|
+| round robin | 3 / 0 / 0 | 1 / 2 / 0 | 0 / 0 / 3 |
+| interior (stress) | 2 / 1 / 0 | 1 / 0 / 2 | 0 / 0 / 3 |
+
+**square cone, by fall-off.**
+
+| group | 1 (base) | ½ | 0.1 |
+|---|---|---|---|
+| round robin | 3 / 0 / 0 | 3 / 0 / 0 | 3 / 0 / 0 |
+| interior (stress) | 2 / 1 / 0 | 2 / 0 / 1 | 2 / 0 / 1 |
+
+**The nested natures' cone, by fall-off (item 4).**
+
+| group | ½ (tier 2a) | 0.1 |
+|---|---|---|
+| round robin | 3 / 0 / 0 | 3 / 0 / 0 |
+| thick (nested) | 0 / 0 / 3 | 0 / 0 / 3 |
+| thin (nested) | 3 / 0 / 0 | 3 / 0 / 0 |
+
+</details>
+
+<details><summary>Tier 2b's verdicts on `r_N`, per cell kind (17 kinds)</summary>
 
 | prior | group | exp-decay σ = 0.05 | exp-decay σ = 0.2 | exp-decay σ = 0.4 | exp-decay N = 2 | exp-decay N = 4 | exp-decay N = 8 | exp-decay, window's box | square cone σ = 0.5 | square cone σ = 2 | square cone σ = 4 | square cone N = 2 | square cone N = 4 | square cone N = 8 | square cone taper ½ | square cone taper 0 | fall-off 0.5 cone | fall-off cone at 0.1 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
