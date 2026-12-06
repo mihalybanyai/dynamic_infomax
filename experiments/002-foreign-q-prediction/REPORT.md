@@ -4,30 +4,50 @@
 
 ## Summary
 
-*Claude's reading of the tier-2 table, `D ≤ 4` (2026-12-06), for MB to review and rewrite. The prose is not computed; the two tables under it are.*
+*Claude's reading of the tier-2 table, `D ≤ 4` (2026-12-06), for MB to review and rewrite. The prose is not computed; the tables under it are.*
 
-**In short.** Knowing the budget beats [Jeffreys](../../GLOSSARY.md#jeffreys-prior) in the cones at every resolution and in most exp-decay rows finer than its base noise; Jeffreys' worst loss grows with `D` while `p*`'s stays flat. In exp-decay a prior that knows the frame (the uniform) does better than `p*` at every resolution, and one that knows an ordering of the rates ([`p_ref`](../../GLOSSARY.md#reference-prior)) does at base and coarser. On the one-step score `r_N` the priors are practically tied.
+**In short.** Most of the table follows from one mechanism: how much mass a prior keeps at `Θ`'s faces, where a direction of the model is unresolved (rates that coincide or leave the window, the cone's thin end). `p*` keeps mass there and pays about the same on every [nature](../../GLOSSARY.md#nature). [Jeffreys](../../GLOSSARY.md#jeffreys-prior) keeps none, and pays more the finer the resolution and the larger `D`. The uniform keeps some and pays little where nature is smooth, but it needs the frame. Open: whether mass on the faces needs the budget, and whether the trends hold beyond `D = 4`.
 
-*How it is read.* Close calls are ties (MB): a gap counts when it exceeds two Monte-Carlo errors, a fifth of the larger of the two losses, and 0.05 nats, the last two Claude's, confirmed by MB. Counts are over rows at `D ≥ 2` outside the worlds of `p*` and its relatives, where a lead is built in (§3.7). At `D = 1`, the control, `p*` leads Jeffreys in no row.
+### Four points that could illustrate the argument
 
-**Budget against Jeffreys** (`R_N`; first column of the table).
-- *Cones: the budget wins, more with `D`.* `p*` is never behind in the square cone, at any `σ/√N` from 0.35 to 4; in the uniform's world its lead grows from 0.24 nats at `D = 2` to 1.50 at `D = 4`. The curvature cells read alike. The exception is the nested natures' thick half, at both fall-offs, where Jeffreys' θ1-marginal `∝ θ1^{D−1}` puts its mass: Jeffreys leads there by about 0.4–0.5 nats, flat in `D`.
-- *The taper takes the lead away.* At taper ½ the rows tie; at taper 0 Jeffreys is the uniform, and there is nothing to win.
-- *Exp-decay: resolution decides.* `p*` leads in most rows finer than base, in about half at base, and trails in most coarser. On the few-rates nature at `D = 4` its gap runs smoothly from −6.3 nats at `σ/√N = 0.035` to +0.4 at 0.4, the `σ` and `N` cells agreeing where they meet. In the window's box it trails in most rows but leads by 4.0 nats on few rates.
-- *Insurance, the clearest trend.* Over the rows outside its relatives' worlds, `p*`'s largest loss is flat in `D`: about 0.6 nats in the square cone, 1.3–1.5 in exp-decay. Jeffreys' grows: from `D = 2` to 4, 0.47 → 1.56 nats in the square cone, 1.56 → 3.96 in the fall-off cone, 1.38 → 3.83 in exp-decay, where it reaches 8.55 at `N = 8`.
+Each holds at `D ≤ 4` under the condition stated; the numbers are in the tables below.
 
-**Frame or ordering against budget** (`R_N`; second and third columns).
-- *Exp-decay: the frame and the ordering usually win.* The uniform beats `p*` in most rows at every resolution and in both boxes, typically by 0.3–0.6 nats. `p_ref` does too at base and coarser resolution; finer than base its edge narrows to medians of 0.04–0.10 nats, still ahead in 61 of 152 readings and behind in 40. Knowing the frame at the wrong scale does not help: A&M's log-normal `p_LN` loses to `p*` in most rows finer than base and in half at base, and ties at coarse resolution.
-- *Cones: a tie.* There `p_ref = p_U`, and it ties with `p*`, except at coarse `σ` (2, 4), where the uniform leads in 7 of 12 rows.
-- *Curvature cells: the budget beats the ordering*, where `p_ref` is built and differs from the uniform; against the uniform it splits.
+1. **`p*` pays the same on every nature.** Its loss `R_N` never exceeds the [capacity](../../GLOSSARY.md#channel-capacity) `C_N` by more than 0.07 nats, and is at most 0.4 below it. So its loss to a nature is `C_N` less what that nature's own prior achieves: an insurance premium, paid in full where nature is benign. This is the [equalizer condition](../../GLOSSARY.md#equalizer-condition) behind spec §3.1's guarantee, visible in the data. Jeffreys goes beyond the cap in 44 of 137 exp-decay rows and 43 of 90 cone rows, by up to 6.3 and 3.3 nats.
+2. **A hidden rate costs a smooth prior a fixed amount per e-fold of resolution.** On the few-rates nature all `D` rates are equal, so `D − 1` of them are redundant. As `1/(σ/√N)` grows by a factor of e, the uniform's loss grows by 0.59, 1.08 and 1.47 nats at `D = 2, 3, 4`, and Jeffreys' by 1.01, 2.49 and 4.50. A heuristic predicts `(D−1)/2` and `(D−1)(D+2)/4`[^codim]. This is the [co-volume](../../GLOSSARY.md#co-volume) argument of spec §0.1 in its plainest form: the penalty is set by how many directions the nature hides, and Jeffreys pays twice, because its density vanishes where rates coincide. `p*`'s loss grows by only 0.5–0.7, as its mass on that face falls with the newly resolved states: 0.18 at base, 0.09 at `σ/√N = 0.035`, `D = 4` [read: `redteam-result.md`, F1's table].
+3. **In the cones the budget does what the frame does.** `p*` and the uniform are within 0.1 nats of each other in 65 of 90 cone rows, and never more than 0.25 apart. Neither has Jeffreys' tilt toward the thick end: `p*` avoids it through the likelihood and the budget, the uniform through knowing the coordinates. That tilt is Jeffreys' `θ1`-marginal, `∝ θ1^{D−1}` (§4 below, column *θ1 alone*). So its loss on the cone's thin half grows from 1.56 to 2.74 to 3.96 nats from `D = 2` to 4, while `p*`'s stays at 0.72–0.73. The price shows on the thick half, where Jeffreys leads by 0.4–0.5 nats.
+4. **The budget sets how far down the faces the mass sits.** In exp-decay at `D = 4`, `p*_{N/10}` sits near vertices (mean face dimension 0.45), `p*` on edges (0.97), and `p*_{10N}` and `p_proj` higher (1.5–1.6). Mass lower down costs more on smooth natures: 3.7, 1.1 and 0.7–0.85 nats on the round robin's worlds. It saves on the face nature, though little: 1.42, 1.46 and 1.63–1.67 on few rates. Built for the true budget, `p*` is the [minimax](../../GLOSSARY.md#minimax) point. The others trade a little insurance for a lower premium, and a panel of mostly smooth natures rewards that trade. So `p*_{10N}` beats `p*` in 18 of 31 exp-decay rows, and `p_proj` in 9: five settings, four of them repeated by their twins.
 
-**Among the budget-conscious priors** (second table).
-- *Undershooting the budget costs; overshooting does not.* `p*` beats the prior built for a tenth of the budget in 79 of 85 rows. The one built for ten times the budget is never beaten by `p*` in exp-decay or the curvature cells, and beats it in 18 of 31 exp-decay rows.
-- *`p_proj` beats `p*` in exp-decay, and ties it elsewhere.* Read beyond its build noise as well (0.17 nats, the twins' largest move; spec §6.4 item 3, MB), `p_proj` leads in 9 of 31 exp-decay rows by 0.22–0.36 nats: Jeffreys', the uniform's and `p_ref[fastest]`'s worlds at `D = 3, 4`. Each twin, built with a fresh cloud, reproduces its gap within 0.05 nats. In the cones the two tie, and in the curvature cells in all but one row. So `p*`'s discreteness buys nothing over the smooth budget-conscious prior here (§3.6, point 2).
-- *`p_LN^*`, the log-normal tuned to the budget,* trails `p*` on `R_N` (behind in 15 of 31 exp-decay rows, ahead in 7) but leads it on `r_N` (15 of 31); its largest loss grows like Jeffreys' (3.87 nats at `D = 4`), so it does not insure.
-- *`p_lat`, built for `r_N`,* leads `p*` there in exp-decay's and the curvature cells' other worlds (11 of 31; 11 of 24), and ties with or trails it in the cones.
+### The questions, answered
 
-**The one-step score `r_N`** (last column). Its losses are a twentieth of `R_N`'s (Jeffreys' median 0.04 nats outside its own world), and most rows tie. Where they do not, `p*` leads Jeffreys on the nested and stress natures (few rates, the thin half, the vertex) and trails in the other priors' worlds (the uniform's and `p_ref`'s above all).
+*How it is read.* Close calls are ties (MB). A gap counts when it exceeds two Monte-Carlo errors, a fifth of the larger of the two losses, and 0.05 nats; the last two thresholds are Claude's, confirmed by MB. Counts are over rows, one nature in one cell, at `D ≥ 2` and outside the worlds of `p*` and its relatives, where a lead is built in (spec §3.7). Twin cells, and cells at equal `σ/√N`, repeat settings.
+
+**What favours the budget over Jeffreys.**
+- *Cones:* the budget wins at every `σ/√N` from 0.35 to 4, by point 3's tilt. Of the knobs, the curvature cells read the same. Taper ½ ties. At taper 0 Jeffreys is the uniform, and `p*` pays 0.04–0.09 nats in every row: the premium of point 1, with nothing to insure.
+- *Exp-decay: resolution decides.* The smooth natures also visit the neighbourhoods of the faces that Jeffreys starves, so its loss grows as the resolution sharpens, as in point 2 but more weakly. `p*`'s loss stays flat (point 1). In the uniform's world at `D = 4`, Jeffreys loses 1.20 nats at `σ/√N = 0.035` and 0.23 at 0.4, and `p*` 0.70–0.86 throughout. So Jeffreys leads at coarse resolution and `p*` at fine. In `p_ref[fastest]`'s world, which is nearly Jeffreys', Jeffreys leads at every resolution.
+- *Controls:* at `D = 1` there is no co-volume. In exp-decay `p*` and Jeffreys are even (median gap 0.01 nats); in the cones `p*` trails by 0.01–0.12.
+
+**When knowing the frame or the ordering beats the budget.**
+- *Exp-decay:* the frame wins on smooth natures at every resolution. At `D = 4` the uniform loses 0.0–0.6 nats on the round robin's worlds, where `p*` loses 0.6–1.4, its premium. `p*` beats it in 17 of 137 rows, mostly on natures that lean toward the faces. One is few rates, at `D = 4` finer than base, by 0.45–1.0 nats: there the uniform's penalty from point 2 outgrows `p*`'s premium. At base it is a tie (1.46 against 1.65 nats). The others are few rates in the window's box, where two thirds of `p*`'s mass sits on the nature's support [read: `redteam-result.md`, F1], and `p_ref[stiffest]`'s world at `D = 2`, a third of whose mass lies within 0.02 of a face, against the uniform's eighth. The frame at the wrong scale is another matter. The log-normal `p_LN` goes beyond the cap in 60 of 137 rows. It trails `p*` in most rows finer than base, splits with it at coarser resolution, and beats it in the window's box, where its scale fits.
+- *The ordering adds nothing the frame or Jeffreys does not.* With the slowest rate first, [`p_ref`](../../GLOSSARY.md#reference-prior) behaves like the uniform; with the fastest first, like Jeffreys. In their worlds the uniform loses at most 0.22 nats and Jeffreys at most 0.11.
+- *Cones and curvature cells:* `p_ref` is the uniform, or within 0.02 nats of it except on the vertex nature, where it does worse. So the cones answer as point 3 does. In the curvature cells the table's `p_ref` column leaves out the uniform's world (red-team F2), and its lead for the budget is an artefact of that; read the uniform's column there.
+
+**What separates the budget-conscious priors:** point 4, where the mass sits.
+- `p_proj` leads `p*` beyond its build noise (0.17 nats, spec §6.4 item 3) in exp-decay's smooth worlds at `D = 3, 4`, by 0.22–0.36 nats. Each twin, built with a fresh cloud, reproduces its gap within 0.05.
+- `p_LN^*`, the log-normal tuned to the budget, is built to be neither discrete nor weighted toward the faces (spec §3.6, point 2). Like Jeffreys, it goes beyond the cap on few rates, by up to 2.6 nats.
+- `p_lat`, built for `r_N`, is read there only.
+
+**The one-step score `r_N`.** Its losses are a twentieth of `R_N`'s: the median gap between `p*` and Jeffreys is 0.04 nats, and most rows tie. Where they do not, the same mechanism holds. `p*` leads on the face natures and trails on the smooth ones.
+
+### What is open, and what would settle it
+
+1. **Does mass on the faces need the budget?** The cast's only prior with neither a budget nor a frame is Jeffreys, whose density vanishes on the faces. So the table shows that `p*` puts mass there and Jeffreys does not, not that only the budget can. *Settled by* a Jeffreys with fixed-weight spikes on the faces, scored on these natures (`notes/parked_ideas.md`, 2026-12-06).
+2. **Why the uniform does so well in exp-decay.** Unlike Jeffreys it keeps positive density near every face. Unlike `p*` it is no equalizer, so it pays no premium on smooth natures. Does that need its particular frame, A&M's compact coordinate `ξ`, in which the model's limits are the box's faces? The log-normal, smooth but at another scale, does worse. But no other compact frame was tried, and every round-robin nature is a smooth density on the same box. *Settled by* a uniform in another compact coordinate of the same model, and by natures chosen outside the project (*Benchmark natures*, `notes/parked_ideas.md`).
+3. **How much weight the face natures deserve.** The insurance pays only where nature sits on a face. The panel has one such nature per exp-decay cell and two in the cones, and a count over rows is not a prevalence: no hyperprior over natures is natural (spec §0.1). *Settled* only empirically: where the natures an agent meets actually sit.
+4. **Beyond `D = 4`.** Every trend rests on three values of `D`. Point 2's heuristic predicts that the uniform's penalty on few rates grows linearly in `D`, and Jeffreys' quadratically. Meanwhile `p*`'s premium on smooth natures grows as their information falls below capacity: its worst round-robin loss rises from 0.84 to 1.09 to 1.25 nats at base. Which outgrows which is open. *Settled by* tier 2c (`D ≥ 5`), with the heuristic's slopes as the prediction to test.
+5. **Precision.** Monte-Carlo errors run about 20% small (the replicates' spread is 1.23 errors). Build noise is measured only for `p_proj`. Jeffreys' per-point estimates are thin at the finest cells. None of this moves a reading here, whose gaps under about 0.2 nats are ties anyway. *Settled by* widening the errors by the measured factor, by rebuilding Jeffreys' `D = 4` cloud at another seed, and by an independent estimate at exp-decay `N = 8`, `D = 4`.
+6. **The tie rule** was set after the table was seen. Under spec §3.7's strict two-error rule three readings change. At `D = 1` in the cones `p*` trails in 20 of 22 rows (by 0.01–0.12 nats), and at taper 0 in all 6 (0.04–0.09). On `r_N` Jeffreys leads in 96 of 245 readings and `p*` in 34. Each is point 1's premium, too small to matter in practice.
+
+[^codim]: Claude's heuristic, checked only by this fit [guess]. The amplitudes are equal. So spreading `D` coinciding rates by `δ` around their mean moves the prediction only at second order, `∝ δ²`, and states within `δ ∝ (σ/√N)^{1/2}` of the line of equal rates cannot be told from it. A prior with positive density there puts mass `∝ δ^{D−1}` on that neighbourhood, and its loss is about minus the log of that mass (the mass bound, spec eq. (3.2.1), taken as an estimate). The direction along the line costs the nature's own prior as much, and cancels. That gives `(D−1)/2` nats per e-fold. Jeffreys' density also carries the factor `∏_{i<j}(z_j − z_i)` (spec §4.2), which adds `δ^{D(D−1)/2}`, so its slope is `(D−1)/2 + D(D−1)/4 = (D−1)(D+2)/4`. At `D = 1` nothing is hidden and both slopes are 0, as measured. *Settled by* the slopes at `D = 5, 6`, predicted 2.0 and 2.5 for the uniform and 7.0 and 10.0 for Jeffreys.
 
 **Where `p*` stands** (`R_N` unless named; `D ≥ 2`, outside the worlds of `p*` and its relatives; ahead / tie / behind, a gap counting beyond two errors, a fifth of the larger loss and 0.05 nats; against `p_ref`, each ranking counted, and in the cones `p_ref = p_U`).
 
@@ -54,6 +74,40 @@
 | `p_lat`, `r_N` | 5 / 15 / 11 | 5 / 25 / 0 | 2 / 11 / 11 |
 | `p*_10N`, `R_N` | 0 / 13 / 18 | 4 / 14 / 12 | 0 / 16 / 8 |
 | `p*_N/10`, `R_N` | 25 / 6 / 0 | 30 / 0 / 0 | 24 / 0 / 0 |
+
+**How far each prior goes beyond the capacity `C_N`** (`D ≥ 2`, outside the worlds of `p*` and its relatives and away from the prior's own; rows spec §3.7 labels beyond the cap, of the rows read, and the largest `R_N − C_N` in nats; `p*` is never labelled, and the cone's nested natures lie outside `Θ` and carry no label).
+
+| prior | exp-decay | cones | curvature cells |
+|---|---|---|---|
+| `p*` | largest +0.07 (few rates, exp-decay, `D = 4`) | largest +0.02 (p_U's world, square cone σ = 4, `D = 3`) | largest +0.05 (p_J's world, curvature ½, `D = 4`) |
+| `p_proj` | 2 of 31; largest +0.25 (few rates, exp-decay, `D = 4`) | 0 of 30; largest +0.10 (thin, fall-off cone, `D = 4`) | 0 of 24; largest +0.16 (vertex, curvature ¼, `D = 3`) |
+| `p*_10N` | 2 of 31; largest +0.29 (few rates, exp-decay, `D = 4`) | 0 of 30; largest +0.19 (thin, fall-off cone, `D = 4`) | 3 of 24; largest +0.31 (vertex, curvature ¼, `D = 2`) |
+| `p_LN^*` | 13 of 31; largest +2.56 (few rates, exp-decay twin, `D = 4`) | — | — |
+| `p_U` | 17 of 137; largest +1.14 (few rates, exp-decay, window's box, `D = 4`) | 0 of 90; largest +0.02 (p_J's world, fall-off cone at 0.1, `D = 4`) | 7 of 18; largest +0.81 (vertex, curvature ¼, `D = 2`) |
+| `p_J` | 44 of 137; largest +6.33 (few rates, exp-decay N = 8, `D = 4`) | 43 of 90; largest +3.30 (thin, fall-off cone at 0.1, `D = 4`) | 14 of 18; largest +1.30 (vertex, curvature ¼, `D = 4`) |
+| `p_LN` | 60 of 137; largest +3.52 (p_ref[stiffest]'s world, exp-decay N = 8, `D = 2`) | — | — |
+
+**The few-rates nature: how fast each prior's loss grows as the resolution sharpens** (nats per e-fold of `1/(σ/√N)`, fitted over the exp-decay cells at `σ/√N` = 0.035–0.1, errors from Monte Carlo alone; the predicted slopes are the heuristic's).
+
+| prior | `D = 1` | `D = 2` | `D = 3` | `D = 4` |
+|---|---|---|---|---|
+| `p*` | -0.01 ± 0.01 | 0.54 ± 0.03 | 0.69 ± 0.03 | 0.71 ± 0.03 |
+| `p_LN` | 0.02 ± 0.03 | 0.54 ± 0.05 | 0.93 ± 0.08 | 1.22 ± 0.10 |
+| `p_U` | 0.02 ± 0.02 | 0.59 ± 0.04 | 1.08 ± 0.06 | 1.47 ± 0.07 |
+| `p_J` | 0.03 ± 0.01 | 1.01 ± 0.05 | 2.49 ± 0.09 | 4.50 ± 0.12 |
+| predicted, positive density, `(D−1)/2` | 0.00 | 0.50 | 1.00 | 1.50 |
+| predicted, Jeffreys, `(D−1)(D+2)/4` | 0.00 | 1.00 | 2.50 | 4.50 |
+
+**Where the mass sits, and what it costs** (exp-decay, base cell; per prior at `D` = 2, 3, 4: its mean face dimension, 0 at a vertex and `D` in the bulk; its mean loss on `R_N` over the round robin's worlds, away from its own; its loss on few rates).
+
+| prior | mean face dimension | mean loss, round robin | loss, few rates |
+|---|---|---|---|
+| `p*_N/10` | 0.60 / 0.59 / 0.45 | 1.61 / 2.85 / 3.71 | 1.48 / 1.46 / 1.42 |
+| `p*` | 1.02 / 1.00 / 0.97 | 0.40 / 0.80 / 1.08 | 1.27 / 1.35 / 1.46 |
+| `p*_10N` | 1.47 / 1.50 / 1.48 | 0.29 / 0.50 / 0.71 | 1.30 / 1.49 / 1.67 |
+| `p_proj` | 1.49 / 1.62 / 1.64 | 0.31 / 0.57 / 0.85 | 1.31 / 1.41 / 1.63 |
+| `p_U` | 2.00 / 3.00 / 4.00 | 0.32 / 0.24 / 0.32 | 1.01 / 1.26 / 1.65 |
+| `p_J` | 2.00 / 3.00 / 4.00 | 0.56 / 0.68 / 0.91 | 1.38 / 2.35 / 3.83 |
 
 
 **To decide (MB).** Whether §3.7's "beyond Monte-Carlo error" means two errors, as read here (`Z_READ = 2.0`).
