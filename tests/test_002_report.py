@@ -403,3 +403,82 @@ def test_p_ref_is_drawn_and_tabled_with_the_privileged_priors(rep):
     markers = {rep._prior_style(p)[1] for p in ("p_ref", "p_ref[slowest]", "p_ref[fastest]", "p_ref[stiffest]")}
     assert len(markers) == 4
     assert "hypercone/falloff0.1" in rep.KINDS and "hypercone/falloff0.1" in rep.SHORT
+
+
+# --------------------------------------------------------------------------- tier 2b's cell kinds
+
+@pytest.fixture(scope="module")
+def run_mod():
+    """The runner, for its list of cells. Importing it sets the thread variables for its
+    workers; they are restored at once, as in `test_002_runner.py`."""
+    import os
+
+    from infomax.buildcache import CACHE_ENV, THREAD_VARS
+
+    saved = {v: os.environ.get(v) for v in (*THREAD_VARS, CACHE_ENV)}
+    spec = importlib.util.spec_from_file_location("exp002_run_for_report", REPORT_PY.parent / "run.py")
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = mod
+    try:
+        spec.loader.exec_module(mod)
+    finally:
+        for v, val in saved.items():
+            if val is None:
+                os.environ.pop(v, None)
+            else:
+                os.environ[v] = val
+    return mod
+
+
+def test_every_cell_kind_is_registered(rep, run_mod):
+    """Every kind of cell the runner makes has a title and a short name of its own, and every
+    cone kind whose `p_ref` is read off `p_U` (all but the curvature cells, §3.5) the fall-off
+    its model is built with. Tier 2b's 17 kinds were missing, and the report dropped their cells
+    without a word (2026-12-06)."""
+    kinds = {f"{c.family}/{c.variant}": c for c in run_mod.all_cells()}
+    for kind, c in kinds.items():
+        assert kind in rep.KINDS and kind in rep.SHORT, kind
+        if c.family == "hypercone" and not c.variant.startswith("curv"):
+            assert rep.FALLOFF[kind] == run_mod.model_args(c).get("falloff", 1.0), kind
+    assert len({rep.SHORT[k] for k in kinds}) == len(kinds)
+    assert set(rep.TIER2B_KINDS) == {f"{c.family}/{c.variant}" for c in run_mod.tier2b_only_cells()}
+
+
+def test_an_unregistered_kind_fails_loudly(rep):
+    rows = [{"seed_stream": {"cell": "exp_decay/base/D2", "row": 0}},
+            {"seed_stream": {"cell": "exp_decay/new_knob/D2", "row": 0}}]
+    with pytest.raises(ValueError, match="exp_decay/new_knob"):
+        rep._kinds(rows)
+
+
+def test_item_4_reads_both_boxes_and_both_fall_offs(rep):
+    """§6.4 item 4: the nested natures in exp-decay in both boxes (§5.4: the whole manifold and
+    the window's range), and in the cones at both fall-offs they run at (`φ = 0.5` and 0.1),
+    each kind's track apart, in the panels' order; a kind absent from the table is skipped."""
+    rows = [{"seed_stream": {"cell": f"{k}/D{D}", "row": 0}, "D": D, "nature": n}
+            for k, n in (("exp_decay/base", "nested:few_rates"), ("exp_decay/matched", "nested:few_rates"),
+                         ("hypercone/nested_falloff0.1", "nested:thin"),
+                         ("hypercone/nested_falloff0.1", "nested:thick"))
+            for D in (1, 2)]
+    tr = rep.nested_tracks(rows)
+    assert list(tr) == [("exp_decay/base", "nested:few_rates"), ("exp_decay/matched", "nested:few_rates"),
+                        ("hypercone/nested_falloff0.1", "nested:thin"), ("hypercone/nested_falloff0.1", "nested:thick")]
+    assert sorted(tr[("exp_decay/matched", "nested:few_rates")]) == [1, 2]
+
+
+def test_the_tails_figure_keeps_to_the_kinds_before_2b(rep):
+    """2b's 17 one-knob kinds would add 17 panels to `tails.png`; the figure keeps to the
+    kinds before them, as the tails' table does, until MB chooses a view of the knobs."""
+    t = {k: {} for k in ("exp_decay/base", "exp_decay/twin", "hypercone/falloff0.1", "exp_decay/N8",
+                         "hypercone/taper0", "hypercone/falloff0.5", "hypercone/nested_falloff0.1")}
+    assert [b for b, _ in rep.tail_panels(t)] == ["exp_decay/base", "hypercone/falloff0.1"]
+
+
+def test_pooled_counts_keep_to_the_kinds_before_2b(rep):
+    """The pooled counts (the headline, items 3 and 6) keep to tiers 0–2a's kinds: 2b's cast
+    holds `p*` but not the other protagonists, so pooling its rows would count `p*` over cells
+    the others are not in (2026-12-06). 2b's readings stay per kind (item 10)."""
+    rd = {("exp_decay/base", "round robin", "D≥2"): {"ahead": 2, "tie": 1, "behind": 0},
+          ("exp_decay/N8", "round robin", "D≥2"): {"ahead": 5, "tie": 0, "behind": 4},
+          ("exp_decay/base", "round robin", "D=1"): {"ahead": 1, "tie": 0, "behind": 0}}
+    assert rep.pooled(rd) == {"ahead": 2, "tie": 1, "behind": 0}

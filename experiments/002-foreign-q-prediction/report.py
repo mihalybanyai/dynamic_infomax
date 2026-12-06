@@ -120,12 +120,50 @@ KINDS = {
     "hypercone/falloff0.1": "Square cone at fall-off 0.1",
     "hypercone/curv0.5": "Curvature cell, κ = ½",
     "hypercone/curv0.25": "Curvature cell, κ = ¼",
+    "exp_decay/sigma0.05": "Exp-decay, `σ = 0.05`",
+    "exp_decay/sigma0.2": "Exp-decay, `σ = 0.2`",
+    "exp_decay/sigma0.4": "Exp-decay, `σ = 0.4`",
+    "exp_decay/N2": "Exp-decay, `N = 2`",
+    "exp_decay/N4": "Exp-decay, `N = 4`",
+    "exp_decay/N8": "Exp-decay, `N = 8`",
+    "exp_decay/matched": "Exp-decay in the window's box",
+    "hypercone/sigma0.5": "Square cone, `σ = 0.5`",
+    "hypercone/sigma2": "Square cone, `σ = 2`",
+    "hypercone/sigma4": "Square cone, `σ = 4`",
+    "hypercone/N2": "Square cone, `N = 2`",
+    "hypercone/N4": "Square cone, `N = 4`",
+    "hypercone/N8": "Square cone, `N = 8`",
+    "hypercone/taper0.5": "Square cone, taper ½",
+    "hypercone/taper0": "Square cone, taper 0 (constant cross-section)",
+    "hypercone/falloff0.5": "Square cone at fall-off 0.5",
+    "hypercone/nested_falloff0.1": "Cone at fall-off 0.1 (the nested natures' cells)",
 }
+TIER2B_KINDS: tuple[str, ...] = tuple(KINDS)[8:]
+"""Tier 2b's one-knob kinds (PLAN, *Tier 2 in parts*): every kind after tiers 0–2a's eight. The per-kind figures and tables take
+them, folded; the figures that read across kinds (`tails.png`) keep to the kinds before them
+until MB chooses a view of the knobs (2026-12-06)."""
 SHORT = {"exp_decay/base": "exp-decay", "exp_decay/twin": "exp-decay twin", "hypercone/base": "square cone",
          "hypercone/twin": "square-cone twin", "hypercone/nested": "fall-off cone",
          "hypercone/falloff0.1": "fall-off 0.1 cone", "hypercone/curv0.5": "curvature ½",
-         "hypercone/curv0.25": "curvature ¼"}
+         "hypercone/curv0.25": "curvature ¼",
+         "exp_decay/sigma0.05": "exp-decay σ = 0.05", "exp_decay/sigma0.2": "exp-decay σ = 0.2",
+         "exp_decay/sigma0.4": "exp-decay σ = 0.4", "exp_decay/N2": "exp-decay N = 2", "exp_decay/N4": "exp-decay N = 4",
+         "exp_decay/N8": "exp-decay N = 8", "exp_decay/matched": "exp-decay, window's box",
+         "hypercone/sigma0.5": "square cone σ = 0.5", "hypercone/sigma2": "square cone σ = 2",
+         "hypercone/sigma4": "square cone σ = 4", "hypercone/N2": "square cone N = 2", "hypercone/N4": "square cone N = 4",
+         "hypercone/N8": "square cone N = 8", "hypercone/taper0.5": "square cone taper ½",
+         "hypercone/taper0": "square cone taper 0", "hypercone/falloff0.5": "fall-off 0.5 cone",
+         "hypercone/nested_falloff0.1": "fall-off cone at 0.1"}
 MAIN_KINDS = ("exp_decay/base", "hypercone/base", "hypercone/nested")
+NESTED_PANELS: tuple[tuple[str, str, str], ...] = (
+    ("exp_decay/base", "nested:few_rates", "exp-decay, few rates"),
+    ("exp_decay/matched", "nested:few_rates", "exp-decay, window's box, few rates"),
+    ("hypercone/nested", "nested:thin", "cone, thin half"),
+    ("hypercone/nested", "nested:thick", "cone, thick half"),
+    ("hypercone/nested_falloff0.1", "nested:thin", "cone at φ = 0.1, thin half"),
+    ("hypercone/nested_falloff0.1", "nested:thick", "cone at φ = 0.1, thick half"))
+"""Item 4's tracks (§6.4): the nested natures in exp-decay in both boxes, and in the cones at
+both fall-offs they run at (§5.4), with their panel titles."""
 NESTED_HALVES = {"nested:thin": (0.0, W_CONE / 2), "nested:thick": (W_CONE / 2, W_CONE)}
 SCORE_NAME = {"R": "`R_N`", "r": "`r_N`"}
 
@@ -329,7 +367,9 @@ def budget_readings(rows: list[dict], key: str, S: str, viol: dict) -> dict:
 PREF_HOME = {"p_ref": ("p_ref", "p_U")}
 """The worlds where `p_ref` is at home, by ranking key of `delta_R_pref`: in the cones the key
 is `p_ref`, which equals `p_U` there with the curvature knob off (§3.5)."""
-FALLOFF = {"hypercone/base": 1.0, "hypercone/twin": 1.0, "hypercone/nested": 0.5, "hypercone/falloff0.1": 0.1}
+FALLOFF = {"hypercone/base": 1.0, "hypercone/twin": 1.0, "hypercone/nested": 0.5, "hypercone/falloff0.1": 0.1,
+           **{k: 1.0 for k in TIER2B_KINDS if k.startswith(("hypercone/sigma", "hypercone/N", "hypercone/taper"))},
+           "hypercone/falloff0.5": 0.5, "hypercone/nested_falloff0.1": 0.1}
 """The cones' fall-off `phi` per cell kind, against which a loss to `p_ref` is read (§3.7)."""
 
 
@@ -380,9 +420,12 @@ def ranking_agreement(rows: list[dict], viol: dict) -> dict:
 
 
 def pooled(rd: dict, b: str = "D≥2") -> dict:
+    """Readings summed over the cell kinds of tiers 0–2a in band `b`. 2b's kinds stay out: their
+    cast holds `p*` but not the other protagonists, so pooling them would count `p*` over cells
+    the others are not in; they are read per kind (item 10)."""
     c = Counter()
     for k, v in rd.items():
-        if k[2] == b:
+        if k[2] == b and k[0] not in TIER2B_KINDS:
             c.update(v)
     return {"ahead": c["ahead"], "tie": c["tie"], "behind": c["behind"]}
 
@@ -426,8 +469,24 @@ def _cells(rows: list[dict]) -> dict:
     return out
 
 
+def nested_tracks(rows: list[dict]) -> dict:
+    """Item 4: `(kind, nature) -> {D: row}` for each of `NESTED_PANELS` in the table, in its order."""
+    cells = _cells(rows)
+    out = {}
+    for kind, nat, _ in NESTED_PANELS:
+        track = {D: cells[kind][D][nat] for D in sorted(cells[kind]) if nat in cells[kind][D]} if kind in cells else {}
+        if track:
+            out[(kind, nat)] = track
+    return out
+
+
 def _kinds(rows: list[dict]) -> list[str]:
+    """The table's cell kinds in `KINDS`' order. A kind with no entry there raises: the report
+    would otherwise leave its cells out without a word, as it did 2b's (2026-12-06)."""
     present = {kind_of(r) for r in rows}
+    unknown = sorted(present - KINDS.keys())
+    if unknown:
+        raise ValueError(f"cell kinds with no entry in report.KINDS: {unknown}")
     return [k for k in KINDS if k in present]
 
 
@@ -651,20 +710,24 @@ def figure_mismatch_by_nature(rows: list[dict], path: Path, kind: str, S: str = 
 
 def figure_mismatch_vs_D(rows: list[dict], path: Path) -> None:
     """§6.1's `mismatch_vs_D.png`: each prior's mismatch against the agent's `D` on every
-    nested nature, one row of panels per score, two errors as bars; on the cone's natures,
+    track of `NESTED_PANELS`, one block of panels per score, two errors as bars; on the cone's natures,
     Jeffreys' `R_N` loss from θ1 alone, dashed. The mis-budgeted copies of `p*` are in the
     budget figure."""
     plt = _plt()
-    panels = [("exp_decay/base", "nested:few_rates", "exp-decay, few rates"),
-              ("hypercone/nested", "nested:thin", "cone, thin half"),
-              ("hypercone/nested", "nested:thick", "cone, thick half")]
-    cells = _cells(rows)
+    tracks = nested_tracks(rows)
+    titles = {(k, n): t for k, n, t in NESTED_PANELS}
     Ss = _scores(rows)
-    fig, axes = plt.subplots(len(Ss), 3, figsize=(11, 3.4 * len(Ss)), squeeze=False, constrained_layout=True)
+    ncol = max(1, min(3, len(tracks)))
+    per = max(1, -(-len(tracks) // ncol))  # rows of panels per score
+    fig, axes = plt.subplots(per * len(Ss), ncol, figsize=(3.7 * ncol, 3.4 * per * len(Ss)), squeeze=False,
+                             constrained_layout=True)
     for i, S in enumerate(Ss):
-        for ax, (kind, nat, title) in zip(axes[i], panels):
-            Ds = sorted(D for D in cells[kind] if nat in cells[kind][D])
-            track = [cells[kind][D][nat] for D in Ds]
+        for j in range(len(tracks), per * ncol):
+            axes[i * per + j // ncol][j % ncol].set_visible(False)
+        for j, ((kind, nat), trk) in enumerate(tracks.items()):
+            ax, title = axes[i * per + j // ncol][j % ncol], titles[(kind, nat)]
+            Ds = sorted(trk)
+            track = [trk[D] for D in Ds]
             series = [p for p in _priors(track, S) if p in STYLE]
             for k, p in enumerate(series):
                 c, mk, ls = STYLE[p]
@@ -680,7 +743,8 @@ def figure_mismatch_vs_D(rows: list[dict], path: Path) -> None:
             ax.set_xlabel("agent's D")
             ax.set_xticks(Ds)
             _tidy(ax)
-        axes[i][0].set_ylabel(f"mismatch on {S}_N (nats)")
+        for k in range(per):
+            axes[i * per + k][0].set_ylabel(f"mismatch on {S}_N (nats)")
     handles, labels = [], []
     for ax in axes.flat:
         for h, lab in zip(*ax.get_legend_handles_labels()):
@@ -748,22 +812,29 @@ def _kind_marker(kind: str) -> str:
     return KIND_MARKER.get(kind, KIND_MARKER.get(kind.split("/")[0], "o"))
 
 
+def tail_panels(t: dict) -> list[tuple[str, str | None]]:
+    """`tails.png`'s panels after the first: `TAIL_PANELS` in the table, then every other kind
+    but a twin (drawn on its base cell's panel) and 2b's one-knob kinds (`TIER2B_KINDS`)."""
+    named = {x for pr in TAIL_PANELS for x in pr}
+    return [(b, tw) for b, tw in TAIL_PANELS if b in t] + [
+        (k, k.replace("/base", "/twin")) for k in sorted(t)
+        if k not in named and "/twin" not in k and k not in TIER2B_KINDS]
+
+
 def figure_tails(rows: list[dict], path: Path, viol: dict | None = None) -> None:
     """§6.1's `tails.png`: Jeffreys' `R_N` minus `p*`'s against `D` in the rows outside the
     relatives' worlds, filled where read; then, one panel per cell kind, each prior's largest
     mismatch there against `D`, two errors as bars, the twin's as open markers."""
     plt = _plt()
-    t = tails(rows)
-    panels = [(b, tw) for b, tw in TAIL_PANELS if b in t]
-    panels += [(k, k.replace("/base", "/twin")) for k in sorted(t) if k not in {x for pr in TAIL_PANELS for x in pr}
-               and "/twin" not in k]
+    t = {k: v for k, v in tails(rows).items() if k not in TIER2B_KINDS}
+    panels = tail_panels(t)
     ncol = 3
     nrow = (len(panels) + 1 + ncol - 1) // ncol
     fig, axes = plt.subplots(nrow, ncol, figsize=(3.7 * ncol, 3.1 * nrow), squeeze=False, constrained_layout=True)
     flat = list(axes.flat)
     ax = flat[0]
     ax.axhline(0, color="#c3c2b7", linewidth=1)
-    pts = jeffreys_minus_pstar(rows, viol)
+    pts = [p for p in jeffreys_minus_pstar(rows, viol) if p[0] not in TIER2B_KINDS]
     kinds = sorted({k for k, *_ in pts})
     blue = STYLE["p*"][0]
     for i, kind in enumerate(kinds):
@@ -1097,7 +1168,10 @@ def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | No
       "`Θ` and carry none. `q̄`, the reference for the column summaries (§2.5), and the failure maps join later. "
       "`p_lat` is shown on `r_N` only, the score it is built for: on `R_N` its losses where it keeps little mass are "
       "set by the solver, not by its criterion (spec §2.2), and the table keeps them.\n")
+    fold = [k for k in kinds if k in TIER2B_KINDS]  # last in `KINDS`, so one block at the end
     for kind in kinds:
+        if fold and kind == fold[0]:
+            w(f"<details><summary>Tier 2b's one-knob cells ({len(fold)} kinds)</summary>\n")
         main = kind in MAIN_KINDS
         if not main:
             w(f"<details><summary>{KINDS[kind]}</summary>\n")
@@ -1113,6 +1187,8 @@ def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | No
                 w("</details>\n")
         if not main:
             w("</details>\n")
+    if fold:
+        w("</details>\n")
     w("<details><summary>Tables of mismatches</summary>\n")
     for kind in kinds:
         for S in Ss:
@@ -1143,7 +1219,10 @@ def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | No
           "rates (zero on a face). The twins share their base cells' `σ/√N` and are not drawn.\n")
         w(f"Beside each figure, each prior's mass on a face of `Θ`: a coordinate at a bound (within {FACE_TOL:g} of its "
           "range) or, in exp-decay, two coinciding rates.\n")
+        fold = [k for k in priors if k in TIER2B_KINDS]
         for kind, faces in priors.items():
+            if fold and kind == fold[0]:
+                w(f"<details><summary>The priors of tier 2b's one-knob cells ({len(fold)} kinds)</summary>\n")
             w(f"![The priors of the {SHORT.get(kind, kind)} cells](figures/{_priors_file(kind)})\n")
             ps = [p for p in PRIORS_DRAWN if any(p in f for f in faces.values())]
             w(f"*{SHORT.get(kind, kind)}: mass on a face of `Θ`.*\n")
@@ -1152,6 +1231,8 @@ def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | No
             for D in sorted(faces):
                 w(f"| {D} | " + " | ".join(f"{faces[D][p]:.2f}" if p in faces[D] else "—" for p in ps) + " |")
             w("")
+        if fold:
+            w("</details>\n")
 
     # ---- 3
     w(f"## 3. {ITEMS[2][0]}\n")
@@ -1236,16 +1317,13 @@ def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | No
       "(`floor_sub`) is at most 0.03 nats in the cone. On the cone's natures, Jeffreys' `R_N` loss from θ1 alone "
       "(dashed) is the KL from the nature's θ1 law to Jeffreys' θ1-marginal `D θ1^{D−1}/W^D` (spec §9.5's "
       "approximation).\n")
-    tracks = {}
-    for kind, nat in (("exp_decay/base", "nested:few_rates"), ("hypercone/nested", "nested:thin"),
-                      ("hypercone/nested", "nested:thick")):
-        if kind in cells:
-            tracks[nat] = {D: cells[kind][D][nat] for D in sorted(cells[kind]) if nat in cells[kind][D]}
+    tracks = nested_tracks(rows)
+    titles = {(k, n): t for k, n, t in NESTED_PANELS}
     w("**Trend** (spec §3.7): each prior's rise in mismatch from `D = 1` to 4 minus Jeffreys'; *supported* where it "
       "rises less beyond two errors. On few rates only the trend counts; in the cones the level counts too (item 10).\n")
-    w("| nature | prior | " + " | ".join(SCORE_NAME[S] for S in Ss) + " |")
+    w("| track | prior | " + " | ".join(SCORE_NAME[S] for S in Ss) + " |")
     w("|---|---|" + "---|" * len(Ss))
-    for nat, track in tracks.items():
+    for (kind, nat), track in tracks.items():
         for p in [p for p in prots if p in track[min(track)]["mismatch_R"]]:
             out = []
             for S in Ss:
@@ -1255,13 +1333,13 @@ def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | No
                 m, se = trend_gap(track, p, "p_J", S)
                 v = read(m, se)
                 out.append(f"{_pm(m, se)} {'supported' if v == 'ahead' else ('refuted' if v == 'behind' else 'tie')}")
-            w(f"| {nat} | `{p}` | " + " | ".join(out) + " |")
+            w(f"| {titles[(kind, nat)]} | `{p}` | " + " | ".join(out) + " |")
     w("")
     w("<details><summary>The nested natures' mismatches</summary>\n")
-    for nat, track in tracks.items():
+    for (kind, nat), track in tracks.items():
         for S in Ss:
             ps = [p for p in _priors(list(track.values()), S) if p in STYLE]
-            w(f"**{nat}, {SCORE_NAME[S]}.**\n")
+            w(f"**{titles[(kind, nat)]}, {SCORE_NAME[S]}.**\n")
             extra_col = S == "R" and nat in NESTED_HALVES
             w("| `D` | " + " | ".join(f"`{p}`" for p in ps) + (" | `p_J`, θ1 alone" if extra_col else "") + " | `floor_sub` |")
             w("|---|" + "---|" * (len(ps) + 1 + int(extra_col)))
@@ -1418,21 +1496,29 @@ def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | No
       "score, counted by reading over the rows at `D ≥ 2` (`D = 1` is the control): ahead / tie / behind, one column "
       "per cell kind. On the nested natures §3.7 also reads the trend (item 4).\n")
 
-    def verdict_table(S: str) -> None:
-        w("| prior | group | " + " | ".join(SHORT[k] for k in kinds) + " |")
-        w("|---|---|" + "---|" * len(kinds))
+    def verdict_table(S: str, ks: list[str]) -> None:
+        w("| prior | group | " + " | ".join(SHORT[k] for k in ks) + " |")
+        w("|---|---|" + "---|" * len(ks))
         for p in [p for p in prots if shown(p, S)]:
-            groups = sorted({k[1] for k in rd[(p, S)] if k[2] == "D≥2"},
+            groups = sorted({k[1] for k in rd[(p, S)] if k[2] == "D≥2" and k[0] in ks},
                             key=lambda g: (g != "round robin", g != "worlds of p* and its relatives", g))
             for g in groups:
-                cols = [_abt(rd[(p, S)][(k, g, "D≥2")]) if (k, g, "D≥2") in rd[(p, S)] else "—" for k in kinds]
+                cols = [_abt(rd[(p, S)][(k, g, "D≥2")]) if (k, g, "D≥2") in rd[(p, S)] else "—" for k in ks]
                 w(f"| `{p}` | {g} | " + " | ".join(cols) + " |")
         w("")
 
-    verdict_table("R")
+    early = [k for k in kinds if k not in TIER2B_KINDS]
+    knobs = [k for k in kinds if k in TIER2B_KINDS]
+    verdict_table("R", early)
     if "r" in Ss:
         w("<details><summary>The same on `r_N`</summary>\n")
-        verdict_table("r")
+        verdict_table("r", early)
+        w("</details>\n")
+    if knobs:
+        w(f"<details><summary>Tier 2b's one-knob cells ({len(knobs)} kinds), on `R_N` and `r_N`</summary>\n")
+        for S in Ss:
+            w(f"**{SCORE_NAME[S]}.**\n")
+            verdict_table(S, knobs)
         w("</details>\n")
     inside = [r for r in rows if r["D_max"] is None]
     worst = max(inside, key=lambda r: (r["R_mean"]["p*"] - r["C_N"]) / r["R_mcse"]["p*"])
@@ -1455,12 +1541,13 @@ def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | No
         c0, n0, top = max(certs, key=lambda t: t[2]["worst_excess"])
         w(f"- **Certificates** (spec §6.5). {len(certs)} of {len(solved)} solver builds carry one, all passed; the "
           f"worst excess is {top['worst_excess']:+.2f} ± {top['worst_se']:.2f} nats (`{n0}` in {c0}).")
-    if "nested:thick" in tracks:
-        thick = tracks["nested:thick"]
+    if ("hypercone/nested", "nested:thick") in tracks:  # the cone at fall-off 0.5, as in tier 1
+        thick = tracks[("hypercone/nested", "nested:thick")]
         pt = sum(r["mismatch_R"]["p*"] for r in thick.values()) / len(thick)
         cross = next((D for D in range(1, 200) if D > max(thick) and theta1_kl(W_CONE / 2, W_CONE, D) > pt), None)
         dev = max(abs(r["mismatch_R"]["p_J"] - theta1_kl(*NESTED_HALVES[n], r["D"]))
-                  for n in NESTED_HALVES if n in tracks for r in tracks[n].values())
+                  for n in NESTED_HALVES if ("hypercone/nested", n) in tracks
+                  for r in tracks[("hypercone/nested", n)].values())
         w(f"- **The cone's thick half, where Jeffreys wins.** Jeffreys' θ1-marginal `∝ θ1^{{D−1}}` puts its mass on the "
           "thick half, inside Jeffreys' covered set (spec (3.2.3)). θ1 alone reproduces Jeffreys' `R_N` losses on both "
           f"halves within {dev:.2f} nats, and crosses `p*`'s mean loss on the thick half ({pt:.2f} nats) at "
