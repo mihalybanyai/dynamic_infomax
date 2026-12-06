@@ -7,6 +7,15 @@ is dropped.
 
 Empirical ideas go to [`empirics/`](../empirics/README.md) instead.
 
+*A possible future spec on the algorithmic landscape* (MB, 2026-12-06): which priors an agent
+can build, from what knowledge of its model, at what cost, and how close they come to `p*`.
+Its material: the [cheap priors note](cheap-priors.md) (the dumb algorithms), and four entries
+below: [*Budget-conditioned prior network*](#budget-conditioned-prior-network-2026-11-13) and
+[*Particle or variational `p*`*](#particle-or-variational-p-for-large-d-2026-11-26) (the
+variational ideas), [*What an agent can compute about its
+model*](#what-an-agent-can-compute-about-its-model-2026-11-30), and
+[*Mass on the faces without the budget or the frame*](#mass-on-the-faces-without-the-budget-or-the-frame-2026-12-06).
+
 ### Advantage per unit of construction cost (2026-10-24)
 
 *From:* the chat thread behind `notes/budget-value-of-information.md` (MB's idea).
@@ -214,3 +223,37 @@ construction cost* above.
 `D = 4` and 7. Build the packing prior from fits alone, then with the limits found by a
 boundary search, and compare both with `p*` on the information gap and on the cost of finding
 the limits.
+
+### Mass on the faces without the budget or the frame (2026-12-06)
+
+*From:* MB, in the chat on finding F1 of experiment 002's result red-team
+(`experiments/002-foreign-q-prediction/redteam-result.md`). MB holds the frame to be more
+privileged than the budget: a frame comes from an oracle or from past experience, while a
+budget can follow from the agent's own dynamics or from a vague property of similar
+environments. The question is MB's; the construction is Claude's. *Idea:* experiment 002's
+cast has no prior that knows neither the budget nor the frame and yet puts mass where `Θ`'s
+faces are (rates that coincide, a rate at a limit). Its only frame-free, budget-free prior is
+[Jeffreys](../GLOSSARY.md#jeffreys-prior), whose density vanishes there. So the experiment
+cannot say whether mass on the faces needs the budget. The candidate is a *spiked Jeffreys*:
+Jeffreys on the bulk and within each face of the model's boundary, with fixed weights across
+the faces, as in Bayesian model averaging over nested submodels [recalled]. The faces are
+properties of the likelihood, so it needs no frame. Its weights are fixed, so it needs no
+budget. The catch is in the weights: a face's Jeffreys volume and the bulk's have different
+units (each scales as `(√N/σ)` to the power of its dimension), so any weight that compares the
+volumes brings the budget back. With fixed weights, whether they land right at a given budget
+is the question.
+
+*Near misses already tried* ([cheap priors note](cheap-priors.md), tier 0): Jeffreys
+collapsed onto faces, which moves its draws by fits at `σ/√N` and so uses the budget, did
+worse than Jeffreys, since it keeps Jeffreys' tilt along the resolvable axis. Jeffreys with
+floored eigenvalues uses both the budget and the box.
+
+*What would settle it:* exp-decay at `D = 2`–4, at the base resolution and at
+`σ/√N = 0.035`, on tier 2's natures and draws. Score the spiked Jeffreys, with a sweep over
+the total spike mass to show how much rides on the weight, against Jeffreys, the uniform and
+`p*`: the few-rates nature, the round robin, and how far each exceeds the capacity. A
+fixed-weight prior that keeps within the capacity on the face natures without losing on the
+smooth ones would show that the budget is not needed for this; a weight that has to move
+with the resolution would show that it is [guess]. Then the questions any such construction
+raises: how its faces are found when the parametrisation hides them (see *What an agent can
+compute about its model* above), and how generally it applies.
