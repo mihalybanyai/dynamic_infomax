@@ -492,3 +492,72 @@ def test_pooled_counts_keep_to_the_kinds_before_2b(rep):
           ("exp_decay/N8", "round robin", "D≥2"): {"ahead": 5, "tie": 0, "behind": 4},
           ("exp_decay/base", "round robin", "D=1"): {"ahead": 1, "tie": 0, "behind": 0}}
     assert rep.pooled(rd) == {"ahead": 2, "tie": 1, "behind": 0}
+
+
+# --------------------------------------------------------------------------- tier 2b across its knobs
+
+def _knob_row(cell, sigma, N, nature, gJ=None, pref=None):
+    D = int(cell.rsplit("D", 1)[1])
+    return {"seed_stream": {"cell": cell, "row": 0}, "D": D, "sigma": sigma, "N": N, "nature": nature,
+            "gap_J": {"p*": {"R": list(gJ)}} if gJ else {}, "delta_R_pref": {k: list(v) for k, v in (pref or {}).items()}}
+
+
+def test_resolution_series_put_sigma_and_N_on_one_axis(rep):
+    """§2.4 reads the table per `σ` and `N`; `R_N` depends on `σ/√N` alone (§2.1), so both
+    series share that axis, each with the base cell, and meet where `σ/√N` coincides. The twin,
+    a replicate of the base cell, is in neither."""
+    rows = [_knob_row(f"exp_decay/{v}/D2", s, n, "p_U") for v, s, n in
+            (("base", 0.1, 1), ("sigma0.05", 0.05, 1), ("sigma0.2", 0.2, 1), ("N2", 0.1, 2), ("N4", 0.1, 4),
+             ("twin", 0.2, 4))]
+    ser = rep.resolution_series(rows, "exp_decay")
+    assert [k for _, k in ser["sigma"]] == ["exp_decay/sigma0.05", "exp_decay/base", "exp_decay/sigma0.2"]
+    assert [k for _, k in ser["N"]] == ["exp_decay/N4", "exp_decay/N2", "exp_decay/base"]
+    assert [round(x, 4) for x, _ in ser["N"]] == [0.05, 0.0707, 0.1]
+    assert ser["sigma"][0][0] == pytest.approx(ser["N"][0][0])
+
+
+def test_shape_series_start_from_the_base_cell(rep):
+    """The knobs other than resolution, in their order, each from its family's base cell (§5.4):
+    exp-decay's box, the cone's taper and fall-off; every kind registered."""
+    assert [(f, k) for f, k, _ in rep.SHAPE_SERIES] == [("exp_decay", "box"), ("hypercone", "taper"),
+                                                        ("hypercone", "fall-off")]
+    for family, _, cells in rep.SHAPE_SERIES:
+        assert cells[0][0] == f"{family}/base"
+        assert all(k in rep.KINDS for k, _ in cells)
+    assert [lab for _, lab in rep.SHAPE_SERIES[2][2]] == ["1", "½", "0.1"]
+
+
+def test_knob_lines_keep_to_shared_natures_away_from_home(rep):
+    """A line per nature present in every cell of the series at that `D`, where neither compared
+    prior is at home: for the gap to Jeffreys, not `p*`'s world nor Jeffreys'; for `δR(p*, p_ref)`,
+    not `p*`'s nor the ranking's (§3.7). A nature in some cells only (tier 1's relatives, in the
+    base cell) draws no line."""
+    kinds = ["exp_decay/base", "exp_decay/sigma0.2"]
+    rows = []
+    for k, s in zip(kinds, (0.1, 0.2)):
+        rows += [_knob_row(f"{k}/D2", s, 1, "p_U", gJ=(0.1 * s, 0.01), pref={"slowest": (0.2, 0.01)}),
+                 _knob_row(f"{k}/D2", s, 1, "p*", gJ=(-1.0, 0.1), pref={"slowest": (-1.0, 0.1)}),
+                 _knob_row(f"{k}/D2", s, 1, "p_ref[slowest]", gJ=(0.3, 0.1), pref={"slowest": (0.5, 0.1)})]
+    rows.append(_knob_row("exp_decay/base/D2", 0.1, 1, "p*_N/10", gJ=(-2.0, 0.1)))
+    lines = rep.knob_lines(rows, kinds, 2, "J")
+    assert sorted(lines) == ["p_U", "p_ref[slowest]"]
+    assert lines["p_U"] == [pytest.approx((0.01, 0.01)), pytest.approx((0.02, 0.01))]
+    assert sorted(rep.knob_lines(rows, kinds, 2, "slowest")) == ["p_U"]
+    assert rep.knob_lines(rows, kinds, 4, "J") == {}
+
+
+def test_the_knob_figures_are_written(rep, tmp_path):
+    rows = []
+    for fam, base_s, variants in (("exp_decay", 0.1, (("base", 0.1, 1), ("sigma0.2", 0.2, 1), ("N2", 0.1, 2),
+                                                      ("matched", 0.1, 1))),
+                                  ("hypercone", 1.0, (("base", 1.0, 1), ("sigma2", 2.0, 1), ("N2", 1.0, 2),
+                                                      ("taper0", 1.0, 1), ("falloff0.5", 1.0, 1)))):
+        for v, s, n in variants:
+            for D in (2, 4):
+                pref = {"slowest": (0.1, 0.05), "fastest": (0.2, 0.05)} if fam == "exp_decay" else {"p_ref": (0.1, 0.05)}
+                rows += [_knob_row(f"{fam}/{v}/D{D}", s, n, nat, gJ=(-0.1 * D * s / base_s, 0.05), pref=pref)
+                         for nat in ("p_J", "p_LN" if fam == "exp_decay" else "stress:interior")]
+    rep.figure_knobs_resolution(rows, tmp_path / "knobs_resolution.png")
+    rep.figure_knobs_shape(rows, tmp_path / "knobs_shape.png")
+    assert (tmp_path / "knobs_resolution.png").stat().st_size > 0
+    assert (tmp_path / "knobs_shape.png").stat().st_size > 0

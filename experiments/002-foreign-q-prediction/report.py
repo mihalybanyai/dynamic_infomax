@@ -900,6 +900,187 @@ def figure_tails(rows: list[dict], path: Path, viol: dict | None = None) -> None
     plt.close(fig)
 
 
+# ---- tier 2b across its knobs (§2.4: the table read per model, `σ` and `N`; §5.4's knobs)
+
+SHAPE_SERIES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
+    ("exp_decay", "box", (("exp_decay/base", "whole manifold"), ("exp_decay/matched", "window's range"))),
+    ("hypercone", "taper", (("hypercone/base", "1"), ("hypercone/taper0.5", "½"), ("hypercone/taper0", "0"))),
+    ("hypercone", "fall-off", (("hypercone/base", "1"), ("hypercone/falloff0.5", "½"),
+                               ("hypercone/falloff0.1", "0.1"))))
+"""§5.4's knobs other than resolution, each from its family's base cell, in the knob's order."""
+KNOB_DS: tuple[int, ...] = (2, 4)
+"""The knob figures' `D`: the smallest at which every OQ-8 ranking exists, and the largest run
+(MB, 2026-12-06); `D = 1` and 3 are in the tables."""
+NATURE_STYLE = {"nested:few_rates": ("#3c3c3c", "d", "-."), "stress:interior": ("#3c3c3c", "d", "-.")}
+"""The knob figures draw a line per nature: a prior's world in that prior's style, the nested and
+stress natures (never in one panel together) in a neutral grey."""
+RANKING_ORDER: tuple[str, ...] = ("slowest", "fastest", "stiffest", "p_ref")
+
+
+def _nature_style(n: str) -> tuple[str, str, str]:
+    return STYLE.get(n) or COPY_STYLE.get(n) or NATURE_STYLE.get(n, ("#3c3c3c", "d", "-."))
+
+
+def _moves(variant: str, knob: str) -> bool:
+    return variant.startswith("sigma") if knob == "sigma" else variant.startswith("N") and variant[1:].isdigit()
+
+
+def resolution_series(rows: list[dict], family: str) -> dict[str, list[tuple[float, str]]]:
+    """§2.4's reading per `σ` and `N`: per knob, the family's cells that move it alone from the
+    base cell, base included, as `(σ/√N, kind)` in increasing `σ/√N`. `R_N` depends on `σ/√N`
+    alone (§2.1), so both knobs share the axis. The twin, a replicate of the base cell, is in
+    neither."""
+    res = {kind_of(r): r["sigma"] / sqrt(r["N"]) for r in rows if kind_of(r).split("/", 1)[0] == family}
+    return {knob: sorted((x, k) for k, x in res.items()
+                         if k.split("/", 1)[1] == "base" or _moves(k.split("/", 1)[1], knob))
+            for knob in ("sigma", "N")}
+
+
+def knob_lines(rows: list[dict], kinds: list[str], D: int, reading: str) -> dict[str, list]:
+    """Per nature, `(mean, error)` in each of `kinds` at `D`, in their order (`None` for a kind with
+    no cell at `D`), for the natures present in every cell there where neither compared prior is
+    at home. `reading` "J" is `p*`'s gap to Jeffreys on `R_N`, §3.7's verdict; a ranking is
+    `δR(p*, p_ref)` under it (item 7)."""
+    present, by = set(), defaultdict(dict)
+    for r in rows:
+        k = kind_of(r)
+        if r["D"] != D or k not in kinds:
+            continue
+        present.add(k)
+        n = r["nature"]
+        if reading == "J":
+            g = None if n in ("p*", "p_J") else ((r.get("gap_J") or {}).get("p*") or {}).get("R")
+        else:
+            g = None if n == "p*" or n in _pref_home(reading) else (r.get("delta_R_pref") or {}).get(reading)
+        if g:
+            by[n][k] = (g[0], g[1])
+    return {n: [by[n].get(k) for k in kinds] for n in _nature_order(set(by))
+            if present and all(k in by[n] for k in present)}
+
+
+def knob_label(kind: str) -> str:
+    """A one-knob cell by the knob it moves: `σ = 0.2`, `N = 4`, or base."""
+    v = kind.split("/", 1)[1]
+    if v == "base":
+        return "base"
+    return f"σ = {v[len('sigma'):]}" if v.startswith("sigma") else f"N = {v[1:]}" if _moves(v, "N") else v
+
+
+def _rankings(rows: list[dict], family: str, D: int) -> list[str]:
+    have = {g for r in rows if r["D"] == D and kind_of(r).split("/", 1)[0] == family
+            for g in (r.get("delta_R_pref") or {})}
+    return [g for g in RANKING_ORDER if g in have]
+
+
+def _reading_title(family: str, D: int, reading: str) -> str:
+    fam = "exp-decay" if family == "exp_decay" else "cone"
+    if reading == "J":
+        return f"{fam}, D = {D}: p* − p_J"
+    return f"{fam}, D = {D}: p* − p_ref" + (" (= p_U)" if reading == "p_ref" else f", {reading} first")
+
+
+def _draw_line(ax, xs, vals, n, open_marker=False, label=None):
+    c, mk, ls = _nature_style(n)
+    pts = [(x, v) for x, v in zip(xs, vals) if v is not None]
+    if not pts:
+        return
+    ax.errorbar([x for x, _ in pts], [v[0] for _, v in pts], yerr=[2 * v[1] for _, v in pts], color=c, marker=mk,
+                markersize=5, linestyle=ls, linewidth=1.0 if open_marker else 1.6, capsize=0,
+                markerfacecolor="white" if open_marker else c, alpha=0.85 if open_marker else 0.95, label=label)
+
+
+def _knob_figure(groups: list[list], ncol: int, path: Path, draw, extra_handles=()) -> None:
+    """Panel groups laid out in rows of `ncol`, each group from a new row; `draw(ax, spec)`."""
+    plt = _plt()
+    layout = [g[i:i + ncol] for g in groups for i in range(0, len(g), ncol)]
+    fig, axes = plt.subplots(len(layout), ncol, figsize=(3.6 * ncol, 3.0 * len(layout)), squeeze=False,
+                             constrained_layout=True)
+    for i, row in enumerate(layout):
+        for j in range(ncol):
+            ax = axes[i][j]
+            if j >= len(row):
+                ax.set_visible(False)
+                continue
+            ax.axhline(0, color="#c3c2b7", linewidth=1)
+            draw(ax, row[j])
+            _tidy(ax)
+        axes[i][0].set_ylabel("gap on R_N (nats)")
+    handles, labels = list(extra_handles), [h.get_label() for h in extra_handles]
+    for ax in axes.flat:
+        for h, lab in zip(*ax.get_legend_handles_labels()):
+            if lab not in labels:
+                handles.append(h)
+                labels.append(lab)
+    fig.legend(handles, labels, loc="outside upper center", ncol=min(len(labels), 6), frameon=False, fontsize=8)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path, dpi=130)
+    plt.close(fig)
+
+
+def figure_knobs_resolution(rows: list[dict], path: Path) -> None:
+    """`knobs_resolution.png`: `p*` against Jeffreys (first row) and against `p_ref` (then one row
+    per `D`), against `σ/√N` at `D` in `KNOB_DS`, one line per nature; the `σ` cells filled, the
+    `N` cells open, the base cell's `σ/√N` dotted."""
+    from matplotlib.lines import Line2D
+
+    fams = [f for f in ("exp_decay", "hypercone") if any(kind_of(r).startswith(f + "/") for r in rows)]
+    groups = [[(f, D, "J") for f in fams for D in KNOB_DS]]
+    groups += [[(f, D, g) for f in fams for g in _rankings(rows, f, D)] for D in KNOB_DS]
+
+    def draw(ax, spec):
+        family, D, reading = spec
+        ser = resolution_series(rows, family)
+        base = next((x for x, k in ser["sigma"] if k.endswith("/base")), None)
+        if base is not None:
+            ax.axvline(base, color="#8a8a8a", linestyle=":", linewidth=1)
+        for knob, open_ in (("sigma", False), ("N", True)):
+            kinds = [k for _, k in ser[knob]]
+            for j, (n, vals) in enumerate(knob_lines(rows, kinds, D, reading).items()):
+                xs = [x * (1 + 0.025 * (j - 1)) for x, _ in ser[knob]]
+                _draw_line(ax, xs, vals, n, open_marker=open_, label=None if open_ else _nature_title(n))
+        ax.set_xscale("log")
+        from matplotlib.ticker import FixedLocator, NullLocator
+
+        xs_all = sorted({x for ser_k in ser.values() for x, _ in ser_k})
+        ax.xaxis.set_major_locator(FixedLocator(xs_all))
+        ax.xaxis.set_minor_locator(NullLocator())
+        ax.set_xticklabels([f"{x:.2g}" for x in xs_all], fontsize=7)
+        ax.set_xlabel("σ/√N")
+        ax.set_title(_reading_title(family, D, reading), fontsize=9)
+
+    keys = [Line2D([], [], color="#3c3c3c", marker="o", linestyle="-", label="σ cells (N = 1)"),
+            Line2D([], [], color="#3c3c3c", marker="o", markerfacecolor="white", linestyle="-", linewidth=1.0,
+                   label="N cells (base σ)")]
+    _knob_figure(groups, 4, path, draw, keys)
+
+
+def figure_knobs_shape(rows: list[dict], path: Path) -> None:
+    """`knobs_shape.png`: the same readings across exp-decay's box and the cone's taper and
+    fall-off (`SHAPE_SERIES`), the base cell first, a row of panels per knob (exp-decay's box:
+    the gap to Jeffreys, then `p_ref` per ranking at each `D`)."""
+    present = {kind_of(r) for r in rows}
+    groups = []  # a row per knob; exp-decay's box takes a row per D for its rankings
+    for s in [s for s in SHAPE_SERIES if sum(k in present for k, _ in s[2]) > 1]:
+        if s[0] == "exp_decay":
+            groups += [[(s, D, "J") for D in KNOB_DS]] + [[(s, D, g) for g in _rankings(rows, s[0], D)] for D in KNOB_DS]
+        else:
+            groups.append([(s, D, "J") for D in KNOB_DS] + [(s, D, g) for D in KNOB_DS for g in _rankings(rows, s[0], D)])
+
+    def draw(ax, spec):
+        (family, knob, cells), D, reading = spec
+        kinds = [k for k, _ in cells]
+        lines = knob_lines(rows, kinds, D, reading)
+        for j, (n, vals) in enumerate(lines.items()):
+            dx = 0.04 * (j - (len(lines) - 1) / 2)
+            _draw_line(ax, [i + dx for i in range(len(kinds))], vals, n, label=_nature_title(n))
+        ax.set_xticks(range(len(kinds)), [lab for _, lab in cells], fontsize=8)
+        ax.set_xlim(-0.4, len(kinds) - 0.6)
+        ax.set_xlabel(knob)
+        ax.set_title(_reading_title(family, D, reading), fontsize=9)
+
+    _knob_figure(groups, 4, path, draw)
+
+
 MAX_DOTS = 2000
 """A discrete prior with more atoms than this (`p_proj`'s cloud, a sampled Jeffreys) is drawn
 as shading, like draws: as dots it would fill the panel."""
@@ -1462,6 +1643,9 @@ def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | No
             w(f"In {SHORT[kind]}, over the rows outside every compared prior's world, `p*` leads `p_ref` under every "
               f"ranking in {c['all']}, under some in {c['some']} and under none in {c['none']} (§3.7: a lead under only "
               "some rankings is reported as such).\n")
+        if any(k in TIER2B_KINDS for k in kinds):
+            w("Across tier 2b's knobs, `δR(p*, p_ref)` is drawn per nature in item 10's knob figures, below the gap "
+              "to Jeffreys.\n")
 
     # ---- 8 (tier 1)
     if tier >= 1 and any(r.get("mean_shift") for r in rows):
@@ -1519,11 +1703,45 @@ def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | No
         verdict_table("r", early)
         w("</details>\n")
     if knobs:
-        w(f"<details><summary>Tier 2b's one-knob cells ({len(knobs)} kinds), on `R_N` and `r_N`</summary>\n")
-        for S in Ss:
-            w(f"**{SCORE_NAME[S]}.**\n")
-            verdict_table(S, knobs)
+        w("**Tier 2b across its knobs** (§2.4 reads the table per model, `σ` and `N`; §5.4's knobs). `p*` against "
+          "Jeffreys (§3.7's verdict) and against `p_ref` (item 7) on `R_N`, as one knob moves from the base cell, at "
+          "`D = 2` and 4: one line per nature present in every cell of the knob, where neither compared prior is at "
+          "home; below zero `p*` does better; two errors as bars. The `σ` cells (filled) and the `N` cells (open) "
+          "share the axis `σ/√N`, on which `R_N` depends alone (§2.1), so they replicate each other where they meet; "
+          "the dotted line is the base cell. 2b's cast holds `p*` and none of the other protagonists; `r_N`, on "
+          "which `σ` and `N` part ways, is not drawn.\n")
+        w("![p* against Jeffreys and p_ref across resolution](figures/knobs_resolution.png)\n")
+        w("![p* against Jeffreys and p_ref across the box, the taper and the fall-off](figures/knobs_shape.png)\n")
+        rdp = rd[("p*", "R")]
+
+        def knob_table(title: str, cols: list[tuple[str, str]]) -> None:
+            cols = [(k, lab) for k, lab in cols if k in kinds]
+            names = {k for k, _ in cols}
+            groups = sorted({g for k, g, b in rdp if b == "D≥2" and k in names and k in TIER2B_KINDS},
+                            key=lambda g: (g != "round robin", g))
+            w(f"**{title}.**\n")
+            w("| group | " + " | ".join(lab for _, lab in cols) + " |")
+            w("|---|" + "---|" * len(cols))
+            for g in groups:
+                w(f"| {g} | " + " | ".join(_abt(rdp[(k, g, "D≥2")]) if (k, g, "D≥2") in rdp else "—"
+                                           for k, _ in cols) + " |")
+            w("")
+
+        w("<details><summary>The verdict counts per knob value: `p*` against Jeffreys on `R_N`, `D ≥ 2`, ahead / "
+          "tie / behind</summary>\n")
+        for fam in ("exp_decay", "hypercone"):
+            cells = sorted({(x, k) for ser in resolution_series(rows, fam).values() for x, k in ser})
+            knob_table(f"{SHORT[fam + '/base']}, by `σ/√N`", [(k, f"{knob_label(k)} ({x:.3g})") for x, k in cells])
+        for fam, knob, cells in SHAPE_SERIES:
+            knob_table(f"{SHORT[fam + '/base']}, by {knob}",
+                       [(k, f"{lab} (base)" if k.endswith("/base") else lab) for k, lab in cells])
+        knob_table("The nested natures' cone, by fall-off (item 4)",
+                   [("hypercone/nested", "½ (tier 2a)"), ("hypercone/nested_falloff0.1", "0.1")])
         w("</details>\n")
+        if "r" in Ss:
+            w(f"<details><summary>Tier 2b's verdicts on `r_N`, per cell kind ({len(knobs)} kinds)</summary>\n")
+            verdict_table("r", knobs)
+            w("</details>\n")
     inside = [r for r in rows if r["D_max"] is None]
     worst = max(inside, key=lambda r: (r["R_mean"]["p*"] - r["C_N"]) / r["R_mcse"]["p*"])
     z = (worst["R_mean"]["p*"] - worst["C_N"]) / worst["R_mcse"]["p*"]
@@ -1615,6 +1833,9 @@ def main() -> None:
                 figure_mismatch_by_nature(rows, figs / heatmap_file(kind, S, slug), kind, S, natures, ncol, caption)
     figure_mismatch_vs_D(rows, figs / "mismatch_vs_D.png")
     figure_tails(rows, figs / "tails.png", violations(prov))
+    if any(k in TIER2B_KINDS for k in _kinds(rows)):
+        figure_knobs_resolution(rows, figs / "knobs_resolution.png")
+        figure_knobs_shape(rows, figs / "knobs_shape.png")
     priors = {}
     for kind in [k for k in _kinds(rows) if "/twin" not in k and priors_files(table / "priors", k)]:
         figure_priors(table / "priors", kind, figs / _priors_file(kind))
