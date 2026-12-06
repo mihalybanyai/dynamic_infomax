@@ -620,3 +620,70 @@ def test_a_summary_written_against_another_table_says_so(rep):
     assert "The prose." in rep.summary_prose(text, rows, prov)
     assert "written against another table" in rep.summary_prose(text, rows[:2], prov)
     assert "written against another table" in rep.summary_prose(text, rows, {"src_hash": "ffffff"})
+
+
+# --------------------------------------------------------------------------- the summary's mechanisms
+
+def test_face_dimension_counts_the_active_constraints(rep):
+    """A state's face dimension is `D` less the number of `Theta`'s constraints it meets: in
+    exp-decay's ordered cube the gaps `xi_1, xi_2 − xi_1, …, 1 − xi_D` at zero (a rate at an edge,
+    rates coinciding); in a box, the coordinates at a bound. The bulk has dimension `D`, a vertex 0."""
+    ed = {"family": "exp_decay", "D": 3, "box_low": [0.0] * 3, "box_high": [1.0] * 3, "ordered": True}
+    st = np.array([[0.2, 0.5, 0.8], [0.3, 0.3, 0.7], [0.5, 0.5, 0.5], [1.0, 1.0, 1.0], [0.0, 0.4, 0.9], [0.0, 0.0, 1.0]])
+    assert list(rep.face_dimension(ed, st)) == [3, 2, 1, 0, 2, 0]
+    cone = {"family": "hypercone", "D": 3, "box_low": [0.0] * 3, "box_high": [50.0, 1.0, 1.0], "ordered": False}
+    st = np.array([[25.0, 0.5, 0.5], [25.0, 0.0, 1.0], [0.0, 0.0, 0.0]])
+    assert list(rep.face_dimension(cone, st)) == [3, 1, 0]
+    m = rep.face_dimension_mass(ed, np.array([[0.2, 0.5, 0.8], [0.5, 0.5, 0.5], [0.4, 0.4, 0.4]]), np.array([2.0, 1.0, 1.0]))
+    assert m == pytest.approx([0.0, 0.5, 0.0, 0.5])
+
+
+def _codim_row(cell, sigma, N, mm, se=0.05):
+    D = int(cell.rsplit("D", 1)[1])
+    return {"seed_stream": {"cell": cell, "row": 0}, "D": D, "sigma": sigma, "N": N, "nature": "nested:few_rates",
+            "mismatch_R": mm, "mismatch_R_mcse": {p: se for p in mm}}
+
+
+def test_codimension_slopes_recover_a_known_slope(rep):
+    """On the few-rates nature a prior's loss is fitted against `ln(1/(σ/√N))` over the exp-decay
+    cells at base resolution or finer, the twin and the window's box left out; the slope's error
+    comes from the Monte-Carlo errors alone. The heuristic's slopes: `(D−1)/2` for a prior whose
+    density stays positive where the rates coincide, `(D−1)(D+2)/4` for Jeffreys."""
+    cells = [("exp_decay/N8/D3", 0.1, 8), ("exp_decay/N4/D3", 0.1, 4), ("exp_decay/sigma0.05/D3", 0.05, 1),
+             ("exp_decay/N2/D3", 0.1, 2), ("exp_decay/base/D3", 0.1, 1)]
+    rows = [_codim_row(c, s, n, {"p_U": 0.3 + 1.0 * log(sqrt(n) / s), "p_J": -1.0 + 2.5 * log(sqrt(n) / s)})
+            for c, s, n in cells]
+    rows += [_codim_row("exp_decay/sigma0.4/D3", 0.4, 1, {"p_U": 9.0, "p_J": 9.0}),
+             _codim_row("exp_decay/matched/D3", 0.1, 1, {"p_U": 9.0, "p_J": 9.0}),
+             _codim_row("exp_decay/twin/D3", 0.1, 1, {"p_U": 9.0, "p_J": 9.0})]
+    sl = rep.codimension_slopes(rows)
+    assert sl[3]["p_U"][0] == pytest.approx(1.0)
+    assert sl[3]["p_J"][0] == pytest.approx(2.5)
+    x = np.log([sqrt(n) / s for _, s, n in cells])
+    assert sl[3]["p_U"][1] == pytest.approx(0.05 / np.sqrt(np.sum((x - x.mean()) ** 2)))
+    assert rep.codimension_prediction(4) == (1.5, 4.5)
+
+
+def _cap_row(cell, nature, R, C, beyond):
+    D = int(cell.rsplit("D", 1)[1])
+    return {"seed_stream": {"cell": cell, "row": 0}, "D": D, "nature": nature, "R_mean": R, "C_N": C,
+            "beyond_cap": beyond}
+
+
+def test_cap_readings_count_the_labels_away_from_home(rep):
+    """How far each prior goes beyond the capacity `C_N`: over rows at `D ≥ 2` outside the worlds
+    of `p*` and its relatives and away from the prior's own world, the rows §3.7 labels beyond the
+    cap, and the largest `R_N − C_N` with where it falls; per family of cells."""
+    rows = [_cap_row("exp_decay/base/D2", "p_U", {"p*": 2.9, "p_J": 3.5, "p_U": 2.0}, 3.0, {"p*": False, "p_J": True}),
+            _cap_row("exp_decay/base/D3", "nested:few_rates", {"p*": 3.1, "p_J": 5.0, "p_U": 3.4}, 3.0,
+                     {"p*": False, "p_J": True, "p_U": True}),
+            _cap_row("exp_decay/base/D2", "p_J", {"p*": 2.5, "p_J": 1.0, "p_U": 2.2}, 3.0, {"p*": False}),
+            _cap_row("exp_decay/base/D2", "p*_10N", {"p*": 3.0, "p_J": 9.0, "p_U": 9.0}, 3.0, {"p_J": True, "p_U": True}),
+            _cap_row("exp_decay/base/D1", "p_U", {"p*": 3.0, "p_J": 9.0, "p_U": 1.0}, 3.0, {"p_J": True}),
+            _cap_row("hypercone/base/D2", "p_U", {"p*": 2.0, "p_J": 2.5, "p_U": 1.0}, 2.1, {"p_J": True})]
+    c = rep.cap_readings(rows)
+    assert c[("exp-decay", "p_J")]["n"] == 2 and c[("exp-decay", "p_J")]["beyond"] == 2
+    assert c[("exp-decay", "p_J")]["largest"] == pytest.approx((2.0, "nested:few_rates", "exp_decay/base", 3))
+    assert c[("exp-decay", "p_U")]["n"] == 2 and c[("exp-decay", "p_U")]["beyond"] == 1
+    assert c[("exp-decay", "p*")]["n"] == 3 and c[("exp-decay", "p*")]["largest"][0] == pytest.approx(0.1)
+    assert c[("cones", "p_J")]["beyond"] == 1

@@ -1010,8 +1010,170 @@ def summary_prose(text: str, rows: list[dict], prov: dict) -> str:
             f"cells, source `{now[2]}`. Read it against the tables below, which are computed.\n\n" + body)
 
 
-def summary_markdown(rows: list[dict], prov: dict, viol: dict, text: str) -> str:
-    """The report's opening summary: the prose, then the two computed tables it rests on."""
+CAP_PRIORS: tuple[str, ...] = ("p*", "p_proj", "p*_10N", "p_LN^*", "p_U", "p_J", "p_LN")
+"""The priors of the summary's capacity table: `p*`, the budget-conscious priors closest to it,
+and the priors that know neither the budget nor `p*`'s construction."""
+CODIM_KINDS: tuple[str, ...] = ("exp_decay/N8", "exp_decay/N4", "exp_decay/sigma0.05", "exp_decay/N2", "exp_decay/base")
+"""The exp-decay cells at base resolution or finer (`σ/√N` = 0.035–0.1), on which the few-rates
+slopes are fitted: the twin repeats the base cell, the window's box has other faces, and coarser
+cells lie outside the small-noise regime the heuristic assumes."""
+CODIM_PRIORS: tuple[str, ...] = ("p*", "p_LN", "p_U", "p_J")
+FACE_DIM_KIND: str = "exp_decay/base"
+FACE_DIM_PRIORS: tuple[str, ...] = ("p*_N/10", "p*", "p*_10N", "p_proj", "p_U", "p_J")
+"""`p_lat` is left out: it is read on `r_N` only (`NOT_READ`)."""
+
+
+def cap_family(kind: str) -> str:
+    return "curvature cells" if kind.startswith("hypercone/curv") else "cones" if kind.startswith("hypercone") else "exp-decay"
+
+
+def cap_readings(rows: list[dict]) -> dict:
+    """`(family, prior) -> {n, beyond, largest}`: over rows at `D ≥ 2` outside the worlds of `p*`
+    and its relatives and away from the prior's own world, the number of rows, those §3.7 labels
+    beyond the cap, and the largest `R_N − C_N` as `(value, nature, kind, D)`. The cone's nested
+    natures lie outside `Θ` and carry no label (§3.7), but their `R_N − C_N` counts for the largest."""
+    out: dict = {}
+    for r in rows:
+        if r["D"] < 2 or not _outside_relatives(r) or r.get("C_N") is None:
+            continue
+        for p in CAP_PRIORS:
+            if p not in (r.get("R_mean") or {}) or r["nature"] == p:
+                continue
+            c = out.setdefault((cap_family(kind_of(r)), p), {"n": 0, "beyond": 0, "largest": None})
+            c["n"] += 1
+            c["beyond"] += bool((r.get("beyond_cap") or {}).get(p))
+            x = float(r["R_mean"][p] - r["C_N"])
+            if c["largest"] is None or x > c["largest"][0]:
+                c["largest"] = (x, r["nature"], kind_of(r), r["D"])
+    return out
+
+
+def codimension_prediction(D: int) -> tuple[float, float]:
+    """The heuristic's slopes on the few-rates nature, per e-fold of `σ/√N` (the summary's
+    footnote): `(D−1)/2` for a prior with positive density where the rates coincide, and
+    `(D−1)(D+2)/4` for Jeffreys, whose density vanishes there as the product of the rate gaps."""
+    return ((D - 1) / 2, (D - 1) * (D + 2) / 4)
+
+
+def codimension_slopes(rows: list[dict]) -> dict:
+    """`D -> prior -> (slope, error)`: the few-rates loss on `R_N` fitted by least squares against
+    `ln(1/(σ/√N))` over `CODIM_KINDS`; the error propagates the Monte-Carlo errors alone."""
+    out: dict = {}
+    for D in sorted({r["D"] for r in rows}):
+        sel = [r for r in rows if r["D"] == D and r["nature"] == "nested:few_rates" and kind_of(r) in CODIM_KINDS]
+        if len(sel) < 3:
+            continue
+        x = np.log([sqrt(r["N"]) / r["sigma"] for r in sel])
+        dx = x - x.mean()
+        sxx = float(np.sum(dx ** 2))
+        priors = [p for p in sel[0]["mismatch_R"] if all(p in r["mismatch_R"] for r in sel)]
+        out[D] = {}
+        for p in priors:
+            y = np.array([r["mismatch_R"][p] for r in sel])
+            se = np.array([r["mismatch_R_mcse"][p] for r in sel])
+            out[D][p] = (float(np.sum(dx * (y - y.mean())) / sxx), float(np.sqrt(np.sum(dx ** 2 * se ** 2)) / sxx))
+    return out
+
+
+def face_dimension(meta: dict, states: np.ndarray) -> np.ndarray:
+    """Each state's face dimension: `D` less the constraints of `Θ` it meets, within `FACE_TOL`
+    of a coordinate's range. In an ordered box the constraints are the gaps
+    `θ_1 − low, θ_2 − θ_1, …, high − θ_D` (in exp-decay a rate at an edge, or rates coinciding);
+    otherwise each coordinate at a bound."""
+    st = np.atleast_2d(np.asarray(states, dtype=float))
+    lo, hi = np.asarray(meta["box_low"], dtype=float), np.asarray(meta["box_high"], dtype=float)
+    width = hi - lo
+    D = st.shape[1]
+    if meta.get("ordered"):
+        ends = (np.full((st.shape[0], 1), lo[0]), st, np.full((st.shape[0], 1), hi[-1]))
+        active = (np.diff(np.concatenate(ends, axis=1), axis=1) / width[0] <= FACE_TOL).sum(axis=1)
+    else:
+        active = (((st - lo) / width <= FACE_TOL) | ((hi - st) / width <= FACE_TOL)).sum(axis=1)
+    return np.clip(D - active, 0, D)
+
+
+def face_dimension_mass(meta: dict, states: np.ndarray, weights: np.ndarray) -> np.ndarray:
+    """A prior's mass by face dimension, `0` (vertices) to `D` (the bulk)."""
+    st = np.atleast_2d(np.asarray(states, dtype=float))
+    w = np.asarray(weights, dtype=float)
+    return np.bincount(face_dimension(meta, st), weights=w, minlength=st.shape[1] + 1) / w.sum()
+
+
+def _nature_plain(n: str) -> str:
+    return n.split(":", 1)[1].replace("_", " ") if ":" in n else f"{n}'s world"
+
+
+def _signed(x: float) -> str:
+    return f"{x:+.2f}"
+
+
+def mechanisms_markdown(rows: list[dict], face_dims: dict | None = None) -> str:
+    """The summary's mechanism tables: how far each prior goes beyond the capacity; the few-rates
+    slopes against the heuristic's; and, in exp-decay, where the budget-conscious priors put their
+    mass on `Θ`'s faces beside what they lose."""
+    L = []
+    cap = cap_readings(rows)
+    fams = [f for f in ("exp-decay", "cones", "curvature cells") if any(k[0] == f for k in cap)]
+    L.append("**How far each prior goes beyond the capacity `C_N`** (`D ≥ 2`, outside the worlds of `p*` and its "
+             "relatives and away from the prior's own; rows spec §3.7 labels beyond the cap, of the rows read, and the "
+             "largest `R_N − C_N` in nats; `p*` is never labelled, and the cone's nested natures lie outside `Θ` and "
+             "carry no label).\n")
+    L.append("| prior | " + " | ".join(fams) + " |")
+    L.append("|---|" + "---|" * len(fams))
+    for p in CAP_PRIORS:
+        cells = []
+        for f in fams:
+            c = cap.get((f, p))
+            if not c:
+                cells.append("—")
+                continue
+            x, n_, k_, D_ = c["largest"]
+            lead = "" if p == "p*" else f"{c['beyond']} of {c['n']}; "
+            cells.append(f"{lead}largest {_signed(x)} ({_nature_plain(n_)}, {SHORT.get(k_, k_)}, `D = {D_}`)")
+        if any(x != "—" for x in cells):
+            L.append(f"| `{p}` | " + " | ".join(cells) + " |")
+    L.append("")
+    sl = codimension_slopes(rows)
+    if sl:
+        Ds = sorted(sl)
+        L.append("**The few-rates nature: how fast each prior's loss grows as the resolution sharpens** (nats per e-fold "
+                 "of `1/(σ/√N)`, fitted over the exp-decay cells at `σ/√N` = 0.035–0.1, errors from Monte Carlo alone; "
+                 "the predicted slopes are the heuristic's).\n")
+        L.append("| prior | " + " | ".join(f"`D = {D}`" for D in Ds) + " |")
+        L.append("|---|" + "---|" * len(Ds))
+        for p in CODIM_PRIORS:
+            if all(p in sl[D] for D in Ds):
+                L.append(f"| `{p}` | " + " | ".join(_pm(*sl[D][p]) for D in Ds) + " |")
+        L.append("| predicted, positive density, `(D−1)/2` | " + " | ".join(f"{codimension_prediction(D)[0]:.2f}" for D in Ds) + " |")
+        L.append("| predicted, Jeffreys, `(D−1)(D+2)/4` | " + " | ".join(f"{codimension_prediction(D)[1]:.2f}" for D in Ds) + " |")
+        L.append("")
+    fd = (face_dims or {}).get(FACE_DIM_KIND)
+    if fd:
+        Ds = sorted(D for D in fd if D >= 2)
+        L.append(f"**Where the mass sits, and what it costs** ({SHORT[FACE_DIM_KIND]}, base cell; per prior at "
+                 f"`D` = {', '.join(map(str, Ds))}: its mean face dimension, 0 at a vertex and `D` in the bulk; its mean "
+                 "loss on `R_N` over the round robin's worlds, away from its own; its loss on few rates).\n")
+        L.append("| prior | mean face dimension | mean loss, round robin | loss, few rates |")
+        L.append("|---|---|---|---|")
+        by_D = {D: {r["nature"]: r for r in rows if kind_of(r) == FACE_DIM_KIND and r["D"] == D} for D in Ds}
+        for p in FACE_DIM_PRIORS:
+            if not all(p in fd[D] for D in Ds):
+                continue
+            dims, rr, few = [], [], []
+            for D in Ds:
+                dims.append(f"{float(np.dot(np.arange(D + 1), fd[D][p])):.2f}")
+                losses = [r["mismatch_R"][p] for n, r in by_D[D].items()
+                          if group_of(r) == "round robin" and n != p and p in r["mismatch_R"]]
+                rr.append(f"{np.mean(losses):.2f}" if losses else "—")
+                fr = (by_D[D].get("nested:few_rates") or {}).get("mismatch_R", {}).get(p)
+                few.append(f"{fr:.2f}" if fr is not None else "—")
+            L.append(f"| `{p}` | " + " | ".join(" / ".join(v) for v in (dims, rr, few)) + " |")
+        L.append("")
+    return "\n".join(L)
+
+
+def summary_markdown(rows: list[dict], prov: dict, viol: dict, text: str, face_dims: dict | None = None) -> str:
+    """The report's opening summary: the prose, then the computed tables it rests on."""
     L = ["## Summary\n", summary_prose(text, rows, prov).strip() + "\n"]
     present = {kind_of(r) for r in rows}
     L.append(f"**Where `p*` stands** (`R_N` unless named; `D ≥ 2`, outside the worlds of `p*` and its relatives; "
@@ -1037,6 +1199,7 @@ def summary_markdown(rows: list[dict], prov: dict, viol: dict, text: str) -> str
         if any(sum(c.values()) for c in cells):
             L.append(f"| `{q}`, {SCORE_NAME[S]} | " + " | ".join(_abt(c) if sum(c.values()) else "—" for c in cells) + " |")
     L.append("")
+    L.append(mechanisms_markdown(rows, face_dims))
     return "\n".join(L)
 
 
@@ -1423,8 +1586,9 @@ def _reading_check(rows: list[dict], ref: list[dict]) -> tuple[int, int, list[st
 
 
 def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | None = None,
-                 priors: dict | None = None) -> str:
-    """REPORT.md's text. `priors`: per cell kind drawn, `D -> prior -> mass on a face of Theta`."""
+                 priors: dict | None = None, face_dims: dict | None = None) -> str:
+    """REPORT.md's text. `priors`: per cell kind drawn, `D -> prior -> mass on a face of Theta`;
+    `face_dims`: the same, `D -> prior -> mass by face dimension` (`face_dimension_mass`)."""
     cells = _cells(rows)
     tier = int(prov.get("tier", 0))
     S_q = rows[0]["S_q"]
@@ -1446,7 +1610,7 @@ def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | No
       "and the run regenerates them." + _cells_provenance(prov) + pending_markdown(prov) + "\n")
     summary = HERE / SUMMARY_MD
     if summary.exists():  # the summary replaces the scan of claims (MB, 2026-12-06)
-        w(summary_markdown(rows, prov, viol, summary.read_text()))
+        w(summary_markdown(rows, prov, viol, summary.read_text(), face_dims))
     else:
         claims = [f"`{p}` in {pooled(rd[(p, 'R')])['ahead']} of {sum(pooled(rd[(p, 'R')]).values())} rows"
                   for p in prots if shown(p, "R")]
@@ -1976,17 +2140,18 @@ def main() -> None:
     if any(k in TIER2B_KINDS for k in _kinds(rows)):
         figure_knobs_resolution(rows, figs / "knobs_resolution.png")
         figure_knobs_shape(rows, figs / "knobs_shape.png")
-    priors = {}
+    priors, face_dims = {}, {}
     for kind in [k for k in _kinds(rows) if "/twin" not in k and priors_files(table / "priors", k)]:
         figure_priors(table / "priors", kind, figs / _priors_file(kind))
-        priors[kind] = {}
+        priors[kind], face_dims[kind] = {}, {}
         for D, f in priors_files(table / "priors", kind).items():
             meta, pr = read_priors(f)
             priors[kind][D] = {p: face_mass(meta, st, wt) for p, (st, wt, _) in pr.items()}
+            face_dims[kind][D] = {p: face_dimension_mass(meta, st, wt) for p, (st, wt, _) in pr.items()}
     if int(prov.get("tier", 0)) >= 1:
         figure_budget_value(rows, figs / "budget_value.png")
     rel = str(table.resolve().relative_to(HERE)) if table.resolve().is_relative_to(HERE) else str(table)
-    (HERE / "REPORT.md").write_text(build_report(rows, prov, rel + "/", checks, priors))
+    (HERE / "REPORT.md").write_text(build_report(rows, prov, rel + "/", checks, priors, face_dims))
     print(f"wrote {HERE / 'REPORT.md'} and figures in {figs}")
 
 
