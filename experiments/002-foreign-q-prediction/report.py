@@ -72,19 +72,28 @@ latent-information principle's, and its losses would set the `R_N` colour scale.
 
 SAMPLED_CLOUDS: frozenset = frozenset({"p_proj"})
 """Priors carried as a sampled cloud whose build noise, from seed to seed, is not in the
-Monte-Carlo errors (spec §6.4 item 3, MB, 2026-11-30). On `R_N` it is as large as the gaps
-between `p_proj` and the other budget-conscious priors, so no order between them is read."""
+Monte-Carlo errors (spec §6.4 item 3). Between such a prior and another budget-conscious one a
+gap is read beyond two errors plus that noise (`noise_margin`; MB, 2026-12-06). From 2026-11-30
+no order was read at all, the gaps then being of the noise's size."""
 TWIN_SAME: frozenset = frozenset({"p*", "p_J", "p_U", "p_LN", "p*_N/10", "p*_10N"})
 """Natures that are the same prior in a cell and its twin on `R_N` (spec §2.1), besides the
 nested and stress natures: `p_lat` uses `σ` and `N` apart, and `p_proj` and `p_LN^*` are drawn
 afresh per cell."""
 
 
-def order_read(a: str, b: str) -> bool:
-    """Whether the order between `a` and `b` is read: not between a sampled cloud and another
-    budget-conscious prior."""
+def noise_margin(a: str, b: str, noise: float) -> float:
+    """The margin, on top of two errors, beyond which a gap between `a` and `b` is read: `noise`,
+    a sampled cloud's build noise, between it and another budget-conscious prior (spec §6.4
+    item 3, MB, 2026-12-06); none otherwise."""
     bc = PRIOR_GROUPS["budget-conscious"]
-    return not ({a, b} & SAMPLED_CLOUDS and a in bc and b in bc)
+    return noise if {a, b} & SAMPLED_CLOUDS and a in bc and b in bc else 0.0
+
+
+def build_noise(rows: list[dict]) -> float:
+    """`p_proj`'s build noise on `R_N`: the largest move of its gap to `p*` from a cell to its twin,
+    which replicates the cell with a fresh cloud (`twin_moves`). The twins do not replicate on
+    `r_N`, which takes the same margin: its gaps are far smaller."""
+    return max((abs(m[3]) for m in twin_moves(rows)), default=0.0)
 
 
 def twin_moves(rows: list[dict], pair: str = "p*|p_proj", S: str = "R") -> list[tuple]:
@@ -335,14 +344,15 @@ def jeffreys_minus_pstar(rows: list[dict], viol: dict | None = None) -> list[tup
     return pts
 
 
-def pair_readings(rows: list[dict], a: str, b: str, S: str, viol: dict) -> dict:
-    """`S(a) − S(b)` per `(cell kind, group, D band)`, where neither is at home."""
+def pair_readings(rows: list[dict], a: str, b: str, S: str, viol: dict, margin: float = 0.0) -> dict:
+    """`S(a) − S(b)` per `(cell kind, group, D band)`, where neither is at home, read beyond two
+    errors plus the builds' violations and `margin` (`noise_margin`)."""
     out: dict = defaultdict(_blank)
     for r in rows:
         g = (r.get("gap_pair", {}).get(f"{a}|{b}") or {}).get(S)
         if not g or r["nature"] in (a, b):
             continue
-        extra = viol.get((cell_of(r), a), 0.0) + viol.get((cell_of(r), b), 0.0)
+        extra = viol.get((cell_of(r), a), 0.0) + viol.get((cell_of(r), b), 0.0) + margin
         out[(kind_of(r), group_of(r), band(r))][read(g[0], g[1], extra)] += 1
     return out
 
@@ -950,13 +960,14 @@ def _summary_rows(rows: list[dict], kinds: tuple[str, ...]) -> list[dict]:
     return [r for r in rows if kind_of(r) in kinds and r["D"] >= 2 and group_of(r) != "worlds of p* and its relatives"]
 
 
-def summary_readings(r: dict, rival: str, S: str, viol: dict, floor: float = PRACTICAL_FLOOR) -> list[str]:
+def summary_readings(r: dict, rival: str, S: str, viol: dict, floor: float = PRACTICAL_FLOOR,
+                     margin: float = 0.0) -> list[str]:
     """`p*` against `rival` in row `r`, practically read: Jeffreys through `gap_J`; `p_ref` once
     per ranking through `delta_R_pref` (`R_N` only), read off `p_U` in the cones; any other prior
     through `gap_pair`, or the difference of mismatches with the errors in quadrature
     (conservative: the draws are shared). None where either prior is at home."""
     mm, se, n = r[f"mismatch_{S}"], r[f"mismatch_{S}_mcse"], r["nature"]
-    extra = viol.get((cell_of(r), "p*"), 0.0)
+    extra = viol.get((cell_of(r), "p*"), 0.0) + margin
     if n == "p*" or "p*" not in mm:
         return []
     if rival == "p_ref":
@@ -977,10 +988,10 @@ def summary_readings(r: dict, rival: str, S: str, viol: dict, floor: float = PRA
 
 
 def summary_counts(rows: list[dict], kinds: tuple[str, ...], rival: str, viol: dict, S: str = "R",
-                   floor: float = PRACTICAL_FLOOR) -> dict:
+                   floor: float = PRACTICAL_FLOOR, margin: float = 0.0) -> dict:
     """`p*` against `rival` over a setting's rows at `D ≥ 2`, outside the worlds of `p*` and its
     relatives (a lead there is built in, §3.7): ahead / tie / behind, practically read."""
-    c = Counter(x for r in _summary_rows(rows, kinds) for x in summary_readings(r, rival, S, viol, floor))
+    c = Counter(x for r in _summary_rows(rows, kinds) for x in summary_readings(r, rival, S, viol, floor, margin))
     return {"ahead": c["ahead"], "tie": c["tie"], "behind": c["behind"]}
 
 
@@ -1014,15 +1025,15 @@ def summary_markdown(rows: list[dict], prov: dict, viol: dict, text: str) -> str
         cells = [summary_counts(rows, kinds, q, viol, S) for q, S, _ in SUMMARY_RIVALS]
         L.append(f"| {label} | " + " | ".join(_abt(c) if sum(c.values()) else "—" for c in cells) + " |")
     L.append("")
-    noise = max((abs(m[3]) for m in twin_moves(rows)), default=0.0)
+    noise = build_noise(rows)
     L.append(f"**`p*` against the other budget-conscious priors** (tier 1's cells, where the cast holds them; as above; "
-             f"against `p_proj` the floor is its build noise, the twins' largest move, {noise:.2f} nats, spec §6.4 "
+             f"against `p_proj` beyond its build noise as well, the twins' largest move, {noise:.2f} nats, spec §6.4 "
              "item 3; `p_lat` is read on `r_N` only).\n")
     L.append("| rival | " + " | ".join(f for f, _ in SEPARATION_FAMILIES) + " |")
     L.append("|---|" + "---|" * len(SEPARATION_FAMILIES))
     for q, S in SEPARATION:
-        fl = max(PRACTICAL_FLOOR, noise) if q == "p_proj" else PRACTICAL_FLOOR
-        cells = [summary_counts(rows, kinds, q, viol, S, fl) for _, kinds in SEPARATION_FAMILIES]
+        cells = [summary_counts(rows, kinds, q, viol, S, margin=noise_margin("p*", q, noise))
+                 for _, kinds in SEPARATION_FAMILIES]
         if any(sum(c.values()) for c in cells):
             L.append(f"| `{q}`, {SCORE_NAME[S]} | " + " | ".join(_abt(c) if sum(c.values()) else "—" for c in cells) + " |")
     L.append("")
@@ -1450,8 +1461,7 @@ def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | No
         coarse = pooled(budget_readings(rows, "gap_coarse", "R", viol))
         if gaps and mv:
             big = max(mv, key=lambda m: abs(m[3]))
-            w(f"Head to head, `p_proj` and `p*` are equal within `p_proj`'s build noise, and no order between them is "
-              f"read (spec §6.4, item 3). Their gap on `R_N` has median size {gaps[len(gaps) // 2]:.2f} nats at `D ≥ 2`. "
+            w(f"Head to head, `p_proj` and `p*` are read beyond `p_proj`'s build noise (spec §6.4, item 3). Their gap on `R_N` has median size {gaps[len(gaps) // 2]:.2f} nats at `D ≥ 2`. "
               f"Between a cell and its twin, which replicate each other on `R_N` with a fresh `p_proj` cloud, the same "
               f"gap moves beyond two errors in {len(beyond)} of {len(mv)} natures, by up to {abs(big[3]):.2f} nats "
               f"({abs(big[3]) / big[4]:.1f} errors; {_nature_title(big[2])}, {SHORT.get(big[0], big[0])} `D = {big[1]}`).")
@@ -1564,16 +1574,17 @@ def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | No
           "the first does better.\n")
         w("| pair | " + " | ".join(f"{SCORE_NAME[S]}: ahead / tie / behind" for S in Ss) + " |")
         w("|---|" + "---|" * len(Ss))
+        noise = build_noise(rows)
         for a, b in PAIRS:
             if a in prots and b in prots:
                 w(f"| `{a}` vs `{b}` | " + " | ".join(
-                    ("not read: build noise" if not order_read(a, b) else _abt(pooled(pair_readings(rows, a, b, S, viol))))
+                    _abt(pooled(pair_readings(rows, a, b, S, viol, noise_margin(a, b, noise))))
                     if shown(a, S) and shown(b, S) else "not read" for S in Ss) + " |")
         w("")
-        if any(not order_read(a, b) for a, b in PAIRS if a in prots and b in prots):
-            w("`p_proj` is a sampled cloud whose build noise is not in the errors and, on `R_N`, is as large as these gaps "
-              "(the headline gives both sizes); no order between it and another budget-conscious prior is read "
-              "(spec §6.4, item 3).\n")
+        if any(noise_margin(a, b, noise) for a, b in PAIRS if a in prots and b in prots):
+            w(f"`p_proj` is a sampled cloud whose build noise is not in the errors: {noise:.2f} nats on `R_N`, the largest "
+              "move of its gap to `p*` from a cell to its twin. Between it and another budget-conscious prior a gap is "
+              "read beyond two errors plus that noise (spec §6.4, item 3; MB, 2026-12-06).\n")
     w("**The exchange** (spec §2.4): what the first prior loses in the second's world minus what the second loses in "
       "the first's; negative, the first loses less away. Cells at `D ≥ 2` by reading.\n")
     xpairs = [(a, b) for a, b in (("p*", "p_J"), ("p*", "p_U"), ("p*", "p_proj"), ("p*", "p_lat"), ("p_proj", "p_J"))
@@ -1586,16 +1597,14 @@ def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | No
             if not (shown(a, S) and shown(b, S)):
                 cols.append("not read")
                 continue
-            if not order_read(a, b):
-                cols.append("not read: build noise")
-                continue
+            margin = 2 * noise_margin(a, b, build_noise(rows))  # the cloud enters both terms
             c = Counter()
             for kind in kinds:
                 for D in sorted(cells[kind]):
                     world = cells[kind][D]
                     if D >= 2 and a in world and b in world:
                         e, se = exchange(world, a, b, S)
-                        extra = viol.get((f"{kind}/D{D}", a), 0.0) + viol.get((f"{kind}/D{D}", b), 0.0)
+                        extra = viol.get((f"{kind}/D{D}", a), 0.0) + viol.get((f"{kind}/D{D}", b), 0.0) + margin
                         c[read(e, se, extra)] += 1
             cols.append(_abt({"ahead": c["ahead"], "tie": c["tie"], "behind": c["behind"]}))
         w(f"| `{a}` vs `{b}` | " + " | ".join(cols) + " |")

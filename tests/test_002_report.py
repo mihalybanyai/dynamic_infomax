@@ -220,12 +220,18 @@ def test_the_tails_figure_is_written(rep, tmp_path):
 
 # --------------------------------------------------------------------------- p_proj's build noise
 
-def test_no_order_is_read_between_p_proj_and_another_budget_conscious_prior(rep):
-    """Spec §6.4 item 3 (MB, 2026-11-30): `p_proj`'s build noise is not in the errors and is as
-    large as its gaps to the other budget-conscious priors, so no order is read between them;
-    against Jeffreys or the privileged-information priors it is read as usual."""
-    assert not rep.order_read("p*", "p_proj") and not rep.order_read("p_proj", "p_lat")
-    assert rep.order_read("p_proj", "p_J") and rep.order_read("p*", "p_lat") and rep.order_read("p*", "p_LN^*")
+def test_an_order_with_p_proj_is_read_beyond_its_build_noise(rep):
+    """Spec §6.4 item 3 (MB, 2026-12-06): `p_proj`'s build noise is not in the errors, so between
+    it and another budget-conscious prior a gap is read beyond two errors plus that noise, the
+    twins' largest move; against Jeffreys or a privileged-information prior, as usual. Until
+    2026-12-06 no order was read at all; tier 2 showed gaps the twins reproduce, beyond the noise."""
+    assert rep.noise_margin("p*", "p_proj", 0.17) == 0.17 and rep.noise_margin("p_proj", "p_lat", 0.17) == 0.17
+    assert rep.noise_margin("p_proj", "p_J", 0.17) == 0.0 and rep.noise_margin("p*", "p_lat", 0.17) == 0.0
+    rows = [{"seed_stream": {"cell": "x/base/D2", "row": 0}, "D": 2, "nature": n,
+             "gap_pair": {"p*|p_proj": {"R": [g, 0.01]}}} for n, g in (("p_J", 0.30), ("p_U", 0.10))]
+    assert rep.pair_readings(rows, "p*", "p_proj", "R", {}, margin=0.17)[("x/base", "round robin", "D≥2")] == \
+        {"ahead": 0, "tie": 1, "behind": 1}
+    assert rep.pair_readings(rows, "p*", "p_proj", "R", {})[("x/base", "round robin", "D≥2")]["behind"] == 2
 
 
 def test_twin_moves_measure_the_gap_between_replicates(rep):
