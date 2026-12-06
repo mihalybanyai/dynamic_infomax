@@ -349,6 +349,16 @@ def test_a_parts_report_names_the_part(rep):
     assert rep.tier_label({"tier": 0}) == "0"
 
 
+def test_a_table_of_several_parts_names_them(rep):
+    """A table holds every part whose cells match, whichever part's run assembled it: tier 2's
+    whole table came from the `--tier 2a` run after 2b's (2026-12-06), and was titled 2a."""
+    rows = [{"seed_stream": {"cell": "exp_decay/base/D2", "row": 0}},
+            {"seed_stream": {"cell": "exp_decay/N8/D2", "row": 0}}]
+    assert rep.tier_label({"tier": 2, "part": "2a"}, rows) == "2a and 2b"
+    assert rep.tier_label({"tier": 2, "part": "2a"}, rows[:1]) == "2a"
+    assert rep.tier_label({"tier": 2, "part": "2b-fine"}, rows[1:]) == "2b"
+
+
 def test_a_wide_heat_map_is_split_by_group_of_natures(rep):
     """A heat map stays readable at page width: panels per row fall with a panel's width, and
     a map with more than `MAX_PANEL_ROWS` rows of panels is split into one figure per group of

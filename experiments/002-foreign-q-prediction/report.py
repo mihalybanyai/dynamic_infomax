@@ -381,8 +381,12 @@ def pref_label(kind: str, ranking: str) -> str:
     return f"`= p_U` (φ = {FALLOFF[kind]:g})" if kind in FALLOFF else "built"
 
 
-def tier_label(prov: dict) -> str:
-    """The tier a table holds, by its part when it holds one part (`2a`)."""
+def tier_label(prov: dict, rows: list[dict] | None = None) -> str:
+    """The tier a table holds, by its parts. A table holds every part whose cells match the run's
+    labels, whichever part's run assembled it, so tier 2's parts are read off its rows' kinds;
+    without rows, the run's part (`2a`)."""
+    if rows and int(prov.get("tier", 0)) == 2:
+        return " and ".join(sorted({"2b" if kind_of(r) in TIER2B_KINDS else "2a" for r in rows}))
     return str(prov.get("part") or int(prov.get("tier", 0)))
 
 
@@ -1112,8 +1116,8 @@ def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | No
 
     # ---- headline
     rd = {(p, S): prior_readings(rows, p, S, viol) for p in prots for S in Ss}
-    w(f"# Experiment 002 — report (partial: tier {tier_label(prov)})\n")
-    w(f"**Status.** Partial: tier {tier_label(prov)} of [`PLAN.md`](PLAN.md) at {S_q} draws per row: {len(rows)} rows in "
+    w(f"# Experiment 002 — report (partial: tier {tier_label(prov, rows)})\n")
+    w(f"**Status.** Partial: tier {tier_label(prov, rows)} of [`PLAN.md`](PLAN.md) at {S_q} draws per row: {len(rows)} rows in "
       f"{len({cell_of(r) for r in rows})} cells, scored on " + " and ".join(SCORE_NAME[S] for S in Ss) + ". Generated "
       f"by `report.py` from `{table_dir}` (git `{prov['git_head'][:7]}`{', dirty' if prov['git_dirty'] else ''}, "
       f"source hash `{prov['src_hash'][:12]}`, seed {prov['seed']}; its cells took "
