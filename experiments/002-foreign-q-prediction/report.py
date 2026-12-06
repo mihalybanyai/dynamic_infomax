@@ -900,6 +900,135 @@ def figure_tails(rows: list[dict], path: Path, viol: dict | None = None) -> None
     plt.close(fig)
 
 
+# ---- the summary's practical reading (MB, 2026-12-06)
+
+PRACTICAL_RHO: float = 0.2
+PRACTICAL_FLOOR: float = 0.05
+"""The summary's practical reading (MB, 2026-12-06: close calls are ties, since a practical
+algorithm's approximation errors would swamp them). A gap counts when it exceeds two Monte-Carlo
+errors plus any unconverged build's violation, a fifth of the larger of the two losses, and
+0.05 nats; otherwise it is a tie. The fraction scales with the loss, so that `r_N`, whose losses
+are a twentieth of `R_N`'s, is read on its own scale; the floor keeps hundredths of a nat ties.
+Both values are Claude's (2026-12-06), for MB to confirm."""
+SUMMARY_MD: str = "SUMMARY.md"
+"""The summary's prose, beside the report: Claude's reading of one table, stamped with it."""
+SUMMARY_SETTINGS: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("Exp-decay, finer than base (`σ/√N` = 0.035–0.07)",
+     ("exp_decay/N8", "exp_decay/N4", "exp_decay/sigma0.05", "exp_decay/N2")),
+    ("Exp-decay, base (`σ/√N` = 0.1)", ("exp_decay/base", "exp_decay/twin")),
+    ("Exp-decay, coarser (`σ/√N` = 0.2, 0.4)", ("exp_decay/sigma0.2", "exp_decay/sigma0.4")),
+    ("Exp-decay, the window's box", ("exp_decay/matched",)),
+    ("Square cone, every `σ/√N` (0.35–4)", ("hypercone/base", "hypercone/twin", "hypercone/sigma0.5", "hypercone/sigma2",
+                                           "hypercone/sigma4", "hypercone/N2", "hypercone/N4", "hypercone/N8")),
+    ("Fall-off cones (`φ` = ½, 0.1)", ("hypercone/falloff0.5", "hypercone/falloff0.1", "hypercone/nested",
+                                       "hypercone/nested_falloff0.1")),
+    ("Square cone, taper ½", ("hypercone/taper0.5",)),
+    ("Square cone, taper 0 (Jeffreys is the uniform)", ("hypercone/taper0",)),
+    ("Curvature cells (`κ` = ½, ¼)", ("hypercone/curv0.5", "hypercone/curv0.25")),
+)
+"""The summary's rows: settings that read alike, pooled."""
+SUMMARY_RIVALS: tuple[tuple[str, str, str], ...] = (
+    ("p_J", "R", "Jeffreys"), ("p_U", "R", "the uniform: the frame"), ("p_ref", "R", "`p_ref`: the ordering"),
+    ("p_J", "r", "Jeffreys, on `r_N`"))
+SEPARATION: tuple[tuple[str, str], ...] = (
+    ("p_proj", "R"), ("p_proj", "r"), ("p_LN^*", "R"), ("p_LN^*", "r"), ("p_lat", "r"), ("p*_10N", "R"), ("p*_N/10", "R"))
+SEPARATION_FAMILIES: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("exp-decay", ("exp_decay/base", "exp_decay/twin")),
+    ("square and fall-off cones", ("hypercone/base", "hypercone/twin", "hypercone/nested")),
+    ("curvature cells", ("hypercone/curv0.5", "hypercone/curv0.25")))
+"""The cells whose cast holds the other budget-conscious priors: tier 1's."""
+
+
+def practical(m: float, se: float, stake: float, extra: float = 0.0, floor: float = PRACTICAL_FLOOR) -> str:
+    """The summary's reading of a gap `m ± se` (negative: the first prior does better), with
+    `stake` the larger of the two losses (`PRACTICAL_RHO`, `PRACTICAL_FLOOR`)."""
+    t = max(Z_READ * se + extra, PRACTICAL_RHO * stake, floor)
+    return "ahead" if m < -t else "behind" if m > t else "tie"
+
+
+def _summary_rows(rows: list[dict], kinds: tuple[str, ...]) -> list[dict]:
+    return [r for r in rows if kind_of(r) in kinds and r["D"] >= 2 and group_of(r) != "worlds of p* and its relatives"]
+
+
+def summary_readings(r: dict, rival: str, S: str, viol: dict, floor: float = PRACTICAL_FLOOR) -> list[str]:
+    """`p*` against `rival` in row `r`, practically read: Jeffreys through `gap_J`; `p_ref` once
+    per ranking through `delta_R_pref` (`R_N` only), read off `p_U` in the cones; any other prior
+    through `gap_pair`, or the difference of mismatches with the errors in quadrature
+    (conservative: the draws are shared). None where either prior is at home."""
+    mm, se, n = r[f"mismatch_{S}"], r[f"mismatch_{S}_mcse"], r["nature"]
+    extra = viol.get((cell_of(r), "p*"), 0.0)
+    if n == "p*" or "p*" not in mm:
+        return []
+    if rival == "p_ref":
+        out = []
+        for key, g in ((r.get("delta_R_pref") or {}).items() if S == "R" else ()):
+            q = f"p_ref[{key}]" if key != "p_ref" else ("p_ref" if "p_ref" in mm else "p_U")
+            if n not in _pref_home(key):
+                out.append(practical(g[0], g[1], max(mm["p*"], mm.get(q, 0.0)), extra, floor))
+        return out
+    if n == rival or rival not in mm:
+        return []
+    g = ((r.get("gap_J") or {}).get("p*") or {}).get(S) if rival == "p_J" else \
+        ((r.get("gap_pair") or {}).get(f"p*|{rival}") or {}).get(S)
+    if not g:
+        g = (mm["p*"] - mm[rival], sqrt(se["p*"] ** 2 + se[rival] ** 2))
+    extra += viol.get((cell_of(r), rival), 0.0)
+    return [practical(g[0], g[1], max(mm["p*"], mm[rival]), extra, floor)]
+
+
+def summary_counts(rows: list[dict], kinds: tuple[str, ...], rival: str, viol: dict, S: str = "R",
+                   floor: float = PRACTICAL_FLOOR) -> dict:
+    """`p*` against `rival` over a setting's rows at `D ≥ 2`, outside the worlds of `p*` and its
+    relatives (a lead there is built in, §3.7): ahead / tie / behind, practically read."""
+    c = Counter(x for r in _summary_rows(rows, kinds) for x in summary_readings(r, rival, S, viol, floor))
+    return {"ahead": c["ahead"], "tie": c["tie"], "behind": c["behind"]}
+
+
+def summary_prose(text: str, rows: list[dict], prov: dict) -> str:
+    """`SUMMARY.md`'s prose, under a warning when the table it was written against (its stamp:
+    rows, cells, source hash) is not this one: the prose is a reading of numbers, not computed."""
+    import re
+
+    m = re.match(r"<!-- summary of: rows=(\d+) cells=(\d+) src=(\w+) -->\n?", text)
+    now = (len(rows), len({cell_of(r) for r in rows}), str(prov.get("src_hash", ""))[:12])
+    body = text[m.end():] if m else text
+    if m and (int(m[1]), int(m[2]), m[3]) == now:
+        return body
+    was = f"{m[1]} rows in {m[2]} cells, source `{m[3]}`" if m else "no stamp"
+    return (f"> **This summary was written against another table** ({was}); this one has {now[0]} rows in {now[1]} "
+            f"cells, source `{now[2]}`. Read it against the tables below, which are computed.\n\n" + body)
+
+
+def summary_markdown(rows: list[dict], prov: dict, viol: dict, text: str) -> str:
+    """The report's opening summary: the prose, then the two computed tables it rests on."""
+    L = ["## Summary\n", summary_prose(text, rows, prov).strip() + "\n"]
+    present = {kind_of(r) for r in rows}
+    L.append(f"**Where `p*` stands** (`R_N` unless named; `D ≥ 2`, outside the worlds of `p*` and its relatives; "
+             f"ahead / tie / behind, a gap counting beyond two errors, a fifth of the larger loss and "
+             f"{PRACTICAL_FLOOR:g} nats; against `p_ref`, each ranking counted, and in the cones `p_ref = p_U`).\n")
+    L.append("| setting | " + " | ".join(lab for _, _, lab in SUMMARY_RIVALS) + " |")
+    L.append("|---|" + "---|" * len(SUMMARY_RIVALS))
+    for label, kinds in SUMMARY_SETTINGS:
+        if not present & set(kinds):
+            continue
+        cells = [summary_counts(rows, kinds, q, viol, S) for q, S, _ in SUMMARY_RIVALS]
+        L.append(f"| {label} | " + " | ".join(_abt(c) if sum(c.values()) else "—" for c in cells) + " |")
+    L.append("")
+    noise = max((abs(m[3]) for m in twin_moves(rows)), default=0.0)
+    L.append(f"**`p*` against the other budget-conscious priors** (tier 1's cells, where the cast holds them; as above; "
+             f"against `p_proj` the floor is its build noise, the twins' largest move, {noise:.2f} nats, spec §6.4 "
+             "item 3; `p_lat` is read on `r_N` only).\n")
+    L.append("| rival | " + " | ".join(f for f, _ in SEPARATION_FAMILIES) + " |")
+    L.append("|---|" + "---|" * len(SEPARATION_FAMILIES))
+    for q, S in SEPARATION:
+        fl = max(PRACTICAL_FLOOR, noise) if q == "p_proj" else PRACTICAL_FLOOR
+        cells = [summary_counts(rows, kinds, q, viol, S, fl) for _, kinds in SEPARATION_FAMILIES]
+        if any(sum(c.values()) for c in cells):
+            L.append(f"| `{q}`, {SCORE_NAME[S]} | " + " | ".join(_abt(c) if sum(c.values()) else "—" for c in cells) + " |")
+    L.append("")
+    return "\n".join(L)
+
+
 # ---- tier 2b across its knobs (§2.4: the table read per model, `σ` and `N`; §5.4's knobs)
 
 SHAPE_SERIES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
@@ -1304,13 +1433,15 @@ def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | No
       f"source hash `{prov['src_hash'][:12]}`, seed {prov['seed']}; its cells took "
       f"{sum(c['seconds'] for c in prov['cells'].values()) / 3600:.1f} h of compute); the tables are gitignored, "
       "and the run regenerates them." + _cells_provenance(prov) + pending_markdown(prov) + "\n")
-    claims = []
-    for p in [p for p in prots if shown(p, "R")]:
-        c = pooled(rd[(p, "R")])
-        claims.append(f"`{p}` in {c['ahead']} of {sum(c.values())} rows")
-    w("**Claims** (a scan of rows at `D ≥ 2` where neither prior is at home; the verdict per group is in item 10). "
-      f"On `R_N` the budget-conscious priors beat [Jeffreys]({G}#jeffreys-prior) as follows: " + "; ".join(claims) + ".")
-    if tier >= 1 and "p_proj" in prots:
+    summary = HERE / SUMMARY_MD
+    if summary.exists():  # the summary replaces the scan of claims (MB, 2026-12-06)
+        w(summary_markdown(rows, prov, viol, summary.read_text()))
+    else:
+        claims = [f"`{p}` in {pooled(rd[(p, 'R')])['ahead']} of {sum(pooled(rd[(p, 'R')]).values())} rows"
+                  for p in prots if shown(p, "R")]
+        w("**Claims** (a scan of rows at `D ≥ 2` where neither prior is at home; the verdict per group is in item 10). "
+          f"On `R_N` the budget-conscious priors beat [Jeffreys]({G}#jeffreys-prior) as follows: " + "; ".join(claims) + ".")
+    if tier >= 1 and "p_proj" in prots and not summary.exists():
         gaps = sorted(abs(g[0]) for r in rows if r["D"] >= 2 and r["nature"] not in ("p*", "p_proj")
                       for g in [((r.get("gap_pair") or {}).get("p*|p_proj") or {}).get("R")] if g)
         mv = twin_moves(rows)

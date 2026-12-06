@@ -561,3 +561,56 @@ def test_the_knob_figures_are_written(rep, tmp_path):
     rep.figure_knobs_shape(rows, tmp_path / "knobs_shape.png")
     assert (tmp_path / "knobs_resolution.png").stat().st_size > 0
     assert (tmp_path / "knobs_shape.png").stat().st_size > 0
+
+
+# --------------------------------------------------------------------------- the summary's practical reading
+
+def test_the_practical_reading_treats_close_calls_as_ties(rep):
+    """MB (2026-12-06): close calls are ties, since a practical algorithm's approximation errors
+    would swamp them. A gap counts beyond two errors (plus a build's violation), a fifth of the
+    larger loss, and a floor in nats."""
+    assert rep.practical(-0.5, 0.05, 1.0) == "ahead"
+    assert rep.practical(0.5, 0.05, 1.0) == "behind"
+    assert rep.practical(-0.15, 0.01, 1.0) == "tie"  # below a fifth of the loss at stake
+    assert rep.practical(-0.04, 0.001, 0.05) == "tie"  # below the floor
+    assert rep.practical(0.3, 0.2, 0.1) == "tie"  # within two errors
+    assert rep.practical(0.3, 0.05, 1.0, extra=0.25) == "tie"  # within two errors and the violation
+    assert rep.practical(-0.15, 0.01, 0.2, floor=0.17) == "tie"  # within a raised floor (build noise)
+
+
+def _sum_row(cell, nature, mm, gJ=None, pref=None, pair=None):
+    D = int(cell.rsplit("D", 1)[1])
+    return {"seed_stream": {"cell": cell, "row": 0}, "D": D, "nature": nature, "D_max": None,
+            "mismatch_R": mm, "mismatch_R_mcse": {p: 0.01 for p in mm},
+            "gap_J": {"p*": {"R": list(gJ)}} if gJ else {},
+            "delta_R_pref": {k: list(v) for k, v in (pref or {}).items()},
+            "gap_pair": {k: {"R": list(v)} for k, v in (pair or {}).items()}}
+
+
+def test_summary_counts_keep_to_rows_away_from_home_outside_the_relatives(rep):
+    """The summary counts `p*` against a rival over a setting's rows at `D ≥ 2`, outside the
+    worlds of `p*` and its relatives (a lead there is built in, §3.7) and away from both priors'
+    homes; against `p_ref`, once per ranking, read off `p_U` in the cones."""
+    mm = {"p*": 0.5, "p_J": 1.5, "p_U": 0.2, "p_ref[slowest]": 0.3, "p_ref[fastest]": 0.9}
+    rows = [_sum_row("exp_decay/base/D2", "p_LN", mm, gJ=(-1.0, 0.05), pref={"slowest": (0.2, 0.01), "fastest": (-0.4, 0.01)}),
+            _sum_row("exp_decay/base/D2", "p*_N/10", mm, gJ=(-3.0, 0.05)),
+            _sum_row("exp_decay/base/D1", "p_LN", mm, gJ=(-1.0, 0.05)),
+            _sum_row("exp_decay/base/D2", "p_U", {**mm, "p_U": 0.0}, gJ=(0.6, 0.05)),
+            _sum_row("hypercone/base/D2", "p_J", {"p*": 0.3, "p_J": 0.0, "p_U": 0.1}, pref={"p_ref": (0.2, 0.01)})]
+    c = rep.summary_counts(rows, ("exp_decay/base",), "p_J", {})
+    assert c == {"ahead": 1, "tie": 0, "behind": 1}
+    assert rep.summary_counts(rows, ("exp_decay/base",), "p_U", {}) == {"ahead": 0, "tie": 0, "behind": 1}
+    assert rep.summary_counts(rows, ("exp_decay/base",), "p_ref", {}) == {"ahead": 1, "tie": 0, "behind": 1}
+    assert rep.summary_counts(rows, ("hypercone/base",), "p_ref", {}) == {"ahead": 0, "tie": 0, "behind": 1}
+
+
+def test_a_summary_written_against_another_table_says_so(rep):
+    """The summary's prose is Claude's reading of one table; a report built on another table
+    (rows, cells or source changed) prints a warning above it, never the prose alone."""
+    rows = [{"seed_stream": {"cell": "exp_decay/base/D2", "row": 0}}] * 3
+    prov = {"src_hash": "abcdef1234567890"}
+    text = "<!-- summary of: rows=3 cells=1 src=abcdef123456 -->\nThe prose."
+    assert "written against another table" not in rep.summary_prose(text, rows, prov)
+    assert "The prose." in rep.summary_prose(text, rows, prov)
+    assert "written against another table" in rep.summary_prose(text, rows[:2], prov)
+    assert "written against another table" in rep.summary_prose(text, rows, {"src_hash": "ffffff"})
