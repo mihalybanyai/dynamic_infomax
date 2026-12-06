@@ -9,7 +9,7 @@
 | [3. The case for transfer (and how it could fail)](#3-the-case-for-transfer-and-how-it-could-fail) | reviewed | 261127 |
 | [4. Algorithm](#4-algorithm) | draft | 261203 |
 | [5. Properties to verify](#5-properties-to-verify) | draft | 261203 |
-| [6. Report](#6-report) | draft | 261130 |
+| [6. Report](#6-report) | draft | 261206 |
 | [7. Open questions](#7-open-questions) | reviewed | 261127 |
 | [8. References](#8-references) | reviewed | 261121 |
 | [9. Derivations](#9-derivations) | reviewed | 261121 |
@@ -2242,7 +2242,7 @@ Computed and not kept in the table: the per-draw score arrays, the candidate set
 2. The table of mismatches per model, `D` and score, with its labels
    and the column summaries against `q̄` (§2.4, §2.5, §3.7), and the failure maps beside it<span style="color: red">, and the priors each cell built (`priors_<kind>.png`)</span>.
 3. Along the rows: the gaps per protagonist and score, to Jeffreys and to the privileged-information priors, the pairwise gaps (§3.4), and the
-   exchange per pair of priors. <span style="color: red">A gap between `p_proj` and another budget-conscious prior is given, but its order is not read. `p_proj` is a sampled cloud, and its build noise from seed to seed is not in the Monte-Carlo errors. On `R_N` that noise is as large as those gaps, as the twin cells show: they replicate their base cells with a fresh cloud (§2.1, §5.4). The report states the two sizes; below an implementation's own approximation error, an order between implementations is not worth buying.</span>
+   exchange per pair of priors. <span style="color: red">A gap between `p_proj` and another budget-conscious prior is read beyond two Monte-Carlo errors plus `p_proj`'s build noise. `p_proj` is a sampled cloud, and its build noise from seed to seed is not in the Monte-Carlo errors. On `R_N` the twin cells measure it, since they replicate their base cells with a fresh cloud (§2.1, §5.4): the noise is the largest change of such a gap from a cell to its twin, and `r_N`, where the twins do not replicate, takes the same margin. Below an implementation's own approximation error, an order between implementations is not worth buying; beyond it, it is read (MB, 2026-12-06).</span>
 4. Across `D`: each prior's loss on the nested natures beside the submodel's floor, in exp-decay in both boxes, and in the cones against the joint width
    (§1.2, §3.5).
 5. The insurance reading and the tightness of the mass bound (§3.2)<span style="color: red">; the tails, each prior's largest loss outside the worlds of `p*` and its relatives, against `D` (§3.6, points 1 and 4)</span>.
@@ -4341,3 +4341,16 @@ and closer to a reference of 8000 particles than the difference of two annealed 
 times the noise per point. T7(a) checks the continuation against the grid at `D = 3` and
 against 4000 particles at `D = 4` (§5.2, P7a). Decided with MB (2026-12-04). In red; §4 and §5
 stay draft.
+
+### 2026-12-06 — Refinement (§6.4; an order between `p_proj` and `p*` beyond its build noise)
+
+Tier 2's summary (experiment 002's `SUMMARY.md`) read close calls as ties and found `p_proj`
+ahead of `p*` in exp-decay by 0.22–0.36 nats, in 9 of 31 rows of tier 1's cells: Jeffreys',
+the uniform's and `p_ref[fastest]`'s worlds at `D = 3, 4`. Each base cell's twin, built with a
+fresh `p_proj` cloud, reproduces its gap within 0.05 nats, and the twins' largest move, the
+build noise, is 0.17 nats. The 2026-11-30 decision read no order because the gaps were of the
+noise's size (median 0.12 nats); these are not. §6.4's item 3 now reads a gap between `p_proj`
+and another budget-conscious prior beyond two errors plus that noise, as a build's remaining
+violation is added (experiment 002's PLAN, *Tier 1's settings*). This revises that entry's answer to §3.6's point 2: in those worlds
+of exp-decay `p_proj` keeps `D_KL(m_q‖m_π)` smaller than `p*` does, and elsewhere the two tie.
+Decided with MB (2026-12-06). In red; §6 stays draft.
