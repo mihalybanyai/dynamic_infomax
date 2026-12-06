@@ -8,7 +8,7 @@
 
 **In short.** Knowing the budget beats [Jeffreys](../../GLOSSARY.md#jeffreys-prior) in the cones at every resolution and in most exp-decay rows finer than its base noise; Jeffreys' worst loss grows with `D` while `p*`'s stays flat. In exp-decay a prior that knows the frame (the uniform) does better than `p*` at every resolution, and one that knows an ordering of the rates ([`p_ref`](../../GLOSSARY.md#reference-prior)) does at base and coarser. On the one-step score `r_N` the priors are practically tied.
 
-*How it is read.* Close calls are ties (MB): a gap counts when it exceeds two Monte-Carlo errors, a fifth of the larger of the two losses, and 0.05 nats, the last two Claude's choice. Counts are over rows at `D ≥ 2` outside the worlds of `p*` and its relatives, where a lead is built in (§3.7). At `D = 1`, the control, `p*` leads Jeffreys in no row.
+*How it is read.* Close calls are ties (MB): a gap counts when it exceeds two Monte-Carlo errors, a fifth of the larger of the two losses, and 0.05 nats, the last two Claude's, confirmed by MB. Counts are over rows at `D ≥ 2` outside the worlds of `p*` and its relatives, where a lead is built in (§3.7). At `D = 1`, the control, `p*` leads Jeffreys in no row.
 
 **Budget against Jeffreys** (`R_N`; first column of the table).
 - *Cones: the budget wins, more with `D`.* `p*` is never behind in the square cone, at any `σ/√N` from 0.35 to 4; in the uniform's world its lead grows from 0.24 nats at `D = 2` to 1.50 at `D = 4`. The curvature cells read alike. The exception is the nested natures' thick half, at both fall-offs, where Jeffreys' θ1-marginal `∝ θ1^{D−1}` puts its mass: Jeffreys leads there by about 0.4–0.5 nats, flat in `D`.
@@ -29,7 +29,7 @@
 
 **The one-step score `r_N`** (last column). Its losses are a twentieth of `R_N`'s (Jeffreys' median 0.04 nats outside its own world), and most rows tie. Where they do not, `p*` leads Jeffreys on the nested and stress natures (few rates, the thin half, the vertex) and trails in the other priors' worlds (the uniform's and `p_ref`'s above all).
 
-**To decide (MB), from this summary.** (1) The practical reading's two constants: a fifth of the loss, and 0.05 nats. (2) Whether `p_proj`'s lead in exp-decay, reproduced by the twins, is read as an order, against §6.4 item 3.
+**To decide (MB), from this summary.** Whether `p_proj`'s lead in exp-decay, reproduced by the twins, is read as an order, against §6.4 item 3.
 
 **Where `p*` stands** (`R_N` unless named; `D ≥ 2`, outside the worlds of `p*` and its relatives; ahead / tie / behind, a gap counting beyond two errors, a fifth of the larger loss and 0.05 nats; against `p_ref`, each ranking counted, and in the cones `p_ref = p_U`).
 
