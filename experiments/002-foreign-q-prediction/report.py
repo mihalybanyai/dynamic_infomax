@@ -22,7 +22,11 @@ from pathlib import Path
 
 import numpy as np
 
+from scipy.spatial import cKDTree
+
 from infomax.diagnostics import beyond_cap
+from infomax.models import build_model
+from infomax.qfamily import FEW_RATES_WINDOW
 
 HERE = Path(__file__).resolve().parent
 G = "../../GLOSSARY.md"
@@ -1031,10 +1035,10 @@ errors plus any unconverged build's violation, a fifth of the larger of the two 
 of a nat ties. On `r_N` the floor, not the fraction, makes the ties: in 208 of its 245 readings
 against Jeffreys both losses are under 0.25 nats, where a fifth of the larger is below the floor
 (result red team F5). Both values are Claude's, confirmed by MB (2026-12-06)."""
-READINGS_SPEC: str = "4f8d098"
-"""The spec commit whose rules the readings follow (§6.4's rule for `p_proj`; result red team
-m10). Later spec commits change no reading yet: §3.7's few-rates reading (`d633428`) waits for
-§3's re-review (red team F1)."""
+READINGS_SPEC: str = "d633428"
+"""The spec commit whose rules the readings follow (result red team m10): §3.7's few-rates
+reading (red team F1), on top of §6.4's rule for `p_proj` (`4f8d098`). Later commits to the
+spec change no rule: MB's review of §2–§6 and the removal of the red marking."""
 READING_GUIDE: str = (
     "**Reading guide** (details in spec 002).\n\n"
     "- *Models.* Exp-decay predicts data as a sum of `D` decaying exponentials, one rate per parameter; the cone is a "
@@ -1584,6 +1588,27 @@ def read_priors(path: Path | str) -> tuple[dict, dict]:
         return meta, {e["name"]: (z[f"states_{i}"], z[f"weights_{i}"], e["kind"]) for i, e in enumerate(meta["priors"])}
 
 
+FEW_RATES_KINDS: tuple[str, ...] = ("exp_decay/base", "exp_decay/matched")
+"""The cell kinds whose few-rates trend §4 reads beside the mass near the nature's support."""
+
+
+def few_rates_support_mass(meta: dict, states: np.ndarray, weights: np.ndarray) -> float:
+    """A prior's mass whose predictions lie within one noise unit (`sigma_eff`) of the few-rates
+    nature's support: the line of coinciding rates at decay times 1 to 5 (spec §3.7, `d633428`;
+    result red team F1). Atoms on the line count, and so does a continuous prior's mass near it.
+    The line is a polyline of 4001 points, whose step in the data space is far below `sigma_eff`."""
+    a = meta["label"]["args"]["model"]
+    model = build_model("exp_decay", int(meta["D"]), m=int(a["m"]), sigma=float(a["sigma"]), N=int(a["N"]))
+    xi = np.exp(-np.exp(-np.linspace(*FEW_RATES_WINDOW, 4001)))
+    line = model.y(np.repeat(xi[:, None], model.D, axis=1))
+    # No distance bound is passed, so every distance is finite; checked all the same (IR-3).
+    dist, _ = cKDTree(line).query(model.y(np.atleast_2d(np.asarray(states, dtype=float))))
+    if not np.all(np.isfinite(dist)):
+        raise ValueError("non-finite distance to the few-rates support")
+    w = np.asarray(weights, dtype=float)
+    return float(w[dist <= model.sigma_eff].sum() / w.sum())
+
+
 def priors_files(priors_dir: Path, kind: str) -> dict:
     """`D -> path` of a cell kind's saved priors."""
     out = {}
@@ -1726,9 +1751,11 @@ def _reading_check(rows: list[dict], ref: list[dict]) -> tuple[int, int, list[st
 
 
 def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | None = None,
-                 priors: dict | None = None, face_dims: dict | None = None) -> str:
+                 priors: dict | None = None, face_dims: dict | None = None, support: dict | None = None) -> str:
     """REPORT.md's text. `priors`: per cell kind drawn, `D -> prior -> mass on a face of Theta`;
-    `face_dims`: the same, `D -> prior -> mass by face dimension` (`face_dimension_mass`)."""
+    `face_dims`: the same, `D -> prior -> mass by face dimension` (`face_dimension_mass`);
+    `support`: per kind of `FEW_RATES_KINDS`, `D -> prior -> mass near the few-rates nature's
+    support` (`few_rates_support_mass`)."""
     cells = _cells(rows)
     tier = int(prov.get("tier", 0))
     S_q = rows[0]["S_q"]
@@ -1748,9 +1775,10 @@ def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | No
       f"source hash `{prov['src_hash'][:12]}`, seed {prov['seed']}; its cells took "
       f"{sum(c['seconds'] for c in prov['cells'].values()) / 3600:.1f} h of compute); the tables are gitignored, "
       "and the run regenerates them." + _cells_provenance(prov) + pending_markdown(prov)
-      + f" The readings follow spec 002 at `{READINGS_SPEC}`, which added §6.4's rule for "
-      f"`p_proj`; `provenance.json` names `{prov['spec_commit'][:7]}`, the spec's last commit when the table was "
-      "collected (result red team m10)." + "\n")
+      + f" The readings follow spec 002 at <span style=\"color: red\">`{READINGS_SPEC}`, which reads the few-rates "
+      "trend beside the mass near the nature's support (§3.7), on top of `4f8d098`'s rule for `p_proj` (§6.4)</span>; "
+      f"`provenance.json` names `{prov['spec_commit'][:7]}`, the spec's last commit when the table was collected "
+      "(result red team m10)." + "\n")
     w(READING_GUIDE)
     summary = HERE / SUMMARY_MD
     if summary.exists():  # the summary replaces the scan of claims (MB, 2026-12-06)
@@ -1958,11 +1986,28 @@ def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | No
       "approximation).\n")
     tracks = nested_tracks(rows)
     titles = {(k, n): t for k, n, t in NESTED_PANELS}
+    support = support or {}
+
+    def near(kind: str, p: str) -> str:
+        by_D = support.get(kind) or {}
+        return " → ".join(f"{by_D[D][p]:.2f}" if by_D[D][p] >= 0.01 else f"{by_D[D][p]:.3f}"
+                          for D in sorted(by_D) if p in by_D[D]) or "—"
+
+    jeff = near("exp_decay/base", "p_J")
     w("**Trend** (spec §3.7): each prior's rise in mismatch from `D = 1` to 4 minus Jeffreys'; *supported* where it "
-      "rises less beyond two errors. On few rates only the trend counts; in the cones the level counts too (item 10).\n")
-    w("| track | prior | " + " | ".join(SCORE_NAME[S] for S in Ss) + " |")
-    w("|---|---|" + "---|" * len(Ss))
+      "rises less beyond two errors. In the cones the level counts too (item 10). <span style=\"color: red\">On few "
+      "rates the trend, like the "
+      "level, follows where each prior puts its mass: the nature lies on the line of coinciding rates, where `p*` keeps "
+      "atoms and Jeffreys' density vanishes. So those rows give, beside the trend, the prior's mass within one noise "
+      "unit of the nature's support, the line at decay times 1 to 5, at `D` = 1 → 4"
+      + (f" (Jeffreys': {jeff})" if jeff != "—" else "") + ". They read as the insurance against directions the "
+      "nature does not use, not as transfer to natures off that line. In the window's box every coordinate lies in "
+      "the window, so the trend there is the measured lean toward the line, labelled *edge lean*, not a lead (spec §3.7 "
+      "as of `d633428`; result red team F1).</span>\n")
+    w("| track | prior | " + " | ".join(SCORE_NAME[S] for S in Ss) + " | mass near the support, `D` = 1 → 4 |")
+    w("|---|---|" + "---|" * (len(Ss) + 1))
     for (kind, nat), track in tracks.items():
+        few = nat == "nested:few_rates"
         for p in [p for p in prots if p in track[min(track)]["mismatch_R"]]:
             out = []
             for S in Ss:
@@ -1971,8 +2016,10 @@ def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | No
                     continue
                 m, se = trend_gap(track, p, "p_J", S)
                 v = read(m, se)
-                out.append(f"{_pm(m, se)} {'supported' if v == 'ahead' else ('refuted' if v == 'behind' else 'tie')}")
-            w(f"| {titles[(kind, nat)]} | `{p}` | " + " | ".join(out) + " |")
+                label = ("edge lean" if few and kind == "exp_decay/matched" else
+                         "supported" if v == "ahead" else ("refuted" if v == "behind" else "tie"))
+                out.append(f"{_pm(m, se)} {label}")
+            w(f"| {titles[(kind, nat)]} | `{p}` | " + " | ".join(out) + f" | {near(kind, p) if few else '—'} |")
     w("")
     w("<details><summary>The nested natures' mismatches</summary>\n")
     for (kind, nat), track in tracks.items():
@@ -2307,7 +2354,7 @@ def main() -> None:
     if any(k in TIER2B_KINDS for k in _kinds(rows)):
         figure_knobs_resolution(rows, figs / "knobs_resolution.png")
         figure_knobs_shape(rows, figs / "knobs_shape.png")
-    priors, face_dims = {}, {}
+    priors, face_dims, support = {}, {}, {}
     for kind in [k for k in _kinds(rows) if "/twin" not in k and priors_files(table / "priors", k)]:
         figure_priors(table / "priors", kind, figs / _priors_file(kind))
         priors[kind], face_dims[kind] = {}, {}
@@ -2315,10 +2362,12 @@ def main() -> None:
             meta, pr = read_priors(f)
             priors[kind][D] = {p: face_mass(meta, st, wt) for p, (st, wt, _) in pr.items()}
             face_dims[kind][D] = {p: face_dimension_mass(meta, st, wt) for p, (st, wt, _) in pr.items()}
+            if kind in FEW_RATES_KINDS:
+                support.setdefault(kind, {})[D] = {p: few_rates_support_mass(meta, st, wt) for p, (st, wt, _) in pr.items()}
     if int(prov.get("tier", 0)) >= 1:
         figure_budget_value(rows, figs / "budget_value.png")
     rel = str(table.resolve().relative_to(HERE)) if table.resolve().is_relative_to(HERE) else str(table)
-    (HERE / "REPORT.md").write_text(build_report(rows, prov, rel + "/", checks, priors, face_dims))
+    (HERE / "REPORT.md").write_text(build_report(rows, prov, rel + "/", checks, priors, face_dims, support))
     print(f"wrote {HERE / 'REPORT.md'} and figures in {figs}")
 
 

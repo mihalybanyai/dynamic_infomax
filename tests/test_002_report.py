@@ -360,6 +360,19 @@ def test_face_mass(rep):
     assert rep.face_mass(ed, st, np.array([1.0, 1.0, 2.0])) == pytest.approx(0.75)
 
 
+def test_mass_near_the_few_rates_support(rep):
+    """Spec §3.7 (d633428): beside the few-rates trend, each prior's mass whose predictions lie
+    within one noise unit of the nature's support, the line of coinciding rates at decay times 1
+    to 5. Atoms on that line count, and so does mass near it; a coinciding pair outside the
+    window, or rates far apart, do not (result red team F1)."""
+    meta = {"family": "exp_decay", "D": 2, "sigma": 0.1, "N": 1, "sigma_eff": 0.1,
+            "label": {"args": {"model": {"family": "exp_decay", "D": 2, "m": 26, "sigma": 0.1, "N": 1}}}}
+    states = np.array([[0.6, 0.6], [0.6, 0.62], [0.05, 0.95], [0.1, 0.1]])
+    w = np.array([0.4, 0.2, 0.3, 0.1])
+    assert rep.few_rates_support_mass(meta, states, w) == pytest.approx(0.6)
+    assert rep.few_rates_support_mass(meta, states, 2 * w) == pytest.approx(0.6)  # normalised
+
+
 # --------------------------------------------------------------------------- budget against ordering
 
 def test_tier2_fills_item_7(rep):
