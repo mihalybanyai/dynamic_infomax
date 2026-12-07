@@ -6,7 +6,7 @@
 | [1. Setup](#1-setup) | reviewed | 261121 |
 | [1.2 Generative model](#12-generative-model) | reviewed | 261124 |
 | [2. Objective](#2-objective) | draft | 261129 |
-| [3. The case for transfer (and how it could fail)](#3-the-case-for-transfer-and-how-it-could-fail) | reviewed | 261127 |
+| [3. The case for transfer (and how it could fail)](#3-the-case-for-transfer-and-how-it-could-fail) | draft | 261207 |
 | [4. Algorithm](#4-algorithm) | draft | 261203 |
 | [5. Properties to verify](#5-properties-to-verify) | draft | 261203 |
 | [6. Report](#6-report) | draft | 261206 |
@@ -1382,8 +1382,13 @@ pairwise gaps say whether it is `p*`'s own. The verdict is stated per group of r
   those beyond the cap included.
 - *Nested natures.* Whether `p*`'s loss grows more slowly with `D` than Jeffreys' does,
   beside the submodel's own floor. On the few-rates nature a level lead is expected from
-  the geometry ([§2.3](#23-the-natures)), so only the trend counts there; in the
-  hypercones the level counts too.
+  the geometry ([§2.3](#23-the-natures)), <span style="color: red">and so is the trend. The
+  nature lies on the edge where all rates coincide, where `p*` keeps atoms and Jeffreys'
+  density vanishes ([§4.2](#42-prior-construction)). So both are read beside each prior's
+  mass at the nature's support at each `D` (on it, or for a continuous prior near it).
+  They show whether a prior keeps mass on that edge as directions are added, the insurance
+  against directions the nature does not use, and say nothing about natures off it.</span> In
+  the hypercones the level counts too.
 - *Stress natures.* Read as any other row; their purpose is the pairwise gaps between the
   protagonists ([§3.4](#34-the-second-protagonist-infomax-vs-mdl)).
 
@@ -4354,3 +4359,17 @@ and another budget-conscious prior beyond two errors plus that noise, as a build
 violation is added (experiment 002's PLAN, *Tier 1's settings*). This revises that entry's answer to §3.6's point 2: in those worlds
 of exp-decay `p_proj` keeps `D_KL(m_q‖m_π)` smaller than `p*` does, and elsewhere the two tie.
 Decided with MB (2026-12-06). In red; §6 stays draft.
+
+### 2026-12-07 — Correction (§3.7; the few-rates trend is placement too)
+
+§3.7 set aside the level on the few-rates nature, since its lead follows from the geometry,
+and read only the trend. The result red-team (experiment 002's `redteam-result.md`, F1)
+showed that the trend follows from the same placement. The nature lies on the edge where all
+rates coincide. There `p*` keeps atoms, 0.22, 0.20 and 0.18 of its mass at `D` = 2, 3, 4 in
+exp-decay's base cell, and Jeffreys' density vanishes. So `p*`'s flat trend is that of its
+mass on the nature's support, and Jeffreys' steep one that of a density which is zero there.
+§3.7 now reads both level and trend beside each prior's mass at the nature's support. They
+read as the insurance against directions the nature does not use, not as transfer to natures
+off that edge. Downstream: the report's few-rates trend labels (§4 of experiment 002's
+report) are reviewed against this reading. Decided with MB (2026-12-07). In red; §3 back to
+draft.
