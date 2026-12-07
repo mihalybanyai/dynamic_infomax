@@ -5,11 +5,11 @@
 | [0. Context](#0-context) | reviewed | 261121 |
 | [1. Setup](#1-setup) | reviewed | 261121 |
 | [1.2 Generative model](#12-generative-model) | reviewed | 261124 |
-| [2. Objective](#2-objective) | draft | 261129 |
-| [3. The case for transfer (and how it could fail)](#3-the-case-for-transfer-and-how-it-could-fail) | draft | 261207 |
-| [4. Algorithm](#4-algorithm) | draft | 261203 |
-| [5. Properties to verify](#5-properties-to-verify) | draft | 261203 |
-| [6. Report](#6-report) | draft | 261206 |
+| [2. Objective](#2-objective) | reviewed | 261207 |
+| [3. The case for transfer (and how it could fail)](#3-the-case-for-transfer-and-how-it-could-fail) | reviewed | 261207 |
+| [4. Algorithm](#4-algorithm) | reviewed | 261207 |
+| [5. Properties to verify](#5-properties-to-verify) | reviewed | 261207 |
+| [6. Report](#6-report) | reviewed | 261207 |
 | [7. Open questions](#7-open-questions) | reviewed | 261127 |
 | [8. References](#8-references) | reviewed | 261121 |
 | [9. Derivations](#9-derivations) | reviewed | 261121 |
