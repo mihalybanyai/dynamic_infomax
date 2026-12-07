@@ -324,6 +324,15 @@ def assemble(table: list[Cell], chosen: list[Cell], cells_dir: Path, labels: dic
     return results, {k: v for k, v in why.items() if k in names}, {k: v for k, v in why.items() if k not in names}
 
 
+def table_rows(res: dict, cell: Cell) -> list[dict]:
+    """A stored cell's rows, with §6.3's `box` key taken from the cell's model. `cell.py`
+    writes `"full"` for every exp-decay row, the window's box included (result red team, m9).
+    An edit there makes every stored cell stale (its docstring), so the key is set here, where
+    an edit invalidates nothing; move it into `cell.py` at that file's next substantive edit."""
+    box = model_args(cell).get("box", "full")
+    return [{**r, "box": box} if r["model"] == "exp_decay" else r for r in res["rows"]]
+
+
 def provenance(args, code: dict, timings: dict, wall: float) -> dict:
     """§6.1's provenance (`skills/manage-randomness.md`, rule 4). `code` is the run's
     `code_label()`, which every cell in the table matches; `timings` holds each cell's own
@@ -554,8 +563,9 @@ def main() -> None:
     # versions, even if the code was edited while the run went on
     results, excluded, pending = assemble(table, chosen, cells_dir, labels)
     rows, timings = [], {}
+    by_name = {c.name: c for c in table}
     for res in results:
-        rows += res["rows"]
+        rows += table_rows(res, by_name[res["cell"]])
         timings[res["cell"]] = {**{k: res[k] for k in ("seconds", "build_seconds", "peak_rss_mb")},
                                 **{k: res["label"][k] for k in ("git_head", "git_dirty", "created")},
                                 "builds": res.get("builds")}

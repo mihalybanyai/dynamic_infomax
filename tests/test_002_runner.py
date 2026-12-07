@@ -152,6 +152,19 @@ def test_results_table_takes_valid_cells_only(run, labels, tmp_path):
     assert excluded == {stale.name: ["src_hash"], bare.name: ["label"], absent.name: ["missing"]}
 
 
+def test_table_rows_carry_the_cells_box(run):
+    """§6.3's `box` key follows the cell's model: the window's box for `exp_decay/matched`,
+    the whole manifold for the other exp-decay cells, and none in the cones (red team m9)."""
+    def rows(family, variant, model):
+        res = {"rows": [{"model": model, "box": "full" if model == "exp_decay" else None}]}
+        return run.table_rows(res, run.Cell(family, variant, 2))[0]["box"]
+
+    assert rows("exp_decay", "matched", "exp_decay") == "matched"
+    assert rows("exp_decay", "base", "exp_decay") == "full"
+    assert rows("exp_decay", "N8", "exp_decay") == "full"
+    assert rows("hypercone", "base", "hypercone") is None
+
+
 def test_peaks_read_from_any_label(run, labels, tmp_path):
     """A peak only orders and admits cells, so the scheduler reads it from stale and
     unlabelled cells too (PLAN, *Caches and reuse*, recorded peaks)."""
