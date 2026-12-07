@@ -31,8 +31,8 @@ style.apply()
 d = json.loads((style.DATA / "fig3.json").read_text())
 assert d["W"] == cone.W and d["falloff"] == cone.FALLOFF
 
-fig = plt.figure(figsize=(style.TEXT_WIDTH, 96 * style.MM))
-gs = GridSpec(4, 2, figure=fig, width_ratios=[1.75, 1], wspace=0.25, hspace=0.32,
+fig = plt.figure(figsize=(style.TEXT_WIDTH, 108 * style.MM))
+gs = GridSpec(4, 2, figure=fig, width_ratios=[1.75, 1], wspace=0.25, hspace=0.5,
               height_ratios=[1, 1.25, 1, 1.25])
 N_DRAWS = 1200
 
@@ -63,7 +63,7 @@ def draw(ax, states_j, states_p, weights_p, *, view: str, title: str) -> None:
     ax.set_aspect("equal")
     ax.set_xlim(-1, cone.W + 7)
     ax.axis("off")
-    ax.set_title(title, loc="left", fontsize=8, pad=2)
+    ax.set_title(title, pad=4)
 
 
 rng = np.random.default_rng(20261207)
@@ -72,7 +72,7 @@ rows = [
     ("flat", 2, "2 directions"),
     ("3d", 3, "3 directions"),
     ("side", 3, "3 directions, seen from the side"),
-    ("3d", 10, r"10 directions, seen in 3D ($p^{\ast}$ not built)"),
+    ("3d", 10, "10 directions, seen in 3D"),
 ]
 for i, (view, D, title) in enumerate(rows):
     ax = fig.add_subplot(gs[i, 0])
@@ -82,6 +82,8 @@ for i, (view, D, title) in enumerate(rows):
              np.array(e["pstar_weights"]), view=view, title=title)
     else:
         draw(ax, jeffreys_draws(D, rng), None, None, view=view, title=title)
+        ax.text(0, cone.MAG * 0.95 - 3.2, r"$p^{\ast}$ not built here", ha="left",
+                va="top", fontsize=7, color=style.COLOR["p*"])
     # Jeffreys' share of the thin half, the same in a view and in its shadow.
     ax.text(0, cone.MAG * 0.95, f"thin half: 1/{2 ** D}", ha="left", va="top", fontsize=7,
             color=style.COLOR["p_J"])
@@ -111,7 +113,7 @@ ax.set_ylim(2 ** -10.6, 0.85)
 ax.set_xlim(0.5, 10.5)
 ax.set_xticks([1, 2, 4, 6, 8, 10])
 ax.set_xlabel("directions, $D$")
-ax.set_title("prior mass on the thin half", loc="left", pad=6)
+ax.set_title("prior mass on the thin half")
 ax.annotate("uniform", (10.4, 0.5), xytext=(0, 4), textcoords="offset points", ha="right",
             va="bottom", color=style.MUTED)
 ax.annotate(style.LABEL["p*"], (built[-1], share["p*"][-1]), xytext=(5, -6),

@@ -48,7 +48,7 @@ for ax, half in zip(axes, ("thin", "thick")):
         ax.errorbar(D, s["loss"], yerr=s["se"], color=style.COLOR[p],
                     lw=1.0 if faint else 1.6, ms=3.5 if faint else 4.5,
                     marker="o", capsize=0, elinewidth=0.8, zorder=2 if faint else 3)
-    ax.set_title(TITLES[half], loc="left", pad=4)
+    ax.set_title(TITLES[half])
     ax.set_xticks(D)
     ax.set_xlim(0.7, 4.9)
     ax.set_xlabel(r"directions the agent models, $D$")

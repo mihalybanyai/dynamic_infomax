@@ -139,7 +139,7 @@ def draw_shape(f: dict) -> None:
     ax.set_xlim(-4, cone.W + 9)
     ax.set_ylim(-7, 19)
     ax.axis("off")
-    ax.text(-4, 18.5, TITLE[f["stage"]].format(D=D), fontsize=11, va="top")
+    ax.text(-4, 18.5, TITLE[f["stage"]].format(D=D), fontsize=11, fontweight="bold", va="top")
     ax.text(0, -5.5, "tip", ha="center", fontsize=8, color=style.MUTED)
     ax.text(cone.W, -5.5, "base", ha="center", fontsize=8, color=style.MUTED)
 
@@ -172,7 +172,7 @@ def draw_mass(D: int) -> None:
     ax.set_yticks([])
     ax.spines["left"].set_visible(False)
     ax.set_xticks([0, cone.W / 2, cone.W], ["tip", "half way", "base"])
-    ax.set_title("prior mass along the long axis", loc="left", fontsize=9, pad=3)
+    ax.set_title("prior mass along the long axis", pad=5)
 
 
 def draw_share(D: int) -> None:
@@ -193,7 +193,7 @@ def draw_share(D: int) -> None:
     ax.set_xlim(0.5, 10.5)
     ax.set_xticks([1, 2, 4, 6, 8, 10])
     ax.set_xlabel("directions, $D$")
-    ax.set_title("mass on the thin half", loc="left", fontsize=9, pad=6)
+    ax.set_title("mass on the thin half")
     ax.text(10.4, 0.53, "uniform", ha="right", va="bottom", fontsize=8, color=style.MUTED)
     ax.text(0.7, 2 ** -9.6, f"Jeffreys: 1/{2 ** D}", fontsize=10, color=style.COLOR["p_J"])
 

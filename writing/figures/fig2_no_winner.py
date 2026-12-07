@@ -13,6 +13,8 @@ the panel.
 relatives were built: the wider cast as points. p* built for a tenth, the true and ten
 times the budget lie on one line (the budget as a dial); p* for ten times the budget, the
 MDL prior and the uniform land together.
+The x-axis is logarithmic (base 2) and the same in every panel, so that the cluster in (c)
+comes apart and (c) reads on (b)'s scale.
 Data: experiment 002, tier 2 (data/fig2.json).
 """
 
@@ -26,12 +28,13 @@ import style
 style.apply()
 d = json.loads((style.DATA / "fig2.json").read_text())
 
-YMAX, XMAX, XMAX_C = 4.0, 2.75, 3.75
-fig = plt.figure(figsize=(style.TEXT_WIDTH, 118 * style.MM))
-gs = fig.add_gridspec(2, 2, wspace=0.08, hspace=0.4, height_ratios=[1, 0.9])
+YMAX = 4.0
+XLIM = (0.25, 4.0)
+fig = plt.figure(figsize=(style.TEXT_WIDTH, 126 * style.MM))
+gs = fig.add_gridspec(2, 2, wspace=0.08, hspace=0.5, height_ratios=[1, 0.9])
 a = fig.add_subplot(gs[0, 0])
-b = fig.add_subplot(gs[0, 1], sharey=a)
-c = fig.add_subplot(gs[1, :], sharey=a)
+b = fig.add_subplot(gs[0, 1], sharex=a, sharey=a)
+c = fig.add_subplot(gs[1, :], sharex=a, sharey=a)
 axes = [a, b, c]
 plt.setp(b.get_yticklabels(), visible=False)
 TRACKED = (("p_U", 2), ("p_LN", 3), ("p_J", 4), ("p*", 5))  # (prior, z-order)
@@ -72,7 +75,7 @@ for ax, D in zip((a, b), ("2", "4")):
     for p, z in TRACKED:
         s = d["D"][D][p]
         ends[D, p] = track(ax, s["round_robin"], s["few_rates"], style.COLOR[p], z)
-    ax.set_title(f"a model with {D} rates", loc="left", pad=6)
+    ax.set_title(f"a model with {D} rates")
 
 handles = [plt.Line2D([], [], color=style.COLOR[p], lw=1.2, marker="o", ms=4.5, mec="white",
                       mew=0.6, label=style.LABEL[p]) for p in ("p*", "p_J", "p_LN", "p_U")]
@@ -104,27 +107,29 @@ c.plot(dial[:, 0], dial[:, 1], color=style.COLOR["p*"], lw=0.8, ls=(0, (3, 2)), 
 for p in ("p_U", "p_J", "p_LN", "p*", "p*_N/10", "p*_10N", "p_proj", "p_LN^*"):
     c.plot(*pt[p], "o", ms=5.5, color=style.COLOR[p], mec="white", mew=0.6, zorder=4)
 label(c, "p*", pt["p*"], (4, -7))
-label(c, "p*_N/10", pt["p*_N/10"], (0, -9), ha="center")
+label(c, "p*_N/10", pt["p*_N/10"], (4, -9), ha="right")
 label(c, "p_J", pt["p_J"], (6, 0))
 label(c, "p_LN", pt["p_LN"], (6, 0))
 label(c, "p_LN^*", pt["p_LN^*"], (-6, -2), text=style.LABEL["p_LN^*"].replace(", ", ",\n"))
-c.text(np.mean(dial[:2, 0]), np.mean(dial[:2, 1]) + 0.12, "the budget as a dial",
+c.text(np.sqrt(dial[0, 0] * dial[1, 0]), np.mean(dial[:2, 1]) + 0.12, "the budget as a dial",
        ha="center", va="bottom", fontsize=7, color=style.COLOR["p*"], style="italic")
 # The cluster of three: labels on leaders.
-for p, (tx, ty) in (("p*_10N", (0.12, 2.6)), ("p_U", (0.12, 0.85)), ("p_proj", (0.95, 0.85))):
+for p, (tx, ty) in (("p*_10N", (0.3, 2.7)), ("p_U", (0.3, 0.75)), ("p_proj", (0.8, 0.75))):
     c.annotate(style.LABEL[p], pt[p], xytext=(tx, ty), textcoords="data", ha="left",
                va="center", color=style.MUTED if p == "p_U" else style.INK,
                arrowprops=dict(arrowstyle="-", color=style.FAINT, lw=0.6, shrinkA=1,
                                shrinkB=3))
 c.set_title(f"a model with 4 rates, at $\\sigma/\\sqrt{{N}}$ = {snap['sigma_over_sqrtN']} "
-            "only: more of the cast", loc="left", pad=6)
+            "only: more of the cast")
 
+a.set_xscale("log", base=2)
+a.set_xlim(*XLIM)
+a.set_xticks([0.25, 0.5, 1, 2, 4], ["¼", "½", "1", "2", "4"])
+a.minorticks_off()
 for ax in (a, b):
-    ax.set_xlim(0, XMAX)
-    ax.set_xticks([0, 1, 2])
+    ax.tick_params(labelbottom=True)
 a.set_xlabel("excess loss when nature follows another candidate prior (nats)")
 a.xaxis.set_label_coords(1.06, -0.14)
-c.set_xlim(0, XMAX_C)
 c.set_xlabel("excess loss when nature follows another candidate prior (nats)")
 a.set_ylim(0, YMAX)
 a.set_ylabel("excess loss when all\nrates are equal (nats)")

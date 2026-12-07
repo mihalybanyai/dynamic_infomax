@@ -85,7 +85,11 @@ def apply() -> None:
             "mathtext.it": f"{FAMILY}:italic",
             "mathtext.bf": f"{FAMILY}:bold",
             "font.size": 8.5,
-            "axes.titlesize": 8.5,
+            # Panel titles: a step above the text, bold, with room to breathe.
+            "axes.titlesize": 9.5,
+            "axes.titleweight": "bold",
+            "axes.titlepad": 9.0,
+            "axes.titlelocation": "left",
             "axes.labelsize": 8.5,
             "xtick.labelsize": 7.5,
             "ytick.labelsize": 7.5,
