@@ -1027,9 +1027,10 @@ PRACTICAL_FLOOR: float = 0.05
 """The summary's practical reading (MB, 2026-12-06: close calls are ties, since a practical
 algorithm's approximation errors would swamp them). A gap counts when it exceeds two Monte-Carlo
 errors plus any unconverged build's violation, a fifth of the larger of the two losses, and
-0.05 nats; otherwise it is a tie. The fraction scales with the loss, so that `r_N`, whose losses
-are a twentieth of `R_N`'s, is read on its own scale; the floor keeps hundredths of a nat ties.
-Both values are Claude's, confirmed by MB (2026-12-06)."""
+0.05 nats; otherwise it is a tie. The fraction scales with the loss; the floor keeps hundredths
+of a nat ties. On `r_N` the floor, not the fraction, makes the ties: in 208 of its 245 readings
+against Jeffreys both losses are under 0.25 nats, where a fifth of the larger is below the floor
+(result red team F5). Both values are Claude's, confirmed by MB (2026-12-06)."""
 SUMMARY_MD: str = "SUMMARY.md"
 """The summary's prose, beside the report: Claude's reading of one table, stamped with it."""
 SUMMARY_SETTINGS: tuple[tuple[str, tuple[str, ...]], ...] = (
@@ -1286,6 +1287,8 @@ def summary_markdown(rows: list[dict], prov: dict, viol: dict, text: str, face_d
     """The report's opening summary: the prose, then the computed tables it rests on."""
     L = ["## Summary\n", summary_prose(text, rows, prov).strip() + "\n"]
     present = {kind_of(r) for r in rows}
+    L.append("<span style=\"color: red\">The tables below are a coarse summary of the prose above: its trends and "
+             "magnitudes carry the reading, and a count over rows is not a prevalence (result red team F5).</span>\n")
     L.append(f"**Where `p*` stands** (`R_N` unless named; `D ≥ 2`, outside the worlds of `p*` and its relatives; "
              f"ahead / tie / behind, a gap counting beyond two errors, a fifth of the larger loss and "
              f"{PRACTICAL_FLOOR:g} nats; against `p_ref`, each ranking counted, and in the cones `p_ref = p_U` "
