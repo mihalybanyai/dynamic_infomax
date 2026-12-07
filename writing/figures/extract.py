@@ -13,12 +13,20 @@ fig2: exp-decay at D = 2, 3, 4 and seven resolutions; per prior, the mean loss o
       same two numbers for the wider cast.
 fig3: the same cone's priors as built: p*'s atoms, a sample of Jeffreys' draws, and each
       prior's mass on the thin half of the long axis.
+fig4: exp-decay's base cell at D = 1..4, in prediction space: p*'s atoms and a sample of
+      Jeffreys' draws projected on the three directions along which the predictions vary
+      most; the line where all rates are equal; and each prior's mass within one noise
+      unit of the part of that line the few-rates nature uses.
 """
 
 import json
 from pathlib import Path
 
 import numpy as np
+from scipy.spatial import cKDTree
+
+from infomax.models import build_model
+from infomax.qfamily import FEW_RATES_WINDOW
 
 ROOT = Path(__file__).resolve().parents[2]
 RUN = ROOT / "experiments/002-foreign-q-prediction/output/tier2"
@@ -149,11 +157,79 @@ def fig3() -> dict:
     return out
 
 
+def fig4() -> dict:
+    """Exp-decay's base cell. Predictions are projected on the top three principal
+    directions of Jeffreys' predictions pooled over D = 2..4, so every panel shares one
+    frame; signs are fixed so that the no-decay end lies right and the equal-rates line
+    bottom. "Near" is a Euclidean distance below sigma_eff (one noise unit, a KL of 1/2
+    nat) from the few-rates nature's segment, the line at decay times 1 to 5."""
+    rng = np.random.default_rng(20261207)
+    out = {"D": {}, "near_priors": ["p*", "p_J", "p_U", "p_LN"]}
+    loaded = {}
+    for D in (1, 2, 3, 4):
+        z = np.load(RUN / f"priors/exp_decay__base__D{D}.npz")
+        meta = json.loads(str(z["meta"]))
+        names = [p["name"] for p in meta["priors"]]
+        args = meta["label"]["args"]["model"]
+        model = build_model("exp_decay", D, m=args["m"], sigma=args["sigma"], N=args["N"])
+        priors = {}
+        for p in out["near_priors"]:
+            i = names.index(p)
+            s, w = z[f"states_{i}"], z[f"weights_{i}"]
+            if not (np.all(np.isfinite(s)) and np.all(np.isfinite(w))):
+                raise ValueError(f"non-finite {p} in exp-decay D={D}")
+            priors[p] = (s, w / w.sum(), model.y(s))
+        loaded[D] = (model, priors)
+    model1 = loaded[1][0]
+    out["sigma_eff"] = model1.sigma_eff
+
+    def line(tau: np.ndarray) -> np.ndarray:
+        return model1.y(np.exp(-np.exp(-tau))[:, None])  # all rates equal: D-free
+
+    segment = line(np.linspace(*FEW_RATES_WINDOW, 4001))
+    tree = cKDTree(segment)
+    for D, (model, priors) in loaded.items():
+        assert model.sigma_eff == out["sigma_eff"]
+        entry = {"near": {}}
+        for p, (s, w, Y) in priors.items():
+            dist, _ = tree.query(Y)  # no distance bound, so no infinite flags
+            finite(dist.max())
+            entry["near"][p] = finite(w[dist < model.sigma_eff].sum())
+        loaded[D] = (model, priors, entry)
+    pool = np.vstack([loaded[D][1]["p_J"][2] for D in (2, 3, 4)])
+    mu = pool.mean(axis=0)
+    _, _, Vt = np.linalg.svd(pool - mu, full_matrices=False)
+    V = Vt[:3]
+    full = model1.y(np.linspace(0.0, 1.0, 801)[:, None])  # the whole equal-rates line
+    if (full[-1] - mu) @ V[0] < 0:
+        V[0] = -V[0]
+    mid = full[len(full) // 2] - mu
+    for k in (1, 2):
+        if mid @ V[k] > 0:
+            V[k] = -V[k]
+
+    def proj(Y: np.ndarray) -> list:
+        return np.round((Y - mu) @ V.T, 5).tolist()
+
+    out["line"] = proj(full)
+    out["segment"] = proj(segment[::20])
+    for D, (model, priors, entry) in loaded.items():
+        s, w, Y = priors["p*"]
+        keep = w > 1e-4
+        entry["pstar"] = proj(Y[keep])
+        entry["pstar_weights"] = np.round(w[keep] / w[keep].sum(), 6).tolist()
+        s, w, Y = priors["p_J"]
+        entry["jeffreys"] = proj(Y[rng.choice(len(w), size=1200, replace=False, p=w)])
+        out["D"][str(D)] = entry
+    return out
+
+
 def main() -> None:
     rows = json.loads((RUN / "results_table.json").read_text())
     OUT.mkdir(exist_ok=True)
     src = source()
-    for name, data in (("fig1", fig1(rows)), ("fig2", fig2(rows)), ("fig3", fig3())):
+    for name, data in (("fig1", fig1(rows)), ("fig2", fig2(rows)), ("fig3", fig3()),
+                       ("fig4", fig4())):
         data = {"source": src, **data}
         (OUT / f"{name}.json").write_text(json.dumps(data, indent=1) + "\n")
         print(f"wrote {OUT / name}.json")
