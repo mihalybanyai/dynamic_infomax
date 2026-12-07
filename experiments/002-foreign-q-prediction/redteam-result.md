@@ -242,6 +242,8 @@ drop it on `r_N`. Record that the rule was set after the table was seen.
 
 > M: I don't understand this sentence
 
+> C: Explained in chat: the Summary as reviewed used "Insurance" as the heading of the tails reading (each prior's largest loss), while the spec's insurance reading is (3.2.3), the loss insured against less the premium, whose figure (`covered_J`) is not computed yet (§5). The restatement in 7f41081 removed that heading, and "insurance" in the Summary now carries (3.2.3)'s sense. MB (2026-12-07): "Close m7". No change.
+
 - m8 — §9 Test results — It cites a fast-suite pass at 2c88065 (2026-11-28). The last full fast and slow pass was on 8d6f7aa's source; the source behind these numbers (69db1ec73125) had only targeted tests and bit-identity gates (the fast suite was stopped unfinished on 2026-12-04, CODEGEN_LOG). — Say so in §9.
 
 > M: it is fine to say so, but doesn't seem very important
