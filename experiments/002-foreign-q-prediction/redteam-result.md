@@ -69,7 +69,7 @@ box as the measured edge lean, not as a lead.
 
 > M: largely resolved it chat and the report updated, whith the main thrust being: the finding correctly illuminates that the mechanism of the budget's effect is in question, but it is way less uncertain that the reason the prior puts weight on the faces is the budget itself. whether other reasons could do the same via any mechanism is an open question outside of the scope of the spec. so here what is warranted is an accurate description of what's inconclusive based on the comparisons we made and what isn't.
 
-> C: Agree. Report: the Summary's restatement (7f41081) already reads few rates as placement (point 2 reads `p*`'s slope with its mass on the face; the window's box is the measured edge lean). Remaining: (1) §4's trend table gives, beside each prior's few-rates trend, its mass on the nature's support at `D` = 1–4, and says that there the trend, like the level, follows placement; the window's box row is labelled the edge lean, not a lead. (2) Open item 1 restated per MB: within the capacity family the budget sets where the face weight sits (point 4); whether other priors could put weight there by other means is outside this spec's scope, and the item says so. Routing `[spec-implication]`: a contained edit to §3.7's *Nested natures* bullet, "only the trend counts there" becoming "the trend, read beside each prior's mass on the nature's support"; §3 returns to `draft` for MB's re-review, and (1) follows it. Spec edit: d633428 (MB, 2026-12-07: "Yes, edit §3.7").
+> C: Agree. Report: the Summary's restatement (7f41081) already reads few rates as placement (point 2 reads `p*`'s slope with its mass on the face; the window's box is the measured edge lean). Remaining: (1) §4's trend table gives, beside each prior's few-rates trend, its mass on the nature's support at `D` = 1–4, and says that there the trend, like the level, follows placement; the window's box row is labelled the edge lean, not a lead. (2) Open item 1 restated per MB: within the capacity family the budget sets where the face weight sits (point 4); whether other priors could put weight there by other means is outside this spec's scope, and the item says so. Routing `[spec-implication]`: a contained edit to §3.7's *Nested natures* bullet, "only the trend counts there" becoming "the trend, read beside each prior's mass on the nature's support"; §3 returns to `draft` for MB's re-review, and (1) follows it. Spec edit: d633428 (MB, 2026-12-07: "Yes, edit §3.7"). Applied: (2) in 6eeec86; (1) waits for §3's re-review.
 
 ---
 
@@ -95,7 +95,7 @@ with `κ = 1`), then regenerate §7 and the Summary's curvature row. A test in
 
 > M: let's indeed look at what comes out here when p_ref =/= p_U
 
-> C: Agree. `report.py`: `PREF_HOME` drops `p_U`'s world only in the kinds where `p_ref` is read off `p_U` (the cones at `κ = 1`, `FALLOFF`'s kinds), with a test in `tests/test_002_report.py` pinning the exclusion per cell kind, written to fail first. Regenerate: §7, the Summary table's curvature row, and the Summary's curvature sentence, rewritten to what the corrected counts show.
+> C: Agree. `report.py`: `PREF_HOME` drops `p_U`'s world only in the kinds where `p_ref` is read off `p_U` (the cones at `κ = 1`, `FALLOFF`'s kinds), with a test in `tests/test_002_report.py` pinning the exclusion per cell kind, written to fail first. Regenerate: §7, the Summary table's curvature row, and the Summary's curvature sentence, rewritten to what the corrected counts show. Applied: 546d37c, cf67f23 (the Summary table's caption).
 
 ---
 
@@ -131,7 +131,7 @@ better still. `p*`'s atoms add nothing over `p_proj`.
 
 > M: I don't regard p_U to be the simplest baseline. It knows the frame, which in informational terms is a massive amount of knowledge. The simplest in this sense is the Jeffreys, as it only knows the likelihood, then the budget-conscious ones as they know one extra number (like 5 extra bits or so), then the ordering ones, which is already potentially several bits more, and then the frame, which is an entire coordinate systems, pontentially hundreds of bits. Correct? But regardless of this, let's indeed be precise where the discreteness seems to be an advantage and where it does not in terms of the loss here. And then come the algortihmic cost and downstream unlocks anyway, but those don't influence this comparison.
 
-> C: Agree on the action; the ordering by information is answered in chat (F3). Summary: (a) names the sense of "baseline" it uses (Jeffreys knows only the likelihood; the budget-conscious priors one number more; `p_ref` an ordering; the uniform a frame), so that point 3 reads as the budget matching what the frame achieves. (c) Replaces "discreteness buys nothing" with what the comparisons isolate: against `p_proj`, whose cloud also puts point masses on the edges, `p*`'s atoms tie or trail on `R_N` (exp-decay 0/22/9, cones 0/30/0, curvature 0/23/1) and tie on `r_N`; against `p_LN^*`, with neither atoms nor face mass, `p*` leads on `R_N` (15/9/7) and trails on `r_N` (5/11/15), but that comparison changes atoms and face mass together. No comparison tests atoms alone. (b) stays as point 4 states it.
+> C: Agree on the action; the ordering by information is answered in chat (F3). Summary: (a) names the sense of "baseline" it uses (Jeffreys knows only the likelihood; the budget-conscious priors one number more; `p_ref` an ordering; the uniform a frame), so that point 3 reads as the budget matching what the frame achieves. (c) Replaces "discreteness buys nothing" with what the comparisons isolate: against `p_proj`, whose cloud also puts point masses on the edges, `p*`'s atoms tie or trail on `R_N` (exp-decay 0/22/9, cones 0/30/0, curvature 0/23/1) and tie on `r_N`; against `p_LN^*`, with neither atoms nor face mass, `p*` leads on `R_N` (15/9/7) and trails on `r_N` (5/11/15), but that comparison changes atoms and face mass together. No comparison tests atoms alone. (b) stays as point 4 states it. Applied: 0084e96. The check also found `p_LN^*`'s face mass, 0.06–0.36 at `D` = 2–4, where a rate decays before the first observation; the Summary now says so.
 
 ---
 
@@ -164,7 +164,7 @@ Jeffreys' grows faster only at base resolution or finer.
 
 > M: yes, let's be precise about this. we can report slopes as well.
 
-> C: Agree. `report.py`: §5's tails table splits each prior's largest loss by group (round robin outside the relatives' worlds, nested, stress) and adds its slope in `D` (least squares over `D` = 2–4, nats per added direction, over natures present at every `D`) per cell group. Summary: the tails stated per group and as resolution-dependent, in the words the slopes support.
+> C: Agree. `report.py`: §5's tails table splits each prior's largest loss by group (round robin outside the relatives' worlds, nested, stress) and adds its slope in `D` (least squares over `D` = 2–4, nats per added direction, over natures present at every `D`) per cell group. Summary: the tails stated per group and as resolution-dependent, in the words the slopes support. Applied: 16156a8.
 
 ---
 
@@ -197,7 +197,7 @@ drop it on `r_N`. Record that the rule was set after the table was seen.
 
 > M: as we know, discretisation makes sense when there is urgency in the decision making - not so for us here, so having a leaderboard at all is already a concession to simplicity. What really matters is qualitative differences and trends. So once we don't say anything that's not true, and don't overemphasise the leaderboard, I'm fine.
 
-> C: Agree. Report: each Summary statement checked for being true under the stated rule; where the strict two-error reading differs, it is given as a magnitude (mostly done in 7f41081: the controls, the cones, `r_N`; Open item 6 records that the rule came after the table). Remaining: `report.py`'s claim that the fraction reads `r_N` "on its own scale" is corrected (the 0.05-nat floor sets `r_N`'s ties), and the count tables are introduced as a coarse summary of the prose above them, whose trends and magnitudes carry the reading.
+> C: Agree. Report: each Summary statement checked for being true under the stated rule; where the strict two-error reading differs, it is given as a magnitude (mostly done in 7f41081: the controls, the cones, `r_N`; Open item 6 records that the rule came after the table). Remaining: `report.py`'s claim that the fraction reads `r_N` "on its own scale" is corrected (the 0.05-nat floor sets `r_N`'s ties), and the count tables are introduced as a coarse summary of the prose above them, whose trends and magnitudes carry the reading. Applied: 1797a91 (also the square cone's four strict-rule deficits in Open item 6, now 5).
 
 
 ## Minor
@@ -206,37 +206,37 @@ drop it on `r_N`. Record that the rule was set after the table was seen.
 
 > M: sure why not
 
-> C: Split §3's first table and `budget_value.png` by group, the relatives' worlds apart from the rest, as the Summary does.
+> C: Split §3's first table and `budget_value.png` by group, the relatives' worlds apart from the rest, as the Summary does. Applied: a72b0f9 (the figure draws the rows outside the relatives' worlds; it no longer marks a missing `D` with a NaN).
 
 - m2 — Summary count tables — They count R_N-replicate cells as separate rows (base and twin; exp-decay `σ = 0.05` and `N = 4`; cone `σ = 0.5` and `N = 4`), and near-duplicate worlds as well (`p_ref[fastest]` ≈ `p_J`, 0.03–0.09 apart; `p_ref[slowest]` ≈ `p_U`, 0.07–0.22). "9 of 31" is 5 base rows and their 4 twin replicates. — Count distinct settings, or say what a row is.
 
 > M: let's have a one-sentence compendium of everything in the report. what the models are, what the different natures are, what the scores are, and if there seems to be something else useful to read the results, that too. of course the details live in the spec, so just briefly.
 
-> C: A short *Reading guide* after the status line, one sentence per item, each linking its spec section: the model families and the knobs (cell kinds); the natures (the round robin and the relatives' worlds, nested, stress); the two scores; a row, a cell, twins and cells at equal `σ/√N` (replicates); the reading rule. The count tables say they count rows, so a setting with a twin counts twice.
+> C: A short *Reading guide* after the status line, one sentence per item, each linking its spec section: the model families and the knobs (cell kinds); the natures (the round robin and the relatives' worlds, nested, stress); the two scores; a row, a cell, twins and cells at equal `σ/√N` (replicates); the reading rule. The count tables say they count rows, so a setting with a twin counts twice. Applied: ec587c8, as a callout.
 
 - m3 — Fine-resolution Jeffreys — At exp-decay `N = 8`, `D = 4`, 88% of marginal and 93% of predictive points are thin (CODEGEN_LOG, *Tier 2b's probes*). Their per-point estimate is validated only at `σ = 0.1`, to 0.1 nats (T7(a), `cheap_model`). — Check one fine cell against an independent estimate, or state the limitation. The gaps there (0.3–6 nats) would likely survive.
 
 > M: we can state such limitations as footnotes.
 
-> C: A footnote to the Summary's precision item: at exp-decay `N = 8`, `D = 4`, 88% of marginal and 93% of predictive points are thin, and the per-point estimate is validated only at `σ = 0.1`, to 0.1 nats (T7(a)); the gaps there are 0.3–6 nats. The precision item itself moves to footnotes (m3, m4, m5).
+> C: A footnote to the Summary's precision item: at exp-decay `N = 8`, `D = 4`, 88% of marginal and 93% of predictive points are thin, and the per-point estimate is validated only at `σ = 0.1`, to 0.1 nats (T7(a)); the gaps there are 0.3–6 nats. The precision item itself moves to footnotes (m3, m4, m5). Applied: f6c6c46.
 
 - m4 — Monte-Carlo errors — They run small: the replicate z spread is 0.92–1.25 here, and 1.23 over the `p*` worlds (CODEGEN_LOG). — Widen the errors by the measured factor, or state it beside `Z_READ`.
 
 > M: what? State if that makes things consistent, but idk what the issue is here.
 
-> C: Explained in chat: cells at equal `σ/√N` should agree within their errors, and the z-scores of their differences spread 1.23 rather than 1, so the errors run about 20% small. Widening them by 1.23 moves 0–3 counts per Summary table cell to ties and reverses none (checked by regenerating the Summary). MB (2026-12-07): "Widen the errors". `report.py` multiplies every Monte-Carlo error by a named constant, 1.23, documented with how it was measured, before any reading. That includes the beyond-the-cap labels, which the runner set at four unwidened errors: the report recomputes them if the table carries their inputs, and otherwise states that they use the unwidened errors. The precision footnote (m3, m5) states the factor and its effect. The Summary's counts are regenerated: for example, `p*_10N` now beats `p*` in 16 of 31 exp-decay rows, not 18.
+> C: Explained in chat: cells at equal `σ/√N` should agree within their errors, and the z-scores of their differences spread 1.23 rather than 1, so the errors run about 20% small. Widening them by 1.23 moves 0–3 counts per Summary table cell to ties and reverses none (checked by regenerating the Summary). MB (2026-12-07): "Widen the errors". `report.py` multiplies every Monte-Carlo error by a named constant, 1.23, documented with how it was measured, before any reading. That includes the beyond-the-cap labels, which the runner set at four unwidened errors: the report recomputes them if the table carries their inputs, and otherwise states that they use the unwidened errors. The precision footnote (m3, m5) states the factor and its effect. The Summary's counts are regenerated: for example, `p*_10N` now beats `p*` in 16 of 31 exp-decay rows, not 18. Applied: 91d7787 (the beyond-the-cap labels are recomputed from the table), f6c6c46 (the footnote).
 
 - m5 — Builds at one seed — Every replicate shares `p*`'s build, Jeffreys' `D = 4` cloud and `p_ref`'s `D = 4` clouds, so their build noise is never measured; only `p_proj`'s is. — Rebuild Jeffreys' `D = 4` cloud once at another seed and rescore one `D = 4` cell.
 
 > M: what? don't rebuild anything for a minor comment. but let's be precise in stating possible interdependences between the build noises and what they could affect
 
-> C: No rebuild. A footnote states the shared builds and what they hide: a cell's replicates share `p*`'s build and Jeffreys' and `p_ref`'s `D = 4` clouds, so their agreement measures scoring noise only. A build's error shifts every row of its cell together: it can move a gap between two priors and, with one build per `D`, a trend across `D`, but not the replicates' spread. Only `p_proj`'s build noise is measured (0.17 nats). Open item 5's "rebuilding Jeffreys' `D = 4` cloud" goes.
+> C: No rebuild. A footnote states the shared builds and what they hide: a cell's replicates share `p*`'s build and Jeffreys' and `p_ref`'s `D = 4` clouds, so their agreement measures scoring noise only. A build's error shifts every row of its cell together: it can move a gap between two priors and, with one build per `D`, a trend across `D`, but not the replicates' spread. Only `p_proj`'s build noise is measured (0.17 nats). Open item 5's "rebuilding Jeffreys' `D = 4` cloud" goes. Applied: f6c6c46.
 
 - m6 — `tails.png` and §5's table — The row set changes with `D`: `p_ref[stiffest]` exists only at `D = 2`, which makes `p_LN`'s spike to 2.94, and there is no `p_ref` at `D = 1`. This goes against §2.4's fixed-cast trend. — Draw over the natures present at every `D`, or mark the others.
 
 > M: it's fine as it is I think
 
-> C: Dismissed for `tails.png`. The slopes F4 adds use only natures present at every `D` (spec §2.4), so the `D = 2`-only row does not enter them.
+> C: Dismissed for `tails.png`. The slopes F4 adds use only natures present at every `D` (spec §2.4), so the `D = 2`-only row does not enter them. Applied: 16156a8 (F4's slopes).
 
 - m7 — Summary, "Insurance" — The word names the tails reading, while the insurance reading of (3.2.3) (`covered_J`) is not computed (§5). — Call it the tails, or say that the (3.2.3) reading is pending.
 
@@ -248,25 +248,25 @@ drop it on `r_N`. Record that the rule was set after the table was seen.
 
 > M: it is fine to say so, but doesn't seem very important
 
-> C: One sentence in §9: the last full fast and slow pass was on 8d6f7aa's source; the source behind these numbers (69db1ec73125) had targeted tests and bit-identity gates only.
+> C: One sentence in §9: the last full fast and slow pass was on 8d6f7aa's source; the source behind these numbers (69db1ec73125) had targeted tests and bit-identity gates only. Applied: ab1d617.
 
 - m9 — `cell.py:403` — It writes `box: "full"` for the `exp_decay/matched` rows of `results_table.json`. The report reads cell names, so it is unaffected, but §6.3's key is wrong. — Write the model's box.
 
 > M: make this consistent
 
-> C: The table's `box` key comes from the cell's model (`matched` for `exp_decay/matched`). An edit to `cell.py` makes every stored cell stale (its docstring), and a tier-2 rerun takes hours for one key (IR-2), so `run.py`, which assembles the table and invalidates nothing, writes the key from the cell's model arguments; a rerun then reuses every cell and rewrites `results_table.json` in minutes. `cell.py`'s line is corrected at its next substantive edit, as a note in `run.py` says.
+> C: The table's `box` key comes from the cell's model (`matched` for `exp_decay/matched`). An edit to `cell.py` makes every stored cell stale (its docstring), and a tier-2 rerun takes hours for one key (IR-2), so `run.py`, which assembles the table and invalidates nothing, writes the key from the cell's model arguments; a rerun then reuses every cell and rewrites `results_table.json` in minutes. `cell.py`'s line is corrected at its next substantive edit, as a note in `run.py` says. Applied: 7cdb78f; tier 2 re-collected with no cell recomputed (27 rows' key changed), report 22b1a02.
 
 - m10 — Status line — `provenance.json`'s `spec_commit` (7da1db8) predates the §6.4 rule (4f8d098) that the report applies to `p_proj`. — Name the spec commit the readings follow.
 
 > M: name it
 
-> C: The status line names the spec commit the readings follow (4f8d098, §6.4's rule for `p_proj`) beside `provenance.json`'s `spec_commit` (7da1db8).
+> C: The status line names the spec commit the readings follow (4f8d098, §6.4's rule for `p_proj`) beside `provenance.json`'s `spec_commit` (7da1db8). Applied: d10277f. The re-collection (m9) moved `provenance.json`'s `spec_commit` to d633428; the line names both.
 
 - m11 — Summary, `p_LN` bullet — "Knowing the frame at the wrong scale does not help" omits the window's box, where `p_LN` beats `p*` in 12 of 16 readings. — Add it.
 
 > M: add it
 
-> C: Done in 7f41081 (the Summary says `p_LN` beats `p*` in the window's box, where its scale fits); the count, 12 of 16 readings, is added.
+> C: Done in 7f41081 (the Summary says `p_LN` beats `p*` in the window's box, where its scale fits); the count, 12 of 16 readings, is added. Applied: 21efc36.
 
 ## What the experiment gets right
 
