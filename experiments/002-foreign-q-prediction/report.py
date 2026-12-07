@@ -1031,6 +1031,10 @@ errors plus any unconverged build's violation, a fifth of the larger of the two 
 of a nat ties. On `r_N` the floor, not the fraction, makes the ties: in 208 of its 245 readings
 against Jeffreys both losses are under 0.25 nats, where a fifth of the larger is below the floor
 (result red team F5). Both values are Claude's, confirmed by MB (2026-12-06)."""
+READINGS_SPEC: str = "4f8d098"
+"""The spec commit whose rules the readings follow (§6.4's rule for `p_proj`; result red team
+m10). Later spec commits change no reading yet: §3.7's few-rates reading (`d633428`) waits for
+§3's re-review (red team F1)."""
 READING_GUIDE: str = (
     "> [!warning] New: result red team m2, marked for review.\n>\n> **Reading guide** (details in spec 002).\n>\n"
     "> - *Models.* Exp-decay predicts data as a sum of `D` decaying exponentials, one rate per parameter; the cone is a "
@@ -1743,7 +1747,10 @@ def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | No
       f"by `report.py` from `{table_dir}` (git `{prov['git_head'][:7]}`{', dirty' if prov['git_dirty'] else ''}, "
       f"source hash `{prov['src_hash'][:12]}`, seed {prov['seed']}; its cells took "
       f"{sum(c['seconds'] for c in prov['cells'].values()) / 3600:.1f} h of compute); the tables are gitignored, "
-      "and the run regenerates them." + _cells_provenance(prov) + pending_markdown(prov) + "\n")
+      "and the run regenerates them." + _cells_provenance(prov) + pending_markdown(prov)
+      + f" <span style=\"color: red\">The readings follow spec 002 at `{READINGS_SPEC}`, which added §6.4's rule for "
+      f"`p_proj`; `provenance.json` names `{prov['spec_commit'][:7]}`, the spec's last commit when the table was "
+      "collected (result red team m10).</span>" + "\n")
     w(READING_GUIDE)
     summary = HERE / SUMMARY_MD
     if summary.exists():  # the summary replaces the scan of claims (MB, 2026-12-06)
