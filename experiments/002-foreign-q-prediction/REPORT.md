@@ -29,7 +29,7 @@ Each holds at `D ≤ 4` under the condition stated; the numbers are in the table
 **When knowing the frame or the ordering beats the budget.**
 - *Exp-decay:* the frame wins on smooth natures at every resolution. At `D = 4` the uniform loses 0.0–0.6 nats on the round robin's worlds, where `p*` loses 0.6–1.4, its premium. `p*` beats it in 17 of 137 rows, mostly on natures that lean toward the faces. One is few rates, at `D = 4` finer than base, by 0.45–1.0 nats: there the uniform's penalty from point 2 outgrows `p*`'s premium. At base it is a tie (1.46 against 1.65 nats). The others are few rates in the window's box, where two thirds of `p*`'s mass sits on the nature's support [read: `redteam-result.md`, F1], and `p_ref[stiffest]`'s world at `D = 2`, a third of whose mass lies within 0.02 of a face, against the uniform's eighth. The frame at the wrong scale is another matter. The log-normal `p_LN` goes beyond the cap in 60 of 137 rows. It trails `p*` in most rows finer than base, splits with it at coarser resolution, and beats it in the window's box, where its scale fits.
 - *The ordering adds nothing the frame or Jeffreys does not.* With the slowest rate first, [`p_ref`](../../GLOSSARY.md#reference-prior) behaves like the uniform; with the fastest first, like Jeffreys. In their worlds the uniform loses at most 0.22 nats and Jeffreys at most 0.11.
-- *Cones and curvature cells:* `p_ref` is the uniform, or within 0.02 nats of it except on the vertex nature, where it does worse. So the cones answer as point 3 does. In the curvature cells the table's `p_ref` column leaves out the uniform's world (red-team F2), and its lead for the budget is an artefact of that; read the uniform's column there.
+- *Cones and curvature cells:* `p_ref` is the uniform, or within 0.02 nats of it except on the vertex nature, where it does worse. So the cones answer as point 3 does. <span style="color: red">In the curvature cells, where `p_ref` is built, `p*` reads against it as against the uniform, 7 / 5 / 6 against each: it leads on the vertex nature and trails in the uniform's world at every `D` (red team F2).</span>
 
 **What separates the budget-conscious priors:** point 4, where the mass sits.
 - `p_proj` leads `p*` beyond its build noise (0.17 nats, spec §6.4 item 3) in exp-decay's smooth worlds at `D = 3, 4`, by 0.22–0.36 nats. Each twin, built with a fresh cloud, reproduces its gap within 0.05.
@@ -61,7 +61,7 @@ Each holds at `D ≤ 4` under the condition stated; the numbers are in the table
 | Fall-off cones (`φ` = ½, 0.1) | 22 / 2 / 6 | 0 / 30 / 0 | 0 / 30 / 0 | 3 / 27 / 0 |
 | Square cone, taper ½ | 1 / 5 / 0 | 0 / 6 / 0 | 0 / 6 / 0 | 0 / 6 / 0 |
 | Square cone, taper 0 (Jeffreys is the uniform) | 0 / 5 / 1 | 0 / 6 / 0 | 0 / 6 / 0 | 0 / 4 / 2 |
-| Curvature cells (`κ` = ½, ¼) | 12 / 6 / 0 | 7 / 5 / 6 | 7 / 5 / 0 | 3 / 4 / 11 |
+| Curvature cells (`κ` = ½, ¼) | 12 / 6 / 0 | 7 / 5 / 6 | 7 / 5 / 6 | 3 / 4 / 11 |
 
 **`p*` against the other budget-conscious priors** (tier 1's cells, where the cast holds them; as above; against `p_proj` beyond its build noise as well, the twins' largest move, 0.17 nats, spec §6.4 item 3; `p_lat` is read on `r_N` only).
 
@@ -3516,8 +3516,8 @@ Per cell kind and group:
 | square-cone twin | `= p_U` (φ = 1) | 1 / 1 / 4 | 1 / 3 / 2 | 2 / 3 / 1 | 4 / 1 / 1 | -0.02 |
 | fall-off cone | `= p_U` (φ = 0.5) | 1 / 3 / 3 | 1 / 5 / 1 | 2 / 4 / 1 | 3 / 3 / 1 | -0.00 |
 | fall-off 0.1 cone | `= p_U` (φ = 0.1) | — | 0 / 0 / 2 | 0 / 1 / 1 | 1 / 0 / 1 | +0.06 |
-| curvature ½ | built | — | 5 / 1 / 0 | 4 / 2 / 0 | 6 / 0 / 0 | -0.16 |
-| curvature ¼ | built | — | 5 / 1 / 0 | 6 / 0 / 0 | 6 / 0 / 0 | -0.15 |
+| curvature ½ | built | — | 5 / 1 / 1 | 4 / 2 / 1 | 6 / 0 / 1 | -0.13 |
+| curvature ¼ | built | — | 5 / 1 / 1 | 6 / 0 / 1 | 6 / 0 / 1 | -0.13 |
 | exp-decay σ = 0.05 | slowest first | — | 2 / 1 / 3 | 1 / 2 / 2 | 1 / 2 / 2 | +0.04 |
 | exp-decay σ = 0.05 | fastest first | — | 1 / 1 / 4 | 1 / 2 / 2 | 2 / 1 / 2 | +0.10 |
 | exp-decay σ = 0.05 | stiffest first | — | 4 / 1 / 1 | — | — | -0.13 |

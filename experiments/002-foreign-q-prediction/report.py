@@ -374,9 +374,6 @@ def budget_readings(rows: list[dict], key: str, S: str, viol: dict) -> dict:
     return out
 
 
-PREF_HOME = {"p_ref": ("p_ref", "p_U")}
-"""The worlds where `p_ref` is at home, by ranking key of `delta_R_pref`: in the cones the key
-is `p_ref`, which equals `p_U` there with the curvature knob off (§3.5)."""
 FALLOFF = {"hypercone/base": 1.0, "hypercone/twin": 1.0, "hypercone/nested": 0.5, "hypercone/falloff0.1": 0.1,
            **{k: 1.0 for k in TIER2B_KINDS if k.startswith(("hypercone/sigma", "hypercone/N", "hypercone/taper"))},
            "hypercone/falloff0.5": 0.5, "hypercone/nested_falloff0.1": 0.1}
@@ -400,8 +397,14 @@ def tier_label(prov: dict, rows: list[dict] | None = None) -> str:
     return str(prov.get("part") or int(prov.get("tier", 0)))
 
 
-def _pref_home(ranking: str) -> tuple[str, ...]:
-    return PREF_HOME.get(ranking, (f"p_ref[{ranking}]",))
+def _pref_home(ranking: str, kind: str) -> tuple[str, ...]:
+    """The worlds where the `p_ref` of ranking key `ranking` is at home in cell kind `kind`: its
+    own, and in the cones with the curvature knob off (`FALLOFF`'s kinds), where `p_ref = p_U`
+    and is read off it (§3.5), `p_U`'s too. The curvature cells build `p_ref`, so there `p_U`'s
+    world is read like any other (result red team, F2)."""
+    if ranking != "p_ref":
+        return (f"p_ref[{ranking}]",)
+    return ("p_ref", "p_U") if kind in FALLOFF else ("p_ref",)
 
 
 def pref_readings(rows: list[dict], viol: dict) -> dict:
@@ -413,7 +416,7 @@ def pref_readings(rows: list[dict], viol: dict) -> dict:
         if r["nature"] == "p*":
             continue
         for ranking, g in (r.get("delta_R_pref") or {}).items():
-            if r["nature"] in _pref_home(ranking):
+            if r["nature"] in _pref_home(ranking, kind_of(r)):
                 continue
             out[(kind_of(r), ranking, r["D"])][read(g[0], g[1], viol.get((cell_of(r), "p*"), 0.0))] += 1
     return out
@@ -425,7 +428,7 @@ def ranking_agreement(rows: list[dict], viol: dict) -> dict:
     out: dict = defaultdict(lambda: {"all": 0, "some": 0, "none": 0})
     for r in rows:
         d = r.get("delta_R_pref") or {}
-        if len(d) < 2 or r["nature"] == "p*" or any(r["nature"] in _pref_home(k) for k in d):
+        if len(d) < 2 or r["nature"] == "p*" or any(r["nature"] in _pref_home(k, kind_of(r)) for k in d):
             continue
         extra = viol.get((cell_of(r), "p*"), 0.0)
         n = sum(read(g[0], g[1], extra) == "ahead" for g in d.values())
@@ -974,7 +977,7 @@ def summary_readings(r: dict, rival: str, S: str, viol: dict, floor: float = PRA
         out = []
         for key, g in ((r.get("delta_R_pref") or {}).items() if S == "R" else ()):
             q = f"p_ref[{key}]" if key != "p_ref" else ("p_ref" if "p_ref" in mm else "p_U")
-            if n not in _pref_home(key):
+            if n not in _pref_home(key, kind_of(r)):
                 out.append(practical(g[0], g[1], max(mm["p*"], mm.get(q, 0.0)), extra, floor))
         return out
     if n == rival or rival not in mm:
@@ -1254,7 +1257,7 @@ def knob_lines(rows: list[dict], kinds: list[str], D: int, reading: str) -> dict
         if reading == "J":
             g = None if n in ("p*", "p_J") else ((r.get("gap_J") or {}).get("p*") or {}).get("R")
         else:
-            g = None if n == "p*" or n in _pref_home(reading) else (r.get("delta_R_pref") or {}).get(reading)
+            g = None if n == "p*" or n in _pref_home(reading, k) else (r.get("delta_R_pref") or {}).get(reading)
         if g:
             by[n][k] = (g[0], g[1])
     return {n: [by[n].get(k) for k in kinds] for n in _nature_order(set(by))
@@ -1935,7 +1938,7 @@ def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | No
         for kind in order:
             for ranking in [x for x in ("slowest", "fastest", "stiffest", "p_ref") if any(k[:2] == (kind, x) for k in prd)]:
                 vals = [g[0] for r in rows if kind_of(r) == kind and r["D"] >= 2 and r["nature"] != "p*"
-                        and r["nature"] not in _pref_home(ranking)
+                        and r["nature"] not in _pref_home(ranking, kind)
                         for g in [(r.get("delta_R_pref") or {}).get(ranking)] if g]
                 label = pref_label(kind, ranking)
                 counts = " | ".join(_abt(prd[(kind, ranking, D)]) if (kind, ranking, D) in prd else "—" for D in Ds)

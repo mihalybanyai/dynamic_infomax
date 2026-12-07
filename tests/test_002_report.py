@@ -337,6 +337,25 @@ def test_pref_readings_skip_the_two_home_worlds(rep):
     assert rd[("hypercone/base", "p_ref", 2)] == {"ahead": 0, "tie": 0, "behind": 1}
 
 
+def test_p_U_is_p_refs_home_only_where_p_ref_is_read_off_it(rep):
+    """In the cones with the curvature knob off, twins and the nested cones included,
+    `p_ref = p_U`, so `p_U`'s world is `p_ref`'s home. The curvature cells build `p_ref`, and
+    there `p_U`'s world is read like any other; only `p_ref`'s own is home (red team F2)."""
+    rows = [
+        _pref_row("hypercone/curv0.5/D2", "p_U", {"p_ref": (1.0, 0.1)}),
+        _pref_row("hypercone/curv0.5/D2", "p_ref", {"p_ref": (1.0, 0.1)}),
+        _pref_row("hypercone/curv0.25/D3", "p_U", {"p_ref": (-1.0, 0.1)}),
+        _pref_row("hypercone/falloff0.1/D2", "p_U", {"p_ref": (1.0, 0.1)}),
+        _pref_row("hypercone/twin/D2", "p_U", {"p_ref": (1.0, 0.1)}),
+        _pref_row("hypercone/nested/D2", "p_U", {"p_ref": (1.0, 0.1)}),
+    ]
+    rd = rep.pref_readings(rows, {})
+    assert rd[("hypercone/curv0.5", "p_ref", 2)] == {"ahead": 0, "tie": 0, "behind": 1}
+    assert rd[("hypercone/curv0.25", "p_ref", 3)] == {"ahead": 1, "tie": 0, "behind": 0}
+    for kind in ("hypercone/falloff0.1", "hypercone/twin", "hypercone/nested"):
+        assert (kind, "p_ref", 2) not in rd
+
+
 def test_item_7_names_where_p_ref_is_read_off_p_U(rep):
     """In the square and fall-off cones, twins included, `p_ref = p_U` and is read off `p_U`;
     only the curvature cells build it. Tier 2a's first report called the square-cone twin's
