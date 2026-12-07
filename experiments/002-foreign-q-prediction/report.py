@@ -1775,8 +1775,8 @@ def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | No
       f"source hash `{prov['src_hash'][:12]}`, seed {prov['seed']}; its cells took "
       f"{sum(c['seconds'] for c in prov['cells'].values()) / 3600:.1f} h of compute); the tables are gitignored, "
       "and the run regenerates them." + _cells_provenance(prov) + pending_markdown(prov)
-      + f" The readings follow spec 002 at <span style=\"color: red\">`{READINGS_SPEC}`, which reads the few-rates "
-      "trend beside the mass near the nature's support (§3.7), on top of `4f8d098`'s rule for `p_proj` (§6.4)</span>; "
+      + f" The readings follow spec 002 at `{READINGS_SPEC}`, which reads the few-rates "
+      "trend beside the mass near the nature's support (§3.7), on top of `4f8d098`'s rule for `p_proj` (§6.4); "
       f"`provenance.json` names `{prov['spec_commit'][:7]}`, the spec's last commit when the table was collected "
       "(result red team m10)." + "\n")
     w(READING_GUIDE)
@@ -1995,7 +1995,7 @@ def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | No
 
     jeff = near("exp_decay/base", "p_J")
     w("**Trend** (spec §3.7): each prior's rise in mismatch from `D = 1` to 4 minus Jeffreys'; *supported* where it "
-      "rises less beyond two errors. In the cones the level counts too (item 10). <span style=\"color: red\">On few "
+      "rises less beyond two errors. In the cones the level counts too (item 10). On few "
       "rates the trend, like the "
       "level, follows where each prior puts its mass: the nature lies on the line of coinciding rates, where `p*` keeps "
       "atoms and Jeffreys' density vanishes. So those rows give, beside the trend, the prior's mass within one noise "
@@ -2003,7 +2003,7 @@ def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | No
       + (f" (Jeffreys': {jeff})" if jeff != "—" else "") + ". They read as the insurance against directions the "
       "nature does not use, not as transfer to natures off that line. In the window's box every coordinate lies in "
       "the window, so the trend there is the measured lean toward the line, labelled *edge lean*, not a lead (spec §3.7 "
-      "as of `d633428`; result red team F1).</span>\n")
+      "as of `d633428`; result red team F1).\n")
     w("| track | prior | " + " | ".join(SCORE_NAME[S] for S in Ss) + " | mass near the support, `D` = 1 → 4 |")
     w("|---|---|" + "---|" * (len(Ss) + 1))
     for (kind, nat), track in tracks.items():
@@ -2198,11 +2198,11 @@ def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | No
 
     # ---- 10
     w(f"## 10. {ITEMS[9][0]}\n")
-    w("<span style=\"color: red\">**The result red team** ([`redteam-result.md`](redteam-result.md), 2026-12-06). Its "
+    w("**The result red team** ([`redteam-result.md`](redteam-result.md), 2026-12-06). Its "
       "one high-severity finding, F1, is resolved: few rates lies on the line of coinciding rates, where `p*` keeps "
       "atoms, so its trend there could not show transfer. Spec §3.7 now reads that trend beside each prior's mass near "
       "the nature's support (`d633428`), item 4 gives that mass, and the Summary's open question 1 states what the "
-      "comparisons leave open. The medium and minor findings were applied or dismissed, each as recorded there.</span>\n")
+      "comparisons leave open. The medium and minor findings were applied or dismissed, each as recorded there.\n")
     w("**§3.7's verdict, per budget-conscious prior and group of rows**: the gap to Jeffreys on `R_N`, the verdict's "
       "score, counted by reading over the rows at `D ≥ 2` (`D = 1` is the control): ahead / tie / behind, one column "
       "per cell kind. On the nested natures §3.7 also reads the trend (item 4).\n")
