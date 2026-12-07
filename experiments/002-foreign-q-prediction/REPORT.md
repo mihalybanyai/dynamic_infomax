@@ -3619,7 +3619,7 @@ In exp-decay σ = 0.4, over the rows outside every compared prior's world, `p*` 
 
 ## 9. Test results
 
-Test status per test, with the commit it last passed at: [`CODEGEN_LOG.md`](CODEGEN_LOG.md), *Test status*. The fast suite passed, 278 tests, on the code of `2c88065` (2026-11-28); the runner's tier 1 is pinned by `tests/test_002_runner.py` and `tests/test_002_runner_rows.py` (PLAN, *The runner, the report and their tests*).
+Test status per test, with the commit it last passed at: [`CODEGEN_LOG.md`](CODEGEN_LOG.md), *Test status*. The fast suite passed, 278 tests, on the code of `2c88065` (2026-11-28); the runner's tier 1 is pinned by `tests/test_002_runner.py` and `tests/test_002_runner_rows.py` (PLAN, *The runner, the report and their tests*). <span style="color: red">The last full fast and slow pass was on the source of `8d6f7aa`; the source behind these numbers (`69db1ec73125`) had targeted tests and bit-identity gates only, since its fast suite was stopped unfinished (CODEGEN_LOG, 2026-12-04; result red team m8).</span>
 
 ## 10. Notes
 

@@ -2137,7 +2137,10 @@ def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | No
     w(f"## 9. {ITEMS[8][0]}\n")
     w("Test status per test, with the commit it last passed at: [`CODEGEN_LOG.md`](CODEGEN_LOG.md), *Test status*. "
       "The fast suite passed, 278 tests, on the code of `2c88065` (2026-11-28); the runner's tier 1 is pinned by "
-      "`tests/test_002_runner.py` and `tests/test_002_runner_rows.py` (PLAN, *The runner, the report and their tests*).\n")
+      "`tests/test_002_runner.py` and `tests/test_002_runner_rows.py` (PLAN, *The runner, the report and their tests*). "
+      "<span style=\"color: red\">The last full fast and slow pass was on the source of `8d6f7aa`; the source behind "
+      "these numbers (`69db1ec73125`) had targeted tests and bit-identity gates only, since its fast suite was "
+      "stopped unfinished (CODEGEN_LOG, 2026-12-04; result red team m8).</span>\n")
 
     # ---- 10
     w(f"## 10. {ITEMS[9][0]}\n")
