@@ -1288,7 +1288,8 @@ def summary_markdown(rows: list[dict], prov: dict, viol: dict, text: str, face_d
     present = {kind_of(r) for r in rows}
     L.append(f"**Where `p*` stands** (`R_N` unless named; `D ≥ 2`, outside the worlds of `p*` and its relatives; "
              f"ahead / tie / behind, a gap counting beyond two errors, a fifth of the larger loss and "
-             f"{PRACTICAL_FLOOR:g} nats; against `p_ref`, each ranking counted, and in the cones `p_ref = p_U`).\n")
+             f"{PRACTICAL_FLOOR:g} nats; against `p_ref`, each ranking counted, and in the cones `p_ref = p_U` "
+             "<span style=\"color: red\">except in the curvature cells, which build it (red team F2)</span>).\n")
     L.append("| setting | " + " | ".join(lab for _, _, lab in SUMMARY_RIVALS) + " |")
     L.append("|---|" + "---|" * len(SUMMARY_RIVALS))
     for label, kinds in SUMMARY_SETTINGS:

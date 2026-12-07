@@ -49,7 +49,7 @@ Each holds at `D ≤ 4` under the condition stated; the numbers are in the table
 
 [^codim]: Claude's heuristic, checked only by this fit [guess]. The amplitudes are equal. So spreading `D` coinciding rates by `δ` around their mean moves the prediction only at second order, `∝ δ²`, and states within `δ ∝ (σ/√N)^{1/2}` of the line of equal rates cannot be told from it. A prior with positive density there puts mass `∝ δ^{D−1}` on that neighbourhood, and its loss is about minus the log of that mass (the mass bound, spec eq. (3.2.1), taken as an estimate). The direction along the line costs the nature's own prior as much, and cancels. That gives `(D−1)/2` nats per e-fold. Jeffreys' density also carries the factor `∏_{i<j}(z_j − z_i)` (spec §4.2), which adds `δ^{D(D−1)/2}`, so its slope is `(D−1)/2 + D(D−1)/4 = (D−1)(D+2)/4`. At `D = 1` nothing is hidden and both slopes are 0, as measured. *Settled by* the slopes at `D = 5, 6`, predicted 2.0 and 2.5 for the uniform and 7.0 and 10.0 for Jeffreys.
 
-**Where `p*` stands** (`R_N` unless named; `D ≥ 2`, outside the worlds of `p*` and its relatives; ahead / tie / behind, a gap counting beyond two errors, a fifth of the larger loss and 0.05 nats; against `p_ref`, each ranking counted, and in the cones `p_ref = p_U`).
+**Where `p*` stands** (`R_N` unless named; `D ≥ 2`, outside the worlds of `p*` and its relatives; ahead / tie / behind, a gap counting beyond two errors, a fifth of the larger loss and 0.05 nats; against `p_ref`, each ranking counted, and in the cones `p_ref = p_U` <span style="color: red">except in the curvature cells, which build it (red team F2)</span>).
 
 | setting | Jeffreys | the uniform: the frame | `p_ref`: the ordering | Jeffreys, on `r_N` |
 |---|---|---|---|---|
