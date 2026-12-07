@@ -2065,14 +2065,14 @@ Beside each figure, each prior's mass on a face of `Θ`: a coordinate at a bound
 
 ## 3. Along the rows: gaps and the exchange
 
-Each budget-conscious prior's gap to Jeffreys, `Δ^J = S(π) − S(p_J)`, counted by reading over rows at `D ≥ 2` where neither is at home: ahead / tie / behind. Per group and cell kind in item 10.
+Each budget-conscious prior's gap to Jeffreys, `Δ^J = S(π) − S(p_J)`, counted by reading over rows at `D ≥ 2` where neither is at home: ahead / tie / behind. <span style="color: red">The worlds of `p*` and its relatives, where a lead is built in (spec §3.7), are counted apart from the other rows (result red team m1).</span> Per group and cell kind in item 10.
 
-| prior | `R_N`: ahead / tie / behind | `r_N`: ahead / tie / behind |
-|---|---|---|
-| `p*` | 113 / 17 / 30 | 38 / 90 / 32 |
-| `p_lat` | not read | 47 / 68 / 39 |
-| `p_proj` | 117 / 11 / 26 | 71 / 80 / 3 |
-| `p_LN^*` | 26 / 10 / 19 | 28 / 25 / 2 |
+| prior | `R_N`: other rows | `R_N`: relatives' worlds | `r_N`: other rows | `r_N`: relatives' worlds |
+|---|---|---|---|---|
+| `p*` | 49 / 12 / 9 | 64 / 5 / 21 | 8 / 41 / 21 | 30 / 49 / 11 |
+| `p_lat` | not read | not read | 10 / 22 / 32 | 37 / 46 / 7 |
+| `p_proj` | 51 / 7 / 6 | 66 / 4 / 20 | 17 / 44 / 3 | 54 / 36 / 0 |
+| `p_LN^*` | 4 / 8 / 13 | 22 / 2 / 6 | 6 / 19 / 0 | 22 / 6 / 2 |
 
 **Whose lead is it** (spec §3.4, §3.6 point 2): the pairwise gaps, `S(first) − S(second)`, ahead meaning the first does better.
 
@@ -3490,7 +3490,7 @@ The insurance figure and the mass bound are pending: `covered_J` and `mass_bound
 
 ![p*'s gaps to its mis-budgeted copies and to Jeffreys](figures/budget_value.png)
 
-`p*` against its copies built for a tenth and for ten times the budget (spec §2.2), and against Jeffreys, the budget taken as infinite. Ahead: `p*`, built for the true budget, does better. Rows outside the worlds of `p*` and its two copies.
+`p*` against its copies built for a tenth and for ten times the budget (spec §2.2), and against Jeffreys, the budget taken as infinite. Ahead: `p*`, built for the true budget, does better. Rows outside the worlds of `p*` and its two copies<span style="color: red">; the figure draws only the rows outside the worlds of `p*` and all its relatives, which §3 counts apart (result red team m1)</span>.
 
 | gap | `R_N`: `D ≥ 2` | `r_N`: `D ≥ 2` | `R_N`: `D = 1` | `r_N`: `D = 1` |
 |---|---|---|---|---|

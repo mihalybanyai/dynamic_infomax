@@ -574,6 +574,18 @@ def test_pooled_counts_keep_to_the_kinds_before_2b(rep):
     assert rep.pooled(rd) == {"ahead": 2, "tie": 1, "behind": 0}
 
 
+def test_pooled_counts_read_the_relatives_worlds_apart(rep):
+    """§3's counts read the worlds of `p*` and its relatives apart from the other groups, as
+    §2.5 and §3.7 do (result red team m1); without the filter every group is pooled."""
+    rel = "worlds of p* and its relatives"
+    rd = {("exp_decay/base", "round robin", "D≥2"): {"ahead": 2, "tie": 1, "behind": 0},
+          ("exp_decay/base", "few rates (nested)", "D≥2"): {"ahead": 1, "tie": 0, "behind": 0},
+          ("exp_decay/base", rel, "D≥2"): {"ahead": 7, "tie": 0, "behind": 1}}
+    assert rep.pooled(rd) == {"ahead": 10, "tie": 1, "behind": 1}
+    assert rep.pooled(rd, relatives=False) == {"ahead": 3, "tie": 1, "behind": 0}
+    assert rep.pooled(rd, relatives=True) == {"ahead": 7, "tie": 0, "behind": 1}
+
+
 # --------------------------------------------------------------------------- tier 2b across its knobs
 
 def _knob_row(cell, sigma, N, nature, gJ=None, pref=None):

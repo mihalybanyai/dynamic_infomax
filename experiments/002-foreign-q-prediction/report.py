@@ -539,13 +539,15 @@ def ranking_agreement(rows: list[dict], viol: dict) -> dict:
     return dict(out)
 
 
-def pooled(rd: dict, b: str = "D≥2") -> dict:
+def pooled(rd: dict, b: str = "D≥2", relatives: bool | None = None) -> dict:
     """Readings summed over the cell kinds of tiers 0–2a in band `b`. 2b's kinds stay out: their
     cast holds `p*` but not the other protagonists, so pooling them would count `p*` over cells
-    the others are not in; they are read per kind (item 10)."""
+    the others are not in; they are read per kind (item 10). `relatives` True keeps only the
+    worlds of `p*` and its relatives, False every other group, None all (red team m1)."""
     c = Counter()
     for k, v in rd.items():
-        if k[2] == b and k[0] not in TIER2B_KINDS:
+        in_rel = k[1] == "worlds of p* and its relatives"
+        if k[2] == b and k[0] not in TIER2B_KINDS and (relatives is None or in_rel == relatives):
             c.update(v)
     return {"ahead": c["ahead"], "tie": c["tie"], "behind": c["behind"]}
 
@@ -880,8 +882,8 @@ def figure_mismatch_vs_D(rows: list[dict], path: Path) -> None:
 def figure_budget_value(rows: list[dict], path: Path) -> None:
     """§6.1's `budget_value.png`: `p*`'s gaps to `p*_{N/10}`, to `p*_{10N}` and to Jeffreys
     (the budget taken as infinite) against `D`, one panel per cell kind and score: the mean
-    over the cell's rows outside the worlds of the three, two errors as bars. Below zero,
-    `p*` does better."""
+    over the cell's rows outside the worlds of `p*` and its relatives and of Jeffreys, which §3's
+    table counts apart (result red team m1), two errors as bars. Below zero, `p*` does better."""
     plt = _plt()
     kinds = [k for k in ("exp_decay/base", "exp_decay/twin", "hypercone/base", "hypercone/twin", "hypercone/nested")
              if any(kind_of(r) == k for r in rows)]
@@ -898,18 +900,20 @@ def figure_budget_value(rows: list[dict], path: Path) -> None:
             ax.axhline(0, color="#c3c2b7", linewidth=1)
             by_D = defaultdict(list)
             for r in rows:
-                if kind_of(r) == kind and r["nature"] not in ("p*", "p*_N/10", "p*_10N", "p_J"):
+                if kind_of(r) == kind and r["nature"] != "p_J" and _outside_relatives(r):
                     by_D[r["D"]].append(r)
             Ds = sorted(by_D)
             for key, sub, label, color in lines:
-                ys, es = [], []
+                xs, ys, es = [], [], []
                 for D in Ds:
                     gs = [((r.get(key) or {}).get(sub) or {}).get(S) if sub else (r.get(key) or {}).get(S) for r in by_D[D]]
                     gs = [g for g in gs if g]
-                    ys.append(sum(g[0] for g in gs) / len(gs) if gs else float("nan"))
-                    es.append(2 * sqrt(sum(g[1] ** 2 for g in gs)) / len(gs) if gs else 0.0)
+                    if gs:  # a D with no gap is left out of the line, not drawn as a NaN (IR-3)
+                        xs.append(D)
+                        ys.append(sum(g[0] for g in gs) / len(gs))
+                        es.append(2 * sqrt(sum(g[1] ** 2 for g in gs)) / len(gs))
                 mk = {"gap_coarse": "v", "gap_fine": "^", "gap_J": "s"}[key]
-                ax.errorbar(Ds, ys, yerr=es, color=color, marker=mk, markersize=4.5, linewidth=1.6, capsize=2, label=label)
+                ax.errorbar(xs, ys, yerr=es, color=color, marker=mk, markersize=4.5, linewidth=1.6, capsize=2, label=label)
             ax.set_title(f"{SHORT[kind]}: {S}_N", fontsize=9)
             ax.set_xticks(Ds)
             ax.set_xlabel("D")
@@ -1835,11 +1839,15 @@ def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | No
     # ---- 3
     w(f"## 3. {ITEMS[2][0]}\n")
     w("Each budget-conscious prior's gap to Jeffreys, `Δ^J = S(π) − S(p_J)`, counted by reading over rows at `D ≥ 2` "
-      "where neither is at home: ahead / tie / behind. Per group and cell kind in item 10.\n")
-    w("| prior | " + " | ".join(f"{SCORE_NAME[S]}: ahead / tie / behind" for S in Ss) + " |")
-    w("|---|" + "---|" * len(Ss))
+      "where neither is at home: ahead / tie / behind. <span style=\"color: red\">The worlds of `p*` and its "
+      "relatives, where a lead is built in (spec §3.7), are counted apart from the other rows (result red team "
+      "m1).</span> Per group and cell kind in item 10.\n")
+    w("| prior | " + " | ".join(f"{SCORE_NAME[S]}: {where}" for S in Ss
+                                 for where in ("other rows", "relatives' worlds")) + " |")
+    w("|---|" + "---|" * (2 * len(Ss)))
     for p in prots:
-        w(f"| `{p}` | " + " | ".join(_abt(pooled(rd[(p, S)])) if shown(p, S) else "not read" for S in Ss) + " |")
+        w(f"| `{p}` | " + " | ".join(_abt(pooled(rd[(p, S)], relatives=rel)) if shown(p, S) else "not read"
+                                     for S in Ss for rel in (False, True)) + " |")
     w("")
     if tier >= 1:
         w("**Whose lead is it** (spec §3.4, §3.6 point 2): the pairwise gaps, `S(first) − S(second)`, ahead meaning "
@@ -2011,7 +2019,8 @@ def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | No
         w("![p*'s gaps to its mis-budgeted copies and to Jeffreys](figures/budget_value.png)\n")
         w("`p*` against its copies built for a tenth and for ten times the budget (spec §2.2), and against Jeffreys, "
           "the budget taken as infinite. Ahead: `p*`, built for the true budget, does better. Rows outside the worlds "
-          "of `p*` and its two copies.\n")
+          "of `p*` and its two copies<span style=\"color: red\">; the figure draws only the rows outside the worlds of "
+          "`p*` and all its relatives, which §3 counts apart (result red team m1)</span>.\n")
         w("| gap | " + " | ".join(f"{SCORE_NAME[S]}: `D ≥ 2`" for S in Ss) + " | " + " | ".join(
             f"{SCORE_NAME[S]}: `D = 1`" for S in Ss) + " |")
         w("|---|" + "---|" * (2 * len(Ss)))
