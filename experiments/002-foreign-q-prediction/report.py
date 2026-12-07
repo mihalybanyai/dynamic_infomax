@@ -2198,6 +2198,11 @@ def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | No
 
     # ---- 10
     w(f"## 10. {ITEMS[9][0]}\n")
+    w("<span style=\"color: red\">**The result red team** ([`redteam-result.md`](redteam-result.md), 2026-12-06). Its "
+      "one high-severity finding, F1, is resolved: few rates lies on the line of coinciding rates, where `p*` keeps "
+      "atoms, so its trend there could not show transfer. Spec §3.7 now reads that trend beside each prior's mass near "
+      "the nature's support (`d633428`), item 4 gives that mass, and the Summary's open question 1 states what the "
+      "comparisons leave open. The medium and minor findings were applied or dismissed, each as recorded there.</span>\n")
     w("**§3.7's verdict, per budget-conscious prior and group of rows**: the gap to Jeffreys on `R_N`, the verdict's "
       "score, counted by reading over the rows at `D ≥ 2` (`D = 1` is the control): ahead / tie / behind, one column "
       "per cell kind. On the nested natures §3.7 also reads the trend (item 4).\n")
