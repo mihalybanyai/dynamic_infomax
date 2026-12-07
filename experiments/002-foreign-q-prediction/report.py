@@ -1036,23 +1036,23 @@ READINGS_SPEC: str = "4f8d098"
 m10). Later spec commits change no reading yet: §3.7's few-rates reading (`d633428`) waits for
 §3's re-review (red team F1)."""
 READING_GUIDE: str = (
-    "> [!warning] New: result red team m2, marked for review.\n>\n> **Reading guide** (details in spec 002).\n>\n"
-    "> - *Models.* Exp-decay predicts data as a sum of `D` decaying exponentials, one rate per parameter; the cone is a "
+    "**Reading guide** (details in spec 002).\n\n"
+    "- *Models.* Exp-decay predicts data as a sum of `D` decaying exponentials, one rate per parameter; the cone is a "
     "synthetic model whose cross-section narrows toward a tip, its directions falling off in width "
     "([§4.1](../../specs/002-foreign-q-prediction.md#41-model-families)).\n"
-    "> - *Cells.* A cell is one model at one `D` with its knobs set: the noise `σ` and the number of observations `N`, "
+    "- *Cells.* A cell is one model at one `D` with its knobs set: the noise `σ` and the number of observations `N`, "
     "the window's box in exp-decay, and the fall-off, taper and curvature of the cone; a cell kind is one setting of "
     "the knobs across `D` ([§5.4](../../specs/002-foreign-q-prediction.md#54-sweep-design)).\n"
-    "> - *Natures.* A nature is the law that draws the true parameters: each candidate prior's own world (the round "
+    "- *Natures.* A nature is the law that draws the true parameters: each candidate prior's own world (the round "
     "robin), with the worlds of `p*` and its relatives, built from its construction, read apart; the nested natures, "
     "which leave some of the agent's directions unused (few rates in exp-decay, the cone's thin or thick half); and the "
     "stress natures ([§2.3](../../specs/002-foreign-q-prediction.md#23-the-natures)).\n"
-    "> - *Scores.* `R_N` is the log loss of predicting all `N` observations, `p*`'s home score, and `r_N` that of "
+    "- *Scores.* `R_N` is the log loss of predicting all `N` observations, `p*`'s home score, and `r_N` that of "
     "predicting one more after `N`; a mismatch is a prior's loss in excess of nature's own prior's "
     "([§2.1](../../specs/002-foreign-q-prediction.md#21-the-scores-cumulative-and-one-step-held-out-log-loss)).\n"
-    "> - *Rows.* A row is one nature in one cell, and counts are over rows: a setting repeated by a twin cell, or by "
+    "- *Rows.* A row is one nature in one cell, and counts are over rows: a setting repeated by a twin cell, or by "
     "another cell at the same `σ/√N`, counts once per repeat.\n"
-    "> - *Readings.* A gap between two priors counts beyond its widened Monte-Carlo errors, a fifth of the larger loss "
+    "- *Readings.* A gap between two priors counts beyond its widened Monte-Carlo errors, a fifth of the larger loss "
     "and 0.05 nats, and is a tie otherwise; *beyond the cap* marks a loss above `C_N`, the most `p*` can lose "
     "([§3.7](../../specs/002-foreign-q-prediction.md#37-falsification)).\n"
 )
@@ -1313,12 +1313,12 @@ def summary_markdown(rows: list[dict], prov: dict, viol: dict, text: str, face_d
     """The report's opening summary: the prose, then the computed tables it rests on."""
     L = ["## Summary\n", summary_prose(text, rows, prov).strip() + "\n"]
     present = {kind_of(r) for r in rows}
-    L.append("<span style=\"color: red\">The tables below are a coarse summary of the prose above: its trends and "
-             "magnitudes carry the reading, and a count over rows is not a prevalence (result red team F5).</span>\n")
+    L.append("The tables below are a coarse summary of the prose above: its trends and "
+             "magnitudes carry the reading, and a count over rows is not a prevalence (result red team F5).\n")
     L.append(f"**Where `p*` stands** (`R_N` unless named; `D ≥ 2`, outside the worlds of `p*` and its relatives; "
              f"ahead / tie / behind, a gap counting beyond two errors, a fifth of the larger loss and "
              f"{PRACTICAL_FLOOR:g} nats; against `p_ref`, each ranking counted, and in the cones `p_ref = p_U` "
-             "<span style=\"color: red\">except in the curvature cells, which build it (red team F2)</span>).\n")
+             "except in the curvature cells, which build it (red team F2)).\n")
     L.append("| setting | " + " | ".join(lab for _, _, lab in SUMMARY_RIVALS) + " |")
     L.append("|---|" + "---|" * len(SUMMARY_RIVALS))
     for label, kinds in SUMMARY_SETTINGS:
@@ -1748,9 +1748,9 @@ def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | No
       f"source hash `{prov['src_hash'][:12]}`, seed {prov['seed']}; its cells took "
       f"{sum(c['seconds'] for c in prov['cells'].values()) / 3600:.1f} h of compute); the tables are gitignored, "
       "and the run regenerates them." + _cells_provenance(prov) + pending_markdown(prov)
-      + f" <span style=\"color: red\">The readings follow spec 002 at `{READINGS_SPEC}`, which added §6.4's rule for "
+      + f" The readings follow spec 002 at `{READINGS_SPEC}`, which added §6.4's rule for "
       f"`p_proj`; `provenance.json` names `{prov['spec_commit'][:7]}`, the spec's last commit when the table was "
-      "collected (result red team m10).</span>" + "\n")
+      "collected (result red team m10)." + "\n")
     w(READING_GUIDE)
     summary = HERE / SUMMARY_MD
     if summary.exists():  # the summary replaces the scan of claims (MB, 2026-12-06)
@@ -1779,8 +1779,8 @@ def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | No
     w(f"**To decide (MB).** Whether §3.7's \"beyond Monte-Carlo error\" means two errors, as read here (`Z_READ = {Z_READ}`).\n")
     w("Mismatches are `D_KL(m_q‖m_π)` in nats on `R_N` (spec (2.1.2)) and the posterior-predictive mismatch on `r_N` "
       "((2.1.6)), each with one Monte-Carlo error"
-      f"<span style=\"color: red\">, widened by {MC_ERROR_SCALE:g}, the measured spread of z-scores "
-      "(`MC_ERROR_SCALE`; result red team m4)</span>; within a row a difference of mismatches is a difference of scores. "
+      f", widened by {MC_ERROR_SCALE:g}, the measured spread of z-scores "
+      "(`MC_ERROR_SCALE`; result red team m4); within a row a difference of mismatches is a difference of scores. "
       "A gap involving a build that stopped unconverged counts only beyond two errors plus that build's remaining "
       f"violation (PLAN, *Tier 1's settings*). `D = 1` is the control: no direction lies below the noise, so no "
       f"[co-volume]({G}#co-volume) separates the priors.\n")
@@ -1873,9 +1873,9 @@ def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | No
     # ---- 3
     w(f"## 3. {ITEMS[2][0]}\n")
     w("Each budget-conscious prior's gap to Jeffreys, `Δ^J = S(π) − S(p_J)`, counted by reading over rows at `D ≥ 2` "
-      "where neither is at home: ahead / tie / behind. <span style=\"color: red\">The worlds of `p*` and its "
+      "where neither is at home: ahead / tie / behind. The worlds of `p*` and its "
       "relatives, where a lead is built in (spec §3.7), are counted apart from the other rows (result red team "
-      "m1).</span> Per group and cell kind in item 10.\n")
+      "m1). Per group and cell kind in item 10.\n")
     w("| prior | " + " | ".join(f"{SCORE_NAME[S]}: {where}" for S in Ss
                                  for where in ("other rows", "relatives' worlds")) + " |")
     w("|---|" + "---|" * (2 * len(Ss)))
@@ -2020,10 +2020,10 @@ def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | No
         w(f"| {SHORT[kind]}, `D` = {Ds[0]}–{Ds[-1]} | " + " | ".join(out) + " |")
     w("")
     ts = tail_slopes(rows)
-    w("<span style=\"color: red\">**Each prior's largest mismatch by group of natures, and how fast it grows** (result "
+    w("**Each prior's largest mismatch by group of natures, and how fast it grows** (result "
       "red team F4): the slope from `D = 2` to 4 in nats per added direction, and in brackets the largest mismatch at "
       "`D = 4`. Over the natures present at every `D` in a cell, away from the prior's own world and outside the worlds "
-      "of `p*` and its relatives; a range where a setting pools several cells.</span>\n")
+      "of `p*` and its relatives; a range where a setting pools several cells.\n")
     w("| setting | group | `p*` | Jeffreys | the uniform |")
     w("|---|---|---|---|---|")
     for label, kinds in SUMMARY_SETTINGS:
@@ -2053,8 +2053,8 @@ def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | No
         w("![p*'s gaps to its mis-budgeted copies and to Jeffreys](figures/budget_value.png)\n")
         w("`p*` against its copies built for a tenth and for ten times the budget (spec §2.2), and against Jeffreys, "
           "the budget taken as infinite. Ahead: `p*`, built for the true budget, does better. Rows outside the worlds "
-          "of `p*` and its two copies<span style=\"color: red\">; the figure draws only the rows outside the worlds of "
-          "`p*` and all its relatives, which §3 counts apart (result red team m1)</span>.\n")
+          "of `p*` and its two copies; the figure draws only the rows outside the worlds of "
+          "`p*` and all its relatives, which §3 counts apart (result red team m1).\n")
         w("| gap | " + " | ".join(f"{SCORE_NAME[S]}: `D ≥ 2`" for S in Ss) + " | " + " | ".join(
             f"{SCORE_NAME[S]}: `D = 1`" for S in Ss) + " |")
         w("|---|" + "---|" * (2 * len(Ss)))
@@ -2145,9 +2145,9 @@ def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | No
     w("Test status per test, with the commit it last passed at: [`CODEGEN_LOG.md`](CODEGEN_LOG.md), *Test status*. "
       "The fast suite passed, 278 tests, on the code of `2c88065` (2026-11-28); the runner's tier 1 is pinned by "
       "`tests/test_002_runner.py` and `tests/test_002_runner_rows.py` (PLAN, *The runner, the report and their tests*). "
-      "<span style=\"color: red\">The last full fast and slow pass was on the source of `8d6f7aa`; the source behind "
+      "The last full fast and slow pass was on the source of `8d6f7aa`; the source behind "
       "these numbers (`69db1ec73125`) had targeted tests and bit-identity gates only, since its fast suite was "
-      "stopped unfinished (CODEGEN_LOG, 2026-12-04; result red team m8).</span>\n")
+      "stopped unfinished (CODEGEN_LOG, 2026-12-04; result red team m8).\n")
 
     # ---- 10
     w(f"## 10. {ITEMS[9][0]}\n")
