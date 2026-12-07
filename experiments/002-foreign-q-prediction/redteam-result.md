@@ -224,6 +224,8 @@ drop it on `r_N`. Record that the rule was set after the table was seen.
 
 > M: what? State if that makes things consistent, but idk what the issue is here.
 
+> C: Explained in chat: cells at equal `σ/√N` should agree within their errors, and the z-scores of their differences spread 1.23 rather than 1, so the errors run about 20% small. Widening them by 1.23 moves 0–3 counts per Summary table cell to ties and reverses none (checked by regenerating the Summary). MB (2026-12-07): "Widen the errors". `report.py` multiplies every Monte-Carlo error by a named constant, 1.23, documented with how it was measured, before any reading. That includes the beyond-the-cap labels, which the runner set at four unwidened errors: the report recomputes them if the table carries their inputs, and otherwise states that they use the unwidened errors. The precision footnote (m3, m5) states the factor and its effect. The Summary's counts are regenerated: for example, `p*_10N` now beats `p*` in 16 of 31 exp-decay rows, not 18.
+
 - m5 — Builds at one seed — Every replicate shares `p*`'s build, Jeffreys' `D = 4` cloud and `p_ref`'s `D = 4` clouds, so their build noise is never measured; only `p_proj`'s is. — Rebuild Jeffreys' `D = 4` cloud once at another seed and rescore one `D = 4` cell.
 
 > M: what? don't rebuild anything for a minor comment. but let's be precise in stating possible interdependences between the build noises and what they could affect
