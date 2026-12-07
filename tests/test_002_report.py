@@ -28,6 +28,32 @@ def rep():
     return mod
 
 
+def test_errors_are_widened_once_at_load(rep):
+    """Every Monte-Carlo error in a row is multiplied by `MC_ERROR_SCALE`, the measured spread
+    of z-scores (red team m4): the scores' errors and each `[mean, error]` pair of the gaps.
+    Means are untouched, and so is the input. A beyond-the-cap label survives only if the
+    excess over `C_N` still clears four widened errors plus the capacity gap."""
+    row = {
+        "R_mean": {"p*": 1.0, "p_J": 2.0, "p_U": 1.45}, "R_mcse": {"p*": 0.1, "p_J": 0.1, "p_U": 0.1},
+        "r_mcse": {"p*": 0.01, "p_J": 0.02}, "mismatch_R_mcse": {"p_J": 0.1}, "mismatch_r_mcse": {"p_J": 0.02},
+        "C_N": 1.0, "capacity_gap": 0.0, "beyond_cap": {"p*": False, "p_J": True, "p_U": True},
+        "gap_J": {"p*": {"R": [-1.0, 0.1], "r": [-0.2, 0.05]}}, "gap_pair": {"p*|p_U": {"R": [-0.5, 0.1]}},
+        "gap_budget": {"R": [-0.1, 0.02]}, "gap_rival": None, "delta_R_pref": {"slowest": [-0.3, 0.1]},
+    }
+    k = rep.MC_ERROR_SCALE
+    assert 1.0 < k < 1.5
+    (w,) = rep.widen_errors([row])
+    assert w["R_mcse"]["p_J"] == pytest.approx(0.1 * k) and w["r_mcse"]["p_J"] == pytest.approx(0.02 * k)
+    assert w["mismatch_R_mcse"]["p_J"] == pytest.approx(0.1 * k)
+    assert w["gap_J"]["p*"]["r"] == pytest.approx([-0.2, 0.05 * k])
+    assert w["gap_pair"]["p*|p_U"]["R"] == pytest.approx([-0.5, 0.1 * k])
+    assert w["gap_budget"]["R"] == pytest.approx([-0.1, 0.02 * k])
+    assert w["delta_R_pref"]["slowest"] == pytest.approx([-0.3, 0.1 * k])
+    assert w["gap_rival"] is None and w["R_mean"] == row["R_mean"]
+    assert row["R_mcse"]["p_J"] == 0.1  # the input is left as it was
+    assert w["beyond_cap"] == {"p*": False, "p_J": True, "p_U": False}  # 0.45 > 0.4, < 4 × 0.1 k
+
+
 def test_verdict_reads_two_errors(rep):
     """A gap is read as a lead only beyond `Z_READ` errors; exactly at it, a tie."""
     assert rep.Z_READ == 2.0

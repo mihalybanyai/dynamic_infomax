@@ -22,11 +22,19 @@ from pathlib import Path
 
 import numpy as np
 
+from infomax.diagnostics import beyond_cap
+
 HERE = Path(__file__).resolve().parent
 G = "../../GLOSSARY.md"
 Z_READ = 2.0
 """§3.7's "beyond Monte-Carlo error", read as more than two errors. §3.7 fixes no multiple;
 this is Claude's reading, for MB to confirm."""
+MC_ERROR_SCALE = 1.23
+"""Every Monte-Carlo error is multiplied by this at load, before any reading or display
+(`widen_errors`; result red team m4, MB 2026-12-07). The runner's errors run small: `p*`'s
+excess over `C_N` in its 94 own worlds has z-scores spread 1.23 rather than 1 (CODEGEN_LOG,
+tier 2a's gate), and differences between cells at equal `σ/√N` spread 0.92–1.25 (red team);
+the larger measure is taken."""
 W_CONE = 50.0
 """The cone's base width `W` in the base and nested cells (`run.py`)."""
 
@@ -178,6 +186,45 @@ SCORE_NAME = {"R": "`R_N`", "r": "`r_N`"}
 
 
 # ----------------------------------------------------------------------------- readings
+
+ERROR_FIELDS: tuple[str, ...] = ("R_mcse", "r_mcse", "mismatch_R_mcse", "mismatch_r_mcse")
+"""A row's per-prior Monte-Carlo errors; the gaps (`gap_*`, `delta_R_pref`) carry theirs in
+`[mean, error]` pairs."""
+
+
+def _widen_pairs(v, k: float):
+    """`v` with the error of every `[mean, error]` pair in it multiplied by `k`."""
+    if v is None:
+        return None
+    if isinstance(v, list):
+        m, se = v
+        return [m, None if se is None else se * k]
+    return {key: _widen_pairs(x, k) for key, x in v.items()}
+
+
+def widen_errors(rows: list[dict], k: float = MC_ERROR_SCALE) -> list[dict]:
+    """The rows with every Monte-Carlo error multiplied by `k` (`MC_ERROR_SCALE`); means are
+    untouched, and so are the input rows. The beyond-the-cap labels, which the runner set at
+    four unwidened errors, are recomputed with the widened ones: a label stays only if it
+    still clears them (`infomax.diagnostics.beyond_cap`; widening can only remove labels)."""
+    out = []
+    for r in rows:
+        w = dict(r)
+        for f in ERROR_FIELDS:
+            if r.get(f) is not None:
+                w[f] = {p: None if se is None else se * k for p, se in r[f].items()}
+        for f in r:
+            if f.startswith("gap_") or f == "delta_R_pref":
+                w[f] = _widen_pairs(r[f], k)
+        if r.get("beyond_cap"):
+            w["beyond_cap"] = {
+                p: bool(lab) and beyond_cap(r["R_mean"][p], w["R_mcse"][p], r["C_N"], r["capacity_gap"],
+                                            is_pstar=p == "p*")
+                for p, lab in r["beyond_cap"].items()
+            }
+        out.append(w)
+    return out
+
 
 def read(m: float, se: float, extra: float = 0.0) -> str:
     """`ahead` (negative gap) or `behind` beyond `Z_READ` errors plus `extra` (the remaining
@@ -1637,7 +1684,9 @@ def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | No
     w("")
     w(f"**To decide (MB).** Whether §3.7's \"beyond Monte-Carlo error\" means two errors, as read here (`Z_READ = {Z_READ}`).\n")
     w("Mismatches are `D_KL(m_q‖m_π)` in nats on `R_N` (spec (2.1.2)) and the posterior-predictive mismatch on `r_N` "
-      "((2.1.6)), each with one Monte-Carlo error; within a row a difference of mismatches is a difference of scores. "
+      "((2.1.6)), each with one Monte-Carlo error"
+      f"<span style=\"color: red\">, widened by {MC_ERROR_SCALE:g}, the measured spread of z-scores "
+      "(`MC_ERROR_SCALE`; result red team m4)</span>; within a row a difference of mismatches is a difference of scores. "
       "A gap involving a build that stopped unconverged counts only beyond two errors plus that build's remaining "
       f"violation (PLAN, *Tier 1's settings*). `D = 1` is the control: no direction lies below the noise, so no "
       f"[co-volume]({G}#co-volume) separates the priors.\n")
@@ -2124,14 +2173,14 @@ def main() -> None:
                     help="earlier runs of the same cells, comma-separated; '' for none")
     args = ap.parse_args()
     table = Path(args.table)
-    rows = json.loads((table / "results_table.json").read_text())
+    rows = widen_errors(json.loads((table / "results_table.json").read_text()))
     prov = json.loads((table / "provenance.json").read_text())
     if prov.get("excluded"):
         raise SystemExit(f"{table}: cells left out of the table: {prov['excluded']}")
     checks = {}
     for d in [Path(x) for x in args.check.split(",") if x]:
         if d.resolve() != table.resolve() and (d / "results_table.json").exists():
-            ref = json.loads((d / "results_table.json").read_text())
+            ref = widen_errors(json.loads((d / "results_table.json").read_text()))
             checks[d.name] = (f"`{d.name}` (tier {ref[0]['tier']}, {ref[0]['S_q']} draws)", ref)
     figs = HERE / "figures"
     for kind in _kinds(rows):

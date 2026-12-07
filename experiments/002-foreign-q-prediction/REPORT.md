@@ -12,14 +12,14 @@
 
 Each holds at `D ≤ 4` under the condition stated; the numbers are in the tables below.
 
-1. **`p*` pays the same on every nature.** Its loss `R_N` never exceeds the [capacity](../../GLOSSARY.md#channel-capacity) `C_N` by more than 0.07 nats, and is at most 0.4 below it. So its loss to a nature is `C_N` less what that nature's own prior achieves: an insurance premium, paid in full where nature is benign. This is the [equalizer condition](../../GLOSSARY.md#equalizer-condition) behind spec §3.1's guarantee, visible in the data. Jeffreys goes beyond the cap in 44 of 137 exp-decay rows and 43 of 90 cone rows, by up to 6.3 and 3.3 nats.
+1. **`p*` pays the same on every nature.** Its loss `R_N` never exceeds the [capacity](../../GLOSSARY.md#channel-capacity) `C_N` by more than 0.07 nats, and is at most 0.4 below it. So its loss to a nature is `C_N` less what that nature's own prior achieves: an insurance premium, paid in full where nature is benign. This is the [equalizer condition](../../GLOSSARY.md#equalizer-condition) behind spec §3.1's guarantee, visible in the data. Jeffreys goes beyond the cap in <span style="color: red">39 of 137</span> exp-decay rows and <span style="color: red">38 of 90</span> cone rows, by up to 6.3 and 3.3 nats.
 2. **A hidden rate costs a smooth prior a fixed amount per e-fold of resolution.** On the few-rates nature all `D` rates are equal, so `D − 1` of them are redundant. As `1/(σ/√N)` grows by a factor of e, the uniform's loss grows by 0.59, 1.08 and 1.47 nats at `D = 2, 3, 4`, and Jeffreys' by 1.01, 2.49 and 4.50. A heuristic predicts `(D−1)/2` and `(D−1)(D+2)/4`[^codim]. This is the [co-volume](../../GLOSSARY.md#co-volume) argument of spec §0.1 in its plainest form: the penalty is set by how many directions the nature hides, and Jeffreys pays twice, because its density vanishes where rates coincide. `p*`'s loss grows by only 0.5–0.7, as its mass on that face falls with the newly resolved states: 0.18 at base, 0.09 at `σ/√N = 0.035`, `D = 4` [read: `redteam-result.md`, F1's table].
 3. **In the cones the budget does what the frame does.** `p*` and the uniform are within 0.1 nats of each other in 65 of 90 cone rows, and never more than 0.25 apart. Neither has Jeffreys' tilt toward the thick end: `p*` avoids it through the likelihood and the budget, the uniform through knowing the coordinates. That tilt is Jeffreys' `θ1`-marginal, `∝ θ1^{D−1}` (§4 below, column *θ1 alone*). So its loss on the cone's thin half grows from 1.56 to 2.74 to 3.96 nats from `D = 2` to 4, while `p*`'s stays at 0.72–0.73. The price shows on the thick half, where Jeffreys leads by 0.4–0.5 nats.
-4. **The budget sets how far down the faces the mass sits.** In exp-decay at `D = 4`, `p*_{N/10}` sits near vertices (mean face dimension 0.45), `p*` on edges (0.97), and `p*_{10N}` and `p_proj` higher (1.5–1.6). Mass lower down costs more on smooth natures: 3.7, 1.1 and 0.7–0.85 nats on the round robin's worlds. It saves on the face nature, though little: 1.42, 1.46 and 1.63–1.67 on few rates. Built for the true budget, `p*` is the [minimax](../../GLOSSARY.md#minimax) point. The others trade a little insurance for a lower premium, and a panel of mostly smooth natures rewards that trade. So `p*_{10N}` beats `p*` in 18 of 31 exp-decay rows, and `p_proj` in 9: five settings, four of them repeated by their twins.
+4. **The budget sets how far down the faces the mass sits.** In exp-decay at `D = 4`, `p*_{N/10}` sits near vertices (mean face dimension 0.45), `p*` on edges (0.97), and `p*_{10N}` and `p_proj` higher (1.5–1.6). Mass lower down costs more on smooth natures: 3.7, 1.1 and 0.7–0.85 nats on the round robin's worlds. It saves on the face nature, though little: 1.42, 1.46 and 1.63–1.67 on few rates. Built for the true budget, `p*` is the [minimax](../../GLOSSARY.md#minimax) point. The others trade a little insurance for a lower premium, and a panel of mostly smooth natures rewards that trade. So `p*_{10N}` beats `p*` in <span style="color: red">16 of 31</span> exp-decay rows, and `p_proj` in 9: five settings, four of them repeated by their twins.
 
 ### The questions, answered
 
-*How it is read.* Close calls are ties (MB). A gap counts when it exceeds two Monte-Carlo errors, a fifth of the larger of the two losses, and 0.05 nats; the last two thresholds are Claude's, confirmed by MB. Counts are over rows, one nature in one cell, at `D ≥ 2` and outside the worlds of `p*` and its relatives, where a lead is built in (spec §3.7). Twin cells, and cells at equal `σ/√N`, repeat settings.
+*How it is read.* Close calls are ties (MB). A gap counts when it exceeds two Monte-Carlo errors<span style="color: red">, each widened by 1.23 (see *Precision* below)</span>, a fifth of the larger of the two losses, and 0.05 nats; the last two thresholds are Claude's, confirmed by MB. Counts are over rows, one nature in one cell, at `D ≥ 2` and outside the worlds of `p*` and its relatives, where a lead is built in (spec §3.7). Twin cells, and cells at equal `σ/√N`, repeat settings.
 
 **What favours the budget over Jeffreys.**
 - *Cones:* the budget wins at every `σ/√N` from 0.35 to 4, by point 3's tilt. Of the knobs, the curvature cells read the same. Taper ½ ties. At taper 0 Jeffreys is the uniform, and `p*` pays 0.04–0.09 nats in every row: the premium of point 1, with nothing to insure.
@@ -27,7 +27,7 @@ Each holds at `D ≤ 4` under the condition stated; the numbers are in the table
 - *Controls:* at `D = 1` there is no co-volume. In exp-decay `p*` and Jeffreys are even (median gap 0.01 nats); in the cones `p*` trails by 0.01–0.12.
 
 **When knowing the frame or the ordering beats the budget.**
-- *Exp-decay:* the frame wins on smooth natures at every resolution. At `D = 4` the uniform loses 0.0–0.6 nats on the round robin's worlds, where `p*` loses 0.6–1.4, its premium. `p*` beats it in 17 of 137 rows, mostly on natures that lean toward the faces. One is few rates, at `D = 4` finer than base, by 0.45–1.0 nats: there the uniform's penalty from point 2 outgrows `p*`'s premium. At base it is a tie (1.46 against 1.65 nats). The others are few rates in the window's box, where two thirds of `p*`'s mass sits on the nature's support [read: `redteam-result.md`, F1], and `p_ref[stiffest]`'s world at `D = 2`, a third of whose mass lies within 0.02 of a face, against the uniform's eighth. The frame at the wrong scale is another matter. The log-normal `p_LN` goes beyond the cap in 60 of 137 rows. It trails `p*` in most rows finer than base, splits with it at coarser resolution, and beats it in the window's box, where its scale fits.
+- *Exp-decay:* the frame wins on smooth natures at every resolution. At `D = 4` the uniform loses 0.0–0.6 nats on the round robin's worlds, where `p*` loses 0.6–1.4, its premium. `p*` beats it in 17 of 137 rows, mostly on natures that lean toward the faces. One is few rates, at `D = 4` finer than base, by 0.45–1.0 nats: there the uniform's penalty from point 2 outgrows `p*`'s premium. At base it is a tie (1.46 against 1.65 nats). The others are few rates in the window's box, where two thirds of `p*`'s mass sits on the nature's support [read: `redteam-result.md`, F1], and `p_ref[stiffest]`'s world at `D = 2`, a third of whose mass lies within 0.02 of a face, against the uniform's eighth. The frame at the wrong scale is another matter. The log-normal `p_LN` goes beyond the cap in <span style="color: red">54 of 137</span> rows. It trails `p*` in most rows finer than base, splits with it at coarser resolution, and beats it in the window's box, where its scale fits.
 - *The ordering adds nothing the frame or Jeffreys does not.* With the slowest rate first, [`p_ref`](../../GLOSSARY.md#reference-prior) behaves like the uniform; with the fastest first, like Jeffreys. In their worlds the uniform loses at most 0.22 nats and Jeffreys at most 0.11.
 - *Cones and curvature cells:* `p_ref` is the uniform, or within 0.02 nats of it except on the vertex nature, where it does worse. So the cones answer as point 3 does. <span style="color: red">In the curvature cells, where `p_ref` is built, `p*` reads against it as against the uniform, 7 / 5 / 6 against each: it leads on the vertex nature and trails in the uniform's world at every `D` (red team F2).</span>
 
@@ -44,8 +44,8 @@ Each holds at `D ≤ 4` under the condition stated; the numbers are in the table
 2. **Why the uniform does so well in exp-decay.** Unlike Jeffreys it keeps positive density near every face. Unlike `p*` it is no equalizer, so it pays no premium on smooth natures. Does that need its particular frame, A&M's compact coordinate `ξ`, in which the model's limits are the box's faces? The log-normal, smooth but at another scale, does worse. But no other compact frame was tried, and every round-robin nature is a smooth density on the same box. *Settled by* a uniform in another compact coordinate of the same model, and by natures chosen outside the project (*Benchmark natures*, `notes/parked_ideas.md`).
 3. **How much weight the face natures deserve.** The insurance pays only where nature sits on a face. The panel has one such nature per exp-decay cell and two in the cones, and a count over rows is not a prevalence: no hyperprior over natures is natural (spec §0.1). *Settled* only empirically: where the natures an agent meets actually sit.
 4. **Beyond `D = 4`.** Every trend rests on three values of `D`. Point 2's heuristic predicts that the uniform's penalty on few rates grows linearly in `D`, and Jeffreys' quadratically. Meanwhile `p*`'s premium on smooth natures grows as their information falls below capacity: its worst round-robin loss rises from 0.84 to 1.09 to 1.25 nats at base. Which outgrows which is open. *Settled by* tier 2c (`D ≥ 5`), with the heuristic's slopes as the prediction to test.
-5. **Precision.** Monte-Carlo errors run about 20% small (the replicates' spread is 1.23 errors). Build noise is measured only for `p_proj`. Jeffreys' per-point estimates are thin at the finest cells. None of this moves a reading here, whose gaps under about 0.2 nats are ties anyway. *Settled by* widening the errors by the measured factor, by rebuilding Jeffreys' `D = 4` cloud at another seed, and by an independent estimate at exp-decay `N = 8`, `D = 4`.
-6. **The tie rule** was set after the table was seen. Under spec §3.7's strict two-error rule three readings change. At `D = 1` in the cones `p*` trails in 20 of 22 rows (by 0.01–0.12 nats), and at taper 0 in all 6 (0.04–0.09). On `r_N` Jeffreys leads in 96 of 245 readings and `p*` in 34. Each is point 1's premium, too small to matter in practice.
+5. **Precision.** <span style="color: red">Monte-Carlo errors ran about 20% small (the replicates' spread is 1.23 errors), so every error in this report is widened by that factor: against the unwidened errors, up to 3 readings per cell of the count tables below become ties, up to 6 rows per prior lose the beyond-the-cap label, and no reading reverses.</span> Build noise is measured only for `p_proj`. Jeffreys' per-point estimates are thin at the finest cells. None of this moves a reading here, whose gaps under about 0.2 nats are ties anyway. *Settled by* rebuilding Jeffreys' `D = 4` cloud at another seed, and by an independent estimate at exp-decay `N = 8`, `D = 4`.
+6. **The tie rule** was set after the table was seen. Under spec §3.7's strict two-error rule three readings change. At `D = 1` in the cones `p*` trails in <span style="color: red">18 of 22 rows (by 0.02–0.12 nats)</span>, and at taper 0 in all 6 (0.04–0.09). On `r_N` Jeffreys leads in <span style="color: red">80 of 245</span> readings and `p*` in <span style="color: red">31</span>. Each is point 1's premium, too small to matter in practice.
 
 [^codim]: Claude's heuristic, checked only by this fit [guess]. The amplitudes are equal. So spreading `D` coinciding rates by `δ` around their mean moves the prediction only at second order, `∝ δ²`, and states within `δ ∝ (σ/√N)^{1/2}` of the line of equal rates cannot be told from it. A prior with positive density there puts mass `∝ δ^{D−1}` on that neighbourhood, and its loss is about minus the log of that mass (the mass bound, spec eq. (3.2.1), taken as an estimate). The direction along the line costs the nature's own prior as much, and cancels. That gives `(D−1)/2` nats per e-fold. Jeffreys' density also carries the factor `∏_{i<j}(z_j − z_i)` (spec §4.2), which adds `δ^{D(D−1)/2}`, so its slope is `(D−1)/2 + D(D−1)/4 = (D−1)(D+2)/4`. At `D = 1` nothing is hidden and both slopes are 0, as measured. *Settled by* the slopes at `D = 5, 6`, predicted 2.0 and 2.5 for the uniform and 7.0 and 10.0 for Jeffreys.
 
@@ -53,26 +53,26 @@ Each holds at `D ≤ 4` under the condition stated; the numbers are in the table
 
 | setting | Jeffreys | the uniform: the frame | `p_ref`: the ordering | Jeffreys, on `r_N` |
 |---|---|---|---|---|
-| Exp-decay, finer than base (`σ/√N` = 0.035–0.07) | 41 / 11 / 12 | 10 / 14 / 40 | 40 / 51 / 61 | 11 / 41 / 12 |
-| Exp-decay, base (`σ/√N` = 0.1) | 12 / 8 / 5 | 1 / 6 / 18 | 7 / 11 / 20 | 6 / 10 / 9 |
-| Exp-decay, coarser (`σ/√N` = 0.2, 0.4) | 4 / 9 / 19 | 2 / 0 / 30 | 4 / 11 / 61 | 4 / 10 / 18 |
-| Exp-decay, the window's box | 4 / 2 / 10 | 4 / 0 / 12 | 8 / 1 / 29 | 2 / 7 / 7 |
-| Square cone, every `σ/√N` (0.35–4) | 38 / 10 / 0 | 6 / 35 / 7 | 6 / 34 / 8 | 3 / 43 / 2 |
-| Fall-off cones (`φ` = ½, 0.1) | 22 / 2 / 6 | 0 / 30 / 0 | 0 / 30 / 0 | 3 / 27 / 0 |
+| Exp-decay, finer than base (`σ/√N` = 0.035–0.07) | 40 / 14 / 10 | 10 / 14 / 40 | 39 / 53 / 60 | 11 / 43 / 10 |
+| Exp-decay, base (`σ/√N` = 0.1) | 12 / 8 / 5 | 1 / 7 / 17 | 7 / 11 / 20 | 6 / 11 / 8 |
+| Exp-decay, coarser (`σ/√N` = 0.2, 0.4) | 4 / 10 / 18 | 2 / 0 / 30 | 4 / 11 / 61 | 4 / 11 / 17 |
+| Exp-decay, the window's box | 4 / 3 / 9 | 4 / 0 / 12 | 8 / 1 / 29 | 2 / 8 / 6 |
+| Square cone, every `σ/√N` (0.35–4) | 38 / 10 / 0 | 5 / 36 / 7 | 6 / 34 / 8 | 2 / 44 / 2 |
+| Fall-off cones (`φ` = ½, 0.1) | 22 / 2 / 6 | 0 / 30 / 0 | 0 / 30 / 0 | 2 / 28 / 0 |
 | Square cone, taper ½ | 1 / 5 / 0 | 0 / 6 / 0 | 0 / 6 / 0 | 0 / 6 / 0 |
 | Square cone, taper 0 (Jeffreys is the uniform) | 0 / 5 / 1 | 0 / 6 / 0 | 0 / 6 / 0 | 0 / 4 / 2 |
-| Curvature cells (`κ` = ½, ¼) | 12 / 6 / 0 | 7 / 5 / 6 | 7 / 5 / 6 | 3 / 4 / 11 |
+| Curvature cells (`κ` = ½, ¼) | 12 / 6 / 0 | 7 / 5 / 6 | 7 / 5 / 6 | 2 / 5 / 11 |
 
 **`p*` against the other budget-conscious priors** (tier 1's cells, where the cast holds them; as above; against `p_proj` beyond its build noise as well, the twins' largest move, 0.17 nats, spec §6.4 item 3; `p_lat` is read on `r_N` only).
 
 | rival | exp-decay | square and fall-off cones | curvature cells |
 |---|---|---|---|
-| `p_proj`, `R_N` | 0 / 22 / 9 | 0 / 30 / 0 | 0 / 23 / 1 |
+| `p_proj`, `R_N` | 0 / 22 / 9 | 0 / 30 / 0 | 0 / 24 / 0 |
 | `p_proj`, `r_N` | 0 / 31 / 0 | 0 / 30 / 0 | 0 / 24 / 0 |
 | `p_LN^*`, `R_N` | 15 / 9 / 7 | — | — |
-| `p_LN^*`, `r_N` | 5 / 11 / 15 | — | — |
-| `p_lat`, `r_N` | 5 / 15 / 11 | 5 / 25 / 0 | 2 / 11 / 11 |
-| `p*_10N`, `R_N` | 0 / 13 / 18 | 4 / 14 / 12 | 0 / 16 / 8 |
+| `p_LN^*`, `r_N` | 5 / 12 / 14 | — | — |
+| `p_lat`, `r_N` | 4 / 18 / 9 | 5 / 25 / 0 | 2 / 13 / 9 |
+| `p*_10N`, `R_N` | 0 / 15 / 16 | 4 / 14 / 12 | 0 / 18 / 6 |
 | `p*_N/10`, `R_N` | 25 / 6 / 0 | 30 / 0 / 0 | 24 / 0 / 0 |
 
 **How far each prior goes beyond the capacity `C_N`** (`D ≥ 2`, outside the worlds of `p*` and its relatives and away from the prior's own; rows spec §3.7 labels beyond the cap, of the rows read, and the largest `R_N − C_N` in nats; `p*` is never labelled, and the cone's nested natures lie outside `Θ` and carry no label).
@@ -80,21 +80,21 @@ Each holds at `D ≤ 4` under the condition stated; the numbers are in the table
 | prior | exp-decay | cones | curvature cells |
 |---|---|---|---|
 | `p*` | largest +0.07 (few rates, exp-decay, `D = 4`) | largest +0.02 (p_U's world, square cone σ = 4, `D = 3`) | largest +0.05 (p_J's world, curvature ½, `D = 4`) |
-| `p_proj` | 2 of 31; largest +0.25 (few rates, exp-decay, `D = 4`) | 0 of 30; largest +0.10 (thin, fall-off cone, `D = 4`) | 0 of 24; largest +0.16 (vertex, curvature ¼, `D = 3`) |
+| `p_proj` | 1 of 31; largest +0.25 (few rates, exp-decay, `D = 4`) | 0 of 30; largest +0.10 (thin, fall-off cone, `D = 4`) | 0 of 24; largest +0.16 (vertex, curvature ¼, `D = 3`) |
 | `p*_10N` | 2 of 31; largest +0.29 (few rates, exp-decay, `D = 4`) | 0 of 30; largest +0.19 (thin, fall-off cone, `D = 4`) | 3 of 24; largest +0.31 (vertex, curvature ¼, `D = 2`) |
-| `p_LN^*` | 13 of 31; largest +2.56 (few rates, exp-decay twin, `D = 4`) | — | — |
-| `p_U` | 17 of 137; largest +1.14 (few rates, exp-decay, window's box, `D = 4`) | 0 of 90; largest +0.02 (p_J's world, fall-off cone at 0.1, `D = 4`) | 7 of 18; largest +0.81 (vertex, curvature ¼, `D = 2`) |
-| `p_J` | 44 of 137; largest +6.33 (few rates, exp-decay N = 8, `D = 4`) | 43 of 90; largest +3.30 (thin, fall-off cone at 0.1, `D = 4`) | 14 of 18; largest +1.30 (vertex, curvature ¼, `D = 4`) |
-| `p_LN` | 60 of 137; largest +3.52 (p_ref[stiffest]'s world, exp-decay N = 8, `D = 2`) | — | — |
+| `p_LN^*` | 11 of 31; largest +2.56 (few rates, exp-decay twin, `D = 4`) | — | — |
+| `p_U` | 14 of 137; largest +1.14 (few rates, exp-decay, window's box, `D = 4`) | 0 of 90; largest +0.02 (p_J's world, fall-off cone at 0.1, `D = 4`) | 6 of 18; largest +0.81 (vertex, curvature ¼, `D = 2`) |
+| `p_J` | 39 of 137; largest +6.33 (few rates, exp-decay N = 8, `D = 4`) | 38 of 90; largest +3.30 (thin, fall-off cone at 0.1, `D = 4`) | 13 of 18; largest +1.30 (vertex, curvature ¼, `D = 4`) |
+| `p_LN` | 54 of 137; largest +3.52 (p_ref[stiffest]'s world, exp-decay N = 8, `D = 2`) | — | — |
 
 **The few-rates nature: how fast each prior's loss grows as the resolution sharpens** (nats per e-fold of `1/(σ/√N)`, fitted over the exp-decay cells at `σ/√N` = 0.035–0.1, errors from Monte Carlo alone; the predicted slopes are the heuristic's).
 
 | prior | `D = 1` | `D = 2` | `D = 3` | `D = 4` |
 |---|---|---|---|---|
-| `p*` | -0.01 ± 0.01 | 0.54 ± 0.03 | 0.69 ± 0.03 | 0.71 ± 0.03 |
-| `p_LN` | 0.02 ± 0.03 | 0.54 ± 0.05 | 0.93 ± 0.08 | 1.22 ± 0.10 |
-| `p_U` | 0.02 ± 0.02 | 0.59 ± 0.04 | 1.08 ± 0.06 | 1.47 ± 0.07 |
-| `p_J` | 0.03 ± 0.01 | 1.01 ± 0.05 | 2.49 ± 0.09 | 4.50 ± 0.12 |
+| `p*` | -0.01 ± 0.02 | 0.54 ± 0.03 | 0.69 ± 0.04 | 0.71 ± 0.03 |
+| `p_LN` | 0.02 ± 0.03 | 0.54 ± 0.07 | 0.93 ± 0.10 | 1.22 ± 0.12 |
+| `p_U` | 0.02 ± 0.03 | 0.59 ± 0.05 | 1.08 ± 0.08 | 1.47 ± 0.09 |
+| `p_J` | 0.03 ± 0.02 | 1.01 ± 0.07 | 2.49 ± 0.11 | 4.50 ± 0.15 |
 | predicted, positive density, `(D−1)/2` | 0.00 | 0.50 | 1.00 | 1.50 |
 | predicted, Jeffreys, `(D−1)(D+2)/4` | 0.00 | 1.00 | 2.50 | 4.50 |
 
@@ -112,7 +112,7 @@ Each holds at `D ≤ 4` under the condition stated; the numbers are in the table
 
 **To decide (MB).** Whether §3.7's "beyond Monte-Carlo error" means two errors, as read here (`Z_READ = 2.0`).
 
-Mismatches are `D_KL(m_q‖m_π)` in nats on `R_N` (spec (2.1.2)) and the posterior-predictive mismatch on `r_N` ((2.1.6)), each with one Monte-Carlo error; within a row a difference of mismatches is a difference of scores. A gap involving a build that stopped unconverged counts only beyond two errors plus that build's remaining violation (PLAN, *Tier 1's settings*). `D = 1` is the control: no direction lies below the noise, so no [co-volume](../../GLOSSARY.md#co-volume) separates the priors.
+Mismatches are `D_KL(m_q‖m_π)` in nats on `R_N` (spec (2.1.2)) and the posterior-predictive mismatch on `r_N` ((2.1.6)), each with one Monte-Carlo error<span style="color: red">, widened by 1.23, the measured spread of z-scores (`MC_ERROR_SCALE`; result red team m4)</span>; within a row a difference of mismatches is a difference of scores. A gap involving a build that stopped unconverged counts only beyond two errors plus that build's remaining violation (PLAN, *Tier 1's settings*). `D = 1` is the control: no direction lies below the noise, so no [co-volume](../../GLOSSARY.md#co-volume) separates the priors.
 
 ## 1. The A&M Fig. 5 reproduction, with the eye-test approval note
 
@@ -372,1140 +372,1140 @@ One map per [nature](../../GLOSSARY.md#nature): the agent's `D` in rows, priors 
 
 | `D` | nature | `p*` | `p*_N/10` | `p*_10N` | `p_proj` | `p_LN^*` | `p_J` | `p_U` | `p_LN` | `p_ref[slowest]` | `p_ref[fastest]` | `p_ref[stiffest]` | `C_N` |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | p* | home | 0.54 ± 0.07† | 0.03 ± 0.01 | 0.02 ± 0.006 | 0.07 ± 0.02 | 0.07 ± 0.02 | 0.22 ± 0.03† | 1.15 ± 0.12† | — | — | — | 2.66 |
-| 1 | p_J | 0.03 ± 0.009 | 0.71 ± 0.07† | 0.00 ± 0.004 | 0.02 ± 0.007 | 0.02 ± 0.01 | home | 0.22 ± 0.03 | 1.03 ± 0.09† | — | — | — | 2.66 |
-| 1 | p_U | 0.28 ± 0.03 | 1.12 ± 0.09† | 0.27 ± 0.03 | 0.27 ± 0.03 | 0.24 ± 0.03 | 0.29 ± 0.03 | home | 0.19 ± 0.04 | — | — | — | 2.66 |
-| 1 | p_LN | 0.62 ± 0.04 | 1.41 ± 0.09† | 0.65 ± 0.04 | 0.62 ± 0.04 | 0.56 ± 0.03 | 0.69 ± 0.04 | 0.12 ± 0.02 | home | — | — | — | 2.66 |
-| 1 | p_lat | 0.27 ± 0.03 | 0.65 ± 0.04† | 0.22 ± 0.03 | 0.26 ± 0.03 | 0.29 ± 0.03 | 0.20 ± 0.02 | 0.54 ± 0.04† | 0.99 ± 0.05† | — | — | — | 2.66 |
-| 1 | p_proj | 0.01 ± 0.005 | 0.73 ± 0.07† | 0.01 ± 0.004 | home | 0.02 ± 0.01 | 0.02 ± 0.010 | 0.27 ± 0.03† | 1.38 ± 0.11† | — | — | — | 2.66 |
-| 1 | p*_N/10 | 0.27 ± 0.03 | home | 0.38 ± 0.04 | 0.33 ± 0.03 | 0.46 ± 0.05† | 0.49 ± 0.05† | 0.66 ± 0.05† | 1.95 ± 0.16† | — | — | — | 2.66 |
-| 1 | p*_10N | 0.03 ± 0.005 | 0.82 ± 0.07† | home | 0.01 ± 0.003 | 0.02 ± 0.009 | -0.01 ± 0.004 | 0.21 ± 0.03† | 1.03 ± 0.09† | — | — | — | 2.66 |
-| 1 | p_LN^* | 0.04 ± 0.009 | 0.60 ± 0.07† | 0.03 ± 0.01 | 0.03 ± 0.008 | home | 0.04 ± 0.01 | 0.23 ± 0.03† | 1.02 ± 0.09† | — | — | — | 2.66 |
-| 1 | nested:few_rates | 0.80 ± 0.01 | 1.08 ± 0.03† | 0.75 ± 0.01 | 0.79 ± 0.01 | 0.88 ± 0.01 | 0.73 ± 0.01 | 0.75 ± 0.02 | 0.81 ± 0.02 | — | — | — | 2.66 |
-| 2 | p* | home | 1.14 ± 0.10† | 0.12 ± 0.02 | 0.05 ± 0.01 | 0.16 ± 0.03 | 0.72 ± 0.08† | 0.58 ± 0.07† | 2.61 ± 0.21† | 0.44 ± 0.06† | 0.42 ± 0.06† | 0.28 ± 0.04 | 3.10 |
-| 2 | p_J | 0.36 ± 0.03 | 1.98 ± 0.11† | 0.09 ± 0.01 | 0.17 ± 0.02 | 0.24 ± 0.03 | home | 0.32 ± 0.03 | 1.41 ± 0.08† | 0.37 ± 0.04 | 0.06 ± 0.01 | 0.43 ± 0.03 | 3.10 |
-| 2 | p_U | 0.36 ± 0.03 | 1.54 ± 0.09† | 0.25 ± 0.03 | 0.28 ± 0.03 | 0.39 ± 0.04 | 0.33 ± 0.04 | home | 0.46 ± 0.05 | 0.09 ± 0.02 | 0.18 ± 0.03 | 0.38 ± 0.03 | 3.10 |
-| 2 | p_LN | 0.84 ± 0.04 | 1.98 ± 0.09† | 0.86 ± 0.05 | 0.83 ± 0.04 | 0.90 ± 0.04 | 1.16 ± 0.07† | 0.19 ± 0.02 | home | 0.45 ± 0.04 | 0.86 ± 0.05 | 0.75 ± 0.03 | 3.10 |
-| 2 | p_lat | 0.83 ± 0.04 | 2.99 ± 0.12† | 0.50 ± 0.03 | 0.63 ± 0.03 | 0.77 ± 0.03 | 0.33 ± 0.02 | 0.85 ± 0.04 | 2.02 ± 0.07† | 0.94 ± 0.05 | 0.45 ± 0.03 | 1.11 ± 0.03† | 3.10 |
-| 2 | p_proj | 0.06 ± 0.01 | 1.36 ± 0.10† | 0.02 ± 0.010 | home | 0.05 ± 0.02 | 0.33 ± 0.05 | 0.34 ± 0.05† | 1.95 ± 0.15† | 0.25 ± 0.04 | 0.16 ± 0.03 | 0.15 ± 0.03 | 3.10 |
-| 2 | p*_N/10 | 0.48 ± 0.04 | home | 0.90 ± 0.06† | 0.69 ± 0.05 | 0.88 ± 0.06† | 2.23 ± 0.13† | 1.68 ± 0.10† | 4.59 ± 0.29† | 1.44 ± 0.09† | 1.62 ± 0.10† | 1.05 ± 0.07† | 3.10 |
-| 2 | p*_10N | 0.12 ± 0.02 | 1.55 ± 0.10† | home | 0.02 ± 0.009 | 0.10 ± 0.02 | 0.18 ± 0.04 | 0.34 ± 0.04† | 1.92 ± 0.14† | 0.25 ± 0.03 | 0.07 ± 0.02 | 0.21 ± 0.03 | 3.10 |
-| 2 | p_LN^* | 0.12 ± 0.02 | 1.31 ± 0.10† | 0.10 ± 0.02 | 0.06 ± 0.01 | home | 0.42 ± 0.05† | 0.50 ± 0.05† | 2.34 ± 0.14† | 0.42 ± 0.04† | 0.27 ± 0.04 | 0.24 ± 0.03 | 3.10 |
-| 2 | nested:few_rates | 1.27 ± 0.02 | 1.48 ± 0.03† | 1.30 ± 0.03 | 1.31 ± 0.03 | 1.73 ± 0.04† | 1.38 ± 0.04 | 1.01 ± 0.04 | 1.18 ± 0.04 | 0.74 ± 0.03 | 1.02 ± 0.03 | 1.82 ± 0.04† | 3.10 |
-| 2 | p_ref[slowest] | 0.33 ± 0.03 | 1.15 ± 0.07† | 0.26 ± 0.02 | 0.27 ± 0.02 | 0.41 ± 0.03 | 0.40 ± 0.04 | 0.16 ± 0.02 | 0.90 ± 0.08† | home | 0.17 ± 0.02 | 0.37 ± 0.03 | 3.10 |
-| 2 | p_ref[fastest] | 0.29 ± 0.02 | 1.65 ± 0.09† | 0.07 ± 0.01 | 0.15 ± 0.02 | 0.25 ± 0.03 | 0.03 ± 0.01 | 0.20 ± 0.03 | 1.21 ± 0.08† | 0.18 ± 0.02 | home | 0.38 ± 0.03 | 3.10 |
-| 2 | p_ref[stiffest] | 0.20 ± 0.02 | 1.36 ± 0.09† | 0.24 ± 0.03 | 0.17 ± 0.02 | 0.16 ± 0.02 | 0.87 ± 0.08† | 0.70 ± 0.07† | 2.94 ± 0.20† | 0.39 ± 0.04 | 0.51 ± 0.05 | home | 3.10 |
-| 3 | p* | home | 1.28 ± 0.10† | 0.14 ± 0.02 | 0.06 ± 0.02 | 0.36 ± 0.04† | 2.64 ± 0.19† | 1.33 ± 0.10† | 4.73 ± 0.30† | 1.48 ± 0.12† | 1.50 ± 0.11† | — | 3.23 |
-| 3 | p_J | 0.95 ± 0.04 | 3.91 ± 0.14† | 0.47 ± 0.03 | 0.64 ± 0.03 | 0.60 ± 0.04 | home | 0.41 ± 0.03 | 1.66 ± 0.08† | 0.66 ± 0.05 | 0.07 ± 0.02 | — | 3.23 |
-| 3 | p_U | 0.61 ± 0.04 | 2.34 ± 0.11† | 0.38 ± 0.03 | 0.42 ± 0.03 | 0.77 ± 0.05 | 0.61 ± 0.06 | home | 0.45 ± 0.06 | 0.10 ± 0.03 | 0.34 ± 0.04 | — | 3.23 |
-| 3 | p_LN | 1.09 ± 0.04 | 2.72 ± 0.10† | 0.94 ± 0.04 | 0.93 ± 0.04 | 1.38 ± 0.05† | 1.40 ± 0.08 | 0.25 ± 0.03 | home | 0.36 ± 0.03 | 0.98 ± 0.06 | — | 3.23 |
-| 3 | p_lat | 0.93 ± 0.04 | 3.55 ± 0.14† | 0.54 ± 0.03 | 0.69 ± 0.03 | 0.85 ± 0.04 | 0.22 ± 0.03 | 0.50 ± 0.03 | 1.52 ± 0.06† | 0.85 ± 0.05 | 0.18 ± 0.02 | — | 3.23 |
-| 3 | p_proj | 0.09 ± 0.02 | 1.76 ± 0.11† | 0.00 ± 0.01 | home | 0.17 ± 0.03 | 1.44 ± 0.15† | 0.70 ± 0.08† | 3.31 ± 0.24† | 0.83 ± 0.09† | 0.77 ± 0.09† | — | 3.23 |
-| 3 | p*_N/10 | 0.66 ± 0.03 | home | 1.22 ± 0.06† | 0.94 ± 0.05† | 1.57 ± 0.07† | 6.11 ± 0.29† | 3.37 ± 0.17† | 8.47 ± 0.46† | 3.77 ± 0.19† | 3.90 ± 0.17† | — | 3.23 |
-| 3 | p*_10N | 0.15 ± 0.02 | 2.09 ± 0.11† | home | 0.03 ± 0.010 | 0.14 ± 0.03 | 1.18 ± 0.13† | 0.65 ± 0.07† | 3.15 ± 0.22† | 0.79 ± 0.08† | 0.66 ± 0.08† | — | 3.23 |
-| 3 | p_LN^* | 0.21 ± 0.03 | 2.21 ± 0.12† | 0.12 ± 0.02 | 0.14 ± 0.02 | home | 1.31 ± 0.11† | 0.95 ± 0.07† | 3.79 ± 0.20† | 1.08 ± 0.08† | 0.90 ± 0.07† | — | 3.23 |
-| 3 | nested:few_rates | 1.35 ± 0.02 | 1.46 ± 0.03 | 1.49 ± 0.04 | 1.41 ± 0.03 | 2.68 ± 0.06† | 2.35 ± 0.07† | 1.26 ± 0.05 | 1.63 ± 0.06 | 1.12 ± 0.05 | 1.72 ± 0.05† | — | 3.23 |
-| 3 | p_ref[slowest] | 0.61 ± 0.04 | 2.14 ± 0.10† | 0.38 ± 0.03 | 0.43 ± 0.03 | 0.81 ± 0.05 | 0.62 ± 0.06 | 0.07 ± 0.02 | 0.80 ± 0.07 | home | 0.35 ± 0.04 | — | 3.23 |
-| 3 | p_ref[fastest] | 0.73 ± 0.04 | 3.16 ± 0.14† | 0.31 ± 0.03 | 0.45 ± 0.03 | 0.57 ± 0.04 | 0.09 ± 0.02 | 0.22 ± 0.02 | 1.35 ± 0.07† | 0.43 ± 0.04 | home | — | 3.23 |
-| 4 | p* | home | 1.81 ± 0.13† | 0.16 ± 0.03 | 0.05 ± 0.02 | 0.60 ± 0.06† | 5.16 ± 0.33† | 1.99 ± 0.14† | 6.16 ± 0.39† | 3.06 ± 0.22† | 2.94 ± 0.18† | — | 3.29 |
-| 4 | p_J | 1.25 ± 0.05 | 4.61 ± 0.13† | 0.74 ± 0.04 | 0.95 ± 0.04 | 0.87 ± 0.04 | home | 0.43 ± 0.04 | 1.62 ± 0.08 | 0.69 ± 0.05 | 0.03 ± 0.01 | — | 3.29 |
-| 4 | p_U | 0.86 ± 0.04 | 3.24 ± 0.12† | 0.50 ± 0.03 | 0.63 ± 0.04 | 1.23 ± 0.06† | 0.60 ± 0.06 | home | 0.57 ± 0.06 | 0.22 ± 0.03 | 0.35 ± 0.04 | — | 3.29 |
-| 4 | p_LN | 1.24 ± 0.05 | 3.38 ± 0.11† | 1.03 ± 0.04 | 1.09 ± 0.04 | 1.87 ± 0.06† | 1.69 ± 0.09 | 0.36 ± 0.03 | home | 0.33 ± 0.03 | 1.30 ± 0.08 | — | 3.29 |
-| 4 | p_lat | 0.91 ± 0.04 | 3.55 ± 0.13† | 0.53 ± 0.03 | 0.69 ± 0.03 | 0.98 ± 0.05 | 0.32 ± 0.05 | 0.36 ± 0.03 | 1.58 ± 0.07† | 0.76 ± 0.06 | 0.20 ± 0.03 | — | 3.29 |
-| 4 | p_proj | 0.09 ± 0.02 | 2.05 ± 0.12† | 0.04 ± 0.02 | home | 0.51 ± 0.06† | 4.02 ± 0.32† | 1.40 ± 0.14† | 5.19 ± 0.38† | 2.32 ± 0.22† | 2.20 ± 0.17† | — | 3.29 |
-| 4 | p*_N/10 | 0.69 ± 0.03 | home | 1.28 ± 0.06† | 0.93 ± 0.04† | 2.06 ± 0.08† | 9.65 ± 0.44† | 4.44 ± 0.20† | 10.32 ± 0.54† | 6.25 ± 0.31† | 5.89 ± 0.23† | — | 3.29 |
-| 4 | p*_10N | 0.18 ± 0.02 | 2.66 ± 0.13† | home | 0.06 ± 0.01 | 0.35 ± 0.04 | 2.17 ± 0.20† | 0.74 ± 0.08† | 3.43 ± 0.24† | 1.29 ± 0.13† | 1.19 ± 0.11† | — | 3.29 |
-| 4 | p_LN^* | 0.40 ± 0.03 | 3.17 ± 0.14† | 0.22 ± 0.03 | 0.27 ± 0.03 | home | 2.48 ± 0.20† | 1.43 ± 0.09† | 5.14 ± 0.24† | 1.93 ± 0.13† | 1.76 ± 0.13† | — | 3.29 |
-| 4 | nested:few_rates | 1.46 ± 0.02 | 1.42 ± 0.03 | 1.67 ± 0.03† | 1.63 ± 0.03† | 3.87 ± 0.07† | 3.83 ± 0.09† | 1.65 ± 0.05† | 2.24 ± 0.08† | 2.15 ± 0.07† | 2.86 ± 0.06† | — | 3.29 |
-| 4 | p_ref[slowest] | 0.95 ± 0.04 | 2.98 ± 0.10† | 0.69 ± 0.03 | 0.78 ± 0.03 | 1.40 ± 0.06† | 1.29 ± 0.09 | 0.17 ± 0.02 | 0.61 ± 0.07 | home | 1.01 ± 0.07 | — | 3.29 |
-| 4 | p_ref[fastest] | 1.09 ± 0.05 | 4.33 ± 0.13† | 0.61 ± 0.04 | 0.80 ± 0.04 | 0.79 ± 0.04 | 0.07 ± 0.02 | 0.34 ± 0.03 | 1.46 ± 0.07 | 0.71 ± 0.05 | home | — | 3.29 |
+| 1 | p* | home | 0.54 ± 0.08† | 0.03 ± 0.01 | 0.02 ± 0.008 | 0.07 ± 0.02 | 0.07 ± 0.02 | 0.22 ± 0.04† | 1.15 ± 0.14† | — | — | — | 2.66 |
+| 1 | p_J | 0.03 ± 0.01 | 0.71 ± 0.08† | 0.00 ± 0.005 | 0.02 ± 0.008 | 0.02 ± 0.01 | home | 0.22 ± 0.04 | 1.03 ± 0.11† | — | — | — | 2.66 |
+| 1 | p_U | 0.28 ± 0.04 | 1.12 ± 0.11† | 0.27 ± 0.04 | 0.27 ± 0.04 | 0.24 ± 0.03 | 0.29 ± 0.04 | home | 0.19 ± 0.05 | — | — | — | 2.66 |
+| 1 | p_LN | 0.62 ± 0.04 | 1.41 ± 0.11† | 0.65 ± 0.05 | 0.62 ± 0.04 | 0.56 ± 0.04 | 0.69 ± 0.05 | 0.12 ± 0.02 | home | — | — | — | 2.66 |
+| 1 | p_lat | 0.27 ± 0.03 | 0.65 ± 0.05† | 0.22 ± 0.03 | 0.26 ± 0.03 | 0.29 ± 0.03 | 0.20 ± 0.03 | 0.54 ± 0.04† | 0.99 ± 0.06† | — | — | — | 2.66 |
+| 1 | p_proj | 0.01 ± 0.007 | 0.73 ± 0.09† | 0.01 ± 0.005 | home | 0.02 ± 0.02 | 0.02 ± 0.01 | 0.27 ± 0.04† | 1.38 ± 0.14† | — | — | — | 2.66 |
+| 1 | p*_N/10 | 0.27 ± 0.04 | home | 0.38 ± 0.05 | 0.33 ± 0.04 | 0.46 ± 0.06 | 0.49 ± 0.06† | 0.66 ± 0.07† | 1.95 ± 0.20† | — | — | — | 2.66 |
+| 1 | p*_10N | 0.03 ± 0.006 | 0.82 ± 0.09† | home | 0.01 ± 0.004 | 0.02 ± 0.01 | -0.01 ± 0.004 | 0.21 ± 0.04† | 1.03 ± 0.11† | — | — | — | 2.66 |
+| 1 | p_LN^* | 0.04 ± 0.01 | 0.60 ± 0.08† | 0.03 ± 0.01 | 0.03 ± 0.01 | home | 0.04 ± 0.02 | 0.23 ± 0.04 | 1.02 ± 0.11† | — | — | — | 2.66 |
+| 1 | nested:few_rates | 0.80 ± 0.01 | 1.08 ± 0.04† | 0.75 ± 0.01 | 0.79 ± 0.01 | 0.88 ± 0.02 | 0.73 ± 0.01 | 0.75 ± 0.02 | 0.81 ± 0.03 | — | — | — | 2.66 |
+| 2 | p* | home | 1.14 ± 0.12† | 0.12 ± 0.03 | 0.05 ± 0.02 | 0.16 ± 0.04 | 0.72 ± 0.10† | 0.58 ± 0.08† | 2.61 ± 0.26† | 0.44 ± 0.07† | 0.42 ± 0.07† | 0.28 ± 0.05 | 3.10 |
+| 2 | p_J | 0.36 ± 0.04 | 1.98 ± 0.13† | 0.09 ± 0.02 | 0.17 ± 0.03 | 0.24 ± 0.03 | home | 0.32 ± 0.04 | 1.41 ± 0.10† | 0.37 ± 0.04 | 0.06 ± 0.02 | 0.43 ± 0.04 | 3.10 |
+| 2 | p_U | 0.36 ± 0.04 | 1.54 ± 0.11† | 0.25 ± 0.04 | 0.28 ± 0.04 | 0.39 ± 0.04 | 0.33 ± 0.05 | home | 0.46 ± 0.07 | 0.09 ± 0.03 | 0.18 ± 0.04 | 0.38 ± 0.03 | 3.10 |
+| 2 | p_LN | 0.84 ± 0.05 | 1.98 ± 0.11† | 0.86 ± 0.06 | 0.83 ± 0.05 | 0.90 ± 0.05 | 1.16 ± 0.08 | 0.19 ± 0.03 | home | 0.45 ± 0.04 | 0.86 ± 0.07 | 0.75 ± 0.04 | 3.10 |
+| 2 | p_lat | 0.83 ± 0.05 | 2.99 ± 0.15† | 0.50 ± 0.03 | 0.63 ± 0.04 | 0.77 ± 0.04 | 0.33 ± 0.03 | 0.85 ± 0.04 | 2.02 ± 0.09† | 0.94 ± 0.06 | 0.45 ± 0.04 | 1.11 ± 0.04† | 3.10 |
+| 2 | p_proj | 0.06 ± 0.02 | 1.36 ± 0.13† | 0.02 ± 0.01 | home | 0.05 ± 0.02 | 0.33 ± 0.06 | 0.34 ± 0.06 | 1.95 ± 0.19† | 0.25 ± 0.05 | 0.16 ± 0.04 | 0.15 ± 0.03 | 3.10 |
+| 2 | p*_N/10 | 0.48 ± 0.05 | home | 0.90 ± 0.07† | 0.69 ± 0.06 | 0.88 ± 0.08† | 2.23 ± 0.16† | 1.68 ± 0.13† | 4.59 ± 0.36† | 1.44 ± 0.12† | 1.62 ± 0.12† | 1.05 ± 0.08† | 3.10 |
+| 2 | p*_10N | 0.12 ± 0.02 | 1.55 ± 0.12† | home | 0.02 ± 0.01 | 0.10 ± 0.02 | 0.18 ± 0.05 | 0.34 ± 0.05 | 1.92 ± 0.17† | 0.25 ± 0.04 | 0.07 ± 0.03 | 0.21 ± 0.04 | 3.10 |
+| 2 | p_LN^* | 0.12 ± 0.02 | 1.31 ± 0.12† | 0.10 ± 0.02 | 0.06 ± 0.02 | home | 0.42 ± 0.06 | 0.50 ± 0.06† | 2.34 ± 0.17† | 0.42 ± 0.05† | 0.27 ± 0.05 | 0.24 ± 0.04 | 3.10 |
+| 2 | nested:few_rates | 1.27 ± 0.03 | 1.48 ± 0.04† | 1.30 ± 0.04 | 1.31 ± 0.04 | 1.73 ± 0.04† | 1.38 ± 0.05 | 1.01 ± 0.04 | 1.18 ± 0.05 | 0.74 ± 0.03 | 1.02 ± 0.04 | 1.82 ± 0.05† | 3.10 |
+| 2 | p_ref[slowest] | 0.33 ± 0.03 | 1.15 ± 0.09† | 0.26 ± 0.03 | 0.27 ± 0.03 | 0.41 ± 0.04 | 0.40 ± 0.04 | 0.16 ± 0.03 | 0.90 ± 0.10† | home | 0.17 ± 0.03 | 0.37 ± 0.04 | 3.10 |
+| 2 | p_ref[fastest] | 0.29 ± 0.03 | 1.65 ± 0.12† | 0.07 ± 0.01 | 0.15 ± 0.02 | 0.25 ± 0.03 | 0.03 ± 0.02 | 0.20 ± 0.03 | 1.21 ± 0.10† | 0.18 ± 0.03 | home | 0.38 ± 0.03 | 3.10 |
+| 2 | p_ref[stiffest] | 0.20 ± 0.03 | 1.36 ± 0.11† | 0.24 ± 0.03 | 0.17 ± 0.03 | 0.16 ± 0.02 | 0.87 ± 0.10† | 0.70 ± 0.08† | 2.94 ± 0.25† | 0.39 ± 0.05 | 0.51 ± 0.06 | home | 3.10 |
+| 3 | p* | home | 1.28 ± 0.12† | 0.14 ± 0.03 | 0.06 ± 0.02 | 0.36 ± 0.05 | 2.64 ± 0.23† | 1.33 ± 0.13† | 4.73 ± 0.37† | 1.48 ± 0.15† | 1.50 ± 0.14† | — | 3.23 |
+| 3 | p_J | 0.95 ± 0.05 | 3.91 ± 0.17† | 0.47 ± 0.04 | 0.64 ± 0.04 | 0.60 ± 0.04 | home | 0.41 ± 0.04 | 1.66 ± 0.09† | 0.66 ± 0.06 | 0.07 ± 0.02 | — | 3.23 |
+| 3 | p_U | 0.61 ± 0.05 | 2.34 ± 0.14† | 0.38 ± 0.04 | 0.42 ± 0.04 | 0.77 ± 0.06 | 0.61 ± 0.07 | home | 0.45 ± 0.07 | 0.10 ± 0.03 | 0.34 ± 0.05 | — | 3.23 |
+| 3 | p_LN | 1.09 ± 0.05 | 2.72 ± 0.12† | 0.94 ± 0.05 | 0.93 ± 0.05 | 1.38 ± 0.06† | 1.40 ± 0.10 | 0.25 ± 0.04 | home | 0.36 ± 0.04 | 0.98 ± 0.08 | — | 3.23 |
+| 3 | p_lat | 0.93 ± 0.05 | 3.55 ± 0.17† | 0.54 ± 0.04 | 0.69 ± 0.04 | 0.85 ± 0.05 | 0.22 ± 0.04 | 0.50 ± 0.04 | 1.52 ± 0.08† | 0.85 ± 0.07 | 0.18 ± 0.03 | — | 3.23 |
+| 3 | p_proj | 0.09 ± 0.02 | 1.76 ± 0.14† | 0.00 ± 0.01 | home | 0.17 ± 0.04 | 1.44 ± 0.18† | 0.70 ± 0.10† | 3.31 ± 0.30† | 0.83 ± 0.11† | 0.77 ± 0.11† | — | 3.23 |
+| 3 | p*_N/10 | 0.66 ± 0.04 | home | 1.22 ± 0.07† | 0.94 ± 0.06† | 1.57 ± 0.09† | 6.11 ± 0.36† | 3.37 ± 0.21† | 8.47 ± 0.57† | 3.77 ± 0.24† | 3.90 ± 0.22† | — | 3.23 |
+| 3 | p*_10N | 0.15 ± 0.03 | 2.09 ± 0.14† | home | 0.03 ± 0.01 | 0.14 ± 0.04 | 1.18 ± 0.16† | 0.65 ± 0.08 | 3.15 ± 0.27† | 0.79 ± 0.10† | 0.66 ± 0.09 | — | 3.23 |
+| 3 | p_LN^* | 0.21 ± 0.04 | 2.21 ± 0.15† | 0.12 ± 0.03 | 0.14 ± 0.03 | home | 1.31 ± 0.14† | 0.95 ± 0.09† | 3.79 ± 0.24† | 1.08 ± 0.10† | 0.90 ± 0.09† | — | 3.23 |
+| 3 | nested:few_rates | 1.35 ± 0.03 | 1.46 ± 0.04 | 1.49 ± 0.04 | 1.41 ± 0.04 | 2.68 ± 0.07† | 2.35 ± 0.08† | 1.26 ± 0.06 | 1.63 ± 0.08 | 1.12 ± 0.06 | 1.72 ± 0.07† | — | 3.23 |
+| 3 | p_ref[slowest] | 0.61 ± 0.05 | 2.14 ± 0.12† | 0.38 ± 0.04 | 0.43 ± 0.04 | 0.81 ± 0.06 | 0.62 ± 0.07 | 0.07 ± 0.02 | 0.80 ± 0.09 | home | 0.35 ± 0.05 | — | 3.23 |
+| 3 | p_ref[fastest] | 0.73 ± 0.05 | 3.16 ± 0.17† | 0.31 ± 0.03 | 0.45 ± 0.04 | 0.57 ± 0.05 | 0.09 ± 0.03 | 0.22 ± 0.03 | 1.35 ± 0.09† | 0.43 ± 0.05 | home | — | 3.23 |
+| 4 | p* | home | 1.81 ± 0.16† | 0.16 ± 0.03 | 0.05 ± 0.02 | 0.60 ± 0.08† | 5.16 ± 0.41† | 1.99 ± 0.18† | 6.16 ± 0.48† | 3.06 ± 0.27† | 2.94 ± 0.22† | — | 3.29 |
+| 4 | p_J | 1.25 ± 0.06 | 4.61 ± 0.16† | 0.74 ± 0.05 | 0.95 ± 0.05 | 0.87 ± 0.05 | home | 0.43 ± 0.05 | 1.62 ± 0.10 | 0.69 ± 0.06 | 0.03 ± 0.01 | — | 3.29 |
+| 4 | p_U | 0.86 ± 0.05 | 3.24 ± 0.14† | 0.50 ± 0.04 | 0.63 ± 0.04 | 1.23 ± 0.07 | 0.60 ± 0.07 | home | 0.57 ± 0.08 | 0.22 ± 0.04 | 0.35 ± 0.05 | — | 3.29 |
+| 4 | p_LN | 1.24 ± 0.06 | 3.38 ± 0.13† | 1.03 ± 0.05 | 1.09 ± 0.05 | 1.87 ± 0.07† | 1.69 ± 0.11 | 0.36 ± 0.04 | home | 0.33 ± 0.04 | 1.30 ± 0.09 | — | 3.29 |
+| 4 | p_lat | 0.91 ± 0.04 | 3.55 ± 0.15† | 0.53 ± 0.03 | 0.69 ± 0.04 | 0.98 ± 0.06 | 0.32 ± 0.06 | 0.36 ± 0.04 | 1.58 ± 0.09† | 0.76 ± 0.07 | 0.20 ± 0.04 | — | 3.29 |
+| 4 | p_proj | 0.09 ± 0.02 | 2.05 ± 0.15† | 0.04 ± 0.02 | home | 0.51 ± 0.07† | 4.02 ± 0.40† | 1.40 ± 0.17† | 5.19 ± 0.47† | 2.32 ± 0.27† | 2.20 ± 0.21† | — | 3.29 |
+| 4 | p*_N/10 | 0.69 ± 0.04 | home | 1.28 ± 0.07† | 0.93 ± 0.05† | 2.06 ± 0.10† | 9.65 ± 0.54† | 4.44 ± 0.25† | 10.32 ± 0.66† | 6.25 ± 0.38† | 5.89 ± 0.29† | — | 3.29 |
+| 4 | p*_10N | 0.18 ± 0.03 | 2.66 ± 0.16† | home | 0.06 ± 0.01 | 0.35 ± 0.05 | 2.17 ± 0.25† | 0.74 ± 0.10† | 3.43 ± 0.29† | 1.29 ± 0.15† | 1.19 ± 0.14† | — | 3.29 |
+| 4 | p_LN^* | 0.40 ± 0.04 | 3.17 ± 0.17† | 0.22 ± 0.03 | 0.27 ± 0.04 | home | 2.48 ± 0.25† | 1.43 ± 0.11† | 5.14 ± 0.30† | 1.93 ± 0.16† | 1.76 ± 0.15† | — | 3.29 |
+| 4 | nested:few_rates | 1.46 ± 0.02 | 1.42 ± 0.04 | 1.67 ± 0.04† | 1.63 ± 0.03† | 3.87 ± 0.08† | 3.83 ± 0.11† | 1.65 ± 0.06 | 2.24 ± 0.10† | 2.15 ± 0.09† | 2.86 ± 0.08† | — | 3.29 |
+| 4 | p_ref[slowest] | 0.95 ± 0.05 | 2.98 ± 0.12† | 0.69 ± 0.04 | 0.78 ± 0.04 | 1.40 ± 0.07† | 1.29 ± 0.11 | 0.17 ± 0.03 | 0.61 ± 0.09 | home | 1.01 ± 0.08 | — | 3.29 |
+| 4 | p_ref[fastest] | 1.09 ± 0.06 | 4.33 ± 0.16† | 0.61 ± 0.05 | 0.80 ± 0.05 | 0.79 ± 0.05 | 0.07 ± 0.03 | 0.34 ± 0.04 | 1.46 ± 0.09 | 0.71 ± 0.06 | home | — | 3.29 |
 
 **Exp-decay, base cell, `r_N`.**
 
 | `D` | nature | `p*` | `p*_N/10` | `p*_10N` | `p_lat` | `p_proj` | `p_LN^*` | `p_J` | `p_U` | `p_LN` | `p_ref[slowest]` | `p_ref[fastest]` | `p_ref[stiffest]` | `C_N` |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | p* | home | 0.86 ± 0.09 | 0.01 ± 0.006 | 0.02 ± 0.010 | 0.01 ± 0.005 | 0.03 ± 0.01 | 0.03 ± 0.01 | 0.03 ± 0.010 | 0.09 ± 0.02 | — | — | — | 2.66 |
-| 1 | p_J | 0.00 ± 0.007 | 0.84 ± 0.09 | -0.00 ± 0.002 | 0.01 ± 0.005 | -0.00 ± 0.003 | 0.00 ± 0.004 | home | 0.00 ± 0.002 | 0.04 ± 0.01 | — | — | — | 2.66 |
-| 1 | p_U | 0.02 ± 0.01 | 1.05 ± 0.10 | -0.00 ± 0.004 | 0.01 ± 0.008 | 0.00 ± 0.005 | 0.00 ± 0.005 | 0.00 ± 0.002 | home | 0.01 ± 0.007 | — | — | — | 2.66 |
-| 1 | p_LN | 0.03 ± 0.010 | 1.21 ± 0.11 | 0.00 ± 0.004 | 0.02 ± 0.01 | 0.00 ± 0.004 | 0.00 ± 0.002 | 0.00 ± 0.006 | 0.00 ± 0.004 | home | — | — | — | 2.66 |
-| 1 | p_lat | 0.00 ± 0.004 | 0.40 ± 0.06 | 0.00 ± 0.003 | home | 0.00 ± 0.003 | 0.00 ± 0.003 | 0.00 ± 0.003 | 0.01 ± 0.004 | 0.02 ± 0.006 | — | — | — | 2.66 |
-| 1 | p_proj | 0.01 ± 0.006 | 0.92 ± 0.10 | 0.00 ± 0.002 | 0.01 ± 0.007 | home | 0.01 ± 0.007 | 0.01 ± 0.005 | 0.01 ± 0.005 | 0.05 ± 0.02 | — | — | — | 2.66 |
-| 1 | p*_N/10 | 0.20 ± 0.03 | home | 0.23 ± 0.03 | 0.27 ± 0.03 | 0.22 ± 0.03 | 0.28 ± 0.03 | 0.28 ± 0.03 | 0.27 ± 0.03 | 0.41 ± 0.04 | — | — | — | 2.66 |
-| 1 | p*_10N | 0.01 ± 0.006 | 0.86 ± 0.09 | home | 0.01 ± 0.005 | -0.00 ± 0.002 | 0.01 ± 0.004 | 0.00 ± 0.002 | 0.00 ± 0.003 | 0.03 ± 0.01 | — | — | — | 2.66 |
-| 1 | p_LN^* | 0.01 ± 0.008 | 0.91 ± 0.09 | -0.00 ± 0.004 | 0.00 ± 0.008 | -0.00 ± 0.004 | home | -0.00 ± 0.005 | -0.00 ± 0.004 | 0.03 ± 0.010 | — | — | — | 2.66 |
-| 1 | nested:few_rates | 0.02 ± 0.009 | 0.30 ± 0.04 | 0.02 ± 0.009 | 0.01 ± 0.008 | 0.02 ± 0.009 | 0.02 ± 0.009 | 0.02 ± 0.009 | 0.02 ± 0.010 | 0.02 ± 0.010 | — | — | — | 2.66 |
-| 2 | p* | home | 1.73 ± 0.13 | 0.07 ± 0.01 | 0.14 ± 0.03 | 0.06 ± 0.01 | 0.10 ± 0.02 | 0.20 ± 0.03 | 0.15 ± 0.02 | 0.37 ± 0.05 | 0.16 ± 0.02 | 0.16 ± 0.02 | 0.17 ± 0.02 | 3.10 |
-| 2 | p_J | 0.16 ± 0.02 | 2.02 ± 0.12 | 0.02 ± 0.008 | 0.05 ± 0.01 | 0.03 ± 0.01 | 0.03 ± 0.01 | home | 0.02 ± 0.007 | 0.10 ± 0.02 | 0.04 ± 0.01 | 0.01 ± 0.006 | 0.01 ± 0.005 | 3.10 |
-| 2 | p_U | 0.12 ± 0.02 | 1.57 ± 0.11 | 0.02 ± 0.008 | 0.10 ± 0.02 | 0.03 ± 0.009 | 0.03 ± 0.01 | 0.02 ± 0.009 | home | 0.03 ± 0.01 | 0.01 ± 0.007 | 0.00 ± 0.003 | 0.02 ± 0.009 | 3.10 |
-| 2 | p_LN | 0.08 ± 0.02 | 1.68 ± 0.11 | 0.01 ± 0.007 | 0.13 ± 0.02 | 0.01 ± 0.007 | 0.02 ± 0.008 | 0.03 ± 0.01 | 0.00 ± 0.006 | home | 0.02 ± 0.008 | 0.01 ± 0.009 | 0.01 ± 0.008 | 3.10 |
-| 2 | p_lat | 0.13 ± 0.02 | 2.73 ± 0.15 | 0.03 ± 0.008 | home | 0.04 ± 0.01 | 0.05 ± 0.01 | 0.02 ± 0.010 | 0.03 ± 0.01 | 0.11 ± 0.02 | 0.05 ± 0.01 | 0.03 ± 0.010 | 0.03 ± 0.01 | 3.10 |
-| 2 | p_proj | 0.05 ± 0.01 | 1.56 ± 0.12 | 0.00 ± 0.004 | 0.08 ± 0.02 | home | 0.01 ± 0.007 | 0.03 ± 0.01 | 0.01 ± 0.010 | 0.14 ± 0.03 | 0.02 ± 0.01 | 0.02 ± 0.01 | 0.03 ± 0.01 | 3.10 |
-| 2 | p*_N/10 | 0.25 ± 0.03 | home | 0.34 ± 0.04 | 0.50 ± 0.04 | 0.30 ± 0.03 | 0.41 ± 0.04 | 0.62 ± 0.05 | 0.49 ± 0.04 | 0.89 ± 0.07 | 0.48 ± 0.04 | 0.51 ± 0.04 | 0.50 ± 0.04 | 3.10 |
-| 2 | p*_10N | 0.07 ± 0.02 | 1.73 ± 0.12 | home | 0.02 ± 0.02 | 0.01 ± 0.004 | 0.02 ± 0.009 | 0.03 ± 0.01 | 0.01 ± 0.009 | 0.11 ± 0.03 | 0.02 ± 0.01 | 0.01 ± 0.009 | 0.03 ± 0.009 | 3.10 |
-| 2 | p_LN^* | 0.09 ± 0.02 | 1.82 ± 0.12 | 0.01 ± 0.008 | 0.10 ± 0.02 | 0.01 ± 0.007 | home | 0.01 ± 0.01 | 0.00 ± 0.01 | 0.14 ± 0.03 | 0.02 ± 0.01 | 0.00 ± 0.01 | 0.01 ± 0.01 | 3.10 |
-| 2 | nested:few_rates | 0.13 ± 0.02 | 0.35 ± 0.04 | 0.25 ± 0.02 | 0.31 ± 0.03 | 0.22 ± 0.02 | 0.29 ± 0.03 | 0.40 ± 0.03 | 0.25 ± 0.02 | 0.23 ± 0.02 | 0.18 ± 0.02 | 0.26 ± 0.02 | 0.41 ± 0.03 | 3.10 |
-| 2 | p_ref[slowest] | 0.11 ± 0.02 | 1.14 ± 0.09 | 0.03 ± 0.010 | 0.10 ± 0.02 | 0.03 ± 0.009 | 0.03 ± 0.01 | 0.04 ± 0.01 | 0.01 ± 0.006 | 0.04 ± 0.01 | home | 0.01 ± 0.007 | 0.04 ± 0.01 | 3.10 |
-| 2 | p_ref[fastest] | 0.12 ± 0.02 | 1.70 ± 0.12 | 0.01 ± 0.007 | 0.07 ± 0.01 | 0.02 ± 0.009 | 0.02 ± 0.01 | 0.01 ± 0.007 | 0.00 ± 0.003 | 0.09 ± 0.02 | 0.01 ± 0.007 | home | 0.02 ± 0.009 | 3.10 |
-| 2 | p_ref[stiffest] | 0.07 ± 0.02 | 1.71 ± 0.12 | -0.00 ± 0.009 | 0.13 ± 0.02 | 0.00 ± 0.01 | 0.00 ± 0.01 | 0.03 ± 0.01 | 0.01 ± 0.009 | 0.14 ± 0.03 | 0.01 ± 0.01 | 0.01 ± 0.009 | home | 3.10 |
-| 3 | p* | home | 1.81 ± 0.13 | 0.06 ± 0.02 | 0.18 ± 0.03 | 0.04 ± 0.01 | 0.15 ± 0.02 | 0.46 ± 0.04 | 0.25 ± 0.03 | 0.64 ± 0.06 | 0.32 ± 0.04 | 0.32 ± 0.04 | — | 3.23 |
-| 3 | p_J | 0.19 ± 0.03 | 3.87 ± 0.16 | 0.06 ± 0.02 | 0.05 ± 0.01 | 0.08 ± 0.02 | 0.05 ± 0.02 | home | 0.03 ± 0.01 | 0.16 ± 0.03 | 0.10 ± 0.02 | 0.01 ± 0.008 | — | 3.23 |
-| 3 | p_U | 0.20 ± 0.03 | 2.46 ± 0.13 | 0.04 ± 0.01 | 0.08 ± 0.02 | 0.06 ± 0.01 | 0.06 ± 0.02 | 0.05 ± 0.02 | home | 0.05 ± 0.01 | 0.03 ± 0.01 | 0.02 ± 0.009 | — | 3.23 |
-| 3 | p_LN | 0.18 ± 0.03 | 2.22 ± 0.12 | 0.04 ± 0.01 | 0.14 ± 0.02 | 0.06 ± 0.01 | 0.07 ± 0.01 | 0.07 ± 0.02 | 0.00 ± 0.007 | home | 0.02 ± 0.01 | 0.04 ± 0.01 | — | 3.23 |
-| 3 | p_lat | 0.09 ± 0.02 | 3.47 ± 0.17 | 0.01 ± 0.009 | home | 0.03 ± 0.01 | 0.06 ± 0.01 | 0.09 ± 0.02 | 0.03 ± 0.01 | 0.11 ± 0.03 | 0.09 ± 0.02 | 0.04 ± 0.01 | — | 3.23 |
-| 3 | p_proj | 0.08 ± 0.02 | 2.21 ± 0.14 | 0.01 ± 0.005 | 0.10 ± 0.02 | home | 0.05 ± 0.02 | 0.20 ± 0.03 | 0.07 ± 0.02 | 0.31 ± 0.05 | 0.14 ± 0.03 | 0.11 ± 0.02 | — | 3.23 |
-| 3 | p*_N/10 | 0.23 ± 0.03 | home | 0.37 ± 0.04 | 0.58 ± 0.04 | 0.32 ± 0.03 | 0.53 ± 0.04 | 1.22 ± 0.07 | 0.75 ± 0.05 | 1.61 ± 0.10 | 0.87 ± 0.06 | 0.87 ± 0.06 | — | 3.23 |
-| 3 | p*_10N | 0.09 ± 0.02 | 2.56 ± 0.15 | home | 0.07 ± 0.01 | 0.00 ± 0.004 | 0.03 ± 0.01 | 0.13 ± 0.03 | 0.06 ± 0.02 | 0.31 ± 0.05 | 0.11 ± 0.03 | 0.10 ± 0.02 | — | 3.23 |
-| 3 | p_LN^* | 0.13 ± 0.02 | 2.78 ± 0.15 | 0.03 ± 0.01 | 0.08 ± 0.02 | 0.03 ± 0.01 | home | 0.07 ± 0.02 | 0.07 ± 0.02 | 0.33 ± 0.04 | 0.12 ± 0.03 | 0.08 ± 0.02 | — | 3.23 |
-| 3 | nested:few_rates | 0.14 ± 0.02 | 0.28 ± 0.03 | 0.26 ± 0.03 | 0.33 ± 0.03 | 0.22 ± 0.02 | 0.54 ± 0.04 | 0.87 ± 0.05 | 0.41 ± 0.04 | 0.35 ± 0.03 | 0.44 ± 0.04 | 0.57 ± 0.04 | — | 3.23 |
-| 3 | p_ref[slowest] | 0.18 ± 0.03 | 1.79 ± 0.12 | 0.06 ± 0.02 | 0.12 ± 0.02 | 0.08 ± 0.02 | 0.11 ± 0.02 | 0.13 ± 0.02 | 0.02 ± 0.008 | 0.02 ± 0.01 | home | 0.06 ± 0.01 | — | 3.23 |
-| 3 | p_ref[fastest] | 0.20 ± 0.03 | 3.27 ± 0.16 | 0.05 ± 0.01 | 0.06 ± 0.01 | 0.07 ± 0.02 | 0.06 ± 0.02 | 0.03 ± 0.009 | 0.02 ± 0.007 | 0.11 ± 0.02 | 0.11 ± 0.02 | home | — | 3.23 |
-| 4 | p* | home | 2.73 ± 0.17 | 0.05 ± 0.02 | 0.16 ± 0.03 | 0.04 ± 0.01 | 0.22 ± 0.03 | 0.84 ± 0.07 | 0.37 ± 0.04 | 0.93 ± 0.08 | 0.65 ± 0.06 | 0.58 ± 0.05 | — | 3.29 |
-| 4 | p_J | 0.30 ± 0.03 | 4.11 ± 0.15 | 0.12 ± 0.02 | 0.11 ± 0.02 | 0.15 ± 0.02 | 0.09 ± 0.02 | home | 0.07 ± 0.02 | 0.20 ± 0.03 | 0.15 ± 0.03 | 0.02 ± 0.007 | — | 3.29 |
-| 4 | p_U | 0.20 ± 0.03 | 2.87 ± 0.15 | 0.06 ± 0.02 | 0.07 ± 0.02 | 0.07 ± 0.02 | 0.18 ± 0.02 | 0.18 ± 0.03 | home | 0.04 ± 0.01 | 0.05 ± 0.02 | 0.10 ± 0.02 | — | 3.29 |
-| 4 | p_LN | 0.28 ± 0.03 | 2.44 ± 0.14 | 0.10 ± 0.02 | 0.19 ± 0.02 | 0.11 ± 0.02 | 0.18 ± 0.03 | 0.20 ± 0.03 | 0.01 ± 0.009 | home | 0.04 ± 0.02 | 0.13 ± 0.02 | — | 3.29 |
-| 4 | p_lat | 0.11 ± 0.02 | 3.21 ± 0.15 | 0.01 ± 0.008 | home | 0.02 ± 0.01 | 0.09 ± 0.02 | 0.20 ± 0.03 | 0.06 ± 0.02 | 0.16 ± 0.03 | 0.20 ± 0.03 | 0.09 ± 0.02 | — | 3.29 |
-| 4 | p_proj | 0.08 ± 0.02 | 2.61 ± 0.14 | 0.00 ± 0.005 | 0.06 ± 0.02 | home | 0.09 ± 0.02 | 0.45 ± 0.06 | 0.15 ± 0.03 | 0.64 ± 0.08 | 0.34 ± 0.05 | 0.34 ± 0.05 | — | 3.29 |
-| 4 | p*_N/10 | 0.25 ± 0.03 | home | 0.41 ± 0.04 | 0.61 ± 0.04 | 0.35 ± 0.03 | 0.63 ± 0.05 | 1.89 ± 0.09 | 1.00 ± 0.06 | 2.18 ± 0.13 | 1.37 ± 0.07 | 1.45 ± 0.08 | — | 3.29 |
-| 4 | p*_10N | 0.07 ± 0.02 | 3.08 ± 0.16 | home | 0.04 ± 0.01 | 0.01 ± 0.005 | 0.06 ± 0.02 | 0.32 ± 0.04 | 0.16 ± 0.02 | 0.43 ± 0.05 | 0.34 ± 0.04 | 0.22 ± 0.03 | — | 3.29 |
-| 4 | p_LN^* | 0.12 ± 0.02 | 3.46 ± 0.16 | 0.02 ± 0.01 | 0.05 ± 0.02 | 0.02 ± 0.01 | home | 0.20 ± 0.04 | 0.14 ± 0.03 | 0.52 ± 0.06 | 0.31 ± 0.04 | 0.18 ± 0.04 | — | 3.29 |
-| 4 | nested:few_rates | 0.09 ± 0.02 | 0.31 ± 0.04 | 0.23 ± 0.03 | 0.30 ± 0.03 | 0.18 ± 0.02 | 0.76 ± 0.05 | 1.49 ± 0.07 | 0.49 ± 0.04 | 0.42 ± 0.04 | 0.83 ± 0.05 | 0.87 ± 0.05 | — | 3.29 |
-| 4 | p_ref[slowest] | 0.29 ± 0.03 | 2.63 ± 0.12 | 0.12 ± 0.02 | 0.15 ± 0.02 | 0.13 ± 0.02 | 0.15 ± 0.02 | 0.14 ± 0.02 | 0.02 ± 0.01 | 0.07 ± 0.02 | home | 0.11 ± 0.02 | — | 3.29 |
-| 4 | p_ref[fastest] | 0.25 ± 0.03 | 4.05 ± 0.16 | 0.09 ± 0.02 | 0.08 ± 0.02 | 0.12 ± 0.02 | 0.09 ± 0.02 | 0.03 ± 0.01 | 0.06 ± 0.01 | 0.17 ± 0.03 | 0.19 ± 0.03 | home | — | 3.29 |
+| 1 | p* | home | 0.86 ± 0.10 | 0.01 ± 0.008 | 0.02 ± 0.01 | 0.01 ± 0.007 | 0.03 ± 0.01 | 0.03 ± 0.01 | 0.03 ± 0.01 | 0.09 ± 0.03 | — | — | — | 2.66 |
+| 1 | p_J | 0.00 ± 0.008 | 0.84 ± 0.11 | -0.00 ± 0.003 | 0.01 ± 0.007 | -0.00 ± 0.004 | 0.00 ± 0.005 | home | 0.00 ± 0.002 | 0.04 ± 0.02 | — | — | — | 2.66 |
+| 1 | p_U | 0.02 ± 0.01 | 1.05 ± 0.12 | -0.00 ± 0.005 | 0.01 ± 0.010 | 0.00 ± 0.007 | 0.00 ± 0.006 | 0.00 ± 0.003 | home | 0.01 ± 0.008 | — | — | — | 2.66 |
+| 1 | p_LN | 0.03 ± 0.01 | 1.21 ± 0.13 | 0.00 ± 0.005 | 0.02 ± 0.01 | 0.00 ± 0.005 | 0.00 ± 0.002 | 0.00 ± 0.008 | 0.00 ± 0.005 | home | — | — | — | 2.66 |
+| 1 | p_lat | 0.00 ± 0.005 | 0.40 ± 0.07 | 0.00 ± 0.004 | home | 0.00 ± 0.004 | 0.00 ± 0.004 | 0.00 ± 0.004 | 0.01 ± 0.004 | 0.02 ± 0.007 | — | — | — | 2.66 |
+| 1 | p_proj | 0.01 ± 0.007 | 0.92 ± 0.12 | 0.00 ± 0.002 | 0.01 ± 0.009 | home | 0.01 ± 0.008 | 0.01 ± 0.006 | 0.01 ± 0.006 | 0.05 ± 0.02 | — | — | — | 2.66 |
+| 1 | p*_N/10 | 0.20 ± 0.03 | home | 0.23 ± 0.04 | 0.27 ± 0.04 | 0.22 ± 0.03 | 0.28 ± 0.04 | 0.28 ± 0.04 | 0.27 ± 0.04 | 0.41 ± 0.05 | — | — | — | 2.66 |
+| 1 | p*_10N | 0.01 ± 0.007 | 0.86 ± 0.11 | home | 0.01 ± 0.006 | -0.00 ± 0.002 | 0.01 ± 0.005 | 0.00 ± 0.003 | 0.00 ± 0.003 | 0.03 ± 0.02 | — | — | — | 2.66 |
+| 1 | p_LN^* | 0.01 ± 0.01 | 0.91 ± 0.11 | -0.00 ± 0.005 | 0.00 ± 0.009 | -0.00 ± 0.005 | home | -0.00 ± 0.007 | -0.00 ± 0.005 | 0.03 ± 0.01 | — | — | — | 2.66 |
+| 1 | nested:few_rates | 0.02 ± 0.01 | 0.30 ± 0.05 | 0.02 ± 0.01 | 0.01 ± 0.01 | 0.02 ± 0.01 | 0.02 ± 0.01 | 0.02 ± 0.01 | 0.02 ± 0.01 | 0.02 ± 0.01 | — | — | — | 2.66 |
+| 2 | p* | home | 1.73 ± 0.16 | 0.07 ± 0.02 | 0.14 ± 0.03 | 0.06 ± 0.01 | 0.10 ± 0.02 | 0.20 ± 0.03 | 0.15 ± 0.03 | 0.37 ± 0.06 | 0.16 ± 0.03 | 0.16 ± 0.03 | 0.17 ± 0.03 | 3.10 |
+| 2 | p_J | 0.16 ± 0.03 | 2.02 ± 0.15 | 0.02 ± 0.01 | 0.05 ± 0.02 | 0.03 ± 0.01 | 0.03 ± 0.01 | home | 0.02 ± 0.009 | 0.10 ± 0.02 | 0.04 ± 0.01 | 0.01 ± 0.007 | 0.01 ± 0.006 | 3.10 |
+| 2 | p_U | 0.12 ± 0.03 | 1.57 ± 0.14 | 0.02 ± 0.010 | 0.10 ± 0.02 | 0.03 ± 0.01 | 0.03 ± 0.01 | 0.02 ± 0.01 | home | 0.03 ± 0.02 | 0.01 ± 0.008 | 0.00 ± 0.004 | 0.02 ± 0.01 | 3.10 |
+| 2 | p_LN | 0.08 ± 0.02 | 1.68 ± 0.14 | 0.01 ± 0.009 | 0.13 ± 0.03 | 0.01 ± 0.009 | 0.02 ± 0.010 | 0.03 ± 0.02 | 0.00 ± 0.007 | home | 0.02 ± 0.010 | 0.01 ± 0.01 | 0.01 ± 0.01 | 3.10 |
+| 2 | p_lat | 0.13 ± 0.03 | 2.73 ± 0.18 | 0.03 ± 0.009 | home | 0.04 ± 0.01 | 0.05 ± 0.02 | 0.02 ± 0.01 | 0.03 ± 0.01 | 0.11 ± 0.02 | 0.05 ± 0.02 | 0.03 ± 0.01 | 0.03 ± 0.01 | 3.10 |
+| 2 | p_proj | 0.05 ± 0.02 | 1.56 ± 0.14 | 0.00 ± 0.005 | 0.08 ± 0.02 | home | 0.01 ± 0.009 | 0.03 ± 0.02 | 0.01 ± 0.01 | 0.14 ± 0.03 | 0.02 ± 0.02 | 0.02 ± 0.01 | 0.03 ± 0.02 | 3.10 |
+| 2 | p*_N/10 | 0.25 ± 0.04 | home | 0.34 ± 0.04 | 0.50 ± 0.05 | 0.30 ± 0.04 | 0.41 ± 0.05 | 0.62 ± 0.06 | 0.49 ± 0.05 | 0.89 ± 0.09 | 0.48 ± 0.05 | 0.51 ± 0.05 | 0.50 ± 0.05 | 3.10 |
+| 2 | p*_10N | 0.07 ± 0.02 | 1.73 ± 0.14 | home | 0.02 ± 0.02 | 0.01 ± 0.005 | 0.02 ± 0.01 | 0.03 ± 0.01 | 0.01 ± 0.01 | 0.11 ± 0.04 | 0.02 ± 0.02 | 0.01 ± 0.01 | 0.03 ± 0.01 | 3.10 |
+| 2 | p_LN^* | 0.09 ± 0.02 | 1.82 ± 0.15 | 0.01 ± 0.010 | 0.10 ± 0.03 | 0.01 ± 0.009 | home | 0.01 ± 0.02 | 0.00 ± 0.01 | 0.14 ± 0.03 | 0.02 ± 0.02 | 0.00 ± 0.02 | 0.01 ± 0.02 | 3.10 |
+| 2 | nested:few_rates | 0.13 ± 0.02 | 0.35 ± 0.05 | 0.25 ± 0.03 | 0.31 ± 0.03 | 0.22 ± 0.03 | 0.29 ± 0.03 | 0.40 ± 0.04 | 0.25 ± 0.03 | 0.23 ± 0.03 | 0.18 ± 0.02 | 0.26 ± 0.03 | 0.41 ± 0.04 | 3.10 |
+| 2 | p_ref[slowest] | 0.11 ± 0.02 | 1.14 ± 0.11 | 0.03 ± 0.01 | 0.10 ± 0.02 | 0.03 ± 0.01 | 0.03 ± 0.01 | 0.04 ± 0.02 | 0.01 ± 0.007 | 0.04 ± 0.01 | home | 0.01 ± 0.008 | 0.04 ± 0.02 | 3.10 |
+| 2 | p_ref[fastest] | 0.12 ± 0.03 | 1.70 ± 0.15 | 0.01 ± 0.008 | 0.07 ± 0.02 | 0.02 ± 0.01 | 0.02 ± 0.01 | 0.01 ± 0.008 | 0.00 ± 0.003 | 0.09 ± 0.02 | 0.01 ± 0.009 | home | 0.02 ± 0.01 | 3.10 |
+| 2 | p_ref[stiffest] | 0.07 ± 0.03 | 1.71 ± 0.15 | -0.00 ± 0.01 | 0.13 ± 0.03 | 0.00 ± 0.01 | 0.00 ± 0.01 | 0.03 ± 0.01 | 0.01 ± 0.01 | 0.14 ± 0.04 | 0.01 ± 0.02 | 0.01 ± 0.01 | home | 3.10 |
+| 3 | p* | home | 1.81 ± 0.16 | 0.06 ± 0.02 | 0.18 ± 0.03 | 0.04 ± 0.02 | 0.15 ± 0.03 | 0.46 ± 0.05 | 0.25 ± 0.04 | 0.64 ± 0.08 | 0.32 ± 0.05 | 0.32 ± 0.04 | — | 3.23 |
+| 3 | p_J | 0.19 ± 0.03 | 3.87 ± 0.20 | 0.06 ± 0.02 | 0.05 ± 0.02 | 0.08 ± 0.02 | 0.05 ± 0.02 | home | 0.03 ± 0.01 | 0.16 ± 0.03 | 0.10 ± 0.02 | 0.01 ± 0.01 | — | 3.23 |
+| 3 | p_U | 0.20 ± 0.03 | 2.46 ± 0.16 | 0.04 ± 0.01 | 0.08 ± 0.02 | 0.06 ± 0.02 | 0.06 ± 0.02 | 0.05 ± 0.02 | home | 0.05 ± 0.02 | 0.03 ± 0.01 | 0.02 ± 0.01 | — | 3.23 |
+| 3 | p_LN | 0.18 ± 0.03 | 2.22 ± 0.15 | 0.04 ± 0.01 | 0.14 ± 0.03 | 0.06 ± 0.02 | 0.07 ± 0.02 | 0.07 ± 0.02 | 0.00 ± 0.009 | home | 0.02 ± 0.02 | 0.04 ± 0.02 | — | 3.23 |
+| 3 | p_lat | 0.09 ± 0.03 | 3.47 ± 0.21 | 0.01 ± 0.01 | home | 0.03 ± 0.01 | 0.06 ± 0.02 | 0.09 ± 0.03 | 0.03 ± 0.02 | 0.11 ± 0.03 | 0.09 ± 0.03 | 0.04 ± 0.02 | — | 3.23 |
+| 3 | p_proj | 0.08 ± 0.02 | 2.21 ± 0.18 | 0.01 ± 0.006 | 0.10 ± 0.02 | home | 0.05 ± 0.02 | 0.20 ± 0.04 | 0.07 ± 0.02 | 0.31 ± 0.06 | 0.14 ± 0.03 | 0.11 ± 0.03 | — | 3.23 |
+| 3 | p*_N/10 | 0.23 ± 0.04 | home | 0.37 ± 0.04 | 0.58 ± 0.05 | 0.32 ± 0.04 | 0.53 ± 0.05 | 1.22 ± 0.08 | 0.75 ± 0.06 | 1.61 ± 0.12 | 0.87 ± 0.07 | 0.87 ± 0.07 | — | 3.23 |
+| 3 | p*_10N | 0.09 ± 0.02 | 2.56 ± 0.18 | home | 0.07 ± 0.02 | 0.00 ± 0.005 | 0.03 ± 0.02 | 0.13 ± 0.03 | 0.06 ± 0.02 | 0.31 ± 0.06 | 0.11 ± 0.03 | 0.10 ± 0.03 | — | 3.23 |
+| 3 | p_LN^* | 0.13 ± 0.03 | 2.78 ± 0.19 | 0.03 ± 0.01 | 0.08 ± 0.02 | 0.03 ± 0.01 | home | 0.07 ± 0.03 | 0.07 ± 0.02 | 0.33 ± 0.05 | 0.12 ± 0.03 | 0.08 ± 0.02 | — | 3.23 |
+| 3 | nested:few_rates | 0.14 ± 0.02 | 0.28 ± 0.04 | 0.26 ± 0.03 | 0.33 ± 0.04 | 0.22 ± 0.03 | 0.54 ± 0.05 | 0.87 ± 0.07 | 0.41 ± 0.04 | 0.35 ± 0.04 | 0.44 ± 0.05 | 0.57 ± 0.05 | — | 3.23 |
+| 3 | p_ref[slowest] | 0.18 ± 0.03 | 1.79 ± 0.14 | 0.06 ± 0.02 | 0.12 ± 0.03 | 0.08 ± 0.02 | 0.11 ± 0.02 | 0.13 ± 0.02 | 0.02 ± 0.009 | 0.02 ± 0.02 | home | 0.06 ± 0.02 | — | 3.23 |
+| 3 | p_ref[fastest] | 0.20 ± 0.03 | 3.27 ± 0.20 | 0.05 ± 0.02 | 0.06 ± 0.02 | 0.07 ± 0.02 | 0.06 ± 0.02 | 0.03 ± 0.01 | 0.02 ± 0.009 | 0.11 ± 0.03 | 0.11 ± 0.02 | home | — | 3.23 |
+| 4 | p* | home | 2.73 ± 0.21 | 0.05 ± 0.02 | 0.16 ± 0.03 | 0.04 ± 0.02 | 0.22 ± 0.04 | 0.84 ± 0.08 | 0.37 ± 0.05 | 0.93 ± 0.10 | 0.65 ± 0.07 | 0.58 ± 0.07 | — | 3.29 |
+| 4 | p_J | 0.30 ± 0.04 | 4.11 ± 0.19 | 0.12 ± 0.02 | 0.11 ± 0.02 | 0.15 ± 0.03 | 0.09 ± 0.02 | home | 0.07 ± 0.02 | 0.20 ± 0.03 | 0.15 ± 0.03 | 0.02 ± 0.009 | — | 3.29 |
+| 4 | p_U | 0.20 ± 0.03 | 2.87 ± 0.18 | 0.06 ± 0.02 | 0.07 ± 0.02 | 0.07 ± 0.02 | 0.18 ± 0.03 | 0.18 ± 0.03 | home | 0.04 ± 0.02 | 0.05 ± 0.02 | 0.10 ± 0.02 | — | 3.29 |
+| 4 | p_LN | 0.28 ± 0.04 | 2.44 ± 0.17 | 0.10 ± 0.02 | 0.19 ± 0.03 | 0.11 ± 0.02 | 0.18 ± 0.03 | 0.20 ± 0.03 | 0.01 ± 0.01 | home | 0.04 ± 0.02 | 0.13 ± 0.03 | — | 3.29 |
+| 4 | p_lat | 0.11 ± 0.03 | 3.21 ± 0.18 | 0.01 ± 0.01 | home | 0.02 ± 0.01 | 0.09 ± 0.03 | 0.20 ± 0.04 | 0.06 ± 0.02 | 0.16 ± 0.04 | 0.20 ± 0.04 | 0.09 ± 0.03 | — | 3.29 |
+| 4 | p_proj | 0.08 ± 0.02 | 2.61 ± 0.18 | 0.00 ± 0.006 | 0.06 ± 0.02 | home | 0.09 ± 0.03 | 0.45 ± 0.07 | 0.15 ± 0.04 | 0.64 ± 0.10 | 0.34 ± 0.06 | 0.34 ± 0.06 | — | 3.29 |
+| 4 | p*_N/10 | 0.25 ± 0.03 | home | 0.41 ± 0.04 | 0.61 ± 0.05 | 0.35 ± 0.04 | 0.63 ± 0.06 | 1.89 ± 0.11 | 1.00 ± 0.08 | 2.18 ± 0.16 | 1.37 ± 0.09 | 1.45 ± 0.10 | — | 3.29 |
+| 4 | p*_10N | 0.07 ± 0.02 | 3.08 ± 0.20 | home | 0.04 ± 0.02 | 0.01 ± 0.006 | 0.06 ± 0.03 | 0.32 ± 0.05 | 0.16 ± 0.03 | 0.43 ± 0.06 | 0.34 ± 0.05 | 0.22 ± 0.04 | — | 3.29 |
+| 4 | p_LN^* | 0.12 ± 0.03 | 3.46 ± 0.20 | 0.02 ± 0.02 | 0.05 ± 0.02 | 0.02 ± 0.02 | home | 0.20 ± 0.04 | 0.14 ± 0.04 | 0.52 ± 0.07 | 0.31 ± 0.05 | 0.18 ± 0.05 | — | 3.29 |
+| 4 | nested:few_rates | 0.09 ± 0.02 | 0.31 ± 0.05 | 0.23 ± 0.03 | 0.30 ± 0.04 | 0.18 ± 0.03 | 0.76 ± 0.06 | 1.49 ± 0.09 | 0.49 ± 0.05 | 0.42 ± 0.05 | 0.83 ± 0.07 | 0.87 ± 0.07 | — | 3.29 |
+| 4 | p_ref[slowest] | 0.29 ± 0.04 | 2.63 ± 0.15 | 0.12 ± 0.02 | 0.15 ± 0.03 | 0.13 ± 0.02 | 0.15 ± 0.03 | 0.14 ± 0.03 | 0.02 ± 0.01 | 0.07 ± 0.02 | home | 0.11 ± 0.03 | — | 3.29 |
+| 4 | p_ref[fastest] | 0.25 ± 0.04 | 4.05 ± 0.19 | 0.09 ± 0.02 | 0.08 ± 0.02 | 0.12 ± 0.03 | 0.09 ± 0.03 | 0.03 ± 0.01 | 0.06 ± 0.02 | 0.17 ± 0.03 | 0.19 ± 0.03 | home | — | 3.29 |
 
 **Exp-decay, twin cell (`N = 4`), `R_N`.**
 
 | `D` | nature | `p*` | `p*_N/10` | `p*_10N` | `p_proj` | `p_LN^*` | `p_J` | `p_U` | `p_LN` | `C_N` |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | p* | home | 0.61 ± 0.07† | 0.03 ± 0.01 | 0.02 ± 0.008 | 0.07 ± 0.02 | 0.07 ± 0.02 | 0.31 ± 0.04† | 1.56 ± 0.13† | 2.66 |
-| 1 | p_J | 0.03 ± 0.009 | 0.76 ± 0.07† | 0.00 ± 0.004 | 0.01 ± 0.006 | 0.02 ± 0.01 | home | 0.23 ± 0.03† | 1.09 ± 0.09† | 2.66 |
-| 1 | p_U | 0.28 ± 0.03 | 1.12 ± 0.09† | 0.28 ± 0.03 | 0.29 ± 0.03 | 0.24 ± 0.03 | 0.29 ± 0.03 | home | 0.22 ± 0.04 | 2.66 |
-| 1 | p_LN | 0.62 ± 0.04 | 1.34 ± 0.09† | 0.66 ± 0.04 | 0.66 ± 0.04 | 0.56 ± 0.03 | 0.71 ± 0.05 | 0.12 ± 0.02 | home | 2.66 |
-| 1 | p_lat | 0.25 ± 0.02 | 0.69 ± 0.04† | 0.20 ± 0.02 | 0.22 ± 0.02 | 0.28 ± 0.02 | 0.18 ± 0.02 | 0.47 ± 0.03† | 0.89 ± 0.05† | 2.66 |
-| 1 | p_proj | 0.01 ± 0.006 | 0.55 ± 0.06† | -0.00 ± 0.003 | home | 0.04 ± 0.01 | 0.01 ± 0.009 | 0.26 ± 0.03 | 1.16 ± 0.10† | 2.66 |
-| 1 | p*_N/10 | 0.38 ± 0.03 | home | 0.53 ± 0.04† | 0.47 ± 0.03† | 0.63 ± 0.05† | 0.65 ± 0.05† | 0.83 ± 0.05† | 2.46 ± 0.18† | 2.66 |
-| 1 | p*_10N | 0.02 ± 0.007 | 0.65 ± 0.06† | home | 0.00 ± 0.003 | 0.02 ± 0.01 | 0.00 ± 0.005 | 0.24 ± 0.03 | 1.09 ± 0.10† | 2.66 |
-| 1 | p_LN^* | 0.04 ± 0.01 | 0.73 ± 0.07† | 0.02 ± 0.01 | 0.03 ± 0.01 | home | 0.03 ± 0.01 | 0.24 ± 0.03 | 1.12 ± 0.09† | 2.66 |
-| 1 | nested:few_rates | 0.78 ± 0.01 | 1.03 ± 0.03† | 0.73 ± 0.01 | 0.76 ± 0.02 | 0.87 ± 0.02 | 0.71 ± 0.01 | 0.73 ± 0.02 | 0.79 ± 0.02 | 2.66 |
-| 2 | p* | home | 1.06 ± 0.09† | 0.12 ± 0.02 | 0.06 ± 0.01 | 0.15 ± 0.03 | 0.75 ± 0.08† | 0.63 ± 0.06† | 2.72 ± 0.21† | 3.10 |
-| 2 | p_J | 0.40 ± 0.03 | 1.90 ± 0.10† | 0.11 ± 0.02 | 0.22 ± 0.02 | 0.33 ± 0.03 | home | 0.28 ± 0.03 | 1.29 ± 0.08† | 3.10 |
-| 2 | p_U | 0.37 ± 0.04 | 1.57 ± 0.09† | 0.26 ± 0.03 | 0.27 ± 0.03 | 0.36 ± 0.04 | 0.37 ± 0.04 | home | 0.49 ± 0.06 | 3.10 |
-| 2 | p_LN | 0.92 ± 0.04 | 1.95 ± 0.09† | 0.97 ± 0.04 | 0.90 ± 0.03 | 0.95 ± 0.03 | 1.28 ± 0.06† | 0.25 ± 0.02 | home | 3.10 |
-| 2 | p_lat | 0.84 ± 0.04 | 2.92 ± 0.12† | 0.49 ± 0.03 | 0.64 ± 0.03 | 0.74 ± 0.03 | 0.29 ± 0.02 | 0.83 ± 0.03 | 2.04 ± 0.07† | 3.10 |
-| 2 | p_proj | 0.05 ± 0.01 | 1.32 ± 0.09† | 0.02 ± 0.01 | home | 0.07 ± 0.02 | 0.36 ± 0.06 | 0.34 ± 0.05 | 2.00 ± 0.16† | 3.10 |
-| 2 | p*_N/10 | 0.55 ± 0.03 | home | 1.01 ± 0.06† | 0.79 ± 0.05† | 1.07 ± 0.07† | 2.62 ± 0.15† | 1.94 ± 0.11† | 5.30 ± 0.33† | 3.10 |
-| 2 | p*_10N | 0.12 ± 0.02 | 1.48 ± 0.10† | home | 0.04 ± 0.009 | 0.11 ± 0.02 | 0.11 ± 0.03 | 0.24 ± 0.03 | 1.54 ± 0.12† | 3.10 |
-| 2 | p_LN^* | 0.08 ± 0.02 | 1.42 ± 0.09† | 0.07 ± 0.02 | 0.03 ± 0.01 | home | 0.39 ± 0.05† | 0.47 ± 0.05† | 2.25 ± 0.14† | 3.10 |
-| 2 | nested:few_rates | 1.22 ± 0.02 | 1.45 ± 0.03† | 1.21 ± 0.03 | 1.24 ± 0.03 | 1.61 ± 0.04† | 1.26 ± 0.04 | 0.98 ± 0.04 | 1.20 ± 0.05 | 3.10 |
-| 3 | p* | home | 1.33 ± 0.11† | 0.15 ± 0.03 | 0.07 ± 0.02 | 0.35 ± 0.04† | 2.48 ± 0.18† | 1.22 ± 0.10† | 4.34 ± 0.29† | 3.23 |
-| 3 | p_J | 0.89 ± 0.04 | 3.82 ± 0.14† | 0.44 ± 0.03 | 0.60 ± 0.04 | 0.56 ± 0.04 | home | 0.36 ± 0.03 | 1.48 ± 0.08† | 3.23 |
-| 3 | p_U | 0.66 ± 0.03 | 2.51 ± 0.11† | 0.37 ± 0.03 | 0.44 ± 0.03 | 0.78 ± 0.04 | 0.48 ± 0.05 | home | 0.56 ± 0.06 | 3.23 |
-| 3 | p_LN | 1.12 ± 0.04 | 2.63 ± 0.09† | 0.98 ± 0.04 | 0.96 ± 0.04 | 1.40 ± 0.05† | 1.56 ± 0.08† | 0.31 ± 0.03 | home | 3.23 |
-| 3 | p_lat | 0.88 ± 0.04 | 3.54 ± 0.14† | 0.51 ± 0.03 | 0.65 ± 0.03 | 0.81 ± 0.04 | 0.23 ± 0.04 | 0.48 ± 0.03 | 1.44 ± 0.07† | 3.23 |
-| 3 | p_proj | 0.08 ± 0.02 | 1.76 ± 0.11† | 0.00 ± 0.009 | home | 0.13 ± 0.03 | 1.42 ± 0.13† | 0.71 ± 0.07† | 3.27 ± 0.22† | 3.23 |
-| 3 | p*_N/10 | 0.66 ± 0.04 | home | 1.26 ± 0.06† | 1.00 ± 0.05† | 1.57 ± 0.08† | 6.00 ± 0.28† | 3.36 ± 0.16† | 8.21 ± 0.45† | 3.23 |
-| 3 | p*_10N | 0.12 ± 0.02 | 1.91 ± 0.11† | home | 0.02 ± 0.009 | 0.18 ± 0.03 | 1.24 ± 0.12† | 0.68 ± 0.07† | 3.15 ± 0.22† | 3.23 |
-| 3 | p_LN^* | 0.26 ± 0.03 | 2.34 ± 0.13† | 0.14 ± 0.02 | 0.15 ± 0.02 | home | 1.30 ± 0.12† | 0.96 ± 0.07† | 3.86 ± 0.21† | 3.23 |
-| 3 | nested:few_rates | 1.37 ± 0.02 | 1.49 ± 0.03 | 1.51 ± 0.03 | 1.49 ± 0.03 | 2.71 ± 0.06† | 2.37 ± 0.07† | 1.28 ± 0.05 | 1.62 ± 0.07 | 3.23 |
-| 4 | p* | home | 1.67 ± 0.12† | 0.15 ± 0.03 | 0.07 ± 0.02 | 0.63 ± 0.06† | 5.14 ± 0.32† | 2.01 ± 0.14† | 6.31 ± 0.38† | 3.29 |
-| 4 | p_J | 1.31 ± 0.04 | 4.80 ± 0.13† | 0.78 ± 0.04 | 0.95 ± 0.04 | 0.96 ± 0.04 | home | 0.44 ± 0.04 | 1.62 ± 0.08 | 3.29 |
-| 4 | p_U | 0.82 ± 0.04 | 3.06 ± 0.11† | 0.47 ± 0.03 | 0.56 ± 0.03 | 1.25 ± 0.06† | 0.67 ± 0.06 | home | 0.62 ± 0.06 | 3.29 |
-| 4 | p_LN | 1.40 ± 0.04 | 3.49 ± 0.10† | 1.15 ± 0.04 | 1.16 ± 0.04 | 1.93 ± 0.05† | 1.82 ± 0.09 | 0.45 ± 0.03 | home | 3.29 |
-| 4 | p_lat | 0.80 ± 0.03 | 3.29 ± 0.12† | 0.46 ± 0.02 | 0.57 ± 0.03 | 1.01 ± 0.06 | 0.46 ± 0.06 | 0.39 ± 0.03 | 1.65 ± 0.08† | 3.29 |
-| 4 | p_proj | 0.08 ± 0.02 | 2.14 ± 0.12† | 0.02 ± 0.010 | home | 0.42 ± 0.05 | 3.58 ± 0.27† | 1.25 ± 0.11† | 4.76 ± 0.31† | 3.29 |
-| 4 | p*_N/10 | 0.77 ± 0.03 | home | 1.43 ± 0.06† | 1.18 ± 0.05† | 2.18 ± 0.08† | 9.43 ± 0.43† | 4.47 ± 0.20† | 9.81 ± 0.53† | 3.29 |
-| 4 | p*_10N | 0.12 ± 0.02 | 2.53 ± 0.13† | home | 0.02 ± 0.009 | 0.32 ± 0.04 | 3.06 ± 0.25† | 1.11 ± 0.10† | 4.41 ± 0.30† | 3.29 |
-| 4 | p_LN^* | 0.41 ± 0.03 | 3.07 ± 0.14† | 0.26 ± 0.03 | 0.28 ± 0.03 | home | 2.59 ± 0.18† | 1.50 ± 0.09† | 5.16 ± 0.22† | 3.29 |
-| 4 | nested:few_rates | 1.41 ± 0.03 | 1.51 ± 0.03 | 1.62 ± 0.04† | 1.57 ± 0.04† | 3.93 ± 0.07† | 3.76 ± 0.09† | 1.58 ± 0.06 | 2.14 ± 0.09† | 3.29 |
+| 1 | p* | home | 0.61 ± 0.09† | 0.03 ± 0.01 | 0.02 ± 0.009 | 0.07 ± 0.03 | 0.07 ± 0.02 | 0.31 ± 0.04† | 1.56 ± 0.16† | 2.66 |
+| 1 | p_J | 0.03 ± 0.01 | 0.76 ± 0.09† | 0.00 ± 0.005 | 0.01 ± 0.007 | 0.02 ± 0.01 | home | 0.23 ± 0.04 | 1.09 ± 0.11† | 2.66 |
+| 1 | p_U | 0.28 ± 0.04 | 1.12 ± 0.12† | 0.28 ± 0.04 | 0.29 ± 0.04 | 0.24 ± 0.04 | 0.29 ± 0.04 | home | 0.22 ± 0.05 | 2.66 |
+| 1 | p_LN | 0.62 ± 0.05 | 1.34 ± 0.11† | 0.66 ± 0.05 | 0.66 ± 0.05 | 0.56 ± 0.04 | 0.71 ± 0.06 | 0.12 ± 0.02 | home | 2.66 |
+| 1 | p_lat | 0.25 ± 0.03 | 0.69 ± 0.05† | 0.20 ± 0.03 | 0.22 ± 0.02 | 0.28 ± 0.03 | 0.18 ± 0.02 | 0.47 ± 0.04 | 0.89 ± 0.06† | 2.66 |
+| 1 | p_proj | 0.01 ± 0.007 | 0.55 ± 0.08† | -0.00 ± 0.004 | home | 0.04 ± 0.02 | 0.01 ± 0.01 | 0.26 ± 0.04 | 1.16 ± 0.13† | 2.66 |
+| 1 | p*_N/10 | 0.38 ± 0.03 | home | 0.53 ± 0.04† | 0.47 ± 0.04 | 0.63 ± 0.06† | 0.65 ± 0.06† | 0.83 ± 0.07† | 2.46 ± 0.22† | 2.66 |
+| 1 | p*_10N | 0.02 ± 0.008 | 0.65 ± 0.08† | home | 0.00 ± 0.004 | 0.02 ± 0.01 | 0.00 ± 0.006 | 0.24 ± 0.04 | 1.09 ± 0.12† | 2.66 |
+| 1 | p_LN^* | 0.04 ± 0.01 | 0.73 ± 0.09† | 0.02 ± 0.01 | 0.03 ± 0.01 | home | 0.03 ± 0.01 | 0.24 ± 0.04 | 1.12 ± 0.11† | 2.66 |
+| 1 | nested:few_rates | 0.78 ± 0.02 | 1.03 ± 0.04† | 0.73 ± 0.02 | 0.76 ± 0.02 | 0.87 ± 0.02 | 0.71 ± 0.02 | 0.73 ± 0.02 | 0.79 ± 0.03 | 2.66 |
+| 2 | p* | home | 1.06 ± 0.11† | 0.12 ± 0.03 | 0.06 ± 0.02 | 0.15 ± 0.04 | 0.75 ± 0.10† | 0.63 ± 0.08† | 2.72 ± 0.26† | 3.10 |
+| 2 | p_J | 0.40 ± 0.04 | 1.90 ± 0.12† | 0.11 ± 0.02 | 0.22 ± 0.03 | 0.33 ± 0.03 | home | 0.28 ± 0.04 | 1.29 ± 0.10† | 3.10 |
+| 2 | p_U | 0.37 ± 0.04 | 1.57 ± 0.11† | 0.26 ± 0.04 | 0.27 ± 0.04 | 0.36 ± 0.05 | 0.37 ± 0.05 | home | 0.49 ± 0.08 | 3.10 |
+| 2 | p_LN | 0.92 ± 0.04 | 1.95 ± 0.11† | 0.97 ± 0.05 | 0.90 ± 0.04 | 0.95 ± 0.04 | 1.28 ± 0.08† | 0.25 ± 0.03 | home | 3.10 |
+| 2 | p_lat | 0.84 ± 0.04 | 2.92 ± 0.15† | 0.49 ± 0.03 | 0.64 ± 0.04 | 0.74 ± 0.04 | 0.29 ± 0.03 | 0.83 ± 0.04 | 2.04 ± 0.09† | 3.10 |
+| 2 | p_proj | 0.05 ± 0.01 | 1.32 ± 0.11† | 0.02 ± 0.01 | home | 0.07 ± 0.02 | 0.36 ± 0.07 | 0.34 ± 0.06 | 2.00 ± 0.20† | 3.10 |
+| 2 | p*_N/10 | 0.55 ± 0.04 | home | 1.01 ± 0.07† | 0.79 ± 0.06† | 1.07 ± 0.08† | 2.62 ± 0.18† | 1.94 ± 0.14† | 5.30 ± 0.40† | 3.10 |
+| 2 | p*_10N | 0.12 ± 0.02 | 1.48 ± 0.12† | home | 0.04 ± 0.01 | 0.11 ± 0.02 | 0.11 ± 0.04 | 0.24 ± 0.04 | 1.54 ± 0.14† | 3.10 |
+| 2 | p_LN^* | 0.08 ± 0.02 | 1.42 ± 0.12† | 0.07 ± 0.02 | 0.03 ± 0.02 | home | 0.39 ± 0.06 | 0.47 ± 0.06† | 2.25 ± 0.18† | 3.10 |
+| 2 | nested:few_rates | 1.22 ± 0.03 | 1.45 ± 0.03† | 1.21 ± 0.04 | 1.24 ± 0.04 | 1.61 ± 0.05† | 1.26 ± 0.05 | 0.98 ± 0.05 | 1.20 ± 0.06 | 3.10 |
+| 3 | p* | home | 1.33 ± 0.13† | 0.15 ± 0.03 | 0.07 ± 0.02 | 0.35 ± 0.05† | 2.48 ± 0.22† | 1.22 ± 0.12† | 4.34 ± 0.35† | 3.23 |
+| 3 | p_J | 0.89 ± 0.05 | 3.82 ± 0.17† | 0.44 ± 0.04 | 0.60 ± 0.04 | 0.56 ± 0.04 | home | 0.36 ± 0.04 | 1.48 ± 0.10† | 3.23 |
+| 3 | p_U | 0.66 ± 0.04 | 2.51 ± 0.13† | 0.37 ± 0.03 | 0.44 ± 0.03 | 0.78 ± 0.05 | 0.48 ± 0.06 | home | 0.56 ± 0.07 | 3.23 |
+| 3 | p_LN | 1.12 ± 0.05 | 2.63 ± 0.12† | 0.98 ± 0.05 | 0.96 ± 0.05 | 1.40 ± 0.06 | 1.56 ± 0.10† | 0.31 ± 0.04 | home | 3.23 |
+| 3 | p_lat | 0.88 ± 0.05 | 3.54 ± 0.17† | 0.51 ± 0.03 | 0.65 ± 0.04 | 0.81 ± 0.05 | 0.23 ± 0.04 | 0.48 ± 0.04 | 1.44 ± 0.08† | 3.23 |
+| 3 | p_proj | 0.08 ± 0.02 | 1.76 ± 0.13† | 0.00 ± 0.01 | home | 0.13 ± 0.04 | 1.42 ± 0.16† | 0.71 ± 0.09† | 3.27 ± 0.27† | 3.23 |
+| 3 | p*_N/10 | 0.66 ± 0.05 | home | 1.26 ± 0.07† | 1.00 ± 0.06† | 1.57 ± 0.09† | 6.00 ± 0.35† | 3.36 ± 0.20† | 8.21 ± 0.56† | 3.23 |
+| 3 | p*_10N | 0.12 ± 0.03 | 1.91 ± 0.14† | home | 0.02 ± 0.01 | 0.18 ± 0.03 | 1.24 ± 0.15† | 0.68 ± 0.08† | 3.15 ± 0.27† | 3.23 |
+| 3 | p_LN^* | 0.26 ± 0.03 | 2.34 ± 0.15† | 0.14 ± 0.03 | 0.15 ± 0.03 | home | 1.30 ± 0.15† | 0.96 ± 0.09† | 3.86 ± 0.26† | 3.23 |
+| 3 | nested:few_rates | 1.37 ± 0.03 | 1.49 ± 0.04 | 1.51 ± 0.04 | 1.49 ± 0.04 | 2.71 ± 0.07† | 2.37 ± 0.08† | 1.28 ± 0.06 | 1.62 ± 0.08 | 3.23 |
+| 4 | p* | home | 1.67 ± 0.14† | 0.15 ± 0.03 | 0.07 ± 0.02 | 0.63 ± 0.08† | 5.14 ± 0.39† | 2.01 ± 0.17† | 6.31 ± 0.46† | 3.29 |
+| 4 | p_J | 1.31 ± 0.06 | 4.80 ± 0.16† | 0.78 ± 0.05 | 0.95 ± 0.05 | 0.96 ± 0.05 | home | 0.44 ± 0.04 | 1.62 ± 0.10 | 3.29 |
+| 4 | p_U | 0.82 ± 0.05 | 3.06 ± 0.14† | 0.47 ± 0.04 | 0.56 ± 0.04 | 1.25 ± 0.07† | 0.67 ± 0.08 | home | 0.62 ± 0.08 | 3.29 |
+| 4 | p_LN | 1.40 ± 0.05 | 3.49 ± 0.12† | 1.15 ± 0.05 | 1.16 ± 0.04 | 1.93 ± 0.06† | 1.82 ± 0.11 | 0.45 ± 0.04 | home | 3.29 |
+| 4 | p_lat | 0.80 ± 0.04 | 3.29 ± 0.15† | 0.46 ± 0.03 | 0.57 ± 0.03 | 1.01 ± 0.07 | 0.46 ± 0.07 | 0.39 ± 0.04 | 1.65 ± 0.10† | 3.29 |
+| 4 | p_proj | 0.08 ± 0.02 | 2.14 ± 0.15† | 0.02 ± 0.01 | home | 0.42 ± 0.06 | 3.58 ± 0.33† | 1.25 ± 0.14† | 4.76 ± 0.38† | 3.29 |
+| 4 | p*_N/10 | 0.77 ± 0.04 | home | 1.43 ± 0.07† | 1.18 ± 0.06† | 2.18 ± 0.10† | 9.43 ± 0.53† | 4.47 ± 0.25† | 9.81 ± 0.66† | 3.29 |
+| 4 | p*_10N | 0.12 ± 0.03 | 2.53 ± 0.16† | home | 0.02 ± 0.01 | 0.32 ± 0.05 | 3.06 ± 0.31† | 1.11 ± 0.12† | 4.41 ± 0.36† | 3.29 |
+| 4 | p_LN^* | 0.41 ± 0.04 | 3.07 ± 0.17† | 0.26 ± 0.04 | 0.28 ± 0.04 | home | 2.59 ± 0.22† | 1.50 ± 0.11† | 5.16 ± 0.28† | 3.29 |
+| 4 | nested:few_rates | 1.41 ± 0.03 | 1.51 ± 0.04 | 1.62 ± 0.05† | 1.57 ± 0.04 | 3.93 ± 0.09† | 3.76 ± 0.12† | 1.58 ± 0.07 | 2.14 ± 0.11† | 3.29 |
 
 **Exp-decay, twin cell (`N = 4`), `r_N`.**
 
 | `D` | nature | `p*` | `p*_N/10` | `p*_10N` | `p_lat` | `p_proj` | `p_LN^*` | `p_J` | `p_U` | `p_LN` | `C_N` |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | p* | home | 0.21 ± 0.03 | -0.00 ± 0.003 | -0.00 ± 0.005 | -0.00 ± 0.003 | 0.00 ± 0.006 | -0.00 ± 0.006 | 0.00 ± 0.006 | 0.02 ± 0.01 | 2.66 |
-| 1 | p_J | 0.00 ± 0.003 | 0.23 ± 0.03 | 0.00 ± 0.001 | -0.00 ± 0.003 | 0.00 ± 0.002 | 0.00 ± 0.002 | home | 0.00 ± 0.001 | 0.01 ± 0.006 | 2.66 |
-| 1 | p_U | 0.01 ± 0.005 | 0.27 ± 0.04 | 0.01 ± 0.002 | 0.01 ± 0.004 | 0.01 ± 0.002 | 0.01 ± 0.002 | 0.00 ± 0.001 | home | -0.00 ± 0.004 | 2.66 |
-| 1 | p_LN | 0.01 ± 0.005 | 0.22 ± 0.03 | 0.01 ± 0.002 | 0.02 ± 0.006 | 0.01 ± 0.002 | 0.00 ± 0.001 | 0.01 ± 0.004 | 0.00 ± 0.003 | home | 2.66 |
-| 1 | p_lat | -0.00 ± 0.002 | 0.12 ± 0.03 | 0.00 ± 0.002 | home | 0.00 ± 0.002 | 0.00 ± 0.002 | 0.00 ± 0.002 | 0.00 ± 0.002 | 0.01 ± 0.003 | 2.66 |
-| 1 | p_proj | -0.00 ± 0.003 | 0.17 ± 0.03 | 0.00 ± 0.001 | 0.00 ± 0.003 | home | 0.00 ± 0.003 | 0.00 ± 0.002 | 0.00 ± 0.002 | 0.02 ± 0.009 | 2.66 |
-| 1 | p*_N/10 | 0.04 ± 0.01 | home | 0.06 ± 0.01 | 0.08 ± 0.02 | 0.06 ± 0.01 | 0.09 ± 0.02 | 0.08 ± 0.02 | 0.08 ± 0.02 | 0.16 ± 0.02 | 2.66 |
-| 1 | p*_10N | 0.00 ± 0.003 | 0.21 ± 0.03 | home | 0.00 ± 0.003 | 0.00 ± 0.001 | 0.01 ± 0.003 | 0.00 ± 0.002 | 0.00 ± 0.002 | 0.02 ± 0.008 | 2.66 |
-| 1 | p_LN^* | 0.01 ± 0.004 | 0.24 ± 0.04 | 0.00 ± 0.002 | 0.01 ± 0.004 | 0.00 ± 0.003 | home | 0.00 ± 0.002 | 0.00 ± 0.002 | 0.01 ± 0.006 | 2.66 |
-| 1 | nested:few_rates | 0.01 ± 0.006 | 0.10 ± 0.02 | 0.01 ± 0.006 | 0.01 ± 0.006 | 0.01 ± 0.007 | 0.01 ± 0.007 | 0.01 ± 0.006 | 0.01 ± 0.007 | 0.01 ± 0.006 | 2.66 |
-| 2 | p* | home | 0.32 ± 0.04 | 0.00 ± 0.007 | 0.04 ± 0.01 | 0.00 ± 0.006 | 0.01 ± 0.010 | 0.04 ± 0.01 | 0.02 ± 0.01 | 0.09 ± 0.02 | 3.10 |
-| 2 | p_J | 0.05 ± 0.01 | 0.54 ± 0.05 | 0.01 ± 0.004 | 0.02 ± 0.007 | 0.02 ± 0.006 | 0.02 ± 0.006 | home | 0.01 ± 0.004 | 0.05 ± 0.01 | 3.10 |
-| 2 | p_U | 0.04 ± 0.01 | 0.38 ± 0.04 | 0.01 ± 0.004 | 0.05 ± 0.01 | 0.01 ± 0.005 | 0.02 ± 0.006 | 0.01 ± 0.005 | home | 0.02 ± 0.006 | 3.10 |
-| 2 | p_LN | 0.02 ± 0.009 | 0.42 ± 0.04 | 0.01 ± 0.004 | 0.05 ± 0.01 | 0.01 ± 0.004 | 0.01 ± 0.005 | 0.01 ± 0.007 | 0.00 ± 0.003 | home | 3.10 |
-| 2 | p_lat | 0.04 ± 0.01 | 0.63 ± 0.06 | 0.01 ± 0.005 | home | 0.01 ± 0.006 | 0.03 ± 0.008 | 0.00 ± 0.006 | 0.01 ± 0.006 | 0.04 ± 0.01 | 3.10 |
-| 2 | p_proj | 0.01 ± 0.006 | 0.35 ± 0.05 | 0.00 ± 0.002 | 0.03 ± 0.01 | home | 0.01 ± 0.004 | 0.02 ± 0.008 | 0.01 ± 0.006 | 0.04 ± 0.01 | 3.10 |
-| 2 | p*_N/10 | 0.06 ± 0.02 | home | 0.10 ± 0.02 | 0.16 ± 0.02 | 0.09 ± 0.02 | 0.13 ± 0.02 | 0.20 ± 0.03 | 0.15 ± 0.02 | 0.30 ± 0.04 | 3.10 |
-| 2 | p*_10N | 0.02 ± 0.008 | 0.43 ± 0.04 | home | 0.04 ± 0.009 | -0.00 ± 0.002 | 0.00 ± 0.004 | 0.01 ± 0.006 | -0.00 ± 0.005 | 0.05 ± 0.01 | 3.10 |
-| 2 | p_LN^* | 0.02 ± 0.009 | 0.41 ± 0.05 | 0.00 ± 0.005 | 0.03 ± 0.01 | 0.01 ± 0.005 | home | 0.01 ± 0.008 | 0.01 ± 0.006 | 0.04 ± 0.01 | 3.10 |
-| 2 | nested:few_rates | 0.05 ± 0.01 | 0.09 ± 0.02 | 0.08 ± 0.02 | 0.10 ± 0.02 | 0.07 ± 0.02 | 0.09 ± 0.02 | 0.11 ± 0.02 | 0.07 ± 0.02 | 0.06 ± 0.02 | 3.10 |
-| 3 | p* | home | 0.53 ± 0.05 | 0.01 ± 0.009 | 0.04 ± 0.01 | 0.00 ± 0.007 | 0.03 ± 0.01 | 0.13 ± 0.03 | 0.07 ± 0.02 | 0.19 ± 0.03 | 3.23 |
-| 3 | p_J | 0.07 ± 0.02 | 0.91 ± 0.06 | 0.02 ± 0.009 | 0.02 ± 0.009 | 0.03 ± 0.01 | 0.02 ± 0.010 | home | 0.02 ± 0.007 | 0.07 ± 0.01 | 3.23 |
-| 3 | p_U | 0.06 ± 0.01 | 0.61 ± 0.05 | 0.02 ± 0.007 | 0.03 ± 0.010 | 0.02 ± 0.007 | 0.03 ± 0.010 | 0.02 ± 0.009 | home | 0.03 ± 0.008 | 3.23 |
-| 3 | p_LN | 0.04 ± 0.01 | 0.52 ± 0.05 | 0.01 ± 0.007 | 0.04 ± 0.01 | 0.01 ± 0.008 | 0.03 ± 0.010 | 0.04 ± 0.01 | 0.00 ± 0.004 | home | 3.23 |
-| 3 | p_lat | 0.02 ± 0.009 | 0.84 ± 0.06 | 0.01 ± 0.004 | home | 0.01 ± 0.006 | 0.02 ± 0.008 | 0.03 ± 0.01 | 0.02 ± 0.008 | 0.04 ± 0.01 | 3.23 |
-| 3 | p_proj | 0.01 ± 0.007 | 0.56 ± 0.05 | 0.00 ± 0.002 | 0.02 ± 0.009 | home | 0.01 ± 0.007 | 0.07 ± 0.02 | 0.04 ± 0.01 | 0.11 ± 0.02 | 3.23 |
-| 3 | p*_N/10 | 0.10 ± 0.02 | home | 0.16 ± 0.02 | 0.22 ± 0.03 | 0.14 ± 0.02 | 0.21 ± 0.03 | 0.46 ± 0.04 | 0.30 ± 0.03 | 0.58 ± 0.05 | 3.23 |
-| 3 | p*_10N | 0.03 ± 0.009 | 0.54 ± 0.05 | home | 0.03 ± 0.008 | 0.00 ± 0.002 | 0.01 ± 0.007 | 0.06 ± 0.02 | 0.02 ± 0.01 | 0.11 ± 0.03 | 3.23 |
-| 3 | p_LN^* | 0.01 ± 0.01 | 0.76 ± 0.05 | 0.01 ± 0.006 | 0.02 ± 0.010 | 0.01 ± 0.006 | home | 0.04 ± 0.01 | 0.03 ± 0.01 | 0.11 ± 0.02 | 3.23 |
-| 3 | nested:few_rates | 0.04 ± 0.01 | 0.07 ± 0.02 | 0.09 ± 0.02 | 0.10 ± 0.02 | 0.08 ± 0.02 | 0.18 ± 0.02 | 0.27 ± 0.03 | 0.13 ± 0.02 | 0.12 ± 0.02 | 3.23 |
-| 4 | p* | home | 0.55 ± 0.06 | 0.01 ± 0.009 | 0.02 ± 0.01 | 0.00 ± 0.007 | 0.04 ± 0.02 | 0.21 ± 0.03 | 0.09 ± 0.02 | 0.25 ± 0.04 | 3.29 |
-| 4 | p_J | 0.08 ± 0.02 | 1.13 ± 0.07 | 0.05 ± 0.01 | 0.04 ± 0.01 | 0.06 ± 0.01 | 0.04 ± 0.01 | home | 0.04 ± 0.01 | 0.09 ± 0.02 | 3.29 |
-| 4 | p_U | 0.07 ± 0.02 | 0.67 ± 0.06 | 0.02 ± 0.009 | 0.03 ± 0.010 | 0.03 ± 0.010 | 0.06 ± 0.01 | 0.05 ± 0.01 | home | 0.01 ± 0.007 | 3.29 |
-| 4 | p_LN | 0.05 ± 0.02 | 0.64 ± 0.05 | 0.01 ± 0.010 | 0.02 ± 0.01 | 0.01 ± 0.01 | 0.04 ± 0.02 | 0.06 ± 0.01 | 0.01 ± 0.005 | home | 3.29 |
-| 4 | p_lat | 0.02 ± 0.010 | 0.73 ± 0.06 | 0.01 ± 0.004 | home | 0.01 ± 0.006 | 0.05 ± 0.01 | 0.10 ± 0.02 | 0.03 ± 0.01 | 0.08 ± 0.02 | 3.29 |
-| 4 | p_proj | 0.02 ± 0.008 | 0.53 ± 0.05 | 0.00 ± 0.002 | 0.03 ± 0.009 | home | 0.04 ± 0.01 | 0.16 ± 0.03 | 0.05 ± 0.02 | 0.19 ± 0.03 | 3.29 |
-| 4 | p*_N/10 | 0.06 ± 0.02 | home | 0.10 ± 0.02 | 0.15 ± 0.03 | 0.09 ± 0.02 | 0.17 ± 0.03 | 0.58 ± 0.05 | 0.30 ± 0.04 | 0.68 ± 0.06 | 3.29 |
-| 4 | p*_10N | 0.02 ± 0.009 | 0.81 ± 0.06 | home | 0.01 ± 0.008 | 0.00 ± 0.002 | 0.03 ± 0.01 | 0.11 ± 0.02 | 0.04 ± 0.01 | 0.19 ± 0.03 | 3.29 |
-| 4 | p_LN^* | 0.04 ± 0.01 | 0.95 ± 0.07 | 0.02 ± 0.008 | 0.03 ± 0.01 | 0.02 ± 0.008 | home | 0.08 ± 0.02 | 0.08 ± 0.02 | 0.24 ± 0.03 | 3.29 |
-| 4 | nested:few_rates | 0.05 ± 0.02 | 0.08 ± 0.02 | 0.09 ± 0.02 | 0.10 ± 0.02 | 0.07 ± 0.02 | 0.27 ± 0.04 | 0.47 ± 0.05 | 0.16 ± 0.03 | 0.15 ± 0.03 | 3.29 |
+| 1 | p* | home | 0.21 ± 0.04 | -0.00 ± 0.004 | -0.00 ± 0.006 | -0.00 ± 0.004 | 0.00 ± 0.008 | -0.00 ± 0.007 | 0.00 ± 0.007 | 0.02 ± 0.02 | 2.66 |
+| 1 | p_J | 0.00 ± 0.004 | 0.23 ± 0.04 | 0.00 ± 0.001 | -0.00 ± 0.003 | 0.00 ± 0.002 | 0.00 ± 0.002 | home | 0.00 ± 0.001 | 0.01 ± 0.007 | 2.66 |
+| 1 | p_U | 0.01 ± 0.006 | 0.27 ± 0.04 | 0.01 ± 0.002 | 0.01 ± 0.005 | 0.01 ± 0.003 | 0.01 ± 0.003 | 0.00 ± 0.002 | home | -0.00 ± 0.005 | 2.66 |
+| 1 | p_LN | 0.01 ± 0.006 | 0.22 ± 0.04 | 0.01 ± 0.003 | 0.02 ± 0.008 | 0.01 ± 0.003 | 0.00 ± 0.002 | 0.01 ± 0.005 | 0.00 ± 0.003 | home | 2.66 |
+| 1 | p_lat | -0.00 ± 0.002 | 0.12 ± 0.03 | 0.00 ± 0.002 | home | 0.00 ± 0.002 | 0.00 ± 0.002 | 0.00 ± 0.002 | 0.00 ± 0.003 | 0.01 ± 0.003 | 2.66 |
+| 1 | p_proj | -0.00 ± 0.003 | 0.17 ± 0.04 | 0.00 ± 0.001 | 0.00 ± 0.004 | home | 0.00 ± 0.004 | 0.00 ± 0.003 | 0.00 ± 0.003 | 0.02 ± 0.01 | 2.66 |
+| 1 | p*_N/10 | 0.04 ± 0.02 | home | 0.06 ± 0.02 | 0.08 ± 0.02 | 0.06 ± 0.02 | 0.09 ± 0.02 | 0.08 ± 0.02 | 0.08 ± 0.02 | 0.16 ± 0.03 | 2.66 |
+| 1 | p*_10N | 0.00 ± 0.004 | 0.21 ± 0.04 | home | 0.00 ± 0.004 | 0.00 ± 0.001 | 0.01 ± 0.004 | 0.00 ± 0.002 | 0.00 ± 0.002 | 0.02 ± 0.01 | 2.66 |
+| 1 | p_LN^* | 0.01 ± 0.005 | 0.24 ± 0.04 | 0.00 ± 0.003 | 0.01 ± 0.005 | 0.00 ± 0.003 | home | 0.00 ± 0.003 | 0.00 ± 0.003 | 0.01 ± 0.007 | 2.66 |
+| 1 | nested:few_rates | 0.01 ± 0.008 | 0.10 ± 0.02 | 0.01 ± 0.008 | 0.01 ± 0.008 | 0.01 ± 0.008 | 0.01 ± 0.008 | 0.01 ± 0.008 | 0.01 ± 0.008 | 0.01 ± 0.008 | 2.66 |
+| 2 | p* | home | 0.32 ± 0.05 | 0.00 ± 0.009 | 0.04 ± 0.02 | 0.00 ± 0.007 | 0.01 ± 0.01 | 0.04 ± 0.02 | 0.02 ± 0.01 | 0.09 ± 0.03 | 3.10 |
+| 2 | p_J | 0.05 ± 0.01 | 0.54 ± 0.06 | 0.01 ± 0.005 | 0.02 ± 0.009 | 0.02 ± 0.007 | 0.02 ± 0.007 | home | 0.01 ± 0.005 | 0.05 ± 0.02 | 3.10 |
+| 2 | p_U | 0.04 ± 0.01 | 0.38 ± 0.05 | 0.01 ± 0.005 | 0.05 ± 0.01 | 0.01 ± 0.006 | 0.02 ± 0.008 | 0.01 ± 0.006 | home | 0.02 ± 0.008 | 3.10 |
+| 2 | p_LN | 0.02 ± 0.01 | 0.42 ± 0.05 | 0.01 ± 0.005 | 0.05 ± 0.01 | 0.01 ± 0.005 | 0.01 ± 0.006 | 0.01 ± 0.009 | 0.00 ± 0.004 | home | 3.10 |
+| 2 | p_lat | 0.04 ± 0.01 | 0.63 ± 0.07 | 0.01 ± 0.006 | home | 0.01 ± 0.007 | 0.03 ± 0.01 | 0.00 ± 0.007 | 0.01 ± 0.008 | 0.04 ± 0.02 | 3.10 |
+| 2 | p_proj | 0.01 ± 0.008 | 0.35 ± 0.06 | 0.00 ± 0.003 | 0.03 ± 0.01 | home | 0.01 ± 0.005 | 0.02 ± 0.009 | 0.01 ± 0.007 | 0.04 ± 0.02 | 3.10 |
+| 2 | p*_N/10 | 0.06 ± 0.02 | home | 0.10 ± 0.02 | 0.16 ± 0.03 | 0.09 ± 0.02 | 0.13 ± 0.03 | 0.20 ± 0.03 | 0.15 ± 0.03 | 0.30 ± 0.04 | 3.10 |
+| 2 | p*_10N | 0.02 ± 0.01 | 0.43 ± 0.05 | home | 0.04 ± 0.01 | -0.00 ± 0.003 | 0.00 ± 0.005 | 0.01 ± 0.008 | -0.00 ± 0.006 | 0.05 ± 0.02 | 3.10 |
+| 2 | p_LN^* | 0.02 ± 0.01 | 0.41 ± 0.06 | 0.00 ± 0.006 | 0.03 ± 0.01 | 0.01 ± 0.006 | home | 0.01 ± 0.009 | 0.01 ± 0.007 | 0.04 ± 0.02 | 3.10 |
+| 2 | nested:few_rates | 0.05 ± 0.02 | 0.09 ± 0.02 | 0.08 ± 0.02 | 0.10 ± 0.02 | 0.07 ± 0.02 | 0.09 ± 0.02 | 0.11 ± 0.03 | 0.07 ± 0.02 | 0.06 ± 0.02 | 3.10 |
+| 3 | p* | home | 0.53 ± 0.06 | 0.01 ± 0.01 | 0.04 ± 0.02 | 0.00 ± 0.009 | 0.03 ± 0.02 | 0.13 ± 0.03 | 0.07 ± 0.02 | 0.19 ± 0.04 | 3.23 |
+| 3 | p_J | 0.07 ± 0.02 | 0.91 ± 0.08 | 0.02 ± 0.01 | 0.02 ± 0.01 | 0.03 ± 0.01 | 0.02 ± 0.01 | home | 0.02 ± 0.008 | 0.07 ± 0.02 | 3.23 |
+| 3 | p_U | 0.06 ± 0.02 | 0.61 ± 0.06 | 0.02 ± 0.008 | 0.03 ± 0.01 | 0.02 ± 0.009 | 0.03 ± 0.01 | 0.02 ± 0.01 | home | 0.03 ± 0.010 | 3.23 |
+| 3 | p_LN | 0.04 ± 0.02 | 0.52 ± 0.07 | 0.01 ± 0.009 | 0.04 ± 0.02 | 0.01 ± 0.010 | 0.03 ± 0.01 | 0.04 ± 0.01 | 0.00 ± 0.005 | home | 3.23 |
+| 3 | p_lat | 0.02 ± 0.01 | 0.84 ± 0.07 | 0.01 ± 0.005 | home | 0.01 ± 0.007 | 0.02 ± 0.010 | 0.03 ± 0.01 | 0.02 ± 0.009 | 0.04 ± 0.02 | 3.23 |
+| 3 | p_proj | 0.01 ± 0.009 | 0.56 ± 0.06 | 0.00 ± 0.003 | 0.02 ± 0.01 | home | 0.01 ± 0.009 | 0.07 ± 0.02 | 0.04 ± 0.01 | 0.11 ± 0.03 | 3.23 |
+| 3 | p*_N/10 | 0.10 ± 0.02 | home | 0.16 ± 0.03 | 0.22 ± 0.03 | 0.14 ± 0.03 | 0.21 ± 0.03 | 0.46 ± 0.05 | 0.30 ± 0.04 | 0.58 ± 0.06 | 3.23 |
+| 3 | p*_10N | 0.03 ± 0.01 | 0.54 ± 0.07 | home | 0.03 ± 0.01 | 0.00 ± 0.003 | 0.01 ± 0.009 | 0.06 ± 0.02 | 0.02 ± 0.01 | 0.11 ± 0.03 | 3.23 |
+| 3 | p_LN^* | 0.01 ± 0.01 | 0.76 ± 0.07 | 0.01 ± 0.007 | 0.02 ± 0.01 | 0.01 ± 0.007 | home | 0.04 ± 0.02 | 0.03 ± 0.01 | 0.11 ± 0.03 | 3.23 |
+| 3 | nested:few_rates | 0.04 ± 0.01 | 0.07 ± 0.02 | 0.09 ± 0.02 | 0.10 ± 0.02 | 0.08 ± 0.02 | 0.18 ± 0.03 | 0.27 ± 0.04 | 0.13 ± 0.03 | 0.12 ± 0.02 | 3.23 |
+| 4 | p* | home | 0.55 ± 0.07 | 0.01 ± 0.01 | 0.02 ± 0.02 | 0.00 ± 0.009 | 0.04 ± 0.02 | 0.21 ± 0.04 | 0.09 ± 0.03 | 0.25 ± 0.05 | 3.29 |
+| 4 | p_J | 0.08 ± 0.02 | 1.13 ± 0.08 | 0.05 ± 0.02 | 0.04 ± 0.01 | 0.06 ± 0.02 | 0.04 ± 0.01 | home | 0.04 ± 0.01 | 0.09 ± 0.02 | 3.29 |
+| 4 | p_U | 0.07 ± 0.02 | 0.67 ± 0.07 | 0.02 ± 0.01 | 0.03 ± 0.01 | 0.03 ± 0.01 | 0.06 ± 0.02 | 0.05 ± 0.02 | home | 0.01 ± 0.009 | 3.29 |
+| 4 | p_LN | 0.05 ± 0.02 | 0.64 ± 0.07 | 0.01 ± 0.01 | 0.02 ± 0.02 | 0.01 ± 0.01 | 0.04 ± 0.02 | 0.06 ± 0.02 | 0.01 ± 0.006 | home | 3.29 |
+| 4 | p_lat | 0.02 ± 0.01 | 0.73 ± 0.07 | 0.01 ± 0.006 | home | 0.01 ± 0.007 | 0.05 ± 0.02 | 0.10 ± 0.02 | 0.03 ± 0.01 | 0.08 ± 0.02 | 3.29 |
+| 4 | p_proj | 0.02 ± 0.009 | 0.53 ± 0.07 | 0.00 ± 0.003 | 0.03 ± 0.01 | home | 0.04 ± 0.01 | 0.16 ± 0.03 | 0.05 ± 0.02 | 0.19 ± 0.04 | 3.29 |
+| 4 | p*_N/10 | 0.06 ± 0.02 | home | 0.10 ± 0.03 | 0.15 ± 0.03 | 0.09 ± 0.03 | 0.17 ± 0.04 | 0.58 ± 0.06 | 0.30 ± 0.05 | 0.68 ± 0.08 | 3.29 |
+| 4 | p*_10N | 0.02 ± 0.01 | 0.81 ± 0.08 | home | 0.01 ± 0.01 | 0.00 ± 0.003 | 0.03 ± 0.01 | 0.11 ± 0.03 | 0.04 ± 0.02 | 0.19 ± 0.04 | 3.29 |
+| 4 | p_LN^* | 0.04 ± 0.01 | 0.95 ± 0.09 | 0.02 ± 0.010 | 0.03 ± 0.01 | 0.02 ± 0.01 | home | 0.08 ± 0.02 | 0.08 ± 0.02 | 0.24 ± 0.04 | 3.29 |
+| 4 | nested:few_rates | 0.05 ± 0.02 | 0.08 ± 0.02 | 0.09 ± 0.02 | 0.10 ± 0.03 | 0.07 ± 0.02 | 0.27 ± 0.04 | 0.47 ± 0.06 | 0.16 ± 0.03 | 0.15 ± 0.03 | 3.29 |
 
 **Square cone, base cell, `R_N`.**
 
 | `D` | nature | `p*` | `p*_N/10` | `p*_10N` | `p_proj` | `p_J` | `p_U` | `C_N` |
 |---|---|---|---|---|---|---|---|---|
-| 1 | p* | home | 1.08 ± 0.09† | 0.01 ± 0.01 | 0.00 ± 0.007 | 0.05 ± 0.02 | 0.05 ± 0.02 | 2.57 |
-| 1 | p_J | 0.04 ± 0.008 | 1.06 ± 0.09† | 0.01 ± 0.003 | 0.02 ± 0.006 | home | 0.00 ± 0.000 | 2.57 |
-| 1 | p_U | 0.05 ± 0.007 | 1.04 ± 0.08† | 0.01 ± 0.003 | 0.02 ± 0.005 | 0.00 ± 0.000 | home | 2.57 |
-| 1 | p_lat | 0.33 ± 0.02 | 0.97 ± 0.06† | 0.28 ± 0.02 | 0.30 ± 0.02 | 0.25 ± 0.02 | 0.25 ± 0.02 | 2.57 |
-| 1 | p_proj | 0.01 ± 0.005 | 1.00 ± 0.08† | -0.00 ± 0.003 | home | 0.01 ± 0.008 | 0.01 ± 0.008 | 2.57 |
-| 1 | p*_N/10 | 0.49 ± 0.03 | home | 0.64 ± 0.04† | 0.57 ± 0.03 | 0.77 ± 0.05† | 0.77 ± 0.05† | 2.57 |
-| 1 | p*_10N | 0.02 ± 0.007 | 1.17 ± 0.09† | home | 0.00 ± 0.003 | 0.00 ± 0.006 | 0.00 ± 0.006 | 2.57 |
-| 1 | stress:interior | 0.53 ± 0.03 | 1.34 ± 0.06† | 0.47 ± 0.03 | 0.50 ± 0.03 | 0.45 ± 0.03 | 0.45 ± 0.03 | 2.57 |
-| 2 | p* | home | 0.71 ± 0.07† | 0.04 ± 0.01 | 0.02 ± 0.008 | 0.47 ± 0.06† | 0.05 ± 0.02 | 2.61 |
-| 2 | p_J | 0.23 ± 0.02 | 1.18 ± 0.09† | 0.13 ± 0.02 | 0.17 ± 0.02 | home | 0.22 ± 0.02 | 2.61 |
-| 2 | p_U | 0.04 ± 0.009 | 1.04 ± 0.09† | 0.02 ± 0.009 | 0.01 ± 0.008 | 0.28 ± 0.04† | home | 2.61 |
-| 2 | p_lat | 0.96 ± 0.03 | 2.26 ± 0.10† | 0.77 ± 0.02 | 0.89 ± 0.03 | 0.47 ± 0.02 | 0.96 ± 0.03 | 2.61 |
-| 2 | p_proj | 0.01 ± 0.007 | 0.84 ± 0.08† | 0.01 ± 0.005 | home | 0.24 ± 0.04 | 0.04 ± 0.01 | 2.61 |
-| 2 | p*_N/10 | 0.43 ± 0.03 | home | 0.61 ± 0.04† | 0.54 ± 0.04 | 1.35 ± 0.10† | 0.74 ± 0.05† | 2.61 |
-| 2 | p*_10N | 0.03 ± 0.009 | 0.88 ± 0.08† | home | 0.00 ± 0.005 | 0.17 ± 0.03 | 0.02 ± 0.01 | 2.61 |
-| 2 | stress:interior | 0.50 ± 0.03 | 0.99 ± 0.05† | 0.47 ± 0.03 | 0.46 ± 0.03 | 0.47 ± 0.03 | 0.42 ± 0.03 | 2.61 |
-| 3 | p* | home | 0.63 ± 0.07† | 0.08 ± 0.02 | 0.02 ± 0.009 | 0.99 ± 0.10† | 0.08 ± 0.02 | 2.65 |
-| 3 | p_J | 0.42 ± 0.03 | 1.52 ± 0.10† | 0.19 ± 0.02 | 0.30 ± 0.02 | home | 0.43 ± 0.03 | 2.65 |
-| 3 | p_U | 0.05 ± 0.01 | 0.99 ± 0.09† | 0.08 ± 0.02 | 0.04 ± 0.01 | 0.81 ± 0.08† | home | 2.65 |
-| 3 | p_lat | 1.12 ± 0.03 | 2.85 ± 0.12† | 0.80 ± 0.02 | 0.98 ± 0.03 | 0.41 ± 0.02 | 1.23 ± 0.03 | 2.65 |
-| 3 | p_proj | 0.01 ± 0.008 | 0.79 ± 0.08† | 0.02 ± 0.009 | home | 0.69 ± 0.08† | 0.05 ± 0.01 | 2.65 |
-| 3 | p*_N/10 | 0.36 ± 0.03 | home | 0.56 ± 0.04† | 0.45 ± 0.04 | 1.97 ± 0.15† | 0.62 ± 0.05† | 2.65 |
-| 3 | p*_10N | 0.07 ± 0.01 | 0.98 ± 0.09† | home | 0.02 ± 0.009 | 0.39 ± 0.06† | 0.08 ± 0.02 | 2.65 |
-| 3 | stress:interior | 0.59 ± 0.03 | 0.90 ± 0.04† | 0.60 ± 0.03 | 0.55 ± 0.03 | 0.90 ± 0.03† | 0.49 ± 0.03 | 2.65 |
-| 4 | p* | home | 0.66 ± 0.07† | 0.10 ± 0.02 | 0.02 ± 0.01 | 1.41 ± 0.13† | 0.07 ± 0.02 | 2.70 |
-| 4 | p_J | 0.57 ± 0.03 | 1.86 ± 0.11† | 0.24 ± 0.02 | 0.41 ± 0.02 | home | 0.71 ± 0.03 | 2.70 |
-| 4 | p_U | 0.07 ± 0.01 | 0.84 ± 0.08† | 0.20 ± 0.02 | 0.09 ± 0.01 | 1.56 ± 0.11† | home | 2.70 |
-| 4 | p_lat | 1.23 ± 0.03 | 3.50 ± 0.13† | 0.78 ± 0.02 | 1.04 ± 0.03 | 0.37 ± 0.02 | 1.42 ± 0.03 | 2.70 |
-| 4 | p_proj | 0.02 ± 0.01 | 0.89 ± 0.08† | 0.04 ± 0.01 | home | 0.98 ± 0.11† | 0.09 ± 0.02 | 2.70 |
-| 4 | p*_N/10 | 0.30 ± 0.03 | home | 0.53 ± 0.04 | 0.38 ± 0.04 | 2.31 ± 0.17† | 0.54 ± 0.05 | 2.70 |
-| 4 | p*_10N | 0.11 ± 0.02 | 1.00 ± 0.09† | home | 0.04 ± 0.01 | 0.59 ± 0.09† | 0.18 ± 0.03 | 2.70 |
-| 4 | stress:interior | 0.59 ± 0.03 | 0.94 ± 0.04† | 0.68 ± 0.04 | 0.58 ± 0.03 | 1.31 ± 0.05† | 0.48 ± 0.03 | 2.70 |
+| 1 | p* | home | 1.08 ± 0.11† | 0.01 ± 0.01 | 0.00 ± 0.009 | 0.05 ± 0.02 | 0.05 ± 0.02 | 2.57 |
+| 1 | p_J | 0.04 ± 0.010 | 1.06 ± 0.10† | 0.01 ± 0.004 | 0.02 ± 0.007 | home | 0.00 ± 0.000 | 2.57 |
+| 1 | p_U | 0.05 ± 0.008 | 1.04 ± 0.10† | 0.01 ± 0.004 | 0.02 ± 0.006 | 0.00 ± 0.000 | home | 2.57 |
+| 1 | p_lat | 0.33 ± 0.02 | 0.97 ± 0.07† | 0.28 ± 0.02 | 0.30 ± 0.02 | 0.25 ± 0.02 | 0.25 ± 0.02 | 2.57 |
+| 1 | p_proj | 0.01 ± 0.006 | 1.00 ± 0.10† | -0.00 ± 0.004 | home | 0.01 ± 0.010 | 0.01 ± 0.010 | 2.57 |
+| 1 | p*_N/10 | 0.49 ± 0.04 | home | 0.64 ± 0.05 | 0.57 ± 0.04 | 0.77 ± 0.06† | 0.77 ± 0.06† | 2.57 |
+| 1 | p*_10N | 0.02 ± 0.009 | 1.17 ± 0.11† | home | 0.00 ± 0.004 | 0.00 ± 0.007 | 0.00 ± 0.007 | 2.57 |
+| 1 | stress:interior | 0.53 ± 0.04 | 1.34 ± 0.07† | 0.47 ± 0.04 | 0.50 ± 0.04 | 0.45 ± 0.04 | 0.45 ± 0.04 | 2.57 |
+| 2 | p* | home | 0.71 ± 0.09† | 0.04 ± 0.02 | 0.02 ± 0.01 | 0.47 ± 0.07† | 0.05 ± 0.02 | 2.61 |
+| 2 | p_J | 0.23 ± 0.03 | 1.18 ± 0.11† | 0.13 ± 0.02 | 0.17 ± 0.02 | home | 0.22 ± 0.03 | 2.61 |
+| 2 | p_U | 0.04 ± 0.01 | 1.04 ± 0.11† | 0.02 ± 0.01 | 0.01 ± 0.009 | 0.28 ± 0.05 | home | 2.61 |
+| 2 | p_lat | 0.96 ± 0.03 | 2.26 ± 0.12† | 0.77 ± 0.03 | 0.89 ± 0.03 | 0.47 ± 0.03 | 0.96 ± 0.03 | 2.61 |
+| 2 | p_proj | 0.01 ± 0.009 | 0.84 ± 0.10† | 0.01 ± 0.006 | home | 0.24 ± 0.05 | 0.04 ± 0.01 | 2.61 |
+| 2 | p*_N/10 | 0.43 ± 0.04 | home | 0.61 ± 0.05 | 0.54 ± 0.04 | 1.35 ± 0.12† | 0.74 ± 0.06† | 2.61 |
+| 2 | p*_10N | 0.03 ± 0.01 | 0.88 ± 0.10† | home | 0.00 ± 0.006 | 0.17 ± 0.04 | 0.02 ± 0.01 | 2.61 |
+| 2 | stress:interior | 0.50 ± 0.04 | 0.99 ± 0.06† | 0.47 ± 0.04 | 0.46 ± 0.04 | 0.47 ± 0.04 | 0.42 ± 0.04 | 2.61 |
+| 3 | p* | home | 0.63 ± 0.09† | 0.08 ± 0.02 | 0.02 ± 0.01 | 0.99 ± 0.12† | 0.08 ± 0.03 | 2.65 |
+| 3 | p_J | 0.42 ± 0.03 | 1.52 ± 0.12† | 0.19 ± 0.02 | 0.30 ± 0.03 | home | 0.43 ± 0.04 | 2.65 |
+| 3 | p_U | 0.05 ± 0.01 | 0.99 ± 0.11† | 0.08 ± 0.02 | 0.04 ± 0.01 | 0.81 ± 0.10† | home | 2.65 |
+| 3 | p_lat | 1.12 ± 0.04 | 2.85 ± 0.15† | 0.80 ± 0.03 | 0.98 ± 0.03 | 0.41 ± 0.03 | 1.23 ± 0.03 | 2.65 |
+| 3 | p_proj | 0.01 ± 0.010 | 0.79 ± 0.10† | 0.02 ± 0.01 | home | 0.69 ± 0.10† | 0.05 ± 0.02 | 2.65 |
+| 3 | p*_N/10 | 0.36 ± 0.03 | home | 0.56 ± 0.05 | 0.45 ± 0.04 | 1.97 ± 0.18† | 0.62 ± 0.06† | 2.65 |
+| 3 | p*_10N | 0.07 ± 0.02 | 0.98 ± 0.11† | home | 0.02 ± 0.01 | 0.39 ± 0.08 | 0.08 ± 0.02 | 2.65 |
+| 3 | stress:interior | 0.59 ± 0.04 | 0.90 ± 0.04† | 0.60 ± 0.04 | 0.55 ± 0.04 | 0.90 ± 0.04† | 0.49 ± 0.04 | 2.65 |
+| 4 | p* | home | 0.66 ± 0.09† | 0.10 ± 0.03 | 0.02 ± 0.01 | 1.41 ± 0.16† | 0.07 ± 0.03 | 2.70 |
+| 4 | p_J | 0.57 ± 0.03 | 1.86 ± 0.14† | 0.24 ± 0.02 | 0.41 ± 0.03 | home | 0.71 ± 0.04 | 2.70 |
+| 4 | p_U | 0.07 ± 0.01 | 0.84 ± 0.10† | 0.20 ± 0.03 | 0.09 ± 0.02 | 1.56 ± 0.14† | home | 2.70 |
+| 4 | p_lat | 1.23 ± 0.03 | 3.50 ± 0.16† | 0.78 ± 0.03 | 1.04 ± 0.03 | 0.37 ± 0.02 | 1.42 ± 0.03 | 2.70 |
+| 4 | p_proj | 0.02 ± 0.01 | 0.89 ± 0.10† | 0.04 ± 0.02 | home | 0.98 ± 0.14† | 0.09 ± 0.02 | 2.70 |
+| 4 | p*_N/10 | 0.30 ± 0.03 | home | 0.53 ± 0.05 | 0.38 ± 0.04 | 2.31 ± 0.21† | 0.54 ± 0.06 | 2.70 |
+| 4 | p*_10N | 0.11 ± 0.02 | 1.00 ± 0.11† | home | 0.04 ± 0.01 | 0.59 ± 0.11 | 0.18 ± 0.03 | 2.70 |
+| 4 | stress:interior | 0.59 ± 0.04 | 0.94 ± 0.05† | 0.68 ± 0.04 | 0.58 ± 0.04 | 1.31 ± 0.06† | 0.48 ± 0.04 | 2.70 |
 
 **Square cone, base cell, `r_N`.**
 
 | `D` | nature | `p*` | `p*_N/10` | `p*_10N` | `p_lat` | `p_proj` | `p_J` | `p_U` | `C_N` |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | p* | home | 1.37 ± 0.11 | 0.01 ± 0.008 | 0.03 ± 0.01 | 0.01 ± 0.007 | 0.03 ± 0.01 | 0.03 ± 0.01 | 2.57 |
-| 1 | p_J | 0.00 ± 0.008 | 1.31 ± 0.10 | -0.00 ± 0.002 | 0.02 ± 0.006 | -0.00 ± 0.004 | home | 0.00 ± 0.000 | 2.57 |
-| 1 | p_U | 0.00 ± 0.009 | 1.37 ± 0.10 | -0.00 ± 0.003 | 0.00 ± 0.005 | -0.00 ± 0.004 | 0.00 ± 0.000 | home | 2.57 |
-| 1 | p_lat | -0.00 ± 0.003 | 0.94 ± 0.08 | -0.00 ± 0.003 | home | -0.00 ± 0.003 | -0.00 ± 0.003 | -0.00 ± 0.003 | 2.57 |
-| 1 | p_proj | 0.03 ± 0.008 | 1.37 ± 0.11 | -0.00 ± 0.002 | 0.00 ± 0.008 | home | -0.00 ± 0.005 | -0.00 ± 0.005 | 2.57 |
-| 1 | p*_N/10 | 0.22 ± 0.02 | home | 0.27 ± 0.03 | 0.32 ± 0.03 | 0.25 ± 0.03 | 0.33 ± 0.03 | 0.33 ± 0.03 | 2.57 |
-| 1 | p*_10N | 0.01 ± 0.006 | 1.45 ± 0.11 | home | 0.01 ± 0.006 | 0.00 ± 0.001 | 0.00 ± 0.003 | 0.00 ± 0.003 | 2.57 |
-| 1 | stress:interior | 0.01 ± 0.004 | 0.94 ± 0.07 | 0.01 ± 0.004 | 0.00 ± 0.002 | 0.01 ± 0.004 | 0.01 ± 0.004 | 0.01 ± 0.004 | 2.57 |
-| 2 | p* | home | 1.00 ± 0.09 | 0.01 ± 0.008 | 0.06 ± 0.02 | 0.01 ± 0.007 | 0.06 ± 0.02 | 0.03 ± 0.01 | 2.61 |
-| 2 | p_J | 0.02 ± 0.009 | 1.26 ± 0.11 | 0.01 ± 0.005 | 0.02 ± 0.009 | 0.01 ± 0.005 | home | 0.00 ± 0.002 | 2.61 |
-| 2 | p_U | 0.00 ± 0.010 | 1.32 ± 0.11 | -0.00 ± 0.004 | 0.02 ± 0.01 | -0.00 ± 0.005 | 0.00 ± 0.004 | home | 2.61 |
-| 2 | p_lat | 0.03 ± 0.009 | 1.72 ± 0.12 | 0.01 ± 0.005 | home | 0.02 ± 0.006 | 0.02 ± 0.008 | 0.02 ± 0.008 | 2.61 |
-| 2 | p_proj | 0.01 ± 0.007 | 1.17 ± 0.10 | 0.00 ± 0.002 | 0.03 ± 0.01 | home | 0.01 ± 0.007 | 0.00 ± 0.005 | 2.61 |
-| 2 | p*_N/10 | 0.21 ± 0.03 | home | 0.24 ± 0.03 | 0.30 ± 0.03 | 0.23 ± 0.03 | 0.34 ± 0.03 | 0.28 ± 0.03 | 2.61 |
-| 2 | p*_10N | 0.02 ± 0.007 | 1.17 ± 0.10 | home | 0.03 ± 0.01 | 0.00 ± 0.002 | 0.01 ± 0.007 | -0.00 ± 0.005 | 2.61 |
-| 2 | stress:interior | 0.02 ± 0.005 | 0.66 ± 0.06 | 0.02 ± 0.005 | 0.04 ± 0.01 | 0.02 ± 0.004 | 0.01 ± 0.004 | 0.02 ± 0.004 | 2.61 |
-| 3 | p* | home | 0.87 ± 0.09 | 0.02 ± 0.008 | 0.10 ± 0.02 | 0.02 ± 0.007 | 0.08 ± 0.02 | 0.04 ± 0.01 | 2.65 |
-| 3 | p_J | 0.03 ± 0.01 | 1.45 ± 0.12 | 0.00 ± 0.008 | 0.03 ± 0.01 | 0.01 ± 0.007 | home | -0.00 ± 0.002 | 2.65 |
-| 3 | p_U | 0.03 ± 0.009 | 1.05 ± 0.10 | 0.01 ± 0.005 | 0.08 ± 0.02 | 0.01 ± 0.005 | 0.02 ± 0.008 | home | 2.65 |
-| 3 | p_lat | 0.03 ± 0.01 | 2.21 ± 0.13 | 0.01 ± 0.006 | home | 0.02 ± 0.007 | 0.04 ± 0.010 | 0.04 ± 0.01 | 2.65 |
-| 3 | p_proj | 0.02 ± 0.008 | 0.91 ± 0.09 | 0.00 ± 0.002 | 0.06 ± 0.02 | home | 0.05 ± 0.01 | 0.02 ± 0.008 | 2.65 |
-| 3 | p*_N/10 | 0.20 ± 0.02 | home | 0.25 ± 0.03 | 0.37 ± 0.03 | 0.23 ± 0.03 | 0.45 ± 0.04 | 0.32 ± 0.03 | 2.65 |
-| 3 | p*_10N | 0.02 ± 0.009 | 1.21 ± 0.11 | home | 0.02 ± 0.01 | -0.00 ± 0.002 | 0.03 ± 0.01 | 0.02 ± 0.007 | 2.65 |
-| 3 | stress:interior | 0.01 ± 0.005 | 0.29 ± 0.04 | 0.01 ± 0.005 | 0.10 ± 0.02 | 0.01 ± 0.005 | 0.01 ± 0.004 | 0.00 ± 0.004 | 2.65 |
-| 4 | p* | home | 1.02 ± 0.10 | 0.00 ± 0.008 | 0.14 ± 0.02 | 0.00 ± 0.007 | 0.08 ± 0.02 | 0.02 ± 0.01 | 2.70 |
-| 4 | p_J | 0.06 ± 0.02 | 1.72 ± 0.13 | 0.02 ± 0.01 | 0.04 ± 0.01 | 0.02 ± 0.009 | home | 0.00 ± 0.002 | 2.70 |
-| 4 | p_U | 0.02 ± 0.010 | 1.12 ± 0.10 | 0.00 ± 0.006 | 0.11 ± 0.02 | 0.00 ± 0.005 | 0.02 ± 0.01 | home | 2.70 |
-| 4 | p_lat | 0.06 ± 0.01 | 2.80 ± 0.15 | 0.01 ± 0.006 | home | 0.03 ± 0.008 | 0.07 ± 0.01 | 0.07 ± 0.01 | 2.70 |
-| 4 | p_proj | 0.02 ± 0.008 | 1.11 ± 0.10 | 0.00 ± 0.003 | 0.10 ± 0.02 | home | 0.06 ± 0.01 | 0.01 ± 0.008 | 2.70 |
-| 4 | p*_N/10 | 0.22 ± 0.02 | home | 0.24 ± 0.03 | 0.36 ± 0.04 | 0.23 ± 0.03 | 0.42 ± 0.04 | 0.29 ± 0.03 | 2.70 |
-| 4 | p*_10N | 0.01 ± 0.009 | 1.14 ± 0.11 | home | 0.09 ± 0.02 | -0.00 ± 0.003 | 0.07 ± 0.02 | 0.03 ± 0.010 | 2.70 |
-| 4 | stress:interior | 0.01 ± 0.007 | 0.32 ± 0.04 | 0.01 ± 0.006 | 0.10 ± 0.02 | 0.01 ± 0.006 | 0.00 ± 0.005 | 0.00 ± 0.004 | 2.70 |
+| 1 | p* | home | 1.37 ± 0.13 | 0.01 ± 0.009 | 0.03 ± 0.01 | 0.01 ± 0.008 | 0.03 ± 0.01 | 0.03 ± 0.01 | 2.57 |
+| 1 | p_J | 0.00 ± 0.010 | 1.31 ± 0.13 | -0.00 ± 0.003 | 0.02 ± 0.007 | -0.00 ± 0.004 | home | 0.00 ± 0.000 | 2.57 |
+| 1 | p_U | 0.00 ± 0.01 | 1.37 ± 0.13 | -0.00 ± 0.003 | 0.00 ± 0.007 | -0.00 ± 0.005 | 0.00 ± 0.000 | home | 2.57 |
+| 1 | p_lat | -0.00 ± 0.004 | 0.94 ± 0.09 | -0.00 ± 0.003 | home | -0.00 ± 0.004 | -0.00 ± 0.003 | -0.00 ± 0.003 | 2.57 |
+| 1 | p_proj | 0.03 ± 0.010 | 1.37 ± 0.13 | -0.00 ± 0.002 | 0.00 ± 0.010 | home | -0.00 ± 0.006 | -0.00 ± 0.006 | 2.57 |
+| 1 | p*_N/10 | 0.22 ± 0.03 | home | 0.27 ± 0.03 | 0.32 ± 0.04 | 0.25 ± 0.03 | 0.33 ± 0.04 | 0.33 ± 0.04 | 2.57 |
+| 1 | p*_10N | 0.01 ± 0.007 | 1.45 ± 0.14 | home | 0.01 ± 0.007 | 0.00 ± 0.002 | 0.00 ± 0.004 | 0.00 ± 0.004 | 2.57 |
+| 1 | stress:interior | 0.01 ± 0.005 | 0.94 ± 0.09 | 0.01 ± 0.005 | 0.00 ± 0.003 | 0.01 ± 0.005 | 0.01 ± 0.005 | 0.01 ± 0.005 | 2.57 |
+| 2 | p* | home | 1.00 ± 0.12 | 0.01 ± 0.01 | 0.06 ± 0.02 | 0.01 ± 0.009 | 0.06 ± 0.02 | 0.03 ± 0.02 | 2.61 |
+| 2 | p_J | 0.02 ± 0.01 | 1.26 ± 0.13 | 0.01 ± 0.007 | 0.02 ± 0.01 | 0.01 ± 0.006 | home | 0.00 ± 0.002 | 2.61 |
+| 2 | p_U | 0.00 ± 0.01 | 1.32 ± 0.13 | -0.00 ± 0.005 | 0.02 ± 0.01 | -0.00 ± 0.006 | 0.00 ± 0.005 | home | 2.61 |
+| 2 | p_lat | 0.03 ± 0.01 | 1.72 ± 0.14 | 0.01 ± 0.006 | home | 0.02 ± 0.007 | 0.02 ± 0.009 | 0.02 ± 0.010 | 2.61 |
+| 2 | p_proj | 0.01 ± 0.009 | 1.17 ± 0.12 | 0.00 ± 0.002 | 0.03 ± 0.01 | home | 0.01 ± 0.009 | 0.00 ± 0.006 | 2.61 |
+| 2 | p*_N/10 | 0.21 ± 0.03 | home | 0.24 ± 0.03 | 0.30 ± 0.04 | 0.23 ± 0.03 | 0.34 ± 0.04 | 0.28 ± 0.04 | 2.61 |
+| 2 | p*_10N | 0.02 ± 0.009 | 1.17 ± 0.12 | home | 0.03 ± 0.01 | 0.00 ± 0.002 | 0.01 ± 0.009 | -0.00 ± 0.006 | 2.61 |
+| 2 | stress:interior | 0.02 ± 0.006 | 0.66 ± 0.08 | 0.02 ± 0.006 | 0.04 ± 0.01 | 0.02 ± 0.005 | 0.01 ± 0.005 | 0.02 ± 0.005 | 2.61 |
+| 3 | p* | home | 0.87 ± 0.11 | 0.02 ± 0.010 | 0.10 ± 0.02 | 0.02 ± 0.009 | 0.08 ± 0.02 | 0.04 ± 0.02 | 2.65 |
+| 3 | p_J | 0.03 ± 0.02 | 1.45 ± 0.15 | 0.00 ± 0.010 | 0.03 ± 0.01 | 0.01 ± 0.009 | home | -0.00 ± 0.003 | 2.65 |
+| 3 | p_U | 0.03 ± 0.01 | 1.05 ± 0.12 | 0.01 ± 0.006 | 0.08 ± 0.02 | 0.01 ± 0.006 | 0.02 ± 0.009 | home | 2.65 |
+| 3 | p_lat | 0.03 ± 0.01 | 2.21 ± 0.16 | 0.01 ± 0.007 | home | 0.02 ± 0.009 | 0.04 ± 0.01 | 0.04 ± 0.01 | 2.65 |
+| 3 | p_proj | 0.02 ± 0.010 | 0.91 ± 0.11 | 0.00 ± 0.003 | 0.06 ± 0.02 | home | 0.05 ± 0.02 | 0.02 ± 0.009 | 2.65 |
+| 3 | p*_N/10 | 0.20 ± 0.03 | home | 0.25 ± 0.03 | 0.37 ± 0.04 | 0.23 ± 0.03 | 0.45 ± 0.05 | 0.32 ± 0.04 | 2.65 |
+| 3 | p*_10N | 0.02 ± 0.01 | 1.21 ± 0.13 | home | 0.02 ± 0.02 | -0.00 ± 0.003 | 0.03 ± 0.01 | 0.02 ± 0.009 | 2.65 |
+| 3 | stress:interior | 0.01 ± 0.007 | 0.29 ± 0.05 | 0.01 ± 0.006 | 0.10 ± 0.02 | 0.01 ± 0.006 | 0.01 ± 0.005 | 0.00 ± 0.005 | 2.65 |
+| 4 | p* | home | 1.02 ± 0.12 | 0.00 ± 0.010 | 0.14 ± 0.03 | 0.00 ± 0.009 | 0.08 ± 0.03 | 0.02 ± 0.02 | 2.70 |
+| 4 | p_J | 0.06 ± 0.02 | 1.72 ± 0.16 | 0.02 ± 0.01 | 0.04 ± 0.02 | 0.02 ± 0.01 | home | 0.00 ± 0.003 | 2.70 |
+| 4 | p_U | 0.02 ± 0.01 | 1.12 ± 0.13 | 0.00 ± 0.007 | 0.11 ± 0.03 | 0.00 ± 0.007 | 0.02 ± 0.01 | home | 2.70 |
+| 4 | p_lat | 0.06 ± 0.01 | 2.80 ± 0.18 | 0.01 ± 0.007 | home | 0.03 ± 0.010 | 0.07 ± 0.01 | 0.07 ± 0.02 | 2.70 |
+| 4 | p_proj | 0.02 ± 0.010 | 1.11 ± 0.13 | 0.00 ± 0.004 | 0.10 ± 0.02 | home | 0.06 ± 0.02 | 0.01 ± 0.01 | 2.70 |
+| 4 | p*_N/10 | 0.22 ± 0.03 | home | 0.24 ± 0.03 | 0.36 ± 0.04 | 0.23 ± 0.03 | 0.42 ± 0.05 | 0.29 ± 0.04 | 2.70 |
+| 4 | p*_10N | 0.01 ± 0.01 | 1.14 ± 0.14 | home | 0.09 ± 0.02 | -0.00 ± 0.004 | 0.07 ± 0.02 | 0.03 ± 0.01 | 2.70 |
+| 4 | stress:interior | 0.01 ± 0.009 | 0.32 ± 0.05 | 0.01 ± 0.008 | 0.10 ± 0.03 | 0.01 ± 0.007 | 0.00 ± 0.006 | 0.00 ± 0.005 | 2.70 |
 
 **Square cone, twin cell (`N = 4`), `R_N`.**
 
 | `D` | nature | `p*` | `p*_N/10` | `p*_10N` | `p_proj` | `p_J` | `p_U` | `C_N` |
 |---|---|---|---|---|---|---|---|---|
-| 1 | p* | home | 0.93 ± 0.08† | 0.03 ± 0.01 | 0.01 ± 0.006 | 0.06 ± 0.02 | 0.06 ± 0.02 | 2.57 |
-| 1 | p_J | 0.04 ± 0.01 | 1.16 ± 0.09† | 0.00 ± 0.004 | 0.01 ± 0.007 | home | 0.00 ± 0.000 | 2.57 |
-| 1 | p_U | 0.02 ± 0.01 | 1.19 ± 0.09† | -0.00 ± 0.005 | 0.01 ± 0.008 | 0.00 ± 0.000 | home | 2.57 |
-| 1 | p_lat | 0.26 ± 0.02 | 1.02 ± 0.07† | 0.21 ± 0.02 | 0.24 ± 0.02 | 0.19 ± 0.02 | 0.19 ± 0.02 | 2.57 |
-| 1 | p_proj | 0.00 ± 0.005 | 0.97 ± 0.09† | 0.00 ± 0.004 | home | 0.02 ± 0.01 | 0.02 ± 0.01 | 2.57 |
-| 1 | p*_N/10 | 0.47 ± 0.03 | home | 0.63 ± 0.04† | 0.55 ± 0.04 | 0.77 ± 0.05† | 0.77 ± 0.05† | 2.57 |
-| 1 | p*_10N | 0.03 ± 0.006 | 1.08 ± 0.08† | home | 0.01 ± 0.003 | -0.00 ± 0.005 | -0.00 ± 0.005 | 2.57 |
-| 1 | stress:interior | 0.54 ± 0.03 | 1.12 ± 0.06† | 0.49 ± 0.03 | 0.51 ± 0.03 | 0.46 ± 0.03 | 0.46 ± 0.03 | 2.57 |
-| 2 | p* | home | 0.78 ± 0.08† | 0.01 ± 0.01 | 0.00 ± 0.008 | 0.37 ± 0.05† | 0.02 ± 0.02 | 2.61 |
-| 2 | p_J | 0.19 ± 0.02 | 1.10 ± 0.08† | 0.09 ± 0.02 | 0.13 ± 0.02 | home | 0.16 ± 0.02 | 2.61 |
-| 2 | p_U | 0.05 ± 0.008 | 1.03 ± 0.08† | 0.03 ± 0.009 | 0.03 ± 0.007 | 0.29 ± 0.04 | home | 2.61 |
-| 2 | p_lat | 0.77 ± 0.04 | 1.96 ± 0.10† | 0.60 ± 0.03 | 0.68 ± 0.03 | 0.31 ± 0.03 | 0.76 ± 0.03 | 2.61 |
-| 2 | p_proj | 0.01 ± 0.008 | 0.96 ± 0.08† | 0.01 ± 0.005 | home | 0.30 ± 0.05 | 0.03 ± 0.01 | 2.61 |
-| 2 | p*_N/10 | 0.42 ± 0.03 | home | 0.60 ± 0.04† | 0.54 ± 0.04 | 1.30 ± 0.10† | 0.75 ± 0.05† | 2.61 |
-| 2 | p*_10N | 0.01 ± 0.010 | 0.85 ± 0.08† | home | -0.00 ± 0.004 | 0.24 ± 0.04† | 0.02 ± 0.01 | 2.61 |
-| 2 | stress:interior | 0.58 ± 0.03 | 1.07 ± 0.05† | 0.55 ± 0.03 | 0.56 ± 0.03 | 0.57 ± 0.03 | 0.50 ± 0.03 | 2.61 |
-| 3 | p* | home | 0.86 ± 0.08† | 0.07 ± 0.02 | 0.02 ± 0.010 | 0.97 ± 0.10† | 0.05 ± 0.02 | 2.65 |
-| 3 | p_J | 0.41 ± 0.03 | 1.53 ± 0.10† | 0.19 ± 0.02 | 0.29 ± 0.02 | home | 0.43 ± 0.03 | 2.65 |
-| 3 | p_U | 0.04 ± 0.01 | 0.81 ± 0.07† | 0.06 ± 0.02 | 0.02 ± 0.01 | 0.77 ± 0.08† | home | 2.65 |
-| 3 | p_lat | 1.02 ± 0.03 | 2.77 ± 0.12† | 0.70 ± 0.03 | 0.88 ± 0.03 | 0.32 ± 0.02 | 1.10 ± 0.03 | 2.65 |
-| 3 | p_proj | 0.03 ± 0.008 | 0.86 ± 0.08† | 0.01 ± 0.008 | home | 0.59 ± 0.07† | 0.03 ± 0.01 | 2.65 |
-| 3 | p*_N/10 | 0.33 ± 0.03 | home | 0.51 ± 0.04 | 0.43 ± 0.04 | 1.87 ± 0.15† | 0.60 ± 0.05† | 2.65 |
-| 3 | p*_10N | 0.07 ± 0.01 | 0.90 ± 0.08† | home | 0.02 ± 0.007 | 0.33 ± 0.05 | 0.08 ± 0.02 | 2.65 |
-| 3 | stress:interior | 0.60 ± 0.03 | 0.90 ± 0.04 | 0.61 ± 0.03 | 0.55 ± 0.03 | 0.86 ± 0.04 | 0.51 ± 0.03 | 2.65 |
-| 4 | p* | home | 0.82 ± 0.08† | 0.08 ± 0.02 | 0.01 ± 0.01 | 1.33 ± 0.12† | 0.05 ± 0.02 | 2.70 |
-| 4 | p_J | 0.57 ± 0.03 | 1.94 ± 0.12† | 0.23 ± 0.02 | 0.41 ± 0.03 | home | 0.65 ± 0.03 | 2.70 |
-| 4 | p_U | 0.03 ± 0.01 | 0.79 ± 0.08† | 0.15 ± 0.03 | 0.04 ± 0.01 | 1.63 ± 0.13† | home | 2.70 |
-| 4 | p_lat | 1.07 ± 0.03 | 2.94 ± 0.13† | 0.64 ± 0.02 | 0.89 ± 0.03 | 0.26 ± 0.02 | 1.25 ± 0.03 | 2.70 |
-| 4 | p_proj | 0.04 ± 0.009 | 1.02 ± 0.08† | 0.03 ± 0.01 | home | 0.95 ± 0.10† | 0.06 ± 0.02 | 2.70 |
-| 4 | p*_N/10 | 0.36 ± 0.03 | home | 0.68 ± 0.05† | 0.52 ± 0.04† | 2.99 ± 0.19† | 0.61 ± 0.05† | 2.70 |
-| 4 | p*_10N | 0.10 ± 0.02 | 1.12 ± 0.09† | home | 0.03 ± 0.01 | 0.57 ± 0.08† | 0.15 ± 0.03 | 2.70 |
-| 4 | stress:interior | 0.59 ± 0.03 | 0.88 ± 0.03† | 0.66 ± 0.03 | 0.56 ± 0.03 | 1.29 ± 0.05† | 0.48 ± 0.03 | 2.70 |
+| 1 | p* | home | 0.93 ± 0.10† | 0.03 ± 0.01 | 0.01 ± 0.008 | 0.06 ± 0.02 | 0.06 ± 0.02 | 2.57 |
+| 1 | p_J | 0.04 ± 0.01 | 1.16 ± 0.11† | 0.00 ± 0.005 | 0.01 ± 0.009 | home | 0.00 ± 0.000 | 2.57 |
+| 1 | p_U | 0.02 ± 0.01 | 1.19 ± 0.11† | -0.00 ± 0.006 | 0.01 ± 0.010 | 0.00 ± 0.000 | home | 2.57 |
+| 1 | p_lat | 0.26 ± 0.03 | 1.02 ± 0.08† | 0.21 ± 0.03 | 0.24 ± 0.03 | 0.19 ± 0.03 | 0.19 ± 0.03 | 2.57 |
+| 1 | p_proj | 0.00 ± 0.006 | 0.97 ± 0.11† | 0.00 ± 0.005 | home | 0.02 ± 0.01 | 0.02 ± 0.01 | 2.57 |
+| 1 | p*_N/10 | 0.47 ± 0.04 | home | 0.63 ± 0.05 | 0.55 ± 0.04 | 0.77 ± 0.06† | 0.77 ± 0.06† | 2.57 |
+| 1 | p*_10N | 0.03 ± 0.008 | 1.08 ± 0.10† | home | 0.01 ± 0.004 | -0.00 ± 0.006 | -0.00 ± 0.006 | 2.57 |
+| 1 | stress:interior | 0.54 ± 0.04 | 1.12 ± 0.07† | 0.49 ± 0.04 | 0.51 ± 0.04 | 0.46 ± 0.04 | 0.46 ± 0.04 | 2.57 |
+| 2 | p* | home | 0.78 ± 0.10† | 0.01 ± 0.01 | 0.00 ± 0.010 | 0.37 ± 0.07† | 0.02 ± 0.02 | 2.61 |
+| 2 | p_J | 0.19 ± 0.03 | 1.10 ± 0.10† | 0.09 ± 0.02 | 0.13 ± 0.03 | home | 0.16 ± 0.03 | 2.61 |
+| 2 | p_U | 0.05 ± 0.01 | 1.03 ± 0.10† | 0.03 ± 0.01 | 0.03 ± 0.009 | 0.29 ± 0.05 | home | 2.61 |
+| 2 | p_lat | 0.77 ± 0.04 | 1.96 ± 0.12† | 0.60 ± 0.04 | 0.68 ± 0.04 | 0.31 ± 0.03 | 0.76 ± 0.04 | 2.61 |
+| 2 | p_proj | 0.01 ± 0.010 | 0.96 ± 0.10† | 0.01 ± 0.006 | home | 0.30 ± 0.06 | 0.03 ± 0.01 | 2.61 |
+| 2 | p*_N/10 | 0.42 ± 0.04 | home | 0.60 ± 0.05 | 0.54 ± 0.05 | 1.30 ± 0.12† | 0.75 ± 0.06† | 2.61 |
+| 2 | p*_10N | 0.01 ± 0.01 | 0.85 ± 0.10† | home | -0.00 ± 0.005 | 0.24 ± 0.05† | 0.02 ± 0.01 | 2.61 |
+| 2 | stress:interior | 0.58 ± 0.04 | 1.07 ± 0.06† | 0.55 ± 0.04 | 0.56 ± 0.04 | 0.57 ± 0.04 | 0.50 ± 0.04 | 2.61 |
+| 3 | p* | home | 0.86 ± 0.10† | 0.07 ± 0.02 | 0.02 ± 0.01 | 0.97 ± 0.12† | 0.05 ± 0.02 | 2.65 |
+| 3 | p_J | 0.41 ± 0.03 | 1.53 ± 0.12† | 0.19 ± 0.02 | 0.29 ± 0.03 | home | 0.43 ± 0.04 | 2.65 |
+| 3 | p_U | 0.04 ± 0.01 | 0.81 ± 0.09† | 0.06 ± 0.02 | 0.02 ± 0.01 | 0.77 ± 0.10† | home | 2.65 |
+| 3 | p_lat | 1.02 ± 0.04 | 2.77 ± 0.15† | 0.70 ± 0.03 | 0.88 ± 0.03 | 0.32 ± 0.03 | 1.10 ± 0.04 | 2.65 |
+| 3 | p_proj | 0.03 ± 0.010 | 0.86 ± 0.09† | 0.01 ± 0.009 | home | 0.59 ± 0.09† | 0.03 ± 0.01 | 2.65 |
+| 3 | p*_N/10 | 0.33 ± 0.03 | home | 0.51 ± 0.05 | 0.43 ± 0.05 | 1.87 ± 0.18† | 0.60 ± 0.06† | 2.65 |
+| 3 | p*_10N | 0.07 ± 0.02 | 0.90 ± 0.10† | home | 0.02 ± 0.009 | 0.33 ± 0.06 | 0.08 ± 0.02 | 2.65 |
+| 3 | stress:interior | 0.60 ± 0.04 | 0.90 ± 0.04 | 0.61 ± 0.04 | 0.55 ± 0.04 | 0.86 ± 0.05 | 0.51 ± 0.03 | 2.65 |
+| 4 | p* | home | 0.82 ± 0.10† | 0.08 ± 0.03 | 0.01 ± 0.01 | 1.33 ± 0.15† | 0.05 ± 0.02 | 2.70 |
+| 4 | p_J | 0.57 ± 0.04 | 1.94 ± 0.14† | 0.23 ± 0.02 | 0.41 ± 0.03 | home | 0.65 ± 0.04 | 2.70 |
+| 4 | p_U | 0.03 ± 0.02 | 0.79 ± 0.10† | 0.15 ± 0.03 | 0.04 ± 0.02 | 1.63 ± 0.16† | home | 2.70 |
+| 4 | p_lat | 1.07 ± 0.03 | 2.94 ± 0.16† | 0.64 ± 0.03 | 0.89 ± 0.03 | 0.26 ± 0.02 | 1.25 ± 0.04 | 2.70 |
+| 4 | p_proj | 0.04 ± 0.01 | 1.02 ± 0.10† | 0.03 ± 0.02 | home | 0.95 ± 0.13† | 0.06 ± 0.02 | 2.70 |
+| 4 | p*_N/10 | 0.36 ± 0.03 | home | 0.68 ± 0.06† | 0.52 ± 0.05 | 2.99 ± 0.24† | 0.61 ± 0.06† | 2.70 |
+| 4 | p*_10N | 0.10 ± 0.02 | 1.12 ± 0.11† | home | 0.03 ± 0.01 | 0.57 ± 0.10 | 0.15 ± 0.03 | 2.70 |
+| 4 | stress:interior | 0.59 ± 0.04 | 0.88 ± 0.04† | 0.66 ± 0.04 | 0.56 ± 0.04 | 1.29 ± 0.06† | 0.48 ± 0.04 | 2.70 |
 
 **Square cone, twin cell (`N = 4`), `r_N`.**
 
 | `D` | nature | `p*` | `p*_N/10` | `p*_10N` | `p_lat` | `p_proj` | `p_J` | `p_U` | `C_N` |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | p* | home | 0.29 ± 0.04 | 0.00 ± 0.003 | 0.01 ± 0.005 | 0.00 ± 0.003 | 0.01 ± 0.006 | 0.01 ± 0.006 | 2.57 |
-| 1 | p_J | 0.01 ± 0.005 | 0.38 ± 0.04 | 0.00 ± 0.001 | 0.00 ± 0.003 | 0.00 ± 0.002 | home | 0.00 ± 0.000 | 2.57 |
-| 1 | p_U | 0.01 ± 0.005 | 0.33 ± 0.04 | 0.00 ± 0.002 | -0.00 ± 0.003 | 0.01 ± 0.002 | 0.00 ± 0.000 | home | 2.57 |
-| 1 | p_lat | 0.00 ± 0.002 | 0.27 ± 0.03 | 0.00 ± 0.002 | home | 0.01 ± 0.002 | 0.00 ± 0.002 | 0.00 ± 0.002 | 2.57 |
-| 1 | p_proj | 0.00 ± 0.003 | 0.31 ± 0.04 | -0.00 ± 0.001 | -0.00 ± 0.003 | home | -0.00 ± 0.003 | -0.00 ± 0.003 | 2.57 |
-| 1 | p*_N/10 | 0.08 ± 0.02 | home | 0.09 ± 0.02 | 0.11 ± 0.02 | 0.09 ± 0.02 | 0.11 ± 0.02 | 0.11 ± 0.02 | 2.57 |
-| 1 | p*_10N | -0.00 ± 0.002 | 0.35 ± 0.04 | home | 0.00 ± 0.003 | -0.00 ± 0.001 | 0.00 ± 0.001 | 0.00 ± 0.001 | 2.57 |
-| 1 | stress:interior | 0.00 ± 0.002 | 0.19 ± 0.03 | 0.00 ± 0.002 | 0.00 ± 0.001 | 0.00 ± 0.002 | 0.00 ± 0.002 | 0.00 ± 0.002 | 2.57 |
-| 2 | p* | home | 0.32 ± 0.04 | 0.01 ± 0.003 | 0.03 ± 0.007 | 0.01 ± 0.003 | 0.02 ± 0.006 | 0.02 ± 0.005 | 2.61 |
-| 2 | p_J | 0.01 ± 0.005 | 0.29 ± 0.04 | 0.00 ± 0.003 | 0.01 ± 0.004 | 0.00 ± 0.003 | home | -0.00 ± 0.001 | 2.61 |
-| 2 | p_U | 0.01 ± 0.004 | 0.31 ± 0.04 | 0.00 ± 0.002 | 0.01 ± 0.006 | 0.00 ± 0.002 | 0.00 ± 0.003 | home | 2.61 |
-| 2 | p_lat | 0.00 ± 0.003 | 0.29 ± 0.04 | 0.00 ± 0.003 | home | 0.00 ± 0.003 | 0.00 ± 0.004 | 0.00 ± 0.004 | 2.61 |
-| 2 | p_proj | 0.00 ± 0.003 | 0.27 ± 0.04 | 0.00 ± 0.001 | 0.02 ± 0.005 | home | 0.01 ± 0.004 | 0.00 ± 0.003 | 2.61 |
-| 2 | p*_N/10 | 0.08 ± 0.01 | home | 0.09 ± 0.02 | 0.10 ± 0.02 | 0.09 ± 0.02 | 0.12 ± 0.02 | 0.10 ± 0.02 | 2.61 |
-| 2 | p*_10N | 0.00 ± 0.004 | 0.32 ± 0.04 | home | 0.00 ± 0.005 | -0.00 ± 0.001 | 0.00 ± 0.004 | 0.00 ± 0.003 | 2.61 |
-| 2 | stress:interior | -0.00 ± 0.003 | 0.12 ± 0.02 | -0.00 ± 0.003 | 0.00 ± 0.005 | 0.00 ± 0.003 | 0.00 ± 0.002 | 0.00 ± 0.003 | 2.61 |
-| 3 | p* | home | 0.28 ± 0.04 | 0.00 ± 0.003 | 0.03 ± 0.009 | -0.00 ± 0.003 | 0.01 ± 0.010 | 0.00 ± 0.006 | 2.65 |
-| 3 | p_J | 0.00 ± 0.006 | 0.28 ± 0.04 | -0.00 ± 0.004 | 0.01 ± 0.006 | -0.00 ± 0.004 | home | -0.00 ± 0.001 | 2.65 |
-| 3 | p_U | 0.00 ± 0.005 | 0.33 ± 0.04 | -0.00 ± 0.003 | 0.01 ± 0.009 | 0.00 ± 0.003 | 0.00 ± 0.005 | home | 2.65 |
-| 3 | p_lat | 0.01 ± 0.005 | 0.57 ± 0.05 | 0.00 ± 0.003 | home | 0.01 ± 0.004 | 0.01 ± 0.005 | 0.01 ± 0.005 | 2.65 |
-| 3 | p_proj | 0.00 ± 0.003 | 0.25 ± 0.04 | -0.00 ± 0.001 | 0.02 ± 0.008 | home | 0.00 ± 0.006 | -0.00 ± 0.003 | 2.65 |
-| 3 | p*_N/10 | 0.04 ± 0.02 | home | 0.05 ± 0.02 | 0.07 ± 0.02 | 0.05 ± 0.02 | 0.10 ± 0.02 | 0.07 ± 0.02 | 2.65 |
-| 3 | p*_10N | 0.01 ± 0.003 | 0.29 ± 0.04 | home | 0.01 ± 0.008 | 0.00 ± 0.001 | 0.01 ± 0.005 | -0.00 ± 0.003 | 2.65 |
-| 3 | stress:interior | 0.00 ± 0.003 | 0.08 ± 0.02 | 0.00 ± 0.003 | 0.03 ± 0.009 | 0.00 ± 0.003 | 0.00 ± 0.003 | 0.00 ± 0.003 | 2.65 |
-| 4 | p* | home | 0.29 ± 0.04 | 0.00 ± 0.003 | 0.03 ± 0.01 | 0.00 ± 0.003 | 0.02 ± 0.01 | 0.01 ± 0.006 | 2.70 |
-| 4 | p_J | -0.00 ± 0.007 | 0.42 ± 0.05 | 0.00 ± 0.005 | 0.01 ± 0.006 | -0.00 ± 0.004 | home | 0.00 ± 0.001 | 2.70 |
-| 4 | p_U | 0.01 ± 0.005 | 0.28 ± 0.04 | 0.00 ± 0.003 | 0.02 ± 0.01 | 0.00 ± 0.003 | -0.00 ± 0.008 | home | 2.70 |
-| 4 | p_lat | 0.01 ± 0.007 | 0.56 ± 0.05 | 0.00 ± 0.004 | home | 0.01 ± 0.005 | 0.01 ± 0.006 | 0.01 ± 0.006 | 2.70 |
-| 4 | p_proj | -0.00 ± 0.003 | 0.28 ± 0.04 | 0.00 ± 0.002 | 0.03 ± 0.010 | home | 0.03 ± 0.009 | 0.01 ± 0.004 | 2.70 |
-| 4 | p*_N/10 | 0.06 ± 0.01 | home | 0.06 ± 0.02 | 0.09 ± 0.02 | 0.06 ± 0.02 | 0.12 ± 0.02 | 0.07 ± 0.02 | 2.70 |
-| 4 | p*_10N | 0.00 ± 0.004 | 0.34 ± 0.04 | home | 0.03 ± 0.008 | 0.00 ± 0.002 | 0.02 ± 0.007 | 0.01 ± 0.004 | 2.70 |
-| 4 | stress:interior | 0.01 ± 0.003 | 0.09 ± 0.02 | 0.01 ± 0.003 | 0.03 ± 0.01 | 0.01 ± 0.003 | 0.01 ± 0.003 | 0.00 ± 0.003 | 2.70 |
+| 1 | p* | home | 0.29 ± 0.05 | 0.00 ± 0.004 | 0.01 ± 0.007 | 0.00 ± 0.004 | 0.01 ± 0.007 | 0.01 ± 0.007 | 2.57 |
+| 1 | p_J | 0.01 ± 0.006 | 0.38 ± 0.05 | 0.00 ± 0.002 | 0.00 ± 0.004 | 0.00 ± 0.003 | home | 0.00 ± 0.000 | 2.57 |
+| 1 | p_U | 0.01 ± 0.006 | 0.33 ± 0.05 | 0.00 ± 0.002 | -0.00 ± 0.004 | 0.01 ± 0.003 | 0.00 ± 0.000 | home | 2.57 |
+| 1 | p_lat | 0.00 ± 0.003 | 0.27 ± 0.04 | 0.00 ± 0.002 | home | 0.01 ± 0.002 | 0.00 ± 0.002 | 0.00 ± 0.002 | 2.57 |
+| 1 | p_proj | 0.00 ± 0.003 | 0.31 ± 0.05 | -0.00 ± 0.001 | -0.00 ± 0.004 | home | -0.00 ± 0.003 | -0.00 ± 0.003 | 2.57 |
+| 1 | p*_N/10 | 0.08 ± 0.02 | home | 0.09 ± 0.02 | 0.11 ± 0.03 | 0.09 ± 0.02 | 0.11 ± 0.03 | 0.11 ± 0.03 | 2.57 |
+| 1 | p*_10N | -0.00 ± 0.003 | 0.35 ± 0.05 | home | 0.00 ± 0.004 | -0.00 ± 0.001 | 0.00 ± 0.001 | 0.00 ± 0.001 | 2.57 |
+| 1 | stress:interior | 0.00 ± 0.003 | 0.19 ± 0.04 | 0.00 ± 0.003 | 0.00 ± 0.002 | 0.00 ± 0.003 | 0.00 ± 0.003 | 0.00 ± 0.003 | 2.57 |
+| 2 | p* | home | 0.32 ± 0.05 | 0.01 ± 0.004 | 0.03 ± 0.008 | 0.01 ± 0.003 | 0.02 ± 0.008 | 0.02 ± 0.006 | 2.61 |
+| 2 | p_J | 0.01 ± 0.006 | 0.29 ± 0.05 | 0.00 ± 0.003 | 0.01 ± 0.005 | 0.00 ± 0.003 | home | -0.00 ± 0.001 | 2.61 |
+| 2 | p_U | 0.01 ± 0.005 | 0.31 ± 0.05 | 0.00 ± 0.002 | 0.01 ± 0.007 | 0.00 ± 0.003 | 0.00 ± 0.004 | home | 2.61 |
+| 2 | p_lat | 0.00 ± 0.004 | 0.29 ± 0.05 | 0.00 ± 0.003 | home | 0.00 ± 0.004 | 0.00 ± 0.004 | 0.00 ± 0.005 | 2.61 |
+| 2 | p_proj | 0.00 ± 0.003 | 0.27 ± 0.04 | 0.00 ± 0.001 | 0.02 ± 0.006 | home | 0.01 ± 0.006 | 0.00 ± 0.003 | 2.61 |
+| 2 | p*_N/10 | 0.08 ± 0.02 | home | 0.09 ± 0.02 | 0.10 ± 0.02 | 0.09 ± 0.02 | 0.12 ± 0.02 | 0.10 ± 0.02 | 2.61 |
+| 2 | p*_10N | 0.00 ± 0.004 | 0.32 ± 0.05 | home | 0.00 ± 0.006 | -0.00 ± 0.001 | 0.00 ± 0.005 | 0.00 ± 0.003 | 2.61 |
+| 2 | stress:interior | -0.00 ± 0.004 | 0.12 ± 0.03 | -0.00 ± 0.003 | 0.00 ± 0.006 | 0.00 ± 0.004 | 0.00 ± 0.003 | 0.00 ± 0.003 | 2.61 |
+| 3 | p* | home | 0.28 ± 0.05 | 0.00 ± 0.004 | 0.03 ± 0.01 | -0.00 ± 0.004 | 0.01 ± 0.01 | 0.00 ± 0.007 | 2.65 |
+| 3 | p_J | 0.00 ± 0.007 | 0.28 ± 0.05 | -0.00 ± 0.005 | 0.01 ± 0.007 | -0.00 ± 0.004 | home | -0.00 ± 0.002 | 2.65 |
+| 3 | p_U | 0.00 ± 0.006 | 0.33 ± 0.05 | -0.00 ± 0.003 | 0.01 ± 0.01 | 0.00 ± 0.003 | 0.00 ± 0.006 | home | 2.65 |
+| 3 | p_lat | 0.01 ± 0.006 | 0.57 ± 0.07 | 0.00 ± 0.004 | home | 0.01 ± 0.005 | 0.01 ± 0.006 | 0.01 ± 0.006 | 2.65 |
+| 3 | p_proj | 0.00 ± 0.004 | 0.25 ± 0.04 | -0.00 ± 0.001 | 0.02 ± 0.009 | home | 0.00 ± 0.008 | -0.00 ± 0.004 | 2.65 |
+| 3 | p*_N/10 | 0.04 ± 0.02 | home | 0.05 ± 0.02 | 0.07 ± 0.02 | 0.05 ± 0.02 | 0.10 ± 0.03 | 0.07 ± 0.02 | 2.65 |
+| 3 | p*_10N | 0.01 ± 0.004 | 0.29 ± 0.05 | home | 0.01 ± 0.010 | 0.00 ± 0.001 | 0.01 ± 0.007 | -0.00 ± 0.004 | 2.65 |
+| 3 | stress:interior | 0.00 ± 0.004 | 0.08 ± 0.02 | 0.00 ± 0.004 | 0.03 ± 0.01 | 0.00 ± 0.003 | 0.00 ± 0.003 | 0.00 ± 0.003 | 2.65 |
+| 4 | p* | home | 0.29 ± 0.05 | 0.00 ± 0.004 | 0.03 ± 0.01 | 0.00 ± 0.004 | 0.02 ± 0.01 | 0.01 ± 0.008 | 2.70 |
+| 4 | p_J | -0.00 ± 0.008 | 0.42 ± 0.06 | 0.00 ± 0.006 | 0.01 ± 0.008 | -0.00 ± 0.005 | home | 0.00 ± 0.002 | 2.70 |
+| 4 | p_U | 0.01 ± 0.006 | 0.28 ± 0.05 | 0.00 ± 0.004 | 0.02 ± 0.01 | 0.00 ± 0.004 | -0.00 ± 0.010 | home | 2.70 |
+| 4 | p_lat | 0.01 ± 0.008 | 0.56 ± 0.07 | 0.00 ± 0.004 | home | 0.01 ± 0.006 | 0.01 ± 0.007 | 0.01 ± 0.007 | 2.70 |
+| 4 | p_proj | -0.00 ± 0.004 | 0.28 ± 0.05 | 0.00 ± 0.002 | 0.03 ± 0.01 | home | 0.03 ± 0.01 | 0.01 ± 0.005 | 2.70 |
+| 4 | p*_N/10 | 0.06 ± 0.02 | home | 0.06 ± 0.02 | 0.09 ± 0.02 | 0.06 ± 0.02 | 0.12 ± 0.03 | 0.07 ± 0.02 | 2.70 |
+| 4 | p*_10N | 0.00 ± 0.004 | 0.34 ± 0.05 | home | 0.03 ± 0.010 | 0.00 ± 0.002 | 0.02 ± 0.009 | 0.01 ± 0.005 | 2.70 |
+| 4 | stress:interior | 0.01 ± 0.004 | 0.09 ± 0.02 | 0.01 ± 0.004 | 0.03 ± 0.01 | 0.01 ± 0.004 | 0.01 ± 0.004 | 0.00 ± 0.003 | 2.70 |
 
 **Cone at fall-off 0.5 (the nested natures' cells), `R_N`.**
 
 | `D` | nature | `p*` | `p*_N/10` | `p*_10N` | `p_proj` | `p_J` | `p_U` | `C_N` |
 |---|---|---|---|---|---|---|---|---|
-| 1 | p* | home | 0.93 ± 0.09† | 0.02 ± 0.01 | 0.01 ± 0.006 | 0.06 ± 0.02 | 0.06 ± 0.02 | 2.57 |
-| 1 | p_J | 0.02 ± 0.01 | 0.89 ± 0.08† | -0.00 ± 0.005 | 0.00 ± 0.009 | home | 0.00 ± 0.000 | 2.57 |
-| 1 | p_U | 0.05 ± 0.006 | 1.07 ± 0.09† | 0.01 ± 0.003 | 0.03 ± 0.005 | 0.00 ± 0.000 | home | 2.57 |
-| 1 | p_lat | 0.30 ± 0.03 | 0.74 ± 0.05† | 0.25 ± 0.02 | 0.27 ± 0.02 | 0.23 ± 0.02 | 0.23 ± 0.02 | 2.57 |
-| 1 | p_proj | 0.02 ± 0.004 | 0.87 ± 0.08† | -0.01 ± 0.004 | home | -0.00 ± 0.009 | -0.00 ± 0.009 | 2.57 |
-| 1 | p*_N/10 | 0.39 ± 0.03 | home | 0.52 ± 0.04 | 0.45 ± 0.03 | 0.64 ± 0.05† | 0.64 ± 0.05† | 2.57 |
-| 1 | p*_10N | 0.02 ± 0.007 | 1.00 ± 0.08† | home | 0.01 ± 0.004 | 0.00 ± 0.006 | 0.00 ± 0.006 | 2.57 |
-| 1 | nested:thin | 0.70 ± 0.01 | 1.79 ± 0.09 | 0.67 ± 0.009 | 0.67 ± 0.01 | 0.66 ± 0.009 | 0.66 ± 0.009 | 2.57 |
-| 1 | nested:thick | 0.68 ± 0.02 | 1.38 ± 0.08 | 0.65 ± 0.01 | 0.68 ± 0.01 | 0.65 ± 0.01 | 0.65 ± 0.01 | 2.57 |
-| 2 | p* | home | 0.77 ± 0.08† | 0.02 ± 0.01 | 0.00 ± 0.007 | 0.34 ± 0.05† | 0.05 ± 0.02 | 2.61 |
-| 2 | p_J | 0.22 ± 0.02 | 1.11 ± 0.09† | 0.13 ± 0.02 | 0.17 ± 0.02 | home | 0.22 ± 0.02 | 2.61 |
-| 2 | p_U | 0.04 ± 0.009 | 0.81 ± 0.08† | 0.02 ± 0.009 | 0.02 ± 0.008 | 0.29 ± 0.04† | home | 2.61 |
-| 2 | p_lat | 0.92 ± 0.03 | 2.08 ± 0.10† | 0.73 ± 0.03 | 0.83 ± 0.03 | 0.44 ± 0.03 | 0.93 ± 0.03 | 2.61 |
-| 2 | p_proj | 0.01 ± 0.007 | 0.91 ± 0.08† | 0.01 ± 0.006 | home | 0.32 ± 0.05† | 0.03 ± 0.01 | 2.61 |
-| 2 | p*_N/10 | 0.43 ± 0.03 | home | 0.59 ± 0.04† | 0.52 ± 0.03 | 1.24 ± 0.09† | 0.72 ± 0.05† | 2.61 |
-| 2 | p*_10N | 0.02 ± 0.01 | 1.01 ± 0.09† | home | 0.01 ± 0.005 | 0.22 ± 0.04 | 0.02 ± 0.01 | 2.61 |
-| 2 | nested:thin | 0.72 ± 0.01 | 1.78 ± 0.09 | 0.83 ± 0.01 | 0.76 ± 0.01 | 1.56 ± 0.04 | 0.65 ± 0.009 | 2.61 |
-| 2 | nested:thick | 0.67 ± 0.01 | 1.52 ± 0.07 | 0.52 ± 0.01 | 0.60 ± 0.01 | 0.28 ± 0.01 | 0.65 ± 0.01 | 2.61 |
-| 3 | p* | home | 0.63 ± 0.07† | 0.04 ± 0.01 | 0.02 ± 0.010 | 0.94 ± 0.10† | 0.07 ± 0.02 | 2.62 |
-| 3 | p_J | 0.42 ± 0.03 | 1.52 ± 0.10† | 0.24 ± 0.02 | 0.31 ± 0.03 | home | 0.43 ± 0.03 | 2.62 |
-| 3 | p_U | 0.04 ± 0.010 | 0.94 ± 0.08† | 0.03 ± 0.01 | 0.02 ± 0.010 | 0.74 ± 0.08† | home | 2.62 |
-| 3 | p_lat | 1.06 ± 0.03 | 2.37 ± 0.11† | 0.81 ± 0.02 | 0.91 ± 0.02 | 0.34 ± 0.02 | 1.10 ± 0.02 | 2.62 |
-| 3 | p_proj | 0.03 ± 0.007 | 0.87 ± 0.08† | -0.01 ± 0.005 | home | 0.49 ± 0.07† | 0.03 ± 0.01 | 2.62 |
-| 3 | p*_N/10 | 0.36 ± 0.03 | home | 0.53 ± 0.04† | 0.46 ± 0.04 | 2.01 ± 0.15† | 0.63 ± 0.05† | 2.62 |
-| 3 | p*_10N | 0.03 ± 0.01 | 0.92 ± 0.08† | home | 0.01 ± 0.005 | 0.59 ± 0.07† | 0.03 ± 0.01 | 2.62 |
-| 3 | nested:thin | 0.73 ± 0.01 | 1.64 ± 0.08 | 0.92 ± 0.010 | 0.83 ± 0.01 | 2.74 ± 0.08 | 0.66 ± 0.007 | 2.62 |
-| 3 | nested:thick | 0.66 ± 0.02 | 1.45 ± 0.08 | 0.48 ± 0.01 | 0.54 ± 0.01 | 0.18 ± 0.02 | 0.65 ± 0.01 | 2.62 |
-| 4 | p* | home | 0.74 ± 0.08† | 0.06 ± 0.01 | 0.02 ± 0.01 | 1.68 ± 0.14† | 0.07 ± 0.02 | 2.62 |
-| 4 | p_J | 0.65 ± 0.03 | 1.83 ± 0.10† | 0.41 ± 0.02 | 0.50 ± 0.03 | home | 0.68 ± 0.03 | 2.62 |
-| 4 | p_U | 0.03 ± 0.01 | 1.03 ± 0.09† | 0.04 ± 0.01 | 0.02 ± 0.01 | 1.51 ± 0.12† | home | 2.62 |
-| 4 | p_lat | 1.03 ± 0.03 | 2.50 ± 0.12† | 0.76 ± 0.02 | 0.86 ± 0.03 | 0.18 ± 0.02 | 1.09 ± 0.03 | 2.62 |
-| 4 | p_proj | 0.01 ± 0.009 | 0.95 ± 0.08† | 0.01 ± 0.005 | home | 1.30 ± 0.12† | 0.02 ± 0.01 | 2.62 |
-| 4 | p*_N/10 | 0.41 ± 0.03 | home | 0.59 ± 0.04 | 0.53 ± 0.04 | 2.85 ± 0.20† | 0.72 ± 0.05† | 2.62 |
-| 4 | p*_10N | 0.05 ± 0.01 | 1.17 ± 0.09† | home | 0.01 ± 0.005 | 1.07 ± 0.11† | 0.05 ± 0.02 | 2.62 |
-| 4 | nested:thin | 0.73 ± 0.02 | 1.74 ± 0.09 | 0.93 ± 0.01 | 0.84 ± 0.01 | 3.96 ± 0.11 | 0.64 ± 0.01 | 2.62 |
-| 4 | nested:thick | 0.63 ± 0.02 | 1.56 ± 0.09 | 0.44 ± 0.02 | 0.50 ± 0.02 | 0.15 ± 0.03 | 0.64 ± 0.01 | 2.62 |
+| 1 | p* | home | 0.93 ± 0.11† | 0.02 ± 0.01 | 0.01 ± 0.008 | 0.06 ± 0.02 | 0.06 ± 0.02 | 2.57 |
+| 1 | p_J | 0.02 ± 0.01 | 0.89 ± 0.10† | -0.00 ± 0.007 | 0.00 ± 0.01 | home | 0.00 ± 0.000 | 2.57 |
+| 1 | p_U | 0.05 ± 0.008 | 1.07 ± 0.10† | 0.01 ± 0.003 | 0.03 ± 0.006 | 0.00 ± 0.000 | home | 2.57 |
+| 1 | p_lat | 0.30 ± 0.03 | 0.74 ± 0.06† | 0.25 ± 0.03 | 0.27 ± 0.03 | 0.23 ± 0.03 | 0.23 ± 0.03 | 2.57 |
+| 1 | p_proj | 0.02 ± 0.005 | 0.87 ± 0.10† | -0.01 ± 0.004 | home | -0.00 ± 0.01 | -0.00 ± 0.01 | 2.57 |
+| 1 | p*_N/10 | 0.39 ± 0.03 | home | 0.52 ± 0.05 | 0.45 ± 0.04 | 0.64 ± 0.06† | 0.64 ± 0.06† | 2.57 |
+| 1 | p*_10N | 0.02 ± 0.009 | 1.00 ± 0.10† | home | 0.01 ± 0.005 | 0.00 ± 0.007 | 0.00 ± 0.007 | 2.57 |
+| 1 | nested:thin | 0.70 ± 0.01 | 1.79 ± 0.11 | 0.67 ± 0.01 | 0.67 ± 0.01 | 0.66 ± 0.01 | 0.66 ± 0.01 | 2.57 |
+| 1 | nested:thick | 0.68 ± 0.02 | 1.38 ± 0.09 | 0.65 ± 0.02 | 0.68 ± 0.02 | 0.65 ± 0.01 | 0.65 ± 0.01 | 2.57 |
+| 2 | p* | home | 0.77 ± 0.09† | 0.02 ± 0.01 | 0.00 ± 0.009 | 0.34 ± 0.07† | 0.05 ± 0.02 | 2.61 |
+| 2 | p_J | 0.22 ± 0.03 | 1.11 ± 0.11† | 0.13 ± 0.02 | 0.17 ± 0.02 | home | 0.22 ± 0.03 | 2.61 |
+| 2 | p_U | 0.04 ± 0.01 | 0.81 ± 0.10† | 0.02 ± 0.01 | 0.02 ± 0.01 | 0.29 ± 0.05 | home | 2.61 |
+| 2 | p_lat | 0.92 ± 0.04 | 2.08 ± 0.12† | 0.73 ± 0.04 | 0.83 ± 0.04 | 0.44 ± 0.03 | 0.93 ± 0.04 | 2.61 |
+| 2 | p_proj | 0.01 ± 0.008 | 0.91 ± 0.10† | 0.01 ± 0.008 | home | 0.32 ± 0.06† | 0.03 ± 0.01 | 2.61 |
+| 2 | p*_N/10 | 0.43 ± 0.03 | home | 0.59 ± 0.05† | 0.52 ± 0.04 | 1.24 ± 0.11† | 0.72 ± 0.06† | 2.61 |
+| 2 | p*_10N | 0.02 ± 0.01 | 1.01 ± 0.11† | home | 0.01 ± 0.007 | 0.22 ± 0.05 | 0.02 ± 0.01 | 2.61 |
+| 2 | nested:thin | 0.72 ± 0.02 | 1.78 ± 0.11 | 0.83 ± 0.01 | 0.76 ± 0.01 | 1.56 ± 0.05 | 0.65 ± 0.01 | 2.61 |
+| 2 | nested:thick | 0.67 ± 0.02 | 1.52 ± 0.09 | 0.52 ± 0.01 | 0.60 ± 0.02 | 0.28 ± 0.01 | 0.65 ± 0.01 | 2.61 |
+| 3 | p* | home | 0.63 ± 0.09† | 0.04 ± 0.02 | 0.02 ± 0.01 | 0.94 ± 0.12† | 0.07 ± 0.02 | 2.62 |
+| 3 | p_J | 0.42 ± 0.04 | 1.52 ± 0.13† | 0.24 ± 0.03 | 0.31 ± 0.03 | home | 0.43 ± 0.04 | 2.62 |
+| 3 | p_U | 0.04 ± 0.01 | 0.94 ± 0.10† | 0.03 ± 0.01 | 0.02 ± 0.01 | 0.74 ± 0.09† | home | 2.62 |
+| 3 | p_lat | 1.06 ± 0.03 | 2.37 ± 0.13† | 0.81 ± 0.03 | 0.91 ± 0.03 | 0.34 ± 0.02 | 1.10 ± 0.03 | 2.62 |
+| 3 | p_proj | 0.03 ± 0.009 | 0.87 ± 0.10† | -0.01 ± 0.006 | home | 0.49 ± 0.09 | 0.03 ± 0.01 | 2.62 |
+| 3 | p*_N/10 | 0.36 ± 0.03 | home | 0.53 ± 0.05 | 0.46 ± 0.04 | 2.01 ± 0.18† | 0.63 ± 0.06† | 2.62 |
+| 3 | p*_10N | 0.03 ± 0.02 | 0.92 ± 0.10† | home | 0.01 ± 0.006 | 0.59 ± 0.09† | 0.03 ± 0.02 | 2.62 |
+| 3 | nested:thin | 0.73 ± 0.01 | 1.64 ± 0.10 | 0.92 ± 0.01 | 0.83 ± 0.01 | 2.74 ± 0.09 | 0.66 ± 0.008 | 2.62 |
+| 3 | nested:thick | 0.66 ± 0.02 | 1.45 ± 0.10 | 0.48 ± 0.02 | 0.54 ± 0.02 | 0.18 ± 0.02 | 0.65 ± 0.02 | 2.62 |
+| 4 | p* | home | 0.74 ± 0.10† | 0.06 ± 0.02 | 0.02 ± 0.01 | 1.68 ± 0.18† | 0.07 ± 0.03 | 2.62 |
+| 4 | p_J | 0.65 ± 0.04 | 1.83 ± 0.13† | 0.41 ± 0.03 | 0.50 ± 0.03 | home | 0.68 ± 0.04 | 2.62 |
+| 4 | p_U | 0.03 ± 0.01 | 1.03 ± 0.11† | 0.04 ± 0.02 | 0.02 ± 0.01 | 1.51 ± 0.15† | home | 2.62 |
+| 4 | p_lat | 1.03 ± 0.04 | 2.50 ± 0.14† | 0.76 ± 0.03 | 0.86 ± 0.03 | 0.18 ± 0.02 | 1.09 ± 0.03 | 2.62 |
+| 4 | p_proj | 0.01 ± 0.01 | 0.95 ± 0.10† | 0.01 ± 0.006 | home | 1.30 ± 0.14† | 0.02 ± 0.02 | 2.62 |
+| 4 | p*_N/10 | 0.41 ± 0.04 | home | 0.59 ± 0.05 | 0.53 ± 0.05 | 2.85 ± 0.24† | 0.72 ± 0.06† | 2.62 |
+| 4 | p*_10N | 0.05 ± 0.02 | 1.17 ± 0.11† | home | 0.01 ± 0.006 | 1.07 ± 0.13† | 0.05 ± 0.02 | 2.62 |
+| 4 | nested:thin | 0.73 ± 0.02 | 1.74 ± 0.11 | 0.93 ± 0.02 | 0.84 ± 0.02 | 3.96 ± 0.13 | 0.64 ± 0.01 | 2.62 |
+| 4 | nested:thick | 0.63 ± 0.02 | 1.56 ± 0.11 | 0.44 ± 0.02 | 0.50 ± 0.02 | 0.15 ± 0.03 | 0.64 ± 0.02 | 2.62 |
 
 **Cone at fall-off 0.5 (the nested natures' cells), `r_N`.**
 
 | `D` | nature | `p*` | `p*_N/10` | `p*_10N` | `p_lat` | `p_proj` | `p_J` | `p_U` | `C_N` |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | p* | home | 1.48 ± 0.12 | 0.01 ± 0.007 | 0.02 ± 0.01 | 0.01 ± 0.006 | 0.02 ± 0.01 | 0.02 ± 0.01 | 2.57 |
-| 1 | p_J | 0.02 ± 0.01 | 1.15 ± 0.10 | 0.00 ± 0.003 | 0.00 ± 0.005 | 0.01 ± 0.005 | home | 0.00 ± 0.000 | 2.57 |
-| 1 | p_U | 0.02 ± 0.008 | 1.51 ± 0.12 | 0.00 ± 0.002 | 0.00 ± 0.005 | 0.00 ± 0.003 | 0.00 ± 0.000 | home | 2.57 |
-| 1 | p_lat | 0.00 ± 0.004 | 0.59 ± 0.06 | -0.00 ± 0.003 | home | -0.00 ± 0.003 | -0.00 ± 0.003 | -0.00 ± 0.003 | 2.57 |
-| 1 | p_proj | 0.00 ± 0.005 | 1.33 ± 0.11 | -0.00 ± 0.002 | -0.00 ± 0.007 | home | 0.00 ± 0.004 | 0.00 ± 0.004 | 2.57 |
-| 1 | p*_N/10 | 0.17 ± 0.03 | home | 0.20 ± 0.03 | 0.23 ± 0.03 | 0.18 ± 0.03 | 0.24 ± 0.03 | 0.24 ± 0.03 | 2.57 |
-| 1 | p*_10N | 0.01 ± 0.007 | 1.12 ± 0.09 | home | 0.01 ± 0.005 | 0.00 ± 0.002 | -0.00 ± 0.002 | -0.00 ± 0.002 | 2.57 |
-| 1 | nested:thin | 0.03 ± 0.01 | 1.53 ± 0.12 | 0.01 ± 0.006 | 0.01 ± 0.008 | 0.01 ± 0.007 | 0.01 ± 0.006 | 0.01 ± 0.006 | 2.57 |
-| 1 | nested:thick | 0.03 ± 0.01 | 1.08 ± 0.10 | 0.01 ± 0.006 | 0.01 ± 0.007 | 0.01 ± 0.007 | 0.01 ± 0.005 | 0.01 ± 0.005 | 2.57 |
-| 2 | p* | home | 1.12 ± 0.10 | 0.01 ± 0.007 | 0.05 ± 0.01 | 0.01 ± 0.007 | 0.05 ± 0.02 | 0.03 ± 0.01 | 2.61 |
-| 2 | p_J | 0.03 ± 0.01 | 1.21 ± 0.10 | 0.01 ± 0.006 | 0.02 ± 0.009 | 0.01 ± 0.006 | home | 0.00 ± 0.001 | 2.61 |
-| 2 | p_U | 0.01 ± 0.008 | 1.10 ± 0.10 | 0.00 ± 0.004 | 0.03 ± 0.01 | 0.01 ± 0.004 | 0.00 ± 0.005 | home | 2.61 |
-| 2 | p_lat | 0.00 ± 0.008 | 1.50 ± 0.12 | 0.00 ± 0.005 | home | 0.01 ± 0.006 | 0.02 ± 0.008 | 0.03 ± 0.008 | 2.61 |
-| 2 | p_proj | 0.01 ± 0.007 | 1.22 ± 0.10 | -0.00 ± 0.002 | 0.02 ± 0.01 | home | 0.01 ± 0.010 | -0.00 ± 0.006 | 2.61 |
-| 2 | p*_N/10 | 0.23 ± 0.02 | home | 0.28 ± 0.02 | 0.34 ± 0.03 | 0.28 ± 0.02 | 0.41 ± 0.03 | 0.35 ± 0.03 | 2.61 |
-| 2 | p*_10N | 0.01 ± 0.007 | 1.29 ± 0.11 | home | 0.04 ± 0.01 | -0.00 ± 0.002 | 0.01 ± 0.008 | -0.01 ± 0.005 | 2.61 |
-| 2 | nested:thin | 0.04 ± 0.01 | 1.39 ± 0.11 | 0.02 ± 0.008 | 0.08 ± 0.02 | 0.02 ± 0.009 | 0.02 ± 0.010 | 0.01 ± 0.008 | 2.61 |
-| 2 | nested:thick | 0.03 ± 0.01 | 0.97 ± 0.09 | 0.01 ± 0.008 | 0.04 ± 0.009 | 0.01 ± 0.008 | 0.00 ± 0.007 | 0.00 ± 0.007 | 2.61 |
-| 3 | p* | home | 1.00 ± 0.09 | 0.00 ± 0.008 | 0.07 ± 0.01 | 0.00 ± 0.007 | 0.07 ± 0.02 | 0.02 ± 0.01 | 2.62 |
-| 3 | p_J | 0.05 ± 0.01 | 1.45 ± 0.12 | 0.02 ± 0.006 | 0.03 ± 0.008 | 0.02 ± 0.006 | home | 0.00 ± 0.002 | 2.62 |
-| 3 | p_U | 0.02 ± 0.008 | 1.27 ± 0.11 | 0.01 ± 0.004 | 0.05 ± 0.01 | 0.01 ± 0.004 | 0.01 ± 0.008 | home | 2.62 |
-| 3 | p_lat | 0.01 ± 0.009 | 1.85 ± 0.13 | 0.00 ± 0.005 | home | 0.01 ± 0.006 | 0.02 ± 0.008 | 0.01 ± 0.008 | 2.62 |
-| 3 | p_proj | 0.01 ± 0.007 | 1.11 ± 0.10 | 0.00 ± 0.002 | 0.04 ± 0.01 | home | 0.02 ± 0.01 | 0.00 ± 0.006 | 2.62 |
-| 3 | p*_N/10 | 0.21 ± 0.03 | home | 0.24 ± 0.03 | 0.33 ± 0.03 | 0.23 ± 0.03 | 0.42 ± 0.04 | 0.29 ± 0.03 | 2.62 |
-| 3 | p*_10N | 0.01 ± 0.007 | 1.28 ± 0.11 | home | 0.05 ± 0.01 | -0.00 ± 0.002 | 0.04 ± 0.01 | 0.00 ± 0.005 | 2.62 |
-| 3 | nested:thin | 0.03 ± 0.010 | 1.29 ± 0.10 | 0.01 ± 0.005 | 0.09 ± 0.02 | 0.01 ± 0.006 | 0.04 ± 0.01 | 0.00 ± 0.004 | 2.62 |
-| 3 | nested:thick | 0.05 ± 0.01 | 1.01 ± 0.09 | 0.02 ± 0.007 | 0.03 ± 0.009 | 0.03 ± 0.008 | 0.02 ± 0.005 | 0.02 ± 0.005 | 2.62 |
-| 4 | p* | home | 1.00 ± 0.09 | 0.02 ± 0.007 | 0.07 ± 0.02 | 0.01 ± 0.007 | 0.09 ± 0.02 | 0.03 ± 0.01 | 2.62 |
-| 4 | p_J | 0.05 ± 0.01 | 1.46 ± 0.11 | 0.01 ± 0.006 | 0.02 ± 0.008 | 0.01 ± 0.006 | home | -0.00 ± 0.002 | 2.62 |
-| 4 | p_U | 0.03 ± 0.010 | 1.33 ± 0.11 | 0.01 ± 0.004 | 0.07 ± 0.01 | 0.01 ± 0.004 | 0.05 ± 0.01 | home | 2.62 |
-| 4 | p_lat | 0.04 ± 0.01 | 2.07 ± 0.13 | 0.01 ± 0.006 | home | 0.02 ± 0.007 | 0.02 ± 0.008 | 0.03 ± 0.008 | 2.62 |
-| 4 | p_proj | 0.02 ± 0.008 | 1.30 ± 0.11 | 0.00 ± 0.002 | 0.04 ± 0.01 | home | 0.05 ± 0.02 | 0.01 ± 0.006 | 2.62 |
-| 4 | p*_N/10 | 0.16 ± 0.03 | home | 0.19 ± 0.03 | 0.26 ± 0.03 | 0.18 ± 0.03 | 0.42 ± 0.05 | 0.23 ± 0.03 | 2.62 |
-| 4 | p*_10N | 0.03 ± 0.009 | 1.55 ± 0.12 | home | 0.02 ± 0.01 | 0.00 ± 0.002 | 0.04 ± 0.02 | 0.00 ± 0.006 | 2.62 |
-| 4 | nested:thin | 0.02 ± 0.01 | 1.34 ± 0.11 | 0.02 ± 0.01 | 0.10 ± 0.02 | 0.02 ± 0.01 | 0.08 ± 0.02 | 0.02 ± 0.010 | 2.62 |
-| 4 | nested:thick | 0.04 ± 0.01 | 1.15 ± 0.10 | 0.03 ± 0.01 | 0.04 ± 0.01 | 0.03 ± 0.01 | 0.02 ± 0.010 | 0.02 ± 0.01 | 2.62 |
+| 1 | p* | home | 1.48 ± 0.14 | 0.01 ± 0.009 | 0.02 ± 0.01 | 0.01 ± 0.007 | 0.02 ± 0.01 | 0.02 ± 0.01 | 2.57 |
+| 1 | p_J | 0.02 ± 0.01 | 1.15 ± 0.12 | 0.00 ± 0.004 | 0.00 ± 0.006 | 0.01 ± 0.006 | home | 0.00 ± 0.000 | 2.57 |
+| 1 | p_U | 0.02 ± 0.01 | 1.51 ± 0.15 | 0.00 ± 0.002 | 0.00 ± 0.006 | 0.00 ± 0.004 | 0.00 ± 0.000 | home | 2.57 |
+| 1 | p_lat | 0.00 ± 0.005 | 0.59 ± 0.08 | -0.00 ± 0.004 | home | -0.00 ± 0.004 | -0.00 ± 0.003 | -0.00 ± 0.003 | 2.57 |
+| 1 | p_proj | 0.00 ± 0.006 | 1.33 ± 0.14 | -0.00 ± 0.002 | -0.00 ± 0.008 | home | 0.00 ± 0.005 | 0.00 ± 0.005 | 2.57 |
+| 1 | p*_N/10 | 0.17 ± 0.03 | home | 0.20 ± 0.04 | 0.23 ± 0.04 | 0.18 ± 0.04 | 0.24 ± 0.04 | 0.24 ± 0.04 | 2.57 |
+| 1 | p*_10N | 0.01 ± 0.008 | 1.12 ± 0.12 | home | 0.01 ± 0.007 | 0.00 ± 0.002 | -0.00 ± 0.003 | -0.00 ± 0.003 | 2.57 |
+| 1 | nested:thin | 0.03 ± 0.01 | 1.53 ± 0.14 | 0.01 ± 0.008 | 0.01 ± 0.010 | 0.01 ± 0.009 | 0.01 ± 0.007 | 0.01 ± 0.007 | 2.57 |
+| 1 | nested:thick | 0.03 ± 0.01 | 1.08 ± 0.12 | 0.01 ± 0.007 | 0.01 ± 0.009 | 0.01 ± 0.008 | 0.01 ± 0.006 | 0.01 ± 0.006 | 2.57 |
+| 2 | p* | home | 1.12 ± 0.12 | 0.01 ± 0.009 | 0.05 ± 0.02 | 0.01 ± 0.008 | 0.05 ± 0.02 | 0.03 ± 0.01 | 2.61 |
+| 2 | p_J | 0.03 ± 0.02 | 1.21 ± 0.12 | 0.01 ± 0.007 | 0.02 ± 0.01 | 0.01 ± 0.007 | home | 0.00 ± 0.002 | 2.61 |
+| 2 | p_U | 0.01 ± 0.01 | 1.10 ± 0.12 | 0.00 ± 0.004 | 0.03 ± 0.01 | 0.01 ± 0.005 | 0.00 ± 0.006 | home | 2.61 |
+| 2 | p_lat | 0.00 ± 0.01 | 1.50 ± 0.14 | 0.00 ± 0.006 | home | 0.01 ± 0.008 | 0.02 ± 0.010 | 0.03 ± 0.01 | 2.61 |
+| 2 | p_proj | 0.01 ± 0.009 | 1.22 ± 0.13 | -0.00 ± 0.003 | 0.02 ± 0.01 | home | 0.01 ± 0.01 | -0.00 ± 0.007 | 2.61 |
+| 2 | p*_N/10 | 0.23 ± 0.03 | home | 0.28 ± 0.03 | 0.34 ± 0.04 | 0.28 ± 0.03 | 0.41 ± 0.04 | 0.35 ± 0.04 | 2.61 |
+| 2 | p*_10N | 0.01 ± 0.009 | 1.29 ± 0.13 | home | 0.04 ± 0.01 | -0.00 ± 0.003 | 0.01 ± 0.01 | -0.01 ± 0.006 | 2.61 |
+| 2 | nested:thin | 0.04 ± 0.01 | 1.39 ± 0.14 | 0.02 ± 0.010 | 0.08 ± 0.02 | 0.02 ± 0.01 | 0.02 ± 0.01 | 0.01 ± 0.009 | 2.61 |
+| 2 | nested:thick | 0.03 ± 0.01 | 0.97 ± 0.11 | 0.01 ± 0.01 | 0.04 ± 0.01 | 0.01 ± 0.01 | 0.00 ± 0.008 | 0.00 ± 0.009 | 2.61 |
+| 3 | p* | home | 1.00 ± 0.11 | 0.00 ± 0.009 | 0.07 ± 0.02 | 0.00 ± 0.009 | 0.07 ± 0.02 | 0.02 ± 0.01 | 2.62 |
+| 3 | p_J | 0.05 ± 0.01 | 1.45 ± 0.15 | 0.02 ± 0.007 | 0.03 ± 0.01 | 0.02 ± 0.007 | home | 0.00 ± 0.003 | 2.62 |
+| 3 | p_U | 0.02 ± 0.01 | 1.27 ± 0.14 | 0.01 ± 0.005 | 0.05 ± 0.02 | 0.01 ± 0.005 | 0.01 ± 0.009 | home | 2.62 |
+| 3 | p_lat | 0.01 ± 0.01 | 1.85 ± 0.16 | 0.00 ± 0.006 | home | 0.01 ± 0.007 | 0.02 ± 0.010 | 0.01 ± 0.010 | 2.62 |
+| 3 | p_proj | 0.01 ± 0.009 | 1.11 ± 0.12 | 0.00 ± 0.003 | 0.04 ± 0.02 | home | 0.02 ± 0.01 | 0.00 ± 0.007 | 2.62 |
+| 3 | p*_N/10 | 0.21 ± 0.03 | home | 0.24 ± 0.03 | 0.33 ± 0.04 | 0.23 ± 0.03 | 0.42 ± 0.05 | 0.29 ± 0.04 | 2.62 |
+| 3 | p*_10N | 0.01 ± 0.009 | 1.28 ± 0.13 | home | 0.05 ± 0.01 | -0.00 ± 0.003 | 0.04 ± 0.01 | 0.00 ± 0.006 | 2.62 |
+| 3 | nested:thin | 0.03 ± 0.01 | 1.29 ± 0.13 | 0.01 ± 0.006 | 0.09 ± 0.02 | 0.01 ± 0.007 | 0.04 ± 0.01 | 0.00 ± 0.005 | 2.62 |
+| 3 | nested:thick | 0.05 ± 0.01 | 1.01 ± 0.11 | 0.02 ± 0.009 | 0.03 ± 0.01 | 0.03 ± 0.010 | 0.02 ± 0.006 | 0.02 ± 0.007 | 2.62 |
+| 4 | p* | home | 1.00 ± 0.11 | 0.02 ± 0.009 | 0.07 ± 0.02 | 0.01 ± 0.009 | 0.09 ± 0.03 | 0.03 ± 0.01 | 2.62 |
+| 4 | p_J | 0.05 ± 0.02 | 1.46 ± 0.14 | 0.01 ± 0.008 | 0.02 ± 0.01 | 0.01 ± 0.008 | home | -0.00 ± 0.003 | 2.62 |
+| 4 | p_U | 0.03 ± 0.01 | 1.33 ± 0.13 | 0.01 ± 0.005 | 0.07 ± 0.02 | 0.01 ± 0.005 | 0.05 ± 0.02 | home | 2.62 |
+| 4 | p_lat | 0.04 ± 0.01 | 2.07 ± 0.16 | 0.01 ± 0.007 | home | 0.02 ± 0.009 | 0.02 ± 0.010 | 0.03 ± 0.01 | 2.62 |
+| 4 | p_proj | 0.02 ± 0.009 | 1.30 ± 0.14 | 0.00 ± 0.002 | 0.04 ± 0.02 | home | 0.05 ± 0.02 | 0.01 ± 0.007 | 2.62 |
+| 4 | p*_N/10 | 0.16 ± 0.03 | home | 0.19 ± 0.04 | 0.26 ± 0.04 | 0.18 ± 0.03 | 0.42 ± 0.06 | 0.23 ± 0.04 | 2.62 |
+| 4 | p*_10N | 0.03 ± 0.01 | 1.55 ± 0.14 | home | 0.02 ± 0.02 | 0.00 ± 0.003 | 0.04 ± 0.02 | 0.00 ± 0.007 | 2.62 |
+| 4 | nested:thin | 0.02 ± 0.02 | 1.34 ± 0.13 | 0.02 ± 0.01 | 0.10 ± 0.03 | 0.02 ± 0.01 | 0.08 ± 0.02 | 0.02 ± 0.01 | 2.62 |
+| 4 | nested:thick | 0.04 ± 0.02 | 1.15 ± 0.13 | 0.03 ± 0.01 | 0.04 ± 0.01 | 0.03 ± 0.01 | 0.02 ± 0.01 | 0.02 ± 0.01 | 2.62 |
 
 **Square cone at fall-off 0.1, `R_N`.**
 
 | `D` | nature | `p*` | `p_J` | `p_U` | `C_N` |
 |---|---|---|---|---|---|
-| 2 | p* | home | 0.42 ± 0.06† | 0.07 ± 0.02 | 2.61 |
-| 2 | p_J | 0.20 ± 0.02 | home | 0.18 ± 0.02 | 2.61 |
-| 2 | p_U | 0.05 ± 0.009 | 0.30 ± 0.04† | home | 2.61 |
-| 2 | stress:interior | 0.59 ± 0.03 | 0.54 ± 0.03 | 0.50 ± 0.03 | 2.61 |
-| 3 | p* | home | 0.80 ± 0.09† | 0.03 ± 0.02 | 2.61 |
-| 3 | p_J | 0.38 ± 0.03 | home | 0.41 ± 0.03 | 2.61 |
-| 3 | p_U | 0.04 ± 0.01 | 0.92 ± 0.08† | home | 2.61 |
-| 3 | stress:interior | 0.49 ± 0.04 | 0.86 ± 0.04† | 0.40 ± 0.04 | 2.61 |
-| 4 | p* | home | 1.57 ± 0.14† | 0.06 ± 0.02 | 2.61 |
-| 4 | p_J | 0.56 ± 0.04 | home | 0.59 ± 0.04 | 2.61 |
-| 4 | p_U | 0.02 ± 0.01 | 1.66 ± 0.12† | home | 2.61 |
-| 4 | stress:interior | 0.59 ± 0.03 | 1.35 ± 0.05† | 0.51 ± 0.03 | 2.61 |
+| 2 | p* | home | 0.42 ± 0.07† | 0.07 ± 0.02 | 2.61 |
+| 2 | p_J | 0.20 ± 0.02 | home | 0.18 ± 0.03 | 2.61 |
+| 2 | p_U | 0.05 ± 0.01 | 0.30 ± 0.05 | home | 2.61 |
+| 2 | stress:interior | 0.59 ± 0.04 | 0.54 ± 0.04 | 0.50 ± 0.04 | 2.61 |
+| 3 | p* | home | 0.80 ± 0.11† | 0.03 ± 0.02 | 2.61 |
+| 3 | p_J | 0.38 ± 0.04 | home | 0.41 ± 0.04 | 2.61 |
+| 3 | p_U | 0.04 ± 0.01 | 0.92 ± 0.10† | home | 2.61 |
+| 3 | stress:interior | 0.49 ± 0.04 | 0.86 ± 0.05† | 0.40 ± 0.04 | 2.61 |
+| 4 | p* | home | 1.57 ± 0.17† | 0.06 ± 0.02 | 2.61 |
+| 4 | p_J | 0.56 ± 0.04 | home | 0.59 ± 0.05 | 2.61 |
+| 4 | p_U | 0.02 ± 0.01 | 1.66 ± 0.15† | home | 2.61 |
+| 4 | stress:interior | 0.59 ± 0.03 | 1.35 ± 0.06† | 0.51 ± 0.03 | 2.61 |
 
 **Square cone at fall-off 0.1, `r_N`.**
 
 | `D` | nature | `p*` | `p_J` | `p_U` | `C_N` |
 |---|---|---|---|---|---|
-| 2 | p* | home | 0.04 ± 0.01 | 0.03 ± 0.01 | 2.61 |
-| 2 | p_J | 0.02 ± 0.008 | home | 0.00 ± 0.001 | 2.61 |
-| 2 | p_U | 0.01 ± 0.009 | 0.01 ± 0.005 | home | 2.61 |
-| 2 | stress:interior | 0.00 ± 0.005 | 0.00 ± 0.004 | 0.00 ± 0.004 | 2.61 |
+| 2 | p* | home | 0.04 ± 0.02 | 0.03 ± 0.01 | 2.61 |
+| 2 | p_J | 0.02 ± 0.01 | home | 0.00 ± 0.002 | 2.61 |
+| 2 | p_U | 0.01 ± 0.01 | 0.01 ± 0.006 | home | 2.61 |
+| 2 | stress:interior | 0.00 ± 0.006 | 0.00 ± 0.005 | 0.00 ± 0.005 | 2.61 |
 | 3 | p* | home | 0.09 ± 0.02 | 0.05 ± 0.01 | 2.61 |
-| 3 | p_J | 0.02 ± 0.01 | home | 0.00 ± 0.002 | 2.61 |
-| 3 | p_U | 0.03 ± 0.01 | 0.00 ± 0.007 | home | 2.61 |
-| 3 | stress:interior | 0.01 ± 0.006 | 0.01 ± 0.005 | 0.01 ± 0.005 | 2.61 |
-| 4 | p* | home | 0.07 ± 0.02 | 0.02 ± 0.01 | 2.61 |
-| 4 | p_J | 0.04 ± 0.01 | home | 0.00 ± 0.003 | 2.61 |
-| 4 | p_U | 0.02 ± 0.01 | 0.03 ± 0.01 | home | 2.61 |
-| 4 | stress:interior | 0.00 ± 0.005 | 0.00 ± 0.005 | 0.00 ± 0.004 | 2.61 |
+| 3 | p_J | 0.02 ± 0.01 | home | 0.00 ± 0.003 | 2.61 |
+| 3 | p_U | 0.03 ± 0.01 | 0.00 ± 0.009 | home | 2.61 |
+| 3 | stress:interior | 0.01 ± 0.008 | 0.01 ± 0.006 | 0.01 ± 0.006 | 2.61 |
+| 4 | p* | home | 0.07 ± 0.03 | 0.02 ± 0.01 | 2.61 |
+| 4 | p_J | 0.04 ± 0.01 | home | 0.00 ± 0.004 | 2.61 |
+| 4 | p_U | 0.02 ± 0.01 | 0.03 ± 0.02 | home | 2.61 |
+| 4 | stress:interior | 0.00 ± 0.006 | 0.00 ± 0.006 | 0.00 ± 0.005 | 2.61 |
 
 **Curvature cell, κ = ½, `R_N`.**
 
 | `D` | nature | `p*` | `p*_N/10` | `p*_10N` | `p_proj` | `p_J` | `p_U` | `p_ref` | `C_N` |
 |---|---|---|---|---|---|---|---|---|---|
-| 2 | p* | home | 1.52 ± 0.12† | 0.10 ± 0.02 | 0.05 ± 0.01 | 0.32 ± 0.04† | 0.29 ± 0.04† | 0.33 ± 0.04† | 3.34 |
-| 2 | p_J | 0.21 ± 0.03 | 2.49 ± 0.14† | 0.03 ± 0.01 | 0.08 ± 0.02 | home | 0.15 ± 0.02 | 0.17 ± 0.02 | 3.34 |
-| 2 | p_U | 0.19 ± 0.03 | 1.96 ± 0.13† | 0.15 ± 0.03 | 0.12 ± 0.02 | 0.31 ± 0.04 | home | 0.01 ± 0.005 | 3.34 |
-| 2 | p_lat | 0.82 ± 0.03 | 4.00 ± 0.16† | 0.54 ± 0.03 | 0.65 ± 0.03 | 0.43 ± 0.02 | 0.89 ± 0.03 | 0.90 ± 0.03 | 3.34 |
-| 2 | p_proj | 0.02 ± 0.01 | 2.00 ± 0.14† | 0.03 ± 0.010 | home | 0.20 ± 0.03 | 0.21 ± 0.03 | 0.25 ± 0.03 | 3.34 |
-| 2 | p*_N/10 | 0.65 ± 0.04 | home | 1.09 ± 0.06† | 0.86 ± 0.05† | 1.73 ± 0.09† | 1.36 ± 0.07† | 1.48 ± 0.08† | 3.34 |
-| 2 | p*_10N | 0.09 ± 0.02 | 2.34 ± 0.15† | home | 0.03 ± 0.008 | 0.04 ± 0.02 | 0.15 ± 0.02 | 0.18 ± 0.02 | 3.34 |
-| 2 | stress:vertex | 2.34 ± 0.03 | 4.78 ± 0.14† | 2.53 ± 0.04 | 2.39 ± 0.03 | 2.91 ± 0.05† | 3.17 ± 0.05† | 3.50 ± 0.06† | 3.34 |
-| 2 | p_ref | 0.20 ± 0.03 | 2.20 ± 0.13† | 0.11 ± 0.03 | 0.10 ± 0.02 | 0.22 ± 0.04 | -0.00 ± 0.004 | home | 3.34 |
-| 3 | p* | home | 1.71 ± 0.13† | 0.11 ± 0.02 | 0.05 ± 0.01 | 0.60 ± 0.07† | 0.32 ± 0.04† | 0.38 ± 0.04† | 3.35 |
-| 3 | p_J | 0.39 ± 0.03 | 3.21 ± 0.17† | 0.12 ± 0.02 | 0.20 ± 0.02 | home | 0.40 ± 0.03 | 0.42 ± 0.03 | 3.35 |
-| 3 | p_U | 0.24 ± 0.03 | 1.98 ± 0.13† | 0.17 ± 0.03 | 0.16 ± 0.02 | 0.71 ± 0.07† | home | -0.00 ± 0.004 | 3.35 |
-| 3 | p_lat | 0.90 ± 0.03 | 4.60 ± 0.17† | 0.58 ± 0.02 | 0.70 ± 0.03 | 0.31 ± 0.02 | 1.02 ± 0.02 | 1.02 ± 0.02† | 3.35 |
-| 3 | p_proj | 0.04 ± 0.01 | 1.89 ± 0.14† | 0.04 ± 0.010 | home | 0.47 ± 0.06† | 0.18 ± 0.03 | 0.23 ± 0.04 | 3.35 |
-| 3 | p*_N/10 | 0.70 ± 0.04 | home | 1.19 ± 0.05† | 0.95 ± 0.05† | 2.45 ± 0.12† | 1.43 ± 0.07† | 1.56 ± 0.08† | 3.35 |
-| 3 | p*_10N | 0.12 ± 0.02 | 2.11 ± 0.14† | home | 0.02 ± 0.007 | 0.17 ± 0.03 | 0.15 ± 0.02 | 0.17 ± 0.03 | 3.35 |
-| 3 | stress:vertex | 2.33 ± 0.03 | 4.96 ± 0.15† | 2.48 ± 0.04 | 2.30 ± 0.03 | 2.76 ± 0.06† | 3.11 ± 0.04† | 3.62 ± 0.06† | 3.35 |
-| 3 | p_ref | 0.25 ± 0.03 | 2.01 ± 0.12† | 0.19 ± 0.03 | 0.17 ± 0.02 | 0.79 ± 0.08† | -0.00 ± 0.005 | home | 3.35 |
-| 4 | p* | home | 1.35 ± 0.11† | 0.13 ± 0.02† | 0.06 ± 0.02 | 1.16 ± 0.11† | 0.29 ± 0.04† | 0.36 ± 0.05† | 3.35 |
-| 4 | p_J | 0.51 ± 0.03 | 3.59 ± 0.17† | 0.24 ± 0.02 | 0.32 ± 0.03 | home | 0.65 ± 0.03† | 0.66 ± 0.03† | 3.35 |
-| 4 | p_U | 0.19 ± 0.03 | 1.89 ± 0.13† | 0.16 ± 0.03 | 0.14 ± 0.02 | 1.43 ± 0.12† | home | 0.01 ± 0.007 | 3.35 |
-| 4 | p_lat | 0.86 ± 0.03 | 4.51 ± 0.17† | 0.54 ± 0.03 | 0.65 ± 0.03 | 0.18 ± 0.02 | 0.97 ± 0.03 | 0.99 ± 0.03 | 3.35 |
-| 4 | p_proj | 0.05 ± 0.01 | 2.08 ± 0.14† | 0.02 ± 0.008 | home | 0.69 ± 0.08† | 0.16 ± 0.03 | 0.22 ± 0.03 | 3.35 |
-| 4 | p*_N/10 | 0.66 ± 0.04 | home | 1.17 ± 0.06† | 0.97 ± 0.05† | 3.06 ± 0.17† | 1.45 ± 0.07† | 1.60 ± 0.09† | 3.35 |
-| 4 | p*_10N | 0.11 ± 0.02 | 2.04 ± 0.14† | home | 0.01 ± 0.007 | 0.42 ± 0.06† | 0.19 ± 0.02 | 0.21 ± 0.03 | 3.35 |
-| 4 | stress:vertex | 2.28 ± 0.04 | 5.06 ± 0.15† | 2.42 ± 0.04 | 2.36 ± 0.04 | 2.69 ± 0.07† | 3.06 ± 0.04† | 3.71 ± 0.07† | 3.35 |
-| 4 | p_ref | 0.24 ± 0.03 | 2.05 ± 0.13† | 0.23 ± 0.03 | 0.19 ± 0.03 | 1.60 ± 0.12† | 0.00 ± 0.005 | home | 3.35 |
+| 2 | p* | home | 1.52 ± 0.15† | 0.10 ± 0.03 | 0.05 ± 0.02 | 0.32 ± 0.05† | 0.29 ± 0.05† | 0.33 ± 0.05† | 3.34 |
+| 2 | p_J | 0.21 ± 0.03 | 2.49 ± 0.18† | 0.03 ± 0.01 | 0.08 ± 0.02 | home | 0.15 ± 0.03 | 0.17 ± 0.03 | 3.34 |
+| 2 | p_U | 0.19 ± 0.03 | 1.96 ± 0.15† | 0.15 ± 0.03 | 0.12 ± 0.03 | 0.31 ± 0.05 | home | 0.01 ± 0.006 | 3.34 |
+| 2 | p_lat | 0.82 ± 0.04 | 4.00 ± 0.20† | 0.54 ± 0.03 | 0.65 ± 0.04 | 0.43 ± 0.03 | 0.89 ± 0.03 | 0.90 ± 0.03 | 3.34 |
+| 2 | p_proj | 0.02 ± 0.02 | 2.00 ± 0.17† | 0.03 ± 0.01 | home | 0.20 ± 0.04 | 0.21 ± 0.03 | 0.25 ± 0.04 | 3.34 |
+| 2 | p*_N/10 | 0.65 ± 0.05 | home | 1.09 ± 0.07† | 0.86 ± 0.06 | 1.73 ± 0.11† | 1.36 ± 0.09† | 1.48 ± 0.10† | 3.34 |
+| 2 | p*_10N | 0.09 ± 0.02 | 2.34 ± 0.19† | home | 0.03 ± 0.009 | 0.04 ± 0.02 | 0.15 ± 0.03 | 0.18 ± 0.03 | 3.34 |
+| 2 | stress:vertex | 2.34 ± 0.04 | 4.78 ± 0.17† | 2.53 ± 0.05 | 2.39 ± 0.04 | 2.91 ± 0.07† | 3.17 ± 0.06† | 3.50 ± 0.07† | 3.34 |
+| 2 | p_ref | 0.20 ± 0.04 | 2.20 ± 0.16† | 0.11 ± 0.03 | 0.10 ± 0.03 | 0.22 ± 0.05 | -0.00 ± 0.005 | home | 3.34 |
+| 3 | p* | home | 1.71 ± 0.16† | 0.11 ± 0.03 | 0.05 ± 0.02 | 0.60 ± 0.09† | 0.32 ± 0.05 | 0.38 ± 0.05 | 3.35 |
+| 3 | p_J | 0.39 ± 0.04 | 3.21 ± 0.21† | 0.12 ± 0.02 | 0.20 ± 0.03 | home | 0.40 ± 0.03 | 0.42 ± 0.03 | 3.35 |
+| 3 | p_U | 0.24 ± 0.03 | 1.98 ± 0.16† | 0.17 ± 0.03 | 0.16 ± 0.03 | 0.71 ± 0.09† | home | -0.00 ± 0.005 | 3.35 |
+| 3 | p_lat | 0.90 ± 0.04 | 4.60 ± 0.21† | 0.58 ± 0.03 | 0.70 ± 0.03 | 0.31 ± 0.02 | 1.02 ± 0.03 | 1.02 ± 0.03 | 3.35 |
+| 3 | p_proj | 0.04 ± 0.02 | 1.89 ± 0.17† | 0.04 ± 0.01 | home | 0.47 ± 0.07 | 0.18 ± 0.04 | 0.23 ± 0.04 | 3.35 |
+| 3 | p*_N/10 | 0.70 ± 0.04 | home | 1.19 ± 0.07† | 0.95 ± 0.06† | 2.45 ± 0.15† | 1.43 ± 0.09† | 1.56 ± 0.10† | 3.35 |
+| 3 | p*_10N | 0.12 ± 0.02 | 2.11 ± 0.17† | home | 0.02 ± 0.009 | 0.17 ± 0.04 | 0.15 ± 0.03 | 0.17 ± 0.03 | 3.35 |
+| 3 | stress:vertex | 2.33 ± 0.04 | 4.96 ± 0.18† | 2.48 ± 0.05 | 2.30 ± 0.04 | 2.76 ± 0.07† | 3.11 ± 0.05† | 3.62 ± 0.07† | 3.35 |
+| 3 | p_ref | 0.25 ± 0.03 | 2.01 ± 0.14† | 0.19 ± 0.04 | 0.17 ± 0.03 | 0.79 ± 0.10† | -0.00 ± 0.006 | home | 3.35 |
+| 4 | p* | home | 1.35 ± 0.14† | 0.13 ± 0.03 | 0.06 ± 0.02 | 1.16 ± 0.13† | 0.29 ± 0.05† | 0.36 ± 0.06† | 3.35 |
+| 4 | p_J | 0.51 ± 0.04 | 3.59 ± 0.21† | 0.24 ± 0.03 | 0.32 ± 0.03 | home | 0.65 ± 0.04 | 0.66 ± 0.04 | 3.35 |
+| 4 | p_U | 0.19 ± 0.03 | 1.89 ± 0.16† | 0.16 ± 0.04 | 0.14 ± 0.03 | 1.43 ± 0.15† | home | 0.01 ± 0.008 | 3.35 |
+| 4 | p_lat | 0.86 ± 0.04 | 4.51 ± 0.21† | 0.54 ± 0.03 | 0.65 ± 0.03 | 0.18 ± 0.02 | 0.97 ± 0.03 | 0.99 ± 0.03 | 3.35 |
+| 4 | p_proj | 0.05 ± 0.02 | 2.08 ± 0.17† | 0.02 ± 0.010 | home | 0.69 ± 0.10† | 0.16 ± 0.03 | 0.22 ± 0.04 | 3.35 |
+| 4 | p*_N/10 | 0.66 ± 0.05 | home | 1.17 ± 0.07† | 0.97 ± 0.06† | 3.06 ± 0.21† | 1.45 ± 0.09† | 1.60 ± 0.11† | 3.35 |
+| 4 | p*_10N | 0.11 ± 0.02 | 2.04 ± 0.17† | home | 0.01 ± 0.009 | 0.42 ± 0.08 | 0.19 ± 0.03 | 0.21 ± 0.03 | 3.35 |
+| 4 | stress:vertex | 2.28 ± 0.04 | 5.06 ± 0.19† | 2.42 ± 0.05 | 2.36 ± 0.05 | 2.69 ± 0.08 | 3.06 ± 0.05† | 3.71 ± 0.08† | 3.35 |
+| 4 | p_ref | 0.24 ± 0.03 | 2.05 ± 0.16† | 0.23 ± 0.04 | 0.19 ± 0.03 | 1.60 ± 0.14† | 0.00 ± 0.006 | home | 3.35 |
 
 **Curvature cell, κ = ½, `r_N`.**
 
 | `D` | nature | `p*` | `p*_N/10` | `p*_10N` | `p_lat` | `p_proj` | `p_J` | `p_U` | `p_ref` | `C_N` |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 2 | p* | home | 2.43 ± 0.17 | 0.06 ± 0.02 | 0.11 ± 0.02 | 0.04 ± 0.01 | 0.14 ± 0.02 | 0.14 ± 0.02 | 0.14 ± 0.02 | 3.34 |
-| 2 | p_J | 0.12 ± 0.02 | 3.06 ± 0.18 | 0.01 ± 0.008 | 0.05 ± 0.01 | 0.01 ± 0.01 | home | -0.00 ± 0.003 | -0.00 ± 0.003 | 3.34 |
-| 2 | p_U | 0.13 ± 0.02 | 2.61 ± 0.16 | 0.02 ± 0.009 | 0.08 ± 0.02 | 0.04 ± 0.01 | 0.00 ± 0.005 | home | -0.00 ± 0.001 | 3.34 |
-| 2 | p_lat | 0.08 ± 0.02 | 4.28 ± 0.19 | 0.02 ± 0.008 | home | 0.03 ± 0.01 | 0.01 ± 0.008 | 0.01 ± 0.008 | 0.01 ± 0.008 | 3.34 |
-| 2 | p_proj | 0.06 ± 0.02 | 2.62 ± 0.17 | 0.00 ± 0.005 | 0.05 ± 0.02 | home | 0.05 ± 0.01 | 0.04 ± 0.01 | 0.04 ± 0.01 | 3.34 |
-| 2 | p*_N/10 | 0.31 ± 0.03 | home | 0.44 ± 0.04 | 0.60 ± 0.04 | 0.38 ± 0.03 | 0.66 ± 0.04 | 0.62 ± 0.04 | 0.63 ± 0.04 | 3.34 |
-| 2 | p*_10N | 0.10 ± 0.02 | 2.91 ± 0.18 | home | 0.03 ± 0.01 | 0.01 ± 0.004 | 0.00 ± 0.009 | 0.00 ± 0.009 | 0.01 ± 0.009 | 3.34 |
-| 2 | stress:vertex | 0.25 ± 0.03 | 3.67 ± 0.19 | 0.18 ± 0.02 | 0.32 ± 0.03 | 0.16 ± 0.02 | 0.30 ± 0.03 | 0.26 ± 0.03 | 0.31 ± 0.03 | 3.34 |
-| 2 | p_ref | 0.15 ± 0.02 | 2.78 ± 0.16 | 0.02 ± 0.008 | 0.07 ± 0.02 | 0.03 ± 0.01 | 0.01 ± 0.005 | 0.00 ± 0.002 | home | 3.34 |
-| 3 | p* | home | 2.23 ± 0.16 | 0.10 ± 0.02 | 0.18 ± 0.02 | 0.08 ± 0.01 | 0.21 ± 0.03 | 0.20 ± 0.03 | 0.21 ± 0.03 | 3.35 |
-| 3 | p_J | 0.16 ± 0.02 | 3.47 ± 0.19 | 0.02 ± 0.008 | 0.03 ± 0.01 | 0.03 ± 0.01 | home | 0.00 ± 0.003 | 0.00 ± 0.003 | 3.35 |
-| 3 | p_U | 0.14 ± 0.02 | 2.27 ± 0.16 | 0.01 ± 0.008 | 0.09 ± 0.02 | 0.02 ± 0.01 | 0.01 ± 0.008 | home | 0.00 ± 0.002 | 3.35 |
-| 3 | p_lat | 0.07 ± 0.02 | 4.96 ± 0.21 | 0.01 ± 0.008 | home | 0.02 ± 0.01 | 0.01 ± 0.008 | 0.02 ± 0.009 | 0.01 ± 0.008 | 3.35 |
-| 3 | p_proj | 0.10 ± 0.02 | 2.57 ± 0.18 | 0.00 ± 0.004 | 0.06 ± 0.02 | home | 0.04 ± 0.01 | 0.03 ± 0.01 | 0.03 ± 0.01 | 3.35 |
-| 3 | p*_N/10 | 0.28 ± 0.03 | home | 0.39 ± 0.03 | 0.56 ± 0.04 | 0.34 ± 0.03 | 0.66 ± 0.05 | 0.54 ± 0.04 | 0.55 ± 0.04 | 3.35 |
-| 3 | p*_10N | 0.05 ± 0.02 | 2.62 ± 0.16 | home | 0.04 ± 0.01 | 0.00 ± 0.004 | 0.03 ± 0.009 | 0.03 ± 0.009 | 0.03 ± 0.009 | 3.35 |
-| 3 | stress:vertex | 0.22 ± 0.03 | 4.04 ± 0.19 | 0.14 ± 0.02 | 0.25 ± 0.03 | 0.14 ± 0.02 | 0.27 ± 0.03 | 0.22 ± 0.03 | 0.28 ± 0.03 | 3.35 |
-| 3 | p_ref | 0.09 ± 0.02 | 2.75 ± 0.16 | 0.00 ± 0.008 | 0.09 ± 0.02 | 0.02 ± 0.01 | 0.02 ± 0.010 | 0.00 ± 0.002 | home | 3.35 |
-| 4 | p* | home | 2.06 ± 0.15 | 0.07 ± 0.02 | 0.16 ± 0.02 | 0.06 ± 0.01 | 0.22 ± 0.03 | 0.16 ± 0.02 | 0.17 ± 0.03 | 3.35 |
-| 4 | p_J | 0.12 ± 0.02 | 4.02 ± 0.20 | 0.01 ± 0.008 | 0.01 ± 0.009 | 0.01 ± 0.010 | home | 0.01 ± 0.005 | 0.01 ± 0.003 | 3.35 |
-| 4 | p_U | 0.11 ± 0.02 | 2.28 ± 0.15 | 0.02 ± 0.007 | 0.11 ± 0.02 | 0.03 ± 0.009 | 0.06 ± 0.01 | home | 0.00 ± 0.002 | 3.35 |
-| 4 | p_lat | 0.09 ± 0.02 | 4.88 ± 0.21 | 0.02 ± 0.009 | home | 0.03 ± 0.01 | 0.02 ± 0.009 | 0.03 ± 0.009 | 0.02 ± 0.009 | 3.35 |
-| 4 | p_proj | 0.06 ± 0.02 | 2.76 ± 0.18 | 0.00 ± 0.005 | 0.07 ± 0.02 | home | 0.06 ± 0.02 | 0.03 ± 0.01 | 0.04 ± 0.01 | 3.35 |
-| 4 | p*_N/10 | 0.30 ± 0.03 | home | 0.42 ± 0.03 | 0.56 ± 0.04 | 0.39 ± 0.03 | 0.70 ± 0.04 | 0.58 ± 0.04 | 0.59 ± 0.04 | 3.35 |
-| 4 | p*_10N | 0.05 ± 0.02 | 2.75 ± 0.17 | home | 0.02 ± 0.01 | 0.00 ± 0.004 | 0.04 ± 0.01 | 0.04 ± 0.009 | 0.04 ± 0.01 | 3.35 |
-| 4 | stress:vertex | 0.22 ± 0.03 | 4.14 ± 0.19 | 0.12 ± 0.02 | 0.21 ± 0.03 | 0.11 ± 0.02 | 0.25 ± 0.03 | 0.18 ± 0.02 | 0.25 ± 0.03 | 3.35 |
-| 4 | p_ref | 0.16 ± 0.02 | 2.49 ± 0.15 | 0.04 ± 0.008 | 0.12 ± 0.02 | 0.05 ± 0.01 | 0.05 ± 0.01 | 0.00 ± 0.002 | home | 3.35 |
+| 2 | p* | home | 2.43 ± 0.21 | 0.06 ± 0.02 | 0.11 ± 0.03 | 0.04 ± 0.02 | 0.14 ± 0.03 | 0.14 ± 0.03 | 0.14 ± 0.03 | 3.34 |
+| 2 | p_J | 0.12 ± 0.03 | 3.06 ± 0.22 | 0.01 ± 0.01 | 0.05 ± 0.02 | 0.01 ± 0.01 | home | -0.00 ± 0.003 | -0.00 ± 0.003 | 3.34 |
+| 2 | p_U | 0.13 ± 0.03 | 2.61 ± 0.19 | 0.02 ± 0.01 | 0.08 ± 0.02 | 0.04 ± 0.01 | 0.00 ± 0.006 | home | -0.00 ± 0.002 | 3.34 |
+| 2 | p_lat | 0.08 ± 0.02 | 4.28 ± 0.24 | 0.02 ± 0.01 | home | 0.03 ± 0.01 | 0.01 ± 0.010 | 0.01 ± 0.01 | 0.01 ± 0.010 | 3.34 |
+| 2 | p_proj | 0.06 ± 0.02 | 2.62 ± 0.21 | 0.00 ± 0.006 | 0.05 ± 0.02 | home | 0.05 ± 0.02 | 0.04 ± 0.02 | 0.04 ± 0.02 | 3.34 |
+| 2 | p*_N/10 | 0.31 ± 0.04 | home | 0.44 ± 0.04 | 0.60 ± 0.05 | 0.38 ± 0.04 | 0.66 ± 0.05 | 0.62 ± 0.05 | 0.63 ± 0.05 | 3.34 |
+| 2 | p*_10N | 0.10 ± 0.02 | 2.91 ± 0.22 | home | 0.03 ± 0.01 | 0.01 ± 0.005 | 0.00 ± 0.01 | 0.00 ± 0.01 | 0.01 ± 0.01 | 3.34 |
+| 2 | stress:vertex | 0.25 ± 0.04 | 3.67 ± 0.23 | 0.18 ± 0.03 | 0.32 ± 0.04 | 0.16 ± 0.03 | 0.30 ± 0.04 | 0.26 ± 0.04 | 0.31 ± 0.04 | 3.34 |
+| 2 | p_ref | 0.15 ± 0.03 | 2.78 ± 0.19 | 0.02 ± 0.010 | 0.07 ± 0.02 | 0.03 ± 0.01 | 0.01 ± 0.006 | 0.00 ± 0.002 | home | 3.34 |
+| 3 | p* | home | 2.23 ± 0.19 | 0.10 ± 0.02 | 0.18 ± 0.03 | 0.08 ± 0.02 | 0.21 ± 0.03 | 0.20 ± 0.03 | 0.21 ± 0.03 | 3.35 |
+| 3 | p_J | 0.16 ± 0.03 | 3.47 ± 0.24 | 0.02 ± 0.010 | 0.03 ± 0.01 | 0.03 ± 0.01 | home | 0.00 ± 0.004 | 0.00 ± 0.004 | 3.35 |
+| 3 | p_U | 0.14 ± 0.03 | 2.27 ± 0.20 | 0.01 ± 0.010 | 0.09 ± 0.02 | 0.02 ± 0.01 | 0.01 ± 0.01 | home | 0.00 ± 0.003 | 3.35 |
+| 3 | p_lat | 0.07 ± 0.02 | 4.96 ± 0.25 | 0.01 ± 0.010 | home | 0.02 ± 0.01 | 0.01 ± 0.010 | 0.02 ± 0.01 | 0.01 ± 0.01 | 3.35 |
+| 3 | p_proj | 0.10 ± 0.02 | 2.57 ± 0.22 | 0.00 ± 0.005 | 0.06 ± 0.02 | home | 0.04 ± 0.02 | 0.03 ± 0.02 | 0.03 ± 0.02 | 3.35 |
+| 3 | p*_N/10 | 0.28 ± 0.03 | home | 0.39 ± 0.04 | 0.56 ± 0.05 | 0.34 ± 0.04 | 0.66 ± 0.06 | 0.54 ± 0.05 | 0.55 ± 0.05 | 3.35 |
+| 3 | p*_10N | 0.05 ± 0.02 | 2.62 ± 0.19 | home | 0.04 ± 0.02 | 0.00 ± 0.005 | 0.03 ± 0.01 | 0.03 ± 0.01 | 0.03 ± 0.01 | 3.35 |
+| 3 | stress:vertex | 0.22 ± 0.04 | 4.04 ± 0.24 | 0.14 ± 0.03 | 0.25 ± 0.04 | 0.14 ± 0.03 | 0.27 ± 0.04 | 0.22 ± 0.03 | 0.28 ± 0.04 | 3.35 |
+| 3 | p_ref | 0.09 ± 0.03 | 2.75 ± 0.20 | 0.00 ± 0.010 | 0.09 ± 0.02 | 0.02 ± 0.01 | 0.02 ± 0.01 | 0.00 ± 0.002 | home | 3.35 |
+| 4 | p* | home | 2.06 ± 0.18 | 0.07 ± 0.02 | 0.16 ± 0.03 | 0.06 ± 0.02 | 0.22 ± 0.04 | 0.16 ± 0.03 | 0.17 ± 0.03 | 3.35 |
+| 4 | p_J | 0.12 ± 0.03 | 4.02 ± 0.25 | 0.01 ± 0.009 | 0.01 ± 0.01 | 0.01 ± 0.01 | home | 0.01 ± 0.006 | 0.01 ± 0.004 | 3.35 |
+| 4 | p_U | 0.11 ± 0.03 | 2.28 ± 0.19 | 0.02 ± 0.009 | 0.11 ± 0.02 | 0.03 ± 0.01 | 0.06 ± 0.02 | home | 0.00 ± 0.003 | 3.35 |
+| 4 | p_lat | 0.09 ± 0.03 | 4.88 ± 0.26 | 0.02 ± 0.01 | home | 0.03 ± 0.01 | 0.02 ± 0.01 | 0.03 ± 0.01 | 0.02 ± 0.01 | 3.35 |
+| 4 | p_proj | 0.06 ± 0.02 | 2.76 ± 0.22 | 0.00 ± 0.006 | 0.07 ± 0.02 | home | 0.06 ± 0.02 | 0.03 ± 0.02 | 0.04 ± 0.02 | 3.35 |
+| 4 | p*_N/10 | 0.30 ± 0.03 | home | 0.42 ± 0.04 | 0.56 ± 0.05 | 0.39 ± 0.04 | 0.70 ± 0.05 | 0.58 ± 0.05 | 0.59 ± 0.05 | 3.35 |
+| 4 | p*_10N | 0.05 ± 0.02 | 2.75 ± 0.21 | home | 0.02 ± 0.02 | 0.00 ± 0.005 | 0.04 ± 0.01 | 0.04 ± 0.01 | 0.04 ± 0.01 | 3.35 |
+| 4 | stress:vertex | 0.22 ± 0.04 | 4.14 ± 0.24 | 0.12 ± 0.03 | 0.21 ± 0.03 | 0.11 ± 0.03 | 0.25 ± 0.04 | 0.18 ± 0.03 | 0.25 ± 0.04 | 3.35 |
+| 4 | p_ref | 0.16 ± 0.03 | 2.49 ± 0.19 | 0.04 ± 0.010 | 0.12 ± 0.02 | 0.05 ± 0.01 | 0.05 ± 0.02 | 0.00 ± 0.002 | home | 3.35 |
 
 **Curvature cell, κ = ¼, `R_N`.**
 
 | `D` | nature | `p*` | `p*_N/10` | `p*_10N` | `p_proj` | `p_J` | `p_U` | `p_ref` | `C_N` |
 |---|---|---|---|---|---|---|---|---|---|
-| 2 | p* | home | 1.54 ± 0.13† | 0.11 ± 0.02 | 0.05 ± 0.02 | 0.38 ± 0.05† | 0.32 ± 0.04† | 0.42 ± 0.05† | 3.34 |
-| 2 | p_J | 0.23 ± 0.03 | 2.67 ± 0.15† | 0.04 ± 0.01 | 0.09 ± 0.02 | home | 0.16 ± 0.02 | 0.18 ± 0.03 | 3.34 |
-| 2 | p_U | 0.29 ± 0.03 | 2.11 ± 0.13† | 0.22 ± 0.03 | 0.19 ± 0.02 | 0.36 ± 0.04 | home | 0.01 ± 0.007 | 3.34 |
-| 2 | p_lat | 0.77 ± 0.04 | 3.94 ± 0.16† | 0.50 ± 0.03 | 0.60 ± 0.03 | 0.39 ± 0.03 | 0.83 ± 0.03 | 0.84 ± 0.03 | 3.34 |
-| 2 | p_proj | 0.04 ± 0.01 | 1.73 ± 0.13† | 0.02 ± 0.009 | home | 0.17 ± 0.03 | 0.19 ± 0.03 | 0.25 ± 0.04 | 3.34 |
-| 2 | p*_N/10 | 0.67 ± 0.04 | home | 1.13 ± 0.06† | 0.93 ± 0.05† | 1.80 ± 0.09† | 1.33 ± 0.07† | 1.51 ± 0.09† | 3.34 |
-| 2 | p*_10N | 0.09 ± 0.02 | 2.07 ± 0.13† | home | 0.01 ± 0.008 | 0.06 ± 0.02 | 0.14 ± 0.02 | 0.19 ± 0.03 | 3.34 |
-| 2 | stress:vertex | 2.36 ± 0.04 | 4.62 ± 0.14† | 2.70 ± 0.04† | 2.46 ± 0.03 | 3.32 ± 0.06† | 3.21 ± 0.04† | 3.84 ± 0.06† | 3.34 |
-| 2 | p_ref | 0.24 ± 0.03 | 2.02 ± 0.13† | 0.18 ± 0.03 | 0.15 ± 0.02 | 0.30 ± 0.04 | 0.00 ± 0.006 | home | 3.34 |
-| 3 | p* | home | 1.55 ± 0.13† | 0.11 ± 0.02 | 0.05 ± 0.02 | 0.68 ± 0.07† | 0.31 ± 0.04† | 0.41 ± 0.05† | 3.35 |
-| 3 | p_J | 0.37 ± 0.03 | 3.24 ± 0.17† | 0.11 ± 0.02 | 0.18 ± 0.02 | home | 0.41 ± 0.03 | 0.43 ± 0.03 | 3.35 |
-| 3 | p_U | 0.23 ± 0.03 | 1.90 ± 0.13† | 0.22 ± 0.03 | 0.17 ± 0.02 | 0.93 ± 0.08† | home | 0.00 ± 0.006 | 3.35 |
-| 3 | p_lat | 0.90 ± 0.04 | 4.31 ± 0.17† | 0.57 ± 0.03 | 0.67 ± 0.03 | 0.29 ± 0.02 | 0.99 ± 0.03 | 1.00 ± 0.03 | 3.35 |
-| 3 | p_proj | 0.04 ± 0.01 | 1.74 ± 0.13† | 0.03 ± 0.008 | home | 0.45 ± 0.06† | 0.13 ± 0.03 | 0.19 ± 0.03 | 3.35 |
-| 3 | p*_N/10 | 0.68 ± 0.03 | home | 1.20 ± 0.06† | 0.98 ± 0.05† | 2.64 ± 0.13† | 1.37 ± 0.07† | 1.61 ± 0.09† | 3.35 |
-| 3 | p*_10N | 0.08 ± 0.02 | 2.15 ± 0.14† | home | 0.01 ± 0.008 | 0.23 ± 0.04 | 0.17 ± 0.02 | 0.22 ± 0.03 | 3.35 |
-| 3 | stress:vertex | 2.37 ± 0.04 | 4.75 ± 0.14† | 2.67 ± 0.04† | 2.56 ± 0.04 | 3.44 ± 0.08† | 3.14 ± 0.04† | 4.08 ± 0.07† | 3.35 |
-| 3 | p_ref | 0.23 ± 0.03 | 1.97 ± 0.12† | 0.20 ± 0.03 | 0.17 ± 0.03 | 0.84 ± 0.08† | 0.01 ± 0.004 | home | 3.35 |
-| 4 | p* | home | 1.57 ± 0.13† | 0.14 ± 0.02 | 0.06 ± 0.02 | 1.14 ± 0.11† | 0.32 ± 0.04† | 0.42 ± 0.05† | 3.35 |
-| 4 | p_J | 0.53 ± 0.03 | 3.97 ± 0.18† | 0.25 ± 0.02 | 0.34 ± 0.03 | home | 0.64 ± 0.03 | 0.64 ± 0.03 | 3.35 |
-| 4 | p_U | 0.23 ± 0.03 | 1.94 ± 0.12† | 0.20 ± 0.03 | 0.17 ± 0.03 | 1.55 ± 0.12† | home | 0.02 ± 0.01 | 3.35 |
-| 4 | p_lat | 0.85 ± 0.04 | 4.29 ± 0.18† | 0.54 ± 0.03 | 0.66 ± 0.03 | 0.18 ± 0.02 | 0.96 ± 0.03 | 0.97 ± 0.03 | 3.35 |
-| 4 | p_proj | 0.05 ± 0.01 | 1.59 ± 0.13† | 0.01 ± 0.008 | home | 0.67 ± 0.08† | 0.15 ± 0.03 | 0.20 ± 0.03 | 3.35 |
-| 4 | p*_N/10 | 0.56 ± 0.04 | home | 1.00 ± 0.06† | 0.81 ± 0.05 | 2.89 ± 0.17† | 1.25 ± 0.07† | 1.58 ± 0.10† | 3.35 |
-| 4 | p*_10N | 0.09 ± 0.02 | 2.21 ± 0.15† | home | 0.02 ± 0.007 | 0.39 ± 0.06 | 0.22 ± 0.02 | 0.29 ± 0.03 | 3.35 |
-| 4 | stress:vertex | 2.40 ± 0.03 | 4.63 ± 0.14† | 2.71 ± 0.04† | 2.56 ± 0.03 | 3.76 ± 0.09† | 3.16 ± 0.04† | 4.53 ± 0.08† | 3.35 |
-| 4 | p_ref | 0.27 ± 0.03 | 2.23 ± 0.12† | 0.17 ± 0.03 | 0.17 ± 0.02 | 1.24 ± 0.11† | 0.01 ± 0.003 | home | 3.35 |
+| 2 | p* | home | 1.54 ± 0.16† | 0.11 ± 0.03 | 0.05 ± 0.02 | 0.38 ± 0.06† | 0.32 ± 0.05† | 0.42 ± 0.06† | 3.34 |
+| 2 | p_J | 0.23 ± 0.03 | 2.67 ± 0.18† | 0.04 ± 0.01 | 0.09 ± 0.02 | home | 0.16 ± 0.03 | 0.18 ± 0.03 | 3.34 |
+| 2 | p_U | 0.29 ± 0.03 | 2.11 ± 0.16† | 0.22 ± 0.03 | 0.19 ± 0.03 | 0.36 ± 0.05 | home | 0.01 ± 0.008 | 3.34 |
+| 2 | p_lat | 0.77 ± 0.05 | 3.94 ± 0.20† | 0.50 ± 0.04 | 0.60 ± 0.04 | 0.39 ± 0.03 | 0.83 ± 0.04 | 0.84 ± 0.04 | 3.34 |
+| 2 | p_proj | 0.04 ± 0.02 | 1.73 ± 0.16† | 0.02 ± 0.01 | home | 0.17 ± 0.04 | 0.19 ± 0.03 | 0.25 ± 0.05 | 3.34 |
+| 2 | p*_N/10 | 0.67 ± 0.04 | home | 1.13 ± 0.07† | 0.93 ± 0.06† | 1.80 ± 0.11† | 1.33 ± 0.09† | 1.51 ± 0.11† | 3.34 |
+| 2 | p*_10N | 0.09 ± 0.02 | 2.07 ± 0.16† | home | 0.01 ± 0.009 | 0.06 ± 0.02 | 0.14 ± 0.03 | 0.19 ± 0.03 | 3.34 |
+| 2 | stress:vertex | 2.36 ± 0.04 | 4.62 ± 0.17† | 2.70 ± 0.05† | 2.46 ± 0.04 | 3.32 ± 0.08† | 3.21 ± 0.05† | 3.84 ± 0.07† | 3.34 |
+| 2 | p_ref | 0.24 ± 0.04 | 2.02 ± 0.15† | 0.18 ± 0.03 | 0.15 ± 0.03 | 0.30 ± 0.05 | 0.00 ± 0.007 | home | 3.34 |
+| 3 | p* | home | 1.55 ± 0.15† | 0.11 ± 0.03 | 0.05 ± 0.02 | 0.68 ± 0.09† | 0.31 ± 0.05† | 0.41 ± 0.06† | 3.35 |
+| 3 | p_J | 0.37 ± 0.04 | 3.24 ± 0.21† | 0.11 ± 0.02 | 0.18 ± 0.03 | home | 0.41 ± 0.04 | 0.43 ± 0.04 | 3.35 |
+| 3 | p_U | 0.23 ± 0.03 | 1.90 ± 0.16† | 0.22 ± 0.04 | 0.17 ± 0.03 | 0.93 ± 0.10† | home | 0.00 ± 0.008 | 3.35 |
+| 3 | p_lat | 0.90 ± 0.04 | 4.31 ± 0.20† | 0.57 ± 0.03 | 0.67 ± 0.04 | 0.29 ± 0.02 | 0.99 ± 0.03 | 1.00 ± 0.03 | 3.35 |
+| 3 | p_proj | 0.04 ± 0.02 | 1.74 ± 0.16† | 0.03 ± 0.010 | home | 0.45 ± 0.07† | 0.13 ± 0.03 | 0.19 ± 0.04 | 3.35 |
+| 3 | p*_N/10 | 0.68 ± 0.04 | home | 1.20 ± 0.07† | 0.98 ± 0.06† | 2.64 ± 0.16† | 1.37 ± 0.09† | 1.61 ± 0.12† | 3.35 |
+| 3 | p*_10N | 0.08 ± 0.02 | 2.15 ± 0.18† | home | 0.01 ± 0.009 | 0.23 ± 0.05 | 0.17 ± 0.03 | 0.22 ± 0.04 | 3.35 |
+| 3 | stress:vertex | 2.37 ± 0.05 | 4.75 ± 0.17† | 2.67 ± 0.05† | 2.56 ± 0.05 | 3.44 ± 0.09† | 3.14 ± 0.05† | 4.08 ± 0.09† | 3.35 |
+| 3 | p_ref | 0.23 ± 0.03 | 1.97 ± 0.15† | 0.20 ± 0.04 | 0.17 ± 0.03 | 0.84 ± 0.10† | 0.01 ± 0.005 | home | 3.35 |
+| 4 | p* | home | 1.57 ± 0.16† | 0.14 ± 0.03 | 0.06 ± 0.02 | 1.14 ± 0.13† | 0.32 ± 0.05† | 0.42 ± 0.06† | 3.35 |
+| 4 | p_J | 0.53 ± 0.04 | 3.97 ± 0.22† | 0.25 ± 0.03 | 0.34 ± 0.03 | home | 0.64 ± 0.04 | 0.64 ± 0.04 | 3.35 |
+| 4 | p_U | 0.23 ± 0.03 | 1.94 ± 0.15† | 0.20 ± 0.04 | 0.17 ± 0.03 | 1.55 ± 0.14† | home | 0.02 ± 0.02 | 3.35 |
+| 4 | p_lat | 0.85 ± 0.05 | 4.29 ± 0.22† | 0.54 ± 0.03 | 0.66 ± 0.04 | 0.18 ± 0.03 | 0.96 ± 0.04 | 0.97 ± 0.04 | 3.35 |
+| 4 | p_proj | 0.05 ± 0.02 | 1.59 ± 0.15† | 0.01 ± 0.01 | home | 0.67 ± 0.09† | 0.15 ± 0.03 | 0.20 ± 0.04 | 3.35 |
+| 4 | p*_N/10 | 0.56 ± 0.05 | home | 1.00 ± 0.07† | 0.81 ± 0.06 | 2.89 ± 0.20† | 1.25 ± 0.09† | 1.58 ± 0.12† | 3.35 |
+| 4 | p*_10N | 0.09 ± 0.02 | 2.21 ± 0.18† | home | 0.02 ± 0.009 | 0.39 ± 0.07 | 0.22 ± 0.03 | 0.29 ± 0.04 | 3.35 |
+| 4 | stress:vertex | 2.40 ± 0.04 | 4.63 ± 0.17† | 2.71 ± 0.05† | 2.56 ± 0.04 | 3.76 ± 0.11† | 3.16 ± 0.04† | 4.53 ± 0.10† | 3.35 |
+| 4 | p_ref | 0.27 ± 0.03 | 2.23 ± 0.15† | 0.17 ± 0.03 | 0.17 ± 0.03 | 1.24 ± 0.13† | 0.01 ± 0.004 | home | 3.35 |
 
 **Curvature cell, κ = ¼, `r_N`.**
 
 | `D` | nature | `p*` | `p*_N/10` | `p*_10N` | `p_lat` | `p_proj` | `p_J` | `p_U` | `p_ref` | `C_N` |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 2 | p* | home | 2.30 ± 0.16 | 0.07 ± 0.02 | 0.16 ± 0.03 | 0.06 ± 0.01 | 0.19 ± 0.03 | 0.18 ± 0.03 | 0.18 ± 0.03 | 3.34 |
-| 2 | p_J | 0.13 ± 0.02 | 3.05 ± 0.17 | 0.01 ± 0.007 | 0.06 ± 0.01 | 0.03 ± 0.01 | home | -0.00 ± 0.002 | -0.00 ± 0.003 | 3.34 |
-| 2 | p_U | 0.08 ± 0.02 | 2.41 ± 0.16 | 0.00 ± 0.007 | 0.06 ± 0.02 | 0.01 ± 0.010 | 0.01 ± 0.005 | home | 0.01 ± 0.003 | 3.34 |
-| 2 | p_lat | 0.10 ± 0.02 | 4.05 ± 0.19 | 0.02 ± 0.009 | home | 0.04 ± 0.01 | 0.02 ± 0.009 | 0.02 ± 0.009 | 0.02 ± 0.009 | 3.34 |
-| 2 | p_proj | 0.07 ± 0.02 | 2.46 ± 0.16 | 0.00 ± 0.004 | 0.06 ± 0.02 | home | 0.05 ± 0.01 | 0.04 ± 0.01 | 0.04 ± 0.01 | 3.34 |
-| 2 | p*_N/10 | 0.31 ± 0.03 | home | 0.43 ± 0.03 | 0.58 ± 0.04 | 0.39 ± 0.03 | 0.66 ± 0.04 | 0.61 ± 0.04 | 0.63 ± 0.04 | 3.34 |
-| 2 | p*_10N | 0.05 ± 0.02 | 2.90 ± 0.17 | home | 0.04 ± 0.01 | 0.00 ± 0.004 | 0.03 ± 0.010 | 0.03 ± 0.009 | 0.03 ± 0.01 | 3.34 |
-| 2 | stress:vertex | 0.19 ± 0.03 | 3.67 ± 0.19 | 0.14 ± 0.02 | 0.27 ± 0.03 | 0.13 ± 0.02 | 0.27 ± 0.03 | 0.21 ± 0.03 | 0.28 ± 0.03 | 3.34 |
-| 2 | p_ref | 0.15 ± 0.02 | 2.68 ± 0.15 | 0.03 ± 0.008 | 0.12 ± 0.02 | 0.05 ± 0.010 | 0.01 ± 0.005 | 0.00 ± 0.001 | home | 3.34 |
-| 3 | p* | home | 2.40 ± 0.16 | 0.07 ± 0.02 | 0.14 ± 0.02 | 0.06 ± 0.01 | 0.20 ± 0.03 | 0.17 ± 0.02 | 0.17 ± 0.03 | 3.35 |
-| 3 | p_J | 0.16 ± 0.02 | 3.89 ± 0.21 | 0.02 ± 0.008 | 0.03 ± 0.01 | 0.03 ± 0.01 | home | 0.00 ± 0.006 | 0.01 ± 0.003 | 3.35 |
-| 3 | p_U | 0.14 ± 0.02 | 2.45 ± 0.16 | 0.01 ± 0.008 | 0.09 ± 0.02 | 0.02 ± 0.01 | 0.02 ± 0.009 | home | -0.00 ± 0.003 | 3.35 |
-| 3 | p_lat | 0.11 ± 0.02 | 4.55 ± 0.20 | 0.01 ± 0.008 | home | 0.03 ± 0.01 | 0.00 ± 0.009 | 0.01 ± 0.009 | 0.01 ± 0.008 | 3.35 |
-| 3 | p_proj | 0.07 ± 0.02 | 2.33 ± 0.17 | 0.00 ± 0.004 | 0.08 ± 0.02 | home | 0.06 ± 0.02 | 0.04 ± 0.01 | 0.05 ± 0.02 | 3.35 |
-| 3 | p*_N/10 | 0.26 ± 0.03 | home | 0.37 ± 0.03 | 0.55 ± 0.04 | 0.33 ± 0.03 | 0.68 ± 0.05 | 0.54 ± 0.04 | 0.57 ± 0.04 | 3.35 |
-| 3 | p*_10N | 0.11 ± 0.02 | 3.06 ± 0.18 | home | 0.05 ± 0.01 | 0.01 ± 0.004 | 0.03 ± 0.01 | 0.01 ± 0.010 | 0.02 ± 0.01 | 3.35 |
-| 3 | stress:vertex | 0.21 ± 0.03 | 3.55 ± 0.19 | 0.15 ± 0.02 | 0.31 ± 0.03 | 0.13 ± 0.02 | 0.37 ± 0.04 | 0.19 ± 0.03 | 0.34 ± 0.03 | 3.35 |
-| 3 | p_ref | 0.18 ± 0.02 | 2.84 ± 0.16 | 0.03 ± 0.009 | 0.11 ± 0.02 | 0.05 ± 0.01 | 0.03 ± 0.009 | 0.00 ± 0.003 | home | 3.35 |
-| 4 | p* | home | 2.27 ± 0.16 | 0.06 ± 0.02 | 0.14 ± 0.02 | 0.05 ± 0.01 | 0.19 ± 0.03 | 0.16 ± 0.03 | 0.17 ± 0.03 | 3.35 |
-| 4 | p_J | 0.15 ± 0.02 | 4.16 ± 0.21 | 0.02 ± 0.008 | 0.02 ± 0.009 | 0.04 ± 0.01 | home | 0.01 ± 0.005 | 0.00 ± 0.003 | 3.35 |
-| 4 | p_U | 0.17 ± 0.02 | 2.69 ± 0.17 | 0.03 ± 0.008 | 0.08 ± 0.02 | 0.05 ± 0.01 | 0.02 ± 0.01 | home | 0.01 ± 0.005 | 3.35 |
-| 4 | p_lat | 0.11 ± 0.02 | 4.03 ± 0.20 | 0.00 ± 0.008 | home | 0.01 ± 0.01 | 0.00 ± 0.008 | 0.00 ± 0.009 | -0.00 ± 0.008 | 3.35 |
-| 4 | p_proj | 0.07 ± 0.02 | 2.40 ± 0.16 | -0.00 ± 0.005 | 0.06 ± 0.02 | home | 0.03 ± 0.02 | 0.01 ± 0.01 | 0.02 ± 0.01 | 3.35 |
-| 4 | p*_N/10 | 0.35 ± 0.03 | home | 0.49 ± 0.03 | 0.70 ± 0.04 | 0.45 ± 0.03 | 0.87 ± 0.05 | 0.69 ± 0.04 | 0.74 ± 0.05 | 3.35 |
-| 4 | p*_10N | 0.09 ± 0.02 | 2.64 ± 0.17 | home | 0.05 ± 0.01 | 0.00 ± 0.004 | 0.05 ± 0.01 | 0.02 ± 0.010 | 0.04 ± 0.01 | 3.35 |
-| 4 | stress:vertex | 0.22 ± 0.03 | 3.84 ± 0.18 | 0.13 ± 0.02 | 0.25 ± 0.03 | 0.13 ± 0.02 | 0.42 ± 0.04 | 0.13 ± 0.02 | 0.38 ± 0.04 | 3.35 |
-| 4 | p_ref | 0.17 ± 0.02 | 2.68 ± 0.15 | 0.02 ± 0.007 | 0.07 ± 0.02 | 0.03 ± 0.010 | 0.03 ± 0.010 | 0.00 ± 0.002 | home | 3.35 |
+| 2 | p* | home | 2.30 ± 0.20 | 0.07 ± 0.02 | 0.16 ± 0.03 | 0.06 ± 0.02 | 0.19 ± 0.03 | 0.18 ± 0.03 | 0.18 ± 0.03 | 3.34 |
+| 2 | p_J | 0.13 ± 0.03 | 3.05 ± 0.21 | 0.01 ± 0.009 | 0.06 ± 0.01 | 0.03 ± 0.01 | home | -0.00 ± 0.003 | -0.00 ± 0.004 | 3.34 |
+| 2 | p_U | 0.08 ± 0.03 | 2.41 ± 0.20 | 0.00 ± 0.009 | 0.06 ± 0.02 | 0.01 ± 0.01 | 0.01 ± 0.007 | home | 0.01 ± 0.004 | 3.34 |
+| 2 | p_lat | 0.10 ± 0.03 | 4.05 ± 0.23 | 0.02 ± 0.01 | home | 0.04 ± 0.01 | 0.02 ± 0.01 | 0.02 ± 0.01 | 0.02 ± 0.01 | 3.34 |
+| 2 | p_proj | 0.07 ± 0.02 | 2.46 ± 0.19 | 0.00 ± 0.005 | 0.06 ± 0.02 | home | 0.05 ± 0.02 | 0.04 ± 0.02 | 0.04 ± 0.02 | 3.34 |
+| 2 | p*_N/10 | 0.31 ± 0.04 | home | 0.43 ± 0.04 | 0.58 ± 0.05 | 0.39 ± 0.04 | 0.66 ± 0.06 | 0.61 ± 0.05 | 0.63 ± 0.05 | 3.34 |
+| 2 | p*_10N | 0.05 ± 0.02 | 2.90 ± 0.21 | home | 0.04 ± 0.02 | 0.00 ± 0.005 | 0.03 ± 0.01 | 0.03 ± 0.01 | 0.03 ± 0.01 | 3.34 |
+| 2 | stress:vertex | 0.19 ± 0.03 | 3.67 ± 0.23 | 0.14 ± 0.03 | 0.27 ± 0.04 | 0.13 ± 0.03 | 0.27 ± 0.04 | 0.21 ± 0.04 | 0.28 ± 0.04 | 3.34 |
+| 2 | p_ref | 0.15 ± 0.03 | 2.68 ± 0.19 | 0.03 ± 0.009 | 0.12 ± 0.02 | 0.05 ± 0.01 | 0.01 ± 0.006 | 0.00 ± 0.002 | home | 3.34 |
+| 3 | p* | home | 2.40 ± 0.20 | 0.07 ± 0.02 | 0.14 ± 0.03 | 0.06 ± 0.02 | 0.20 ± 0.03 | 0.17 ± 0.03 | 0.17 ± 0.03 | 3.35 |
+| 3 | p_J | 0.16 ± 0.03 | 3.89 ± 0.26 | 0.02 ± 0.01 | 0.03 ± 0.01 | 0.03 ± 0.01 | home | 0.00 ± 0.007 | 0.01 ± 0.004 | 3.35 |
+| 3 | p_U | 0.14 ± 0.03 | 2.45 ± 0.20 | 0.01 ± 0.01 | 0.09 ± 0.03 | 0.02 ± 0.01 | 0.02 ± 0.01 | home | -0.00 ± 0.003 | 3.35 |
+| 3 | p_lat | 0.11 ± 0.02 | 4.55 ± 0.25 | 0.01 ± 0.010 | home | 0.03 ± 0.01 | 0.00 ± 0.01 | 0.01 ± 0.01 | 0.01 ± 0.01 | 3.35 |
+| 3 | p_proj | 0.07 ± 0.02 | 2.33 ± 0.20 | 0.00 ± 0.005 | 0.08 ± 0.02 | home | 0.06 ± 0.02 | 0.04 ± 0.02 | 0.05 ± 0.02 | 3.35 |
+| 3 | p*_N/10 | 0.26 ± 0.04 | home | 0.37 ± 0.04 | 0.55 ± 0.05 | 0.33 ± 0.04 | 0.68 ± 0.06 | 0.54 ± 0.05 | 0.57 ± 0.05 | 3.35 |
+| 3 | p*_10N | 0.11 ± 0.02 | 3.06 ± 0.22 | home | 0.05 ± 0.02 | 0.01 ± 0.005 | 0.03 ± 0.01 | 0.01 ± 0.01 | 0.02 ± 0.01 | 3.35 |
+| 3 | stress:vertex | 0.21 ± 0.04 | 3.55 ± 0.23 | 0.15 ± 0.03 | 0.31 ± 0.04 | 0.13 ± 0.02 | 0.37 ± 0.04 | 0.19 ± 0.03 | 0.34 ± 0.04 | 3.35 |
+| 3 | p_ref | 0.18 ± 0.03 | 2.84 ± 0.20 | 0.03 ± 0.01 | 0.11 ± 0.03 | 0.05 ± 0.01 | 0.03 ± 0.01 | 0.00 ± 0.004 | home | 3.35 |
+| 4 | p* | home | 2.27 ± 0.20 | 0.06 ± 0.02 | 0.14 ± 0.03 | 0.05 ± 0.02 | 0.19 ± 0.04 | 0.16 ± 0.03 | 0.17 ± 0.03 | 3.35 |
+| 4 | p_J | 0.15 ± 0.03 | 4.16 ± 0.25 | 0.02 ± 0.009 | 0.02 ± 0.01 | 0.04 ± 0.01 | home | 0.01 ± 0.006 | 0.00 ± 0.004 | 3.35 |
+| 4 | p_U | 0.17 ± 0.03 | 2.69 ± 0.20 | 0.03 ± 0.01 | 0.08 ± 0.02 | 0.05 ± 0.01 | 0.02 ± 0.01 | home | 0.01 ± 0.006 | 3.35 |
+| 4 | p_lat | 0.11 ± 0.02 | 4.03 ± 0.24 | 0.00 ± 0.010 | home | 0.01 ± 0.01 | 0.00 ± 0.010 | 0.00 ± 0.01 | -0.00 ± 0.01 | 3.35 |
+| 4 | p_proj | 0.07 ± 0.02 | 2.40 ± 0.20 | -0.00 ± 0.006 | 0.06 ± 0.02 | home | 0.03 ± 0.02 | 0.01 ± 0.02 | 0.02 ± 0.02 | 3.35 |
+| 4 | p*_N/10 | 0.35 ± 0.04 | home | 0.49 ± 0.04 | 0.70 ± 0.05 | 0.45 ± 0.04 | 0.87 ± 0.06 | 0.69 ± 0.05 | 0.74 ± 0.06 | 3.35 |
+| 4 | p*_10N | 0.09 ± 0.02 | 2.64 ± 0.21 | home | 0.05 ± 0.02 | 0.00 ± 0.005 | 0.05 ± 0.02 | 0.02 ± 0.01 | 0.04 ± 0.01 | 3.35 |
+| 4 | stress:vertex | 0.22 ± 0.03 | 3.84 ± 0.22 | 0.13 ± 0.02 | 0.25 ± 0.04 | 0.13 ± 0.02 | 0.42 ± 0.05 | 0.13 ± 0.03 | 0.38 ± 0.05 | 3.35 |
+| 4 | p_ref | 0.17 ± 0.03 | 2.68 ± 0.19 | 0.02 ± 0.009 | 0.07 ± 0.02 | 0.03 ± 0.01 | 0.03 ± 0.01 | 0.00 ± 0.002 | home | 3.35 |
 
 **Exp-decay, `σ = 0.05`, `R_N`.**
 
 | `D` | nature | `p*` | `p_J` | `p_U` | `p_LN` | `p_ref[slowest]` | `p_ref[fastest]` | `p_ref[stiffest]` | `C_N` |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | p* | home | 0.05 ± 0.02 | 0.24 ± 0.03† | 1.29 ± 0.13† | — | — | — | 3.32 |
-| 1 | p_J | 0.01 ± 0.007 | home | 0.28 ± 0.03† | 1.38 ± 0.11† | — | — | — | 3.32 |
-| 1 | p_U | 0.26 ± 0.03 | 0.26 ± 0.03 | home | 0.29 ± 0.06 | — | — | — | 3.32 |
-| 1 | p_LN | 0.66 ± 0.04 | 0.72 ± 0.04 | 0.14 ± 0.02 | home | — | — | — | 3.32 |
-| 1 | nested:few_rates | 0.81 ± 0.009 | 0.78 ± 0.009 | 0.79 ± 0.01 | 0.84 ± 0.02 | — | — | — | 3.32 |
-| 2 | p* | home | 0.50 ± 0.07† | 0.49 ± 0.06† | 2.59 ± 0.21† | 0.45 ± 0.05† | 0.29 ± 0.05† | 0.35 ± 0.04† | 4.11 |
-| 2 | p_J | 0.24 ± 0.02 | home | 0.32 ± 0.03 | 1.64 ± 0.10† | 0.37 ± 0.04 | 0.05 ± 0.02 | 0.39 ± 0.03 | 4.11 |
-| 2 | p_U | 0.42 ± 0.03 | 0.45 ± 0.05 | home | 0.38 ± 0.05 | 0.13 ± 0.02 | 0.26 ± 0.03 | 0.39 ± 0.03 | 4.11 |
-| 2 | p_LN | 0.90 ± 0.04 | 1.25 ± 0.07† | 0.25 ± 0.02 | home | 0.50 ± 0.04 | 0.93 ± 0.05 | 0.82 ± 0.03 | 4.11 |
-| 2 | nested:few_rates | 1.55 ± 0.02 | 1.98 ± 0.05† | 1.35 ± 0.04 | 1.49 ± 0.05 | 0.98 ± 0.03 | 1.38 ± 0.04 | 2.46 ± 0.05† | 4.11 |
-| 2 | p_ref[slowest] | 0.28 ± 0.03 | 0.34 ± 0.04 | 0.13 ± 0.02 | 0.99 ± 0.09† | home | 0.10 ± 0.02 | 0.39 ± 0.04 | 4.11 |
-| 2 | p_ref[fastest] | 0.18 ± 0.02 | 0.09 ± 0.02 | 0.20 ± 0.03 | 1.39 ± 0.10† | 0.16 ± 0.03 | home | 0.37 ± 0.03 | 4.11 |
-| 2 | p_ref[stiffest] | 0.27 ± 0.03 | 0.82 ± 0.08† | 0.66 ± 0.07† | 3.07 ± 0.23† | 0.42 ± 0.05 | 0.49 ± 0.05 | home | 4.11 |
-| 3 | p* | home | 2.09 ± 0.17† | 0.96 ± 0.09† | 4.09 ± 0.30† | 1.21 ± 0.11† | 1.18 ± 0.10† | — | 4.32 |
-| 3 | p_J | 0.82 ± 0.04 | home | 0.44 ± 0.03 | 1.80 ± 0.09† | 0.84 ± 0.05 | 0.08 ± 0.02 | — | 4.32 |
-| 3 | p_U | 0.60 ± 0.04 | 0.60 ± 0.06 | home | 0.65 ± 0.08 | 0.13 ± 0.03 | 0.31 ± 0.04 | — | 4.32 |
-| 3 | p_LN | 1.13 ± 0.04 | 1.67 ± 0.08† | 0.30 ± 0.03 | home | 0.45 ± 0.04 | 1.15 ± 0.07 | — | 4.32 |
-| 3 | nested:few_rates | 1.79 ± 0.02 | 4.06 ± 0.07† | 2.00 ± 0.05 | 2.24 ± 0.06† | 1.94 ± 0.06 | 2.84 ± 0.06† | — | 4.32 |
-| 3 | p_ref[slowest] | 0.63 ± 0.04 | 0.94 ± 0.06 | 0.14 ± 0.02 | 1.00 ± 0.09 | home | 0.59 ± 0.05 | — | 4.32 |
-| 3 | p_ref[fastest] | 0.57 ± 0.04 | 0.12 ± 0.03 | 0.25 ± 0.03 | 1.59 ± 0.09† | 0.58 ± 0.05 | home | — | 4.32 |
-| 4 | p* | home | 4.05 ± 0.25† | 1.42 ± 0.11† | 4.82 ± 0.32† | 2.56 ± 0.17† | 2.40 ± 0.15† | — | 4.42 |
-| 4 | p_J | 1.22 ± 0.05 | home | 0.63 ± 0.04 | 2.09 ± 0.08† | 1.24 ± 0.06 | 0.02 ± 0.02 | — | 4.42 |
-| 4 | p_U | 0.80 ± 0.04 | 0.89 ± 0.07 | home | 0.68 ± 0.07 | 0.26 ± 0.04 | 0.52 ± 0.05 | — | 4.42 |
-| 4 | p_LN | 1.36 ± 0.04 | 2.09 ± 0.09† | 0.44 ± 0.03 | home | 0.50 ± 0.05 | 1.58 ± 0.08 | — | 4.42 |
-| 4 | nested:few_rates | 1.92 ± 0.02 | 6.73 ± 0.11† | 2.57 ± 0.06† | 2.91 ± 0.08† | 3.63 ± 0.09† | 4.64 ± 0.07† | — | 4.42 |
-| 4 | p_ref[slowest] | 1.01 ± 0.05 | 1.35 ± 0.09 | 0.16 ± 0.03 | 0.69 ± 0.08 | home | 1.05 ± 0.07 | — | 4.42 |
-| 4 | p_ref[fastest] | 1.01 ± 0.04 | 0.11 ± 0.02 | 0.39 ± 0.04 | 1.64 ± 0.08† | 0.95 ± 0.07 | home | — | 4.42 |
+| 1 | p* | home | 0.05 ± 0.02 | 0.24 ± 0.04† | 1.29 ± 0.16† | — | — | — | 3.32 |
+| 1 | p_J | 0.01 ± 0.009 | home | 0.28 ± 0.04† | 1.38 ± 0.14† | — | — | — | 3.32 |
+| 1 | p_U | 0.26 ± 0.04 | 0.26 ± 0.04 | home | 0.29 ± 0.07 | — | — | — | 3.32 |
+| 1 | p_LN | 0.66 ± 0.05 | 0.72 ± 0.05 | 0.14 ± 0.02 | home | — | — | — | 3.32 |
+| 1 | nested:few_rates | 0.81 ± 0.01 | 0.78 ± 0.01 | 0.79 ± 0.02 | 0.84 ± 0.02 | — | — | — | 3.32 |
+| 2 | p* | home | 0.50 ± 0.09† | 0.49 ± 0.07† | 2.59 ± 0.26† | 0.45 ± 0.06† | 0.29 ± 0.06 | 0.35 ± 0.05† | 4.11 |
+| 2 | p_J | 0.24 ± 0.03 | home | 0.32 ± 0.04 | 1.64 ± 0.12† | 0.37 ± 0.05 | 0.05 ± 0.02 | 0.39 ± 0.04 | 4.11 |
+| 2 | p_U | 0.42 ± 0.04 | 0.45 ± 0.06 | home | 0.38 ± 0.06 | 0.13 ± 0.03 | 0.26 ± 0.04 | 0.39 ± 0.04 | 4.11 |
+| 2 | p_LN | 0.90 ± 0.05 | 1.25 ± 0.08† | 0.25 ± 0.03 | home | 0.50 ± 0.04 | 0.93 ± 0.07 | 0.82 ± 0.03 | 4.11 |
+| 2 | nested:few_rates | 1.55 ± 0.03 | 1.98 ± 0.06† | 1.35 ± 0.05 | 1.49 ± 0.06 | 0.98 ± 0.04 | 1.38 ± 0.04 | 2.46 ± 0.06† | 4.11 |
+| 2 | p_ref[slowest] | 0.28 ± 0.04 | 0.34 ± 0.05 | 0.13 ± 0.03 | 0.99 ± 0.11† | home | 0.10 ± 0.03 | 0.39 ± 0.05 | 4.11 |
+| 2 | p_ref[fastest] | 0.18 ± 0.03 | 0.09 ± 0.02 | 0.20 ± 0.03 | 1.39 ± 0.12† | 0.16 ± 0.03 | home | 0.37 ± 0.04 | 4.11 |
+| 2 | p_ref[stiffest] | 0.27 ± 0.03 | 0.82 ± 0.10† | 0.66 ± 0.08† | 3.07 ± 0.28† | 0.42 ± 0.06 | 0.49 ± 0.07 | home | 4.11 |
+| 3 | p* | home | 2.09 ± 0.21† | 0.96 ± 0.11† | 4.09 ± 0.37† | 1.21 ± 0.14† | 1.18 ± 0.13† | — | 4.32 |
+| 3 | p_J | 0.82 ± 0.05 | home | 0.44 ± 0.04 | 1.80 ± 0.11† | 0.84 ± 0.06 | 0.08 ± 0.02 | — | 4.32 |
+| 3 | p_U | 0.60 ± 0.05 | 0.60 ± 0.07 | home | 0.65 ± 0.09 | 0.13 ± 0.04 | 0.31 ± 0.05 | — | 4.32 |
+| 3 | p_LN | 1.13 ± 0.05 | 1.67 ± 0.10† | 0.30 ± 0.04 | home | 0.45 ± 0.05 | 1.15 ± 0.08 | — | 4.32 |
+| 3 | nested:few_rates | 1.79 ± 0.03 | 4.06 ± 0.09† | 2.00 ± 0.06 | 2.24 ± 0.08† | 1.94 ± 0.07 | 2.84 ± 0.07† | — | 4.32 |
+| 3 | p_ref[slowest] | 0.63 ± 0.05 | 0.94 ± 0.08 | 0.14 ± 0.02 | 1.00 ± 0.11 | home | 0.59 ± 0.06 | — | 4.32 |
+| 3 | p_ref[fastest] | 0.57 ± 0.05 | 0.12 ± 0.03 | 0.25 ± 0.03 | 1.59 ± 0.11† | 0.58 ± 0.06 | home | — | 4.32 |
+| 4 | p* | home | 4.05 ± 0.31† | 1.42 ± 0.13† | 4.82 ± 0.39† | 2.56 ± 0.21† | 2.40 ± 0.19† | — | 4.42 |
+| 4 | p_J | 1.22 ± 0.06 | home | 0.63 ± 0.05 | 2.09 ± 0.10† | 1.24 ± 0.07 | 0.02 ± 0.02 | — | 4.42 |
+| 4 | p_U | 0.80 ± 0.05 | 0.89 ± 0.09 | home | 0.68 ± 0.09 | 0.26 ± 0.05 | 0.52 ± 0.06 | — | 4.42 |
+| 4 | p_LN | 1.36 ± 0.05 | 2.09 ± 0.12† | 0.44 ± 0.04 | home | 0.50 ± 0.06 | 1.58 ± 0.09 | — | 4.42 |
+| 4 | nested:few_rates | 1.92 ± 0.03 | 6.73 ± 0.13† | 2.57 ± 0.08† | 2.91 ± 0.10† | 3.63 ± 0.12† | 4.64 ± 0.09† | — | 4.42 |
+| 4 | p_ref[slowest] | 1.01 ± 0.06 | 1.35 ± 0.11 | 0.16 ± 0.03 | 0.69 ± 0.09 | home | 1.05 ± 0.09 | — | 4.42 |
+| 4 | p_ref[fastest] | 1.01 ± 0.06 | 0.11 ± 0.03 | 0.39 ± 0.05 | 1.64 ± 0.10 | 0.95 ± 0.08 | home | — | 4.42 |
 
 **Exp-decay, `σ = 0.05`, `r_N`.**
 
 | `D` | nature | `p*` | `p_J` | `p_U` | `p_LN` | `p_ref[slowest]` | `p_ref[fastest]` | `p_ref[stiffest]` | `C_N` |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | p* | home | 0.02 ± 0.007 | 0.02 ± 0.006 | 0.06 ± 0.02 | — | — | — | 3.32 |
-| 1 | p_J | 0.01 ± 0.005 | home | -0.00 ± 0.001 | 0.01 ± 0.010 | — | — | — | 3.32 |
-| 1 | p_U | -0.00 ± 0.008 | 0.00 ± 0.001 | home | 0.01 ± 0.006 | — | — | — | 3.32 |
-| 1 | p_LN | 0.02 ± 0.008 | 0.01 ± 0.005 | 0.01 ± 0.004 | home | — | — | — | 3.32 |
-| 1 | nested:few_rates | 0.01 ± 0.004 | 0.01 ± 0.004 | 0.01 ± 0.004 | 0.01 ± 0.004 | — | — | — | 3.32 |
-| 2 | p* | home | 0.13 ± 0.02 | 0.09 ± 0.02 | 0.27 ± 0.04 | 0.10 ± 0.02 | 0.10 ± 0.02 | 0.11 ± 0.02 | 4.11 |
-| 2 | p_J | 0.14 ± 0.02 | home | 0.02 ± 0.007 | 0.11 ± 0.02 | 0.03 ± 0.010 | 0.01 ± 0.006 | 0.01 ± 0.003 | 4.11 |
-| 2 | p_U | 0.05 ± 0.02 | 0.03 ± 0.009 | home | 0.03 ± 0.01 | 0.00 ± 0.004 | 0.00 ± 0.002 | 0.03 ± 0.009 | 4.11 |
-| 2 | p_LN | 0.13 ± 0.02 | 0.01 ± 0.01 | 0.01 ± 0.007 | home | 0.01 ± 0.008 | 0.01 ± 0.008 | -0.00 ± 0.009 | 4.11 |
-| 2 | nested:few_rates | 0.13 ± 0.02 | 0.39 ± 0.04 | 0.22 ± 0.03 | 0.20 ± 0.03 | 0.17 ± 0.02 | 0.23 ± 0.03 | 0.40 ± 0.04 | 4.11 |
-| 2 | p_ref[slowest] | 0.09 ± 0.02 | 0.02 ± 0.01 | 0.00 ± 0.004 | 0.02 ± 0.01 | home | 0.00 ± 0.005 | 0.02 ± 0.01 | 4.11 |
-| 2 | p_ref[fastest] | 0.08 ± 0.02 | 0.01 ± 0.007 | -0.00 ± 0.002 | 0.07 ± 0.02 | 0.01 ± 0.005 | home | 0.01 ± 0.008 | 4.11 |
-| 2 | p_ref[stiffest] | 0.05 ± 0.02 | 0.01 ± 0.007 | 0.01 ± 0.008 | 0.15 ± 0.03 | 0.02 ± 0.01 | 0.01 ± 0.008 | home | 4.11 |
-| 3 | p* | home | 0.35 ± 0.04 | 0.21 ± 0.03 | 0.49 ± 0.06 | 0.26 ± 0.03 | 0.28 ± 0.03 | — | 4.32 |
-| 3 | p_J | 0.14 ± 0.02 | home | 0.02 ± 0.009 | 0.13 ± 0.02 | 0.07 ± 0.01 | 0.01 ± 0.007 | — | 4.32 |
-| 3 | p_U | 0.17 ± 0.02 | 0.03 ± 0.01 | home | 0.03 ± 0.01 | 0.01 ± 0.010 | 0.01 ± 0.008 | — | 4.32 |
-| 3 | p_LN | 0.11 ± 0.02 | 0.06 ± 0.02 | 0.01 ± 0.008 | home | 0.07 ± 0.01 | 0.01 ± 0.01 | — | 4.32 |
-| 3 | nested:few_rates | 0.14 ± 0.02 | 0.91 ± 0.06 | 0.39 ± 0.04 | 0.36 ± 0.03 | 0.46 ± 0.04 | 0.57 ± 0.04 | — | 4.32 |
-| 3 | p_ref[slowest] | 0.18 ± 0.03 | 0.06 ± 0.02 | 0.02 ± 0.008 | 0.05 ± 0.02 | home | 0.06 ± 0.01 | — | 4.32 |
-| 3 | p_ref[fastest] | 0.09 ± 0.02 | 0.02 ± 0.009 | 0.01 ± 0.007 | 0.10 ± 0.02 | 0.05 ± 0.02 | home | — | 4.32 |
-| 4 | p* | home | 0.64 ± 0.05 | 0.35 ± 0.04 | 0.69 ± 0.07 | 0.51 ± 0.05 | 0.55 ± 0.05 | — | 4.42 |
-| 4 | p_J | 0.28 ± 0.03 | home | 0.06 ± 0.01 | 0.13 ± 0.03 | 0.11 ± 0.02 | 0.05 ± 0.010 | — | 4.42 |
-| 4 | p_U | 0.17 ± 0.03 | 0.14 ± 0.02 | home | 0.04 ± 0.01 | 0.05 ± 0.02 | 0.08 ± 0.02 | — | 4.42 |
-| 4 | p_LN | 0.15 ± 0.02 | 0.15 ± 0.02 | 0.03 ± 0.008 | home | 0.10 ± 0.02 | 0.09 ± 0.02 | — | 4.42 |
-| 4 | nested:few_rates | 0.13 ± 0.02 | 1.72 ± 0.08 | 0.58 ± 0.04 | 0.54 ± 0.04 | 0.95 ± 0.06 | 1.05 ± 0.06 | — | 4.42 |
-| 4 | p_ref[slowest] | 0.24 ± 0.03 | 0.15 ± 0.02 | 0.06 ± 0.01 | 0.09 ± 0.02 | home | 0.15 ± 0.02 | — | 4.42 |
-| 4 | p_ref[fastest] | 0.17 ± 0.03 | 0.03 ± 0.01 | 0.03 ± 0.01 | 0.14 ± 0.02 | 0.16 ± 0.03 | home | — | 4.42 |
+| 1 | p* | home | 0.02 ± 0.008 | 0.02 ± 0.008 | 0.06 ± 0.02 | — | — | — | 3.32 |
+| 1 | p_J | 0.01 ± 0.006 | home | -0.00 ± 0.001 | 0.01 ± 0.01 | — | — | — | 3.32 |
+| 1 | p_U | -0.00 ± 0.010 | 0.00 ± 0.002 | home | 0.01 ± 0.008 | — | — | — | 3.32 |
+| 1 | p_LN | 0.02 ± 0.010 | 0.01 ± 0.006 | 0.01 ± 0.005 | home | — | — | — | 3.32 |
+| 1 | nested:few_rates | 0.01 ± 0.005 | 0.01 ± 0.005 | 0.01 ± 0.005 | 0.01 ± 0.005 | — | — | — | 3.32 |
+| 2 | p* | home | 0.13 ± 0.03 | 0.09 ± 0.03 | 0.27 ± 0.05 | 0.10 ± 0.03 | 0.10 ± 0.03 | 0.11 ± 0.03 | 4.11 |
+| 2 | p_J | 0.14 ± 0.02 | home | 0.02 ± 0.008 | 0.11 ± 0.03 | 0.03 ± 0.01 | 0.01 ± 0.007 | 0.01 ± 0.003 | 4.11 |
+| 2 | p_U | 0.05 ± 0.02 | 0.03 ± 0.01 | home | 0.03 ± 0.01 | 0.00 ± 0.005 | 0.00 ± 0.003 | 0.03 ± 0.01 | 4.11 |
+| 2 | p_LN | 0.13 ± 0.02 | 0.01 ± 0.01 | 0.01 ± 0.008 | home | 0.01 ± 0.01 | 0.01 ± 0.010 | -0.00 ± 0.01 | 4.11 |
+| 2 | nested:few_rates | 0.13 ± 0.03 | 0.39 ± 0.04 | 0.22 ± 0.03 | 0.20 ± 0.03 | 0.17 ± 0.03 | 0.23 ± 0.03 | 0.40 ± 0.04 | 4.11 |
+| 2 | p_ref[slowest] | 0.09 ± 0.02 | 0.02 ± 0.02 | 0.00 ± 0.005 | 0.02 ± 0.02 | home | 0.00 ± 0.006 | 0.02 ± 0.02 | 4.11 |
+| 2 | p_ref[fastest] | 0.08 ± 0.02 | 0.01 ± 0.009 | -0.00 ± 0.002 | 0.07 ± 0.02 | 0.01 ± 0.006 | home | 0.01 ± 0.010 | 4.11 |
+| 2 | p_ref[stiffest] | 0.05 ± 0.02 | 0.01 ± 0.009 | 0.01 ± 0.010 | 0.15 ± 0.04 | 0.02 ± 0.01 | 0.01 ± 0.009 | home | 4.11 |
+| 3 | p* | home | 0.35 ± 0.05 | 0.21 ± 0.03 | 0.49 ± 0.07 | 0.26 ± 0.04 | 0.28 ± 0.04 | — | 4.32 |
+| 3 | p_J | 0.14 ± 0.03 | home | 0.02 ± 0.01 | 0.13 ± 0.03 | 0.07 ± 0.02 | 0.01 ± 0.008 | — | 4.32 |
+| 3 | p_U | 0.17 ± 0.03 | 0.03 ± 0.02 | home | 0.03 ± 0.02 | 0.01 ± 0.01 | 0.01 ± 0.010 | — | 4.32 |
+| 3 | p_LN | 0.11 ± 0.03 | 0.06 ± 0.02 | 0.01 ± 0.009 | home | 0.07 ± 0.02 | 0.01 ± 0.01 | — | 4.32 |
+| 3 | nested:few_rates | 0.14 ± 0.02 | 0.91 ± 0.07 | 0.39 ± 0.04 | 0.36 ± 0.04 | 0.46 ± 0.05 | 0.57 ± 0.05 | — | 4.32 |
+| 3 | p_ref[slowest] | 0.18 ± 0.03 | 0.06 ± 0.02 | 0.02 ± 0.01 | 0.05 ± 0.02 | home | 0.06 ± 0.02 | — | 4.32 |
+| 3 | p_ref[fastest] | 0.09 ± 0.03 | 0.02 ± 0.01 | 0.01 ± 0.009 | 0.10 ± 0.02 | 0.05 ± 0.02 | home | — | 4.32 |
+| 4 | p* | home | 0.64 ± 0.06 | 0.35 ± 0.04 | 0.69 ± 0.08 | 0.51 ± 0.06 | 0.55 ± 0.06 | — | 4.42 |
+| 4 | p_J | 0.28 ± 0.04 | home | 0.06 ± 0.02 | 0.13 ± 0.03 | 0.11 ± 0.03 | 0.05 ± 0.01 | — | 4.42 |
+| 4 | p_U | 0.17 ± 0.03 | 0.14 ± 0.03 | home | 0.04 ± 0.02 | 0.05 ± 0.02 | 0.08 ± 0.02 | — | 4.42 |
+| 4 | p_LN | 0.15 ± 0.03 | 0.15 ± 0.03 | 0.03 ± 0.01 | home | 0.10 ± 0.03 | 0.09 ± 0.02 | — | 4.42 |
+| 4 | nested:few_rates | 0.13 ± 0.03 | 1.72 ± 0.09 | 0.58 ± 0.06 | 0.54 ± 0.05 | 0.95 ± 0.07 | 1.05 ± 0.07 | — | 4.42 |
+| 4 | p_ref[slowest] | 0.24 ± 0.04 | 0.15 ± 0.03 | 0.06 ± 0.02 | 0.09 ± 0.02 | home | 0.15 ± 0.03 | — | 4.42 |
+| 4 | p_ref[fastest] | 0.17 ± 0.03 | 0.03 ± 0.01 | 0.03 ± 0.01 | 0.14 ± 0.03 | 0.16 ± 0.03 | home | — | 4.42 |
 
 **Exp-decay, `σ = 0.2`, `R_N`.**
 
 | `D` | nature | `p*` | `p_J` | `p_U` | `p_LN` | `p_ref[slowest]` | `p_ref[fastest]` | `p_ref[stiffest]` | `C_N` |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | p* | home | 0.09 ± 0.02† | 0.29 ± 0.04† | 1.36 ± 0.12† | — | — | — | 2.03 |
-| 1 | p_J | 0.06 ± 0.01 | home | 0.27 ± 0.03† | 1.10 ± 0.09† | — | — | — | 2.03 |
-| 1 | p_U | 0.25 ± 0.03 | 0.26 ± 0.03 | home | 0.27 ± 0.05 | — | — | — | 2.03 |
-| 1 | p_LN | 0.59 ± 0.03 | 0.71 ± 0.04 | 0.12 ± 0.02 | home | — | — | — | 2.03 |
-| 1 | nested:few_rates | 0.78 ± 0.02 | 0.65 ± 0.02 | 0.63 ± 0.03 | 0.68 ± 0.03 | — | — | — | 2.03 |
-| 2 | p* | home | 1.10 ± 0.10† | 0.85 ± 0.08† | 3.06 ± 0.22† | 0.60 ± 0.06† | 0.69 ± 0.07† | 0.20 ± 0.03 | 2.24 |
-| 2 | p_J | 0.47 ± 0.03 | home | 0.27 ± 0.03 | 1.20 ± 0.07† | 0.27 ± 0.03 | 0.04 ± 0.01 | 0.39 ± 0.03 | 2.24 |
-| 2 | p_U | 0.45 ± 0.03 | 0.35 ± 0.04 | home | 0.32 ± 0.05 | 0.12 ± 0.02 | 0.22 ± 0.03 | 0.39 ± 0.02 | 2.24 |
-| 2 | p_LN | 0.82 ± 0.03 | 0.99 ± 0.06 | 0.17 ± 0.02 | home | 0.40 ± 0.03 | 0.76 ± 0.05 | 0.72 ± 0.03 | 2.24 |
-| 2 | nested:few_rates | 1.00 ± 0.03 | 0.75 ± 0.04 | 0.59 ± 0.03 | 0.84 ± 0.05 | 0.46 ± 0.03 | 0.59 ± 0.03 | 1.15 ± 0.04 | 2.24 |
-| 2 | p_ref[slowest] | 0.31 ± 0.03 | 0.26 ± 0.03 | 0.13 ± 0.02 | 0.86 ± 0.08† | home | 0.11 ± 0.02 | 0.24 ± 0.03 | 2.24 |
-| 2 | p_ref[fastest] | 0.35 ± 0.03 | 0.03 ± 0.01 | 0.19 ± 0.02 | 1.09 ± 0.08† | 0.12 ± 0.02 | home | 0.30 ± 0.03 | 2.24 |
-| 2 | p_ref[stiffest] | 0.11 ± 0.02 | 0.75 ± 0.07† | 0.63 ± 0.06† | 2.57 ± 0.17† | 0.33 ± 0.04 | 0.43 ± 0.05† | home | 2.24 |
-| 3 | p* | home | 2.90 ± 0.19† | 1.53 ± 0.11† | 4.58 ± 0.29† | 1.58 ± 0.12† | 1.78 ± 0.12† | — | 2.31 |
-| 3 | p_J | 0.95 ± 0.04 | home | 0.27 ± 0.03 | 1.19 ± 0.07 | 0.35 ± 0.03 | 0.03 ± 0.01 | — | 2.31 |
-| 3 | p_U | 0.67 ± 0.04 | 0.39 ± 0.05 | home | 0.45 ± 0.05 | 0.07 ± 0.02 | 0.20 ± 0.03 | — | 2.31 |
-| 3 | p_LN | 0.99 ± 0.04 | 1.38 ± 0.08 | 0.27 ± 0.03 | home | 0.34 ± 0.03 | 1.00 ± 0.06 | — | 2.31 |
-| 3 | nested:few_rates | 1.05 ± 0.03 | 0.93 ± 0.05 | 0.53 ± 0.04 | 0.94 ± 0.06 | 0.44 ± 0.04 | 0.71 ± 0.05 | — | 2.31 |
-| 3 | p_ref[slowest] | 0.61 ± 0.03 | 0.50 ± 0.05 | 0.07 ± 0.01 | 0.72 ± 0.07 | home | 0.31 ± 0.04 | — | 2.31 |
-| 3 | p_ref[fastest] | 0.78 ± 0.04 | 0.04 ± 0.01 | 0.16 ± 0.02 | 1.02 ± 0.07 | 0.26 ± 0.03 | home | — | 2.31 |
-| 4 | p* | home | 4.60 ± 0.32† | 1.90 ± 0.15† | 5.45 ± 0.34† | 2.75 ± 0.22† | 2.55 ± 0.17† | — | 2.35 |
-| 4 | p_J | 1.26 ± 0.05 | home | 0.32 ± 0.03 | 1.28 ± 0.06 | 0.47 ± 0.03 | 0.03 ± 0.009 | — | 2.35 |
-| 4 | p_U | 0.76 ± 0.04 | 0.48 ± 0.05 | home | 0.45 ± 0.06 | 0.06 ± 0.02 | 0.31 ± 0.04 | — | 2.35 |
-| 4 | p_LN | 1.12 ± 0.04 | 1.13 ± 0.08 | 0.26 ± 0.03 | home | 0.22 ± 0.03 | 0.87 ± 0.07 | — | 2.35 |
-| 4 | nested:few_rates | 1.10 ± 0.03 | 1.53 ± 0.07† | 0.67 ± 0.05 | 1.23 ± 0.08 | 0.80 ± 0.06 | 1.24 ± 0.06 | — | 2.35 |
-| 4 | p_ref[slowest] | 0.81 ± 0.04 | 0.75 ± 0.07 | 0.07 ± 0.02 | 0.56 ± 0.06 | home | 0.57 ± 0.05 | — | 2.35 |
-| 4 | p_ref[fastest] | 1.11 ± 0.05 | 0.03 ± 0.01 | 0.17 ± 0.03 | 0.97 ± 0.06 | 0.32 ± 0.04 | home | — | 2.35 |
+| 1 | p* | home | 0.09 ± 0.03 | 0.29 ± 0.05† | 1.36 ± 0.15† | — | — | — | 2.03 |
+| 1 | p_J | 0.06 ± 0.02 | home | 0.27 ± 0.04 | 1.10 ± 0.11† | — | — | — | 2.03 |
+| 1 | p_U | 0.25 ± 0.04 | 0.26 ± 0.04 | home | 0.27 ± 0.06 | — | — | — | 2.03 |
+| 1 | p_LN | 0.59 ± 0.04 | 0.71 ± 0.05 | 0.12 ± 0.02 | home | — | — | — | 2.03 |
+| 1 | nested:few_rates | 0.78 ± 0.03 | 0.65 ± 0.03 | 0.63 ± 0.03 | 0.68 ± 0.03 | — | — | — | 2.03 |
+| 2 | p* | home | 1.10 ± 0.12† | 0.85 ± 0.10† | 3.06 ± 0.27† | 0.60 ± 0.08† | 0.69 ± 0.09† | 0.20 ± 0.04 | 2.24 |
+| 2 | p_J | 0.47 ± 0.04 | home | 0.27 ± 0.04 | 1.20 ± 0.09† | 0.27 ± 0.04 | 0.04 ± 0.01 | 0.39 ± 0.04 | 2.24 |
+| 2 | p_U | 0.45 ± 0.04 | 0.35 ± 0.05 | home | 0.32 ± 0.06 | 0.12 ± 0.02 | 0.22 ± 0.04 | 0.39 ± 0.03 | 2.24 |
+| 2 | p_LN | 0.82 ± 0.04 | 0.99 ± 0.07 | 0.17 ± 0.03 | home | 0.40 ± 0.04 | 0.76 ± 0.06 | 0.72 ± 0.04 | 2.24 |
+| 2 | nested:few_rates | 1.00 ± 0.03 | 0.75 ± 0.05 | 0.59 ± 0.04 | 0.84 ± 0.06 | 0.46 ± 0.03 | 0.59 ± 0.04 | 1.15 ± 0.05 | 2.24 |
+| 2 | p_ref[slowest] | 0.31 ± 0.03 | 0.26 ± 0.04 | 0.13 ± 0.03 | 0.86 ± 0.10 | home | 0.11 ± 0.02 | 0.24 ± 0.03 | 2.24 |
+| 2 | p_ref[fastest] | 0.35 ± 0.04 | 0.03 ± 0.02 | 0.19 ± 0.03 | 1.09 ± 0.09† | 0.12 ± 0.03 | home | 0.30 ± 0.03 | 2.24 |
+| 2 | p_ref[stiffest] | 0.11 ± 0.03 | 0.75 ± 0.09† | 0.63 ± 0.08† | 2.57 ± 0.21† | 0.33 ± 0.05 | 0.43 ± 0.06 | home | 2.24 |
+| 3 | p* | home | 2.90 ± 0.24† | 1.53 ± 0.14† | 4.58 ± 0.35† | 1.58 ± 0.15† | 1.78 ± 0.15† | — | 2.31 |
+| 3 | p_J | 0.95 ± 0.05 | home | 0.27 ± 0.03 | 1.19 ± 0.08 | 0.35 ± 0.04 | 0.03 ± 0.01 | — | 2.31 |
+| 3 | p_U | 0.67 ± 0.05 | 0.39 ± 0.06 | home | 0.45 ± 0.07 | 0.07 ± 0.02 | 0.20 ± 0.04 | — | 2.31 |
+| 3 | p_LN | 0.99 ± 0.05 | 1.38 ± 0.10 | 0.27 ± 0.03 | home | 0.34 ± 0.04 | 1.00 ± 0.08 | — | 2.31 |
+| 3 | nested:few_rates | 1.05 ± 0.04 | 0.93 ± 0.07 | 0.53 ± 0.05 | 0.94 ± 0.08 | 0.44 ± 0.05 | 0.71 ± 0.06 | — | 2.31 |
+| 3 | p_ref[slowest] | 0.61 ± 0.04 | 0.50 ± 0.06 | 0.07 ± 0.01 | 0.72 ± 0.08 | home | 0.31 ± 0.04 | — | 2.31 |
+| 3 | p_ref[fastest] | 0.78 ± 0.05 | 0.04 ± 0.02 | 0.16 ± 0.03 | 1.02 ± 0.08 | 0.26 ± 0.04 | home | — | 2.31 |
+| 4 | p* | home | 4.60 ± 0.39† | 1.90 ± 0.18† | 5.45 ± 0.42† | 2.75 ± 0.27† | 2.55 ± 0.20† | — | 2.35 |
+| 4 | p_J | 1.26 ± 0.06 | home | 0.32 ± 0.04 | 1.28 ± 0.08 | 0.47 ± 0.04 | 0.03 ± 0.01 | — | 2.35 |
+| 4 | p_U | 0.76 ± 0.05 | 0.48 ± 0.06 | home | 0.45 ± 0.07 | 0.06 ± 0.02 | 0.31 ± 0.05 | — | 2.35 |
+| 4 | p_LN | 1.12 ± 0.05 | 1.13 ± 0.10 | 0.26 ± 0.04 | home | 0.22 ± 0.03 | 0.87 ± 0.08 | — | 2.35 |
+| 4 | nested:few_rates | 1.10 ± 0.03 | 1.53 ± 0.09 | 0.67 ± 0.06 | 1.23 ± 0.10 | 0.80 ± 0.07 | 1.24 ± 0.07 | — | 2.35 |
+| 4 | p_ref[slowest] | 0.81 ± 0.05 | 0.75 ± 0.08 | 0.07 ± 0.02 | 0.56 ± 0.08 | home | 0.57 ± 0.07 | — | 2.35 |
+| 4 | p_ref[fastest] | 1.11 ± 0.06 | 0.03 ± 0.02 | 0.17 ± 0.03 | 0.97 ± 0.08 | 0.32 ± 0.04 | home | — | 2.35 |
 
 **Exp-decay, `σ = 0.2`, `r_N`.**
 
 | `D` | nature | `p*` | `p_J` | `p_U` | `p_LN` | `p_ref[slowest]` | `p_ref[fastest]` | `p_ref[stiffest]` | `C_N` |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | p* | home | 0.04 ± 0.01 | 0.05 ± 0.01 | 0.15 ± 0.03 | — | — | — | 2.03 |
-| 1 | p_J | 0.03 ± 0.01 | home | 0.00 ± 0.003 | 0.06 ± 0.01 | — | — | — | 2.03 |
-| 1 | p_U | 0.06 ± 0.01 | 0.00 ± 0.004 | home | 0.02 ± 0.009 | — | — | — | 2.03 |
-| 1 | p_LN | 0.02 ± 0.01 | 0.03 ± 0.009 | 0.01 ± 0.005 | home | — | — | — | 2.03 |
-| 1 | nested:few_rates | 0.08 ± 0.01 | 0.07 ± 0.01 | 0.08 ± 0.02 | 0.07 ± 0.02 | — | — | — | 2.03 |
-| 2 | p* | home | 0.30 ± 0.03 | 0.19 ± 0.03 | 0.52 ± 0.05 | 0.21 ± 0.03 | 0.22 ± 0.03 | 0.17 ± 0.03 | 2.24 |
-| 2 | p_J | 0.15 ± 0.03 | home | 0.00 ± 0.008 | 0.13 ± 0.02 | 0.04 ± 0.01 | -0.00 ± 0.005 | 0.02 ± 0.008 | 2.24 |
-| 2 | p_U | 0.14 ± 0.02 | 0.01 ± 0.009 | home | 0.03 ± 0.01 | 0.02 ± 0.008 | 0.00 ± 0.006 | 0.01 ± 0.007 | 2.24 |
-| 2 | p_LN | 0.12 ± 0.02 | 0.05 ± 0.02 | 0.01 ± 0.006 | home | 0.01 ± 0.009 | 0.03 ± 0.01 | 0.03 ± 0.009 | 2.24 |
-| 2 | nested:few_rates | 0.16 ± 0.02 | 0.27 ± 0.03 | 0.19 ± 0.02 | 0.16 ± 0.02 | 0.12 ± 0.02 | 0.19 ± 0.02 | 0.29 ± 0.03 | 2.24 |
-| 2 | p_ref[slowest] | 0.09 ± 0.02 | 0.04 ± 0.01 | 0.01 ± 0.007 | 0.05 ± 0.01 | home | 0.01 ± 0.008 | 0.03 ± 0.01 | 2.24 |
-| 2 | p_ref[fastest] | 0.12 ± 0.02 | 0.01 ± 0.006 | 0.00 ± 0.004 | 0.10 ± 0.02 | 0.02 ± 0.009 | home | 0.01 ± 0.009 | 2.24 |
-| 2 | p_ref[stiffest] | 0.08 ± 0.02 | 0.08 ± 0.02 | 0.03 ± 0.01 | 0.25 ± 0.04 | 0.04 ± 0.01 | 0.04 ± 0.01 | home | 2.24 |
-| 3 | p* | home | 0.60 ± 0.06 | 0.34 ± 0.04 | 0.87 ± 0.08 | 0.44 ± 0.05 | 0.44 ± 0.05 | — | 2.31 |
-| 3 | p_J | 0.32 ± 0.04 | home | 0.03 ± 0.01 | 0.14 ± 0.02 | 0.08 ± 0.02 | 0.01 ± 0.007 | — | 2.31 |
-| 3 | p_U | 0.23 ± 0.03 | 0.05 ± 0.02 | home | 0.06 ± 0.01 | 0.04 ± 0.01 | 0.02 ± 0.01 | — | 2.31 |
-| 3 | p_LN | 0.21 ± 0.03 | 0.14 ± 0.02 | 0.02 ± 0.008 | home | 0.04 ± 0.01 | 0.09 ± 0.02 | — | 2.31 |
-| 3 | nested:few_rates | 0.17 ± 0.02 | 0.62 ± 0.05 | 0.33 ± 0.03 | 0.28 ± 0.03 | 0.30 ± 0.03 | 0.46 ± 0.04 | — | 2.31 |
-| 3 | p_ref[slowest] | 0.24 ± 0.03 | 0.09 ± 0.02 | 0.01 ± 0.007 | 0.06 ± 0.02 | home | 0.06 ± 0.02 | — | 2.31 |
-| 3 | p_ref[fastest] | 0.37 ± 0.03 | 0.01 ± 0.009 | 0.02 ± 0.009 | 0.10 ± 0.02 | 0.10 ± 0.02 | home | — | 2.31 |
-| 4 | p* | home | 1.13 ± 0.07 | 0.54 ± 0.05 | 1.11 ± 0.08 | 0.81 ± 0.06 | 0.73 ± 0.06 | — | 2.35 |
-| 4 | p_J | 0.53 ± 0.04 | home | 0.08 ± 0.02 | 0.23 ± 0.03 | 0.12 ± 0.02 | 0.01 ± 0.006 | — | 2.35 |
-| 4 | p_U | 0.34 ± 0.03 | 0.13 ± 0.02 | home | 0.03 ± 0.01 | 0.03 ± 0.01 | 0.08 ± 0.02 | — | 2.35 |
-| 4 | p_LN | 0.34 ± 0.04 | 0.20 ± 0.03 | 0.02 ± 0.01 | home | 0.04 ± 0.01 | 0.15 ± 0.03 | — | 2.35 |
-| 4 | nested:few_rates | 0.14 ± 0.02 | 0.83 ± 0.05 | 0.33 ± 0.04 | 0.30 ± 0.03 | 0.43 ± 0.04 | 0.62 ± 0.05 | — | 2.35 |
-| 4 | p_ref[slowest] | 0.36 ± 0.04 | 0.13 ± 0.03 | 0.02 ± 0.010 | 0.07 ± 0.02 | home | 0.10 ± 0.02 | — | 2.35 |
-| 4 | p_ref[fastest] | 0.45 ± 0.04 | 0.02 ± 0.008 | 0.06 ± 0.01 | 0.18 ± 0.03 | 0.15 ± 0.02 | home | — | 2.35 |
+| 1 | p* | home | 0.04 ± 0.02 | 0.05 ± 0.02 | 0.15 ± 0.04 | — | — | — | 2.03 |
+| 1 | p_J | 0.03 ± 0.01 | home | 0.00 ± 0.004 | 0.06 ± 0.02 | — | — | — | 2.03 |
+| 1 | p_U | 0.06 ± 0.02 | 0.00 ± 0.005 | home | 0.02 ± 0.01 | — | — | — | 2.03 |
+| 1 | p_LN | 0.02 ± 0.02 | 0.03 ± 0.01 | 0.01 ± 0.006 | home | — | — | — | 2.03 |
+| 1 | nested:few_rates | 0.08 ± 0.02 | 0.07 ± 0.02 | 0.08 ± 0.02 | 0.07 ± 0.02 | — | — | — | 2.03 |
+| 2 | p* | home | 0.30 ± 0.04 | 0.19 ± 0.03 | 0.52 ± 0.07 | 0.21 ± 0.04 | 0.22 ± 0.04 | 0.17 ± 0.03 | 2.24 |
+| 2 | p_J | 0.15 ± 0.03 | home | 0.00 ± 0.010 | 0.13 ± 0.03 | 0.04 ± 0.02 | -0.00 ± 0.007 | 0.02 ± 0.009 | 2.24 |
+| 2 | p_U | 0.14 ± 0.03 | 0.01 ± 0.01 | home | 0.03 ± 0.02 | 0.02 ± 0.01 | 0.00 ± 0.007 | 0.01 ± 0.009 | 2.24 |
+| 2 | p_LN | 0.12 ± 0.02 | 0.05 ± 0.02 | 0.01 ± 0.008 | home | 0.01 ± 0.01 | 0.03 ± 0.01 | 0.03 ± 0.01 | 2.24 |
+| 2 | nested:few_rates | 0.16 ± 0.02 | 0.27 ± 0.03 | 0.19 ± 0.03 | 0.16 ± 0.03 | 0.12 ± 0.02 | 0.19 ± 0.03 | 0.29 ± 0.04 | 2.24 |
+| 2 | p_ref[slowest] | 0.09 ± 0.02 | 0.04 ± 0.02 | 0.01 ± 0.009 | 0.05 ± 0.02 | home | 0.01 ± 0.01 | 0.03 ± 0.02 | 2.24 |
+| 2 | p_ref[fastest] | 0.12 ± 0.03 | 0.01 ± 0.008 | 0.00 ± 0.005 | 0.10 ± 0.03 | 0.02 ± 0.01 | home | 0.01 ± 0.01 | 2.24 |
+| 2 | p_ref[stiffest] | 0.08 ± 0.03 | 0.08 ± 0.02 | 0.03 ± 0.01 | 0.25 ± 0.05 | 0.04 ± 0.02 | 0.04 ± 0.01 | home | 2.24 |
+| 3 | p* | home | 0.60 ± 0.07 | 0.34 ± 0.05 | 0.87 ± 0.10 | 0.44 ± 0.06 | 0.44 ± 0.06 | — | 2.31 |
+| 3 | p_J | 0.32 ± 0.05 | home | 0.03 ± 0.02 | 0.14 ± 0.03 | 0.08 ± 0.03 | 0.01 ± 0.009 | — | 2.31 |
+| 3 | p_U | 0.23 ± 0.03 | 0.05 ± 0.02 | home | 0.06 ± 0.02 | 0.04 ± 0.01 | 0.02 ± 0.01 | — | 2.31 |
+| 3 | p_LN | 0.21 ± 0.04 | 0.14 ± 0.03 | 0.02 ± 0.01 | home | 0.04 ± 0.01 | 0.09 ± 0.02 | — | 2.31 |
+| 3 | nested:few_rates | 0.17 ± 0.03 | 0.62 ± 0.06 | 0.33 ± 0.04 | 0.28 ± 0.04 | 0.30 ± 0.04 | 0.46 ± 0.05 | — | 2.31 |
+| 3 | p_ref[slowest] | 0.24 ± 0.04 | 0.09 ± 0.03 | 0.01 ± 0.009 | 0.06 ± 0.02 | home | 0.06 ± 0.02 | — | 2.31 |
+| 3 | p_ref[fastest] | 0.37 ± 0.04 | 0.01 ± 0.01 | 0.02 ± 0.01 | 0.10 ± 0.03 | 0.10 ± 0.02 | home | — | 2.31 |
+| 4 | p* | home | 1.13 ± 0.09 | 0.54 ± 0.06 | 1.11 ± 0.10 | 0.81 ± 0.08 | 0.73 ± 0.07 | — | 2.35 |
+| 4 | p_J | 0.53 ± 0.05 | home | 0.08 ± 0.02 | 0.23 ± 0.03 | 0.12 ± 0.03 | 0.01 ± 0.008 | — | 2.35 |
+| 4 | p_U | 0.34 ± 0.04 | 0.13 ± 0.03 | home | 0.03 ± 0.02 | 0.03 ± 0.01 | 0.08 ± 0.02 | — | 2.35 |
+| 4 | p_LN | 0.34 ± 0.05 | 0.20 ± 0.04 | 0.02 ± 0.01 | home | 0.04 ± 0.02 | 0.15 ± 0.03 | — | 2.35 |
+| 4 | nested:few_rates | 0.14 ± 0.03 | 0.83 ± 0.07 | 0.33 ± 0.04 | 0.30 ± 0.04 | 0.43 ± 0.05 | 0.62 ± 0.06 | — | 2.35 |
+| 4 | p_ref[slowest] | 0.36 ± 0.04 | 0.13 ± 0.03 | 0.02 ± 0.01 | 0.07 ± 0.02 | home | 0.10 ± 0.03 | — | 2.35 |
+| 4 | p_ref[fastest] | 0.45 ± 0.05 | 0.02 ± 0.010 | 0.06 ± 0.02 | 0.18 ± 0.03 | 0.15 ± 0.03 | home | — | 2.35 |
 
 **Exp-decay, `σ = 0.4`, `R_N`.**
 
 | `D` | nature | `p*` | `p_J` | `p_U` | `p_LN` | `p_ref[slowest]` | `p_ref[fastest]` | `p_ref[stiffest]` | `C_N` |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | p* | home | 0.16 ± 0.03 | 0.40 ± 0.04† | 1.51 ± 0.11† | — | — | — | 1.45 |
-| 1 | p_J | 0.10 ± 0.02 | home | 0.24 ± 0.03 | 0.94 ± 0.08† | — | — | — | 1.45 |
-| 1 | p_U | 0.31 ± 0.03 | 0.31 ± 0.03 | home | 0.09 ± 0.03 | — | — | — | 1.45 |
-| 1 | p_LN | 0.52 ± 0.03 | 0.59 ± 0.04 | 0.10 ± 0.02 | home | — | — | — | 1.45 |
-| 1 | nested:few_rates | 0.74 ± 0.03 | 0.51 ± 0.02 | 0.49 ± 0.03 | 0.55 ± 0.03 | — | — | — | 1.45 |
-| 2 | p* | home | 0.94 ± 0.08† | 0.74 ± 0.07† | 2.31 ± 0.17† | 0.45 ± 0.05† | 0.62 ± 0.06† | 0.13 ± 0.03 | 1.53 |
-| 2 | p_J | 0.49 ± 0.03 | home | 0.19 ± 0.03 | 0.89 ± 0.06 | 0.12 ± 0.02 | 0.01 ± 0.009 | 0.30 ± 0.03 | 1.53 |
-| 2 | p_U | 0.46 ± 0.03 | 0.25 ± 0.04 | home | 0.28 ± 0.04 | 0.06 ± 0.02 | 0.17 ± 0.03 | 0.30 ± 0.03 | 1.53 |
-| 2 | p_LN | 0.79 ± 0.03 | 0.91 ± 0.05 | 0.19 ± 0.02 | home | 0.42 ± 0.03 | 0.73 ± 0.04 | 0.73 ± 0.03 | 1.53 |
-| 2 | nested:few_rates | 0.83 ± 0.03 | 0.32 ± 0.03 | 0.26 ± 0.03 | 0.53 ± 0.04 | 0.24 ± 0.02 | 0.27 ± 0.02 | 0.66 ± 0.03 | 1.53 |
-| 2 | p_ref[slowest] | 0.33 ± 0.03 | 0.14 ± 0.03 | 0.09 ± 0.02 | 0.75 ± 0.07 | home | 0.05 ± 0.02 | 0.15 ± 0.02 | 1.53 |
-| 2 | p_ref[fastest] | 0.37 ± 0.03 | 0.02 ± 0.01 | 0.19 ± 0.02 | 1.00 ± 0.07† | 0.08 ± 0.02 | home | 0.19 ± 0.03 | 1.53 |
-| 2 | p_ref[stiffest] | 0.09 ± 0.02 | 0.68 ± 0.06† | 0.64 ± 0.06† | 2.24 ± 0.15† | 0.30 ± 0.04 | 0.41 ± 0.04† | home | 1.53 |
-| 3 | p* | home | 2.30 ± 0.17† | 1.29 ± 0.11† | 3.43 ± 0.23† | 1.26 ± 0.11† | 1.47 ± 0.11† | — | 1.56 |
-| 3 | p_J | 0.80 ± 0.04 | home | 0.18 ± 0.03 | 0.84 ± 0.06 | 0.19 ± 0.03 | 0.01 ± 0.009 | — | 1.56 |
-| 3 | p_U | 0.58 ± 0.03 | 0.31 ± 0.04 | home | 0.32 ± 0.04 | 0.02 ± 0.010 | 0.17 ± 0.03 | — | 1.56 |
-| 3 | p_LN | 0.86 ± 0.03 | 1.03 ± 0.06 | 0.23 ± 0.02 | home | 0.32 ± 0.03 | 0.75 ± 0.05 | — | 1.56 |
-| 3 | nested:few_rates | 0.79 ± 0.03 | 0.30 ± 0.04 | 0.17 ± 0.03 | 0.62 ± 0.05 | 0.13 ± 0.02 | 0.21 ± 0.03 | — | 1.56 |
-| 3 | p_ref[slowest] | 0.53 ± 0.03 | 0.32 ± 0.04 | 0.01 ± 0.009 | 0.42 ± 0.05 | home | 0.18 ± 0.03 | — | 1.56 |
-| 3 | p_ref[fastest] | 0.70 ± 0.03 | 0.02 ± 0.010 | 0.11 ± 0.02 | 0.75 ± 0.06 | 0.12 ± 0.02 | home | — | 1.56 |
-| 4 | p* | home | 4.10 ± 0.26† | 2.03 ± 0.14† | 5.00 ± 0.29† | 2.59 ± 0.19† | 2.67 ± 0.16† | — | 1.57 |
-| 4 | p_J | 0.94 ± 0.04 | home | 0.17 ± 0.02 | 0.88 ± 0.05 | 0.27 ± 0.03 | 0.01 ± 0.006 | — | 1.57 |
-| 4 | p_U | 0.71 ± 0.03 | 0.23 ± 0.03 | home | 0.33 ± 0.05 | 0.01 ± 0.01 | 0.15 ± 0.03 | — | 1.57 |
-| 4 | p_LN | 0.93 ± 0.03 | 0.84 ± 0.06 | 0.26 ± 0.03 | home | 0.18 ± 0.02 | 0.68 ± 0.05 | — | 1.57 |
-| 4 | nested:few_rates | 0.84 ± 0.03 | 0.42 ± 0.04 | 0.18 ± 0.03 | 0.75 ± 0.06 | 0.23 ± 0.03 | 0.35 ± 0.04 | — | 1.57 |
-| 4 | p_ref[slowest] | 0.63 ± 0.03 | 0.35 ± 0.05 | 0.04 ± 0.01 | 0.30 ± 0.04 | home | 0.27 ± 0.04 | — | 1.57 |
-| 4 | p_ref[fastest] | 0.88 ± 0.04 | 0.01 ± 0.008 | 0.12 ± 0.02 | 0.72 ± 0.05 | 0.22 ± 0.02 | home | — | 1.57 |
+| 1 | p* | home | 0.16 ± 0.03 | 0.40 ± 0.05† | 1.51 ± 0.14† | — | — | — | 1.45 |
+| 1 | p_J | 0.10 ± 0.02 | home | 0.24 ± 0.04 | 0.94 ± 0.09† | — | — | — | 1.45 |
+| 1 | p_U | 0.31 ± 0.03 | 0.31 ± 0.04 | home | 0.09 ± 0.04 | — | — | — | 1.45 |
+| 1 | p_LN | 0.52 ± 0.04 | 0.59 ± 0.05 | 0.10 ± 0.02 | home | — | — | — | 1.45 |
+| 1 | nested:few_rates | 0.74 ± 0.03 | 0.51 ± 0.03 | 0.49 ± 0.03 | 0.55 ± 0.04 | — | — | — | 1.45 |
+| 2 | p* | home | 0.94 ± 0.10† | 0.74 ± 0.09† | 2.31 ± 0.20† | 0.45 ± 0.07† | 0.62 ± 0.08† | 0.13 ± 0.04 | 1.53 |
+| 2 | p_J | 0.49 ± 0.04 | home | 0.19 ± 0.03 | 0.89 ± 0.08 | 0.12 ± 0.03 | 0.01 ± 0.01 | 0.30 ± 0.03 | 1.53 |
+| 2 | p_U | 0.46 ± 0.03 | 0.25 ± 0.04 | home | 0.28 ± 0.05 | 0.06 ± 0.02 | 0.17 ± 0.03 | 0.30 ± 0.03 | 1.53 |
+| 2 | p_LN | 0.79 ± 0.03 | 0.91 ± 0.06 | 0.19 ± 0.02 | home | 0.42 ± 0.03 | 0.73 ± 0.05 | 0.73 ± 0.03 | 1.53 |
+| 2 | nested:few_rates | 0.83 ± 0.04 | 0.32 ± 0.04 | 0.26 ± 0.03 | 0.53 ± 0.05 | 0.24 ± 0.03 | 0.27 ± 0.03 | 0.66 ± 0.04 | 1.53 |
+| 2 | p_ref[slowest] | 0.33 ± 0.03 | 0.14 ± 0.03 | 0.09 ± 0.02 | 0.75 ± 0.09 | home | 0.05 ± 0.02 | 0.15 ± 0.03 | 1.53 |
+| 2 | p_ref[fastest] | 0.37 ± 0.04 | 0.02 ± 0.01 | 0.19 ± 0.03 | 1.00 ± 0.09† | 0.08 ± 0.02 | home | 0.19 ± 0.03 | 1.53 |
+| 2 | p_ref[stiffest] | 0.09 ± 0.03 | 0.68 ± 0.08† | 0.64 ± 0.08† | 2.24 ± 0.19† | 0.30 ± 0.05 | 0.41 ± 0.06 | home | 1.53 |
+| 3 | p* | home | 2.30 ± 0.21† | 1.29 ± 0.13† | 3.43 ± 0.29† | 1.26 ± 0.14† | 1.47 ± 0.14† | — | 1.56 |
+| 3 | p_J | 0.80 ± 0.05 | home | 0.18 ± 0.03 | 0.84 ± 0.07 | 0.19 ± 0.03 | 0.01 ± 0.01 | — | 1.56 |
+| 3 | p_U | 0.58 ± 0.04 | 0.31 ± 0.05 | home | 0.32 ± 0.05 | 0.02 ± 0.01 | 0.17 ± 0.03 | — | 1.56 |
+| 3 | p_LN | 0.86 ± 0.04 | 1.03 ± 0.08 | 0.23 ± 0.03 | home | 0.32 ± 0.03 | 0.75 ± 0.06 | — | 1.56 |
+| 3 | nested:few_rates | 0.79 ± 0.04 | 0.30 ± 0.05 | 0.17 ± 0.04 | 0.62 ± 0.07 | 0.13 ± 0.03 | 0.21 ± 0.04 | — | 1.56 |
+| 3 | p_ref[slowest] | 0.53 ± 0.04 | 0.32 ± 0.05 | 0.01 ± 0.01 | 0.42 ± 0.07 | home | 0.18 ± 0.03 | — | 1.56 |
+| 3 | p_ref[fastest] | 0.70 ± 0.04 | 0.02 ± 0.01 | 0.11 ± 0.02 | 0.75 ± 0.07 | 0.12 ± 0.03 | home | — | 1.56 |
+| 4 | p* | home | 4.10 ± 0.32† | 2.03 ± 0.17† | 5.00 ± 0.35† | 2.59 ± 0.23† | 2.67 ± 0.20† | — | 1.57 |
+| 4 | p_J | 0.94 ± 0.05 | home | 0.17 ± 0.03 | 0.88 ± 0.06 | 0.27 ± 0.03 | 0.01 ± 0.008 | — | 1.57 |
+| 4 | p_U | 0.71 ± 0.04 | 0.23 ± 0.04 | home | 0.33 ± 0.06 | 0.01 ± 0.01 | 0.15 ± 0.03 | — | 1.57 |
+| 4 | p_LN | 0.93 ± 0.04 | 0.84 ± 0.08 | 0.26 ± 0.04 | home | 0.18 ± 0.03 | 0.68 ± 0.07 | — | 1.57 |
+| 4 | nested:few_rates | 0.84 ± 0.04 | 0.42 ± 0.05 | 0.18 ± 0.03 | 0.75 ± 0.08 | 0.23 ± 0.04 | 0.35 ± 0.04 | — | 1.57 |
+| 4 | p_ref[slowest] | 0.63 ± 0.03 | 0.35 ± 0.06 | 0.04 ± 0.01 | 0.30 ± 0.05 | home | 0.27 ± 0.05 | — | 1.57 |
+| 4 | p_ref[fastest] | 0.88 ± 0.05 | 0.01 ± 0.009 | 0.12 ± 0.02 | 0.72 ± 0.06 | 0.22 ± 0.03 | home | — | 1.57 |
 
 **Exp-decay, `σ = 0.4`, `r_N`.**
 
 | `D` | nature | `p*` | `p_J` | `p_U` | `p_LN` | `p_ref[slowest]` | `p_ref[fastest]` | `p_ref[stiffest]` | `C_N` |
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | p* | home | 0.09 ± 0.02 | 0.09 ± 0.02 | 0.28 ± 0.04 | — | — | — | 1.45 |
-| 1 | p_J | 0.04 ± 0.02 | home | 0.00 ± 0.006 | 0.08 ± 0.02 | — | — | — | 1.45 |
-| 1 | p_U | 0.07 ± 0.02 | 0.01 ± 0.007 | home | 0.02 ± 0.010 | — | — | — | 1.45 |
-| 1 | p_LN | 0.07 ± 0.02 | 0.04 ± 0.01 | 0.02 ± 0.005 | home | — | — | — | 1.45 |
+| 1 | p_J | 0.04 ± 0.02 | home | 0.00 ± 0.007 | 0.08 ± 0.03 | — | — | — | 1.45 |
+| 1 | p_U | 0.07 ± 0.02 | 0.01 ± 0.009 | home | 0.02 ± 0.01 | — | — | — | 1.45 |
+| 1 | p_LN | 0.07 ± 0.02 | 0.04 ± 0.01 | 0.02 ± 0.006 | home | — | — | — | 1.45 |
 | 1 | nested:few_rates | 0.10 ± 0.02 | 0.05 ± 0.02 | 0.08 ± 0.02 | 0.09 ± 0.02 | — | — | — | 1.45 |
-| 2 | p* | home | 0.31 ± 0.04 | 0.19 ± 0.03 | 0.56 ± 0.06 | 0.17 ± 0.03 | 0.20 ± 0.03 | 0.10 ± 0.02 | 1.53 |
-| 2 | p_J | 0.17 ± 0.02 | home | 0.04 ± 0.01 | 0.12 ± 0.02 | 0.05 ± 0.01 | 0.01 ± 0.005 | 0.05 ± 0.01 | 1.53 |
-| 2 | p_U | 0.07 ± 0.02 | 0.06 ± 0.01 | home | 0.03 ± 0.01 | 0.01 ± 0.007 | 0.03 ± 0.010 | 0.02 ± 0.008 | 1.53 |
-| 2 | p_LN | 0.17 ± 0.02 | 0.10 ± 0.02 | 0.01 ± 0.009 | home | 0.03 ± 0.01 | 0.06 ± 0.02 | 0.02 ± 0.01 | 1.53 |
-| 2 | nested:few_rates | 0.19 ± 0.02 | 0.20 ± 0.02 | 0.16 ± 0.02 | 0.16 ± 0.02 | 0.11 ± 0.02 | 0.15 ± 0.02 | 0.23 ± 0.03 | 1.53 |
-| 2 | p_ref[slowest] | 0.10 ± 0.02 | 0.05 ± 0.01 | 0.01 ± 0.007 | 0.09 ± 0.02 | home | 0.02 ± 0.009 | 0.03 ± 0.01 | 1.53 |
-| 2 | p_ref[fastest] | 0.12 ± 0.02 | 0.01 ± 0.006 | 0.02 ± 0.007 | 0.10 ± 0.02 | 0.02 ± 0.009 | home | 0.05 ± 0.01 | 1.53 |
-| 2 | p_ref[stiffest] | 0.10 ± 0.02 | 0.10 ± 0.02 | 0.05 ± 0.01 | 0.34 ± 0.04 | 0.04 ± 0.01 | 0.05 ± 0.01 | home | 1.53 |
-| 3 | p* | home | 0.77 ± 0.06 | 0.36 ± 0.04 | 0.91 ± 0.08 | 0.45 ± 0.05 | 0.45 ± 0.05 | — | 1.56 |
-| 3 | p_J | 0.26 ± 0.03 | home | 0.05 ± 0.01 | 0.21 ± 0.03 | 0.08 ± 0.02 | 0.01 ± 0.006 | — | 1.56 |
-| 3 | p_U | 0.22 ± 0.03 | 0.06 ± 0.02 | home | 0.05 ± 0.02 | 0.01 ± 0.007 | 0.03 ± 0.01 | — | 1.56 |
-| 3 | p_LN | 0.29 ± 0.03 | 0.15 ± 0.03 | 0.03 ± 0.010 | home | 0.03 ± 0.01 | 0.11 ± 0.02 | — | 1.56 |
-| 3 | nested:few_rates | 0.28 ± 0.03 | 0.31 ± 0.03 | 0.19 ± 0.03 | 0.19 ± 0.03 | 0.17 ± 0.02 | 0.26 ± 0.03 | — | 1.56 |
-| 3 | p_ref[slowest] | 0.19 ± 0.03 | 0.15 ± 0.02 | 0.02 ± 0.006 | 0.07 ± 0.02 | home | 0.10 ± 0.02 | — | 1.56 |
-| 3 | p_ref[fastest] | 0.15 ± 0.03 | 0.02 ± 0.007 | 0.00 ± 0.01 | 0.12 ± 0.02 | 0.02 ± 0.02 | home | — | 1.56 |
-| 4 | p* | home | 1.62 ± 0.10 | 0.56 ± 0.05 | 1.40 ± 0.10 | 0.90 ± 0.07 | 0.72 ± 0.06 | — | 1.57 |
-| 4 | p_J | 0.34 ± 0.03 | home | 0.07 ± 0.02 | 0.19 ± 0.03 | 0.09 ± 0.02 | 0.01 ± 0.004 | — | 1.57 |
-| 4 | p_U | 0.20 ± 0.03 | 0.09 ± 0.02 | home | 0.08 ± 0.02 | 0.02 ± 0.008 | 0.06 ± 0.02 | — | 1.57 |
-| 4 | p_LN | 0.25 ± 0.03 | 0.25 ± 0.03 | 0.04 ± 0.01 | home | 0.04 ± 0.01 | 0.19 ± 0.03 | — | 1.57 |
-| 4 | nested:few_rates | 0.24 ± 0.03 | 0.38 ± 0.04 | 0.17 ± 0.03 | 0.22 ± 0.03 | 0.19 ± 0.03 | 0.32 ± 0.04 | — | 1.57 |
-| 4 | p_ref[slowest] | 0.25 ± 0.03 | 0.17 ± 0.03 | 0.02 ± 0.008 | 0.09 ± 0.02 | home | 0.13 ± 0.02 | — | 1.57 |
-| 4 | p_ref[fastest] | 0.29 ± 0.03 | 0.01 ± 0.006 | 0.03 ± 0.01 | 0.16 ± 0.03 | 0.06 ± 0.02 | home | — | 1.57 |
+| 2 | p* | home | 0.31 ± 0.05 | 0.19 ± 0.04 | 0.56 ± 0.07 | 0.17 ± 0.04 | 0.20 ± 0.04 | 0.10 ± 0.03 | 1.53 |
+| 2 | p_J | 0.17 ± 0.03 | home | 0.04 ± 0.01 | 0.12 ± 0.03 | 0.05 ± 0.02 | 0.01 ± 0.006 | 0.05 ± 0.01 | 1.53 |
+| 2 | p_U | 0.07 ± 0.03 | 0.06 ± 0.02 | home | 0.03 ± 0.02 | 0.01 ± 0.009 | 0.03 ± 0.01 | 0.02 ± 0.010 | 1.53 |
+| 2 | p_LN | 0.17 ± 0.03 | 0.10 ± 0.03 | 0.01 ± 0.01 | home | 0.03 ± 0.01 | 0.06 ± 0.02 | 0.02 ± 0.01 | 1.53 |
+| 2 | nested:few_rates | 0.19 ± 0.03 | 0.20 ± 0.03 | 0.16 ± 0.03 | 0.16 ± 0.03 | 0.11 ± 0.02 | 0.15 ± 0.02 | 0.23 ± 0.03 | 1.53 |
+| 2 | p_ref[slowest] | 0.10 ± 0.02 | 0.05 ± 0.02 | 0.01 ± 0.009 | 0.09 ± 0.02 | home | 0.02 ± 0.01 | 0.03 ± 0.01 | 1.53 |
+| 2 | p_ref[fastest] | 0.12 ± 0.02 | 0.01 ± 0.007 | 0.02 ± 0.009 | 0.10 ± 0.03 | 0.02 ± 0.01 | home | 0.05 ± 0.01 | 1.53 |
+| 2 | p_ref[stiffest] | 0.10 ± 0.02 | 0.10 ± 0.03 | 0.05 ± 0.02 | 0.34 ± 0.05 | 0.04 ± 0.01 | 0.05 ± 0.02 | home | 1.53 |
+| 3 | p* | home | 0.77 ± 0.08 | 0.36 ± 0.05 | 0.91 ± 0.09 | 0.45 ± 0.06 | 0.45 ± 0.06 | — | 1.56 |
+| 3 | p_J | 0.26 ± 0.04 | home | 0.05 ± 0.02 | 0.21 ± 0.03 | 0.08 ± 0.02 | 0.01 ± 0.007 | — | 1.56 |
+| 3 | p_U | 0.22 ± 0.03 | 0.06 ± 0.02 | home | 0.05 ± 0.02 | 0.01 ± 0.009 | 0.03 ± 0.02 | — | 1.56 |
+| 3 | p_LN | 0.29 ± 0.03 | 0.15 ± 0.04 | 0.03 ± 0.01 | home | 0.03 ± 0.01 | 0.11 ± 0.03 | — | 1.56 |
+| 3 | nested:few_rates | 0.28 ± 0.04 | 0.31 ± 0.04 | 0.19 ± 0.03 | 0.19 ± 0.03 | 0.17 ± 0.03 | 0.26 ± 0.04 | — | 1.56 |
+| 3 | p_ref[slowest] | 0.19 ± 0.03 | 0.15 ± 0.03 | 0.02 ± 0.007 | 0.07 ± 0.03 | home | 0.10 ± 0.02 | — | 1.56 |
+| 3 | p_ref[fastest] | 0.15 ± 0.03 | 0.02 ± 0.009 | 0.00 ± 0.01 | 0.12 ± 0.03 | 0.02 ± 0.02 | home | — | 1.56 |
+| 4 | p* | home | 1.62 ± 0.13 | 0.56 ± 0.06 | 1.40 ± 0.12 | 0.90 ± 0.09 | 0.72 ± 0.07 | — | 1.57 |
+| 4 | p_J | 0.34 ± 0.04 | home | 0.07 ± 0.02 | 0.19 ± 0.03 | 0.09 ± 0.02 | 0.01 ± 0.005 | — | 1.57 |
+| 4 | p_U | 0.20 ± 0.03 | 0.09 ± 0.03 | home | 0.08 ± 0.02 | 0.02 ± 0.010 | 0.06 ± 0.02 | — | 1.57 |
+| 4 | p_LN | 0.25 ± 0.03 | 0.25 ± 0.04 | 0.04 ± 0.02 | home | 0.04 ± 0.01 | 0.19 ± 0.03 | — | 1.57 |
+| 4 | nested:few_rates | 0.24 ± 0.04 | 0.38 ± 0.05 | 0.17 ± 0.03 | 0.22 ± 0.04 | 0.19 ± 0.04 | 0.32 ± 0.04 | — | 1.57 |
+| 4 | p_ref[slowest] | 0.25 ± 0.03 | 0.17 ± 0.03 | 0.02 ± 0.01 | 0.09 ± 0.02 | home | 0.13 ± 0.03 | — | 1.57 |
+| 4 | p_ref[fastest] | 0.29 ± 0.04 | 0.01 ± 0.007 | 0.03 ± 0.02 | 0.16 ± 0.03 | 0.06 ± 0.02 | home | — | 1.57 |
 
 **Exp-decay, `N = 2`, `R_N`.**
 
 | `D` | nature | `p*` | `p_J` | `p_U` | `p_LN` | `p_ref[slowest]` | `p_ref[fastest]` | `p_ref[stiffest]` | `C_N` |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | p* | home | 0.04 ± 0.02 | 0.25 ± 0.03 | 1.29 ± 0.13† | — | — | — | 2.99 |
-| 1 | p_J | 0.03 ± 0.007 | home | 0.26 ± 0.03† | 1.20 ± 0.10† | — | — | — | 2.99 |
-| 1 | p_U | 0.29 ± 0.03 | 0.30 ± 0.03 | home | 0.20 ± 0.04 | — | — | — | 2.99 |
-| 1 | p_LN | 0.59 ± 0.04 | 0.67 ± 0.04 | 0.13 ± 0.02 | home | — | — | — | 2.99 |
-| 1 | nested:few_rates | 0.81 ± 0.009 | 0.76 ± 0.009 | 0.78 ± 0.02 | 0.83 ± 0.02 | — | — | — | 2.99 |
-| 2 | p* | home | 0.54 ± 0.08† | 0.53 ± 0.06† | 2.60 ± 0.20† | 0.40 ± 0.05† | 0.30 ± 0.05 | 0.23 ± 0.04 | 3.58 |
-| 2 | p_J | 0.36 ± 0.03 | home | 0.37 ± 0.03 | 1.65 ± 0.09† | 0.41 ± 0.04 | 0.07 ± 0.01 | 0.49 ± 0.02 | 3.58 |
-| 2 | p_U | 0.32 ± 0.04 | 0.39 ± 0.04 | home | 0.49 ± 0.06 | 0.11 ± 0.02 | 0.21 ± 0.03 | 0.40 ± 0.03 | 3.58 |
-| 2 | p_LN | 0.86 ± 0.04 | 1.28 ± 0.07† | 0.25 ± 0.03 | home | 0.52 ± 0.04 | 0.96 ± 0.06 | 0.78 ± 0.03 | 3.58 |
-| 2 | nested:few_rates | 1.37 ± 0.03 | 1.63 ± 0.05† | 1.18 ± 0.04 | 1.38 ± 0.04 | 0.84 ± 0.03 | 1.17 ± 0.04 | 2.10 ± 0.05† | 3.58 |
-| 2 | p_ref[slowest] | 0.28 ± 0.03 | 0.42 ± 0.04 | 0.15 ± 0.02 | 0.97 ± 0.09† | home | 0.16 ± 0.02 | 0.36 ± 0.04 | 3.58 |
-| 2 | p_ref[fastest] | 0.22 ± 0.02 | 0.06 ± 0.02 | 0.17 ± 0.03 | 1.21 ± 0.09† | 0.14 ± 0.02 | home | 0.27 ± 0.03 | 3.58 |
-| 2 | p_ref[stiffest] | 0.22 ± 0.02 | 0.83 ± 0.08† | 0.63 ± 0.06† | 2.87 ± 0.20† | 0.37 ± 0.04 | 0.48 ± 0.05 | home | 3.58 |
-| 3 | p* | home | 2.29 ± 0.18† | 1.14 ± 0.10† | 4.38 ± 0.30† | 1.35 ± 0.11† | 1.39 ± 0.11† | — | 3.75 |
-| 3 | p_J | 0.92 ± 0.04 | home | 0.42 ± 0.03 | 1.73 ± 0.08† | 0.71 ± 0.05 | 0.08 ± 0.02 | — | 3.75 |
-| 3 | p_U | 0.63 ± 0.04 | 0.48 ± 0.05 | home | 0.63 ± 0.06 | 0.16 ± 0.03 | 0.24 ± 0.04 | — | 3.75 |
-| 3 | p_LN | 1.10 ± 0.04 | 1.65 ± 0.08† | 0.30 ± 0.03 | home | 0.41 ± 0.04 | 1.15 ± 0.07 | — | 3.75 |
-| 3 | nested:few_rates | 1.58 ± 0.02 | 3.32 ± 0.07† | 1.75 ± 0.05 | 2.10 ± 0.07† | 1.66 ± 0.05 | 2.36 ± 0.05† | — | 3.75 |
-| 3 | p_ref[slowest] | 0.68 ± 0.04 | 0.88 ± 0.07 | 0.08 ± 0.02 | 0.74 ± 0.08 | home | 0.54 ± 0.05 | — | 3.75 |
-| 3 | p_ref[fastest] | 0.75 ± 0.04 | 0.07 ± 0.02 | 0.26 ± 0.02 | 1.36 ± 0.08† | 0.59 ± 0.05 | home | — | 3.75 |
-| 4 | p* | home | 4.74 ± 0.31† | 1.79 ± 0.13† | 5.95 ± 0.37† | 2.85 ± 0.20† | 2.73 ± 0.17† | — | 3.83 |
-| 4 | p_J | 1.29 ± 0.04 | home | 0.53 ± 0.04 | 1.89 ± 0.08† | 0.87 ± 0.05 | 0.06 ± 0.01 | — | 3.83 |
-| 4 | p_U | 0.77 ± 0.04 | 0.80 ± 0.07 | home | 0.78 ± 0.07 | 0.24 ± 0.04 | 0.46 ± 0.05 | — | 3.83 |
-| 4 | p_LN | 1.41 ± 0.04 | 1.96 ± 0.09† | 0.45 ± 0.03 | home | 0.44 ± 0.04 | 1.51 ± 0.07 | — | 3.83 |
-| 4 | nested:few_rates | 1.72 ± 0.02 | 5.36 ± 0.10† | 2.17 ± 0.06† | 2.57 ± 0.08† | 2.92 ± 0.08† | 3.84 ± 0.07† | — | 3.83 |
-| 4 | p_ref[slowest] | 1.02 ± 0.04 | 1.24 ± 0.09 | 0.16 ± 0.02 | 0.67 ± 0.07 | home | 0.98 ± 0.07 | — | 3.83 |
-| 4 | p_ref[fastest] | 1.07 ± 0.05 | 0.11 ± 0.03 | 0.38 ± 0.03 | 1.70 ± 0.08† | 0.81 ± 0.06 | home | — | 3.83 |
+| 1 | p* | home | 0.04 ± 0.02 | 0.25 ± 0.04 | 1.29 ± 0.15† | — | — | — | 2.99 |
+| 1 | p_J | 0.03 ± 0.008 | home | 0.26 ± 0.04† | 1.20 ± 0.12† | — | — | — | 2.99 |
+| 1 | p_U | 0.29 ± 0.04 | 0.30 ± 0.04 | home | 0.20 ± 0.06 | — | — | — | 2.99 |
+| 1 | p_LN | 0.59 ± 0.04 | 0.67 ± 0.05 | 0.13 ± 0.02 | home | — | — | — | 2.99 |
+| 1 | nested:few_rates | 0.81 ± 0.01 | 0.76 ± 0.01 | 0.78 ± 0.02 | 0.83 ± 0.02 | — | — | — | 2.99 |
+| 2 | p* | home | 0.54 ± 0.10† | 0.53 ± 0.07† | 2.60 ± 0.25† | 0.40 ± 0.06† | 0.30 ± 0.06 | 0.23 ± 0.04 | 3.58 |
+| 2 | p_J | 0.36 ± 0.03 | home | 0.37 ± 0.04 | 1.65 ± 0.11† | 0.41 ± 0.04 | 0.07 ± 0.02 | 0.49 ± 0.03 | 3.58 |
+| 2 | p_U | 0.32 ± 0.04 | 0.39 ± 0.06 | home | 0.49 ± 0.08 | 0.11 ± 0.03 | 0.21 ± 0.04 | 0.40 ± 0.04 | 3.58 |
+| 2 | p_LN | 0.86 ± 0.05 | 1.28 ± 0.09† | 0.25 ± 0.03 | home | 0.52 ± 0.04 | 0.96 ± 0.07 | 0.78 ± 0.04 | 3.58 |
+| 2 | nested:few_rates | 1.37 ± 0.03 | 1.63 ± 0.06 | 1.18 ± 0.05 | 1.38 ± 0.06 | 0.84 ± 0.04 | 1.17 ± 0.04 | 2.10 ± 0.06† | 3.58 |
+| 2 | p_ref[slowest] | 0.28 ± 0.03 | 0.42 ± 0.05 | 0.15 ± 0.03 | 0.97 ± 0.11† | home | 0.16 ± 0.03 | 0.36 ± 0.05 | 3.58 |
+| 2 | p_ref[fastest] | 0.22 ± 0.03 | 0.06 ± 0.02 | 0.17 ± 0.03 | 1.21 ± 0.11† | 0.14 ± 0.03 | home | 0.27 ± 0.04 | 3.58 |
+| 2 | p_ref[stiffest] | 0.22 ± 0.03 | 0.83 ± 0.09† | 0.63 ± 0.08 | 2.87 ± 0.25† | 0.37 ± 0.05 | 0.48 ± 0.06 | home | 3.58 |
+| 3 | p* | home | 2.29 ± 0.22† | 1.14 ± 0.12† | 4.38 ± 0.37† | 1.35 ± 0.14† | 1.39 ± 0.14† | — | 3.75 |
+| 3 | p_J | 0.92 ± 0.04 | home | 0.42 ± 0.04 | 1.73 ± 0.10† | 0.71 ± 0.06 | 0.08 ± 0.02 | — | 3.75 |
+| 3 | p_U | 0.63 ± 0.04 | 0.48 ± 0.07 | home | 0.63 ± 0.08 | 0.16 ± 0.04 | 0.24 ± 0.05 | — | 3.75 |
+| 3 | p_LN | 1.10 ± 0.05 | 1.65 ± 0.10† | 0.30 ± 0.04 | home | 0.41 ± 0.05 | 1.15 ± 0.08 | — | 3.75 |
+| 3 | nested:few_rates | 1.58 ± 0.03 | 3.32 ± 0.09† | 1.75 ± 0.06 | 2.10 ± 0.08† | 1.66 ± 0.06 | 2.36 ± 0.07† | — | 3.75 |
+| 3 | p_ref[slowest] | 0.68 ± 0.05 | 0.88 ± 0.08 | 0.08 ± 0.02 | 0.74 ± 0.10 | home | 0.54 ± 0.06 | — | 3.75 |
+| 3 | p_ref[fastest] | 0.75 ± 0.05 | 0.07 ± 0.03 | 0.26 ± 0.03 | 1.36 ± 0.09† | 0.59 ± 0.06 | home | — | 3.75 |
+| 4 | p* | home | 4.74 ± 0.38† | 1.79 ± 0.16† | 5.95 ± 0.46† | 2.85 ± 0.25† | 2.73 ± 0.20† | — | 3.83 |
+| 4 | p_J | 1.29 ± 0.05 | home | 0.53 ± 0.05 | 1.89 ± 0.10† | 0.87 ± 0.07 | 0.06 ± 0.02 | — | 3.83 |
+| 4 | p_U | 0.77 ± 0.05 | 0.80 ± 0.08 | home | 0.78 ± 0.09 | 0.24 ± 0.04 | 0.46 ± 0.06 | — | 3.83 |
+| 4 | p_LN | 1.41 ± 0.05 | 1.96 ± 0.11 | 0.45 ± 0.04 | home | 0.44 ± 0.04 | 1.51 ± 0.09 | — | 3.83 |
+| 4 | nested:few_rates | 1.72 ± 0.02 | 5.36 ± 0.12† | 2.17 ± 0.07† | 2.57 ± 0.10† | 2.92 ± 0.10† | 3.84 ± 0.08† | — | 3.83 |
+| 4 | p_ref[slowest] | 1.02 ± 0.05 | 1.24 ± 0.11 | 0.16 ± 0.03 | 0.67 ± 0.09 | home | 0.98 ± 0.09 | — | 3.83 |
+| 4 | p_ref[fastest] | 1.07 ± 0.06 | 0.11 ± 0.03 | 0.38 ± 0.04 | 1.70 ± 0.10† | 0.81 ± 0.07 | home | — | 3.83 |
 
 **Exp-decay, `N = 2`, `r_N`.**
 
 | `D` | nature | `p*` | `p_J` | `p_U` | `p_LN` | `p_ref[slowest]` | `p_ref[fastest]` | `p_ref[stiffest]` | `C_N` |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | p* | home | 0.01 ± 0.007 | 0.01 ± 0.007 | 0.06 ± 0.02 | — | — | — | 2.99 |
-| 1 | p_J | 0.01 ± 0.004 | home | -0.00 ± 0.001 | 0.01 ± 0.007 | — | — | — | 2.99 |
-| 1 | p_U | 0.01 ± 0.007 | -0.00 ± 0.001 | home | 0.01 ± 0.005 | — | — | — | 2.99 |
-| 1 | p_LN | -0.00 ± 0.005 | 0.00 ± 0.004 | 0.00 ± 0.003 | home | — | — | — | 2.99 |
-| 1 | nested:few_rates | 0.01 ± 0.005 | 0.01 ± 0.005 | 0.01 ± 0.006 | 0.01 ± 0.006 | — | — | — | 2.99 |
-| 2 | p* | home | 0.08 ± 0.02 | 0.05 ± 0.01 | 0.15 ± 0.03 | 0.05 ± 0.02 | 0.05 ± 0.02 | 0.07 ± 0.02 | 3.58 |
-| 2 | p_J | 0.03 ± 0.02 | home | 0.01 ± 0.006 | 0.10 ± 0.02 | 0.03 ± 0.009 | 0.01 ± 0.005 | 0.01 ± 0.004 | 3.58 |
-| 2 | p_U | 0.05 ± 0.01 | 0.02 ± 0.006 | home | 0.01 ± 0.009 | 0.00 ± 0.004 | 0.01 ± 0.002 | 0.01 ± 0.006 | 3.58 |
-| 2 | p_LN | 0.04 ± 0.01 | 0.01 ± 0.010 | 0.01 ± 0.005 | home | 0.02 ± 0.007 | 0.01 ± 0.007 | 0.01 ± 0.007 | 3.58 |
-| 2 | nested:few_rates | 0.08 ± 0.02 | 0.26 ± 0.03 | 0.15 ± 0.02 | 0.13 ± 0.02 | 0.11 ± 0.02 | 0.16 ± 0.02 | 0.26 ± 0.03 | 3.58 |
-| 2 | p_ref[slowest] | 0.02 ± 0.01 | 0.02 ± 0.01 | 0.00 ± 0.004 | 0.03 ± 0.010 | home | 0.00 ± 0.005 | 0.01 ± 0.010 | 3.58 |
-| 2 | p_ref[fastest] | 0.05 ± 0.01 | 0.01 ± 0.005 | -0.00 ± 0.002 | 0.04 ± 0.01 | 0.00 ± 0.005 | home | 0.00 ± 0.006 | 3.58 |
-| 2 | p_ref[stiffest] | 0.05 ± 0.01 | 0.03 ± 0.008 | 0.02 ± 0.006 | 0.13 ± 0.02 | 0.03 ± 0.008 | 0.02 ± 0.006 | home | 3.58 |
-| 3 | p* | home | 0.17 ± 0.03 | 0.08 ± 0.02 | 0.25 ± 0.04 | 0.11 ± 0.02 | 0.12 ± 0.02 | — | 3.75 |
-| 3 | p_J | 0.07 ± 0.02 | home | 0.02 ± 0.008 | 0.07 ± 0.02 | 0.06 ± 0.01 | 0.01 ± 0.005 | — | 3.75 |
-| 3 | p_U | 0.08 ± 0.02 | 0.01 ± 0.01 | home | 0.03 ± 0.01 | 0.02 ± 0.008 | 0.00 ± 0.007 | — | 3.75 |
-| 3 | p_LN | 0.08 ± 0.02 | 0.06 ± 0.01 | 0.01 ± 0.005 | home | 0.02 ± 0.01 | 0.04 ± 0.008 | — | 3.75 |
-| 3 | nested:few_rates | 0.07 ± 0.02 | 0.49 ± 0.04 | 0.21 ± 0.03 | 0.19 ± 0.03 | 0.24 ± 0.03 | 0.31 ± 0.03 | — | 3.75 |
-| 3 | p_ref[slowest] | 0.09 ± 0.02 | 0.05 ± 0.01 | 0.02 ± 0.006 | 0.04 ± 0.01 | home | 0.04 ± 0.01 | — | 3.75 |
-| 3 | p_ref[fastest] | 0.08 ± 0.02 | 0.01 ± 0.007 | 0.01 ± 0.006 | 0.05 ± 0.02 | 0.04 ± 0.01 | home | — | 3.75 |
-| 4 | p* | home | 0.42 ± 0.04 | 0.21 ± 0.03 | 0.48 ± 0.05 | 0.34 ± 0.04 | 0.32 ± 0.04 | — | 3.83 |
-| 4 | p_J | 0.07 ± 0.02 | home | 0.02 ± 0.01 | 0.08 ± 0.02 | 0.07 ± 0.02 | 0.01 ± 0.007 | — | 3.83 |
-| 4 | p_U | 0.10 ± 0.02 | 0.10 ± 0.02 | home | 0.04 ± 0.01 | 0.05 ± 0.01 | 0.05 ± 0.01 | — | 3.83 |
-| 4 | p_LN | 0.09 ± 0.02 | 0.13 ± 0.02 | 0.01 ± 0.006 | home | 0.07 ± 0.02 | 0.07 ± 0.01 | — | 3.83 |
-| 4 | nested:few_rates | 0.06 ± 0.01 | 0.98 ± 0.06 | 0.33 ± 0.03 | 0.30 ± 0.03 | 0.53 ± 0.04 | 0.60 ± 0.04 | — | 3.83 |
-| 4 | p_ref[slowest] | 0.10 ± 0.02 | 0.09 ± 0.02 | 0.01 ± 0.009 | 0.03 ± 0.01 | home | 0.07 ± 0.02 | — | 3.83 |
-| 4 | p_ref[fastest] | 0.12 ± 0.02 | 0.02 ± 0.009 | 0.01 ± 0.009 | 0.07 ± 0.02 | 0.07 ± 0.02 | home | — | 3.83 |
+| 1 | p* | home | 0.01 ± 0.008 | 0.01 ± 0.008 | 0.06 ± 0.02 | — | — | — | 2.99 |
+| 1 | p_J | 0.01 ± 0.004 | home | -0.00 ± 0.001 | 0.01 ± 0.009 | — | — | — | 2.99 |
+| 1 | p_U | 0.01 ± 0.008 | -0.00 ± 0.002 | home | 0.01 ± 0.006 | — | — | — | 2.99 |
+| 1 | p_LN | -0.00 ± 0.006 | 0.00 ± 0.005 | 0.00 ± 0.004 | home | — | — | — | 2.99 |
+| 1 | nested:few_rates | 0.01 ± 0.007 | 0.01 ± 0.007 | 0.01 ± 0.007 | 0.01 ± 0.007 | — | — | — | 2.99 |
+| 2 | p* | home | 0.08 ± 0.02 | 0.05 ± 0.02 | 0.15 ± 0.03 | 0.05 ± 0.02 | 0.05 ± 0.02 | 0.07 ± 0.02 | 3.58 |
+| 2 | p_J | 0.03 ± 0.02 | home | 0.01 ± 0.007 | 0.10 ± 0.02 | 0.03 ± 0.01 | 0.01 ± 0.006 | 0.01 ± 0.004 | 3.58 |
+| 2 | p_U | 0.05 ± 0.02 | 0.02 ± 0.008 | home | 0.01 ± 0.01 | 0.00 ± 0.005 | 0.01 ± 0.002 | 0.01 ± 0.008 | 3.58 |
+| 2 | p_LN | 0.04 ± 0.02 | 0.01 ± 0.01 | 0.01 ± 0.006 | home | 0.02 ± 0.008 | 0.01 ± 0.008 | 0.01 ± 0.009 | 3.58 |
+| 2 | nested:few_rates | 0.08 ± 0.02 | 0.26 ± 0.03 | 0.15 ± 0.03 | 0.13 ± 0.02 | 0.11 ± 0.02 | 0.16 ± 0.03 | 0.26 ± 0.04 | 3.58 |
+| 2 | p_ref[slowest] | 0.02 ± 0.02 | 0.02 ± 0.01 | 0.00 ± 0.005 | 0.03 ± 0.01 | home | 0.00 ± 0.006 | 0.01 ± 0.01 | 3.58 |
+| 2 | p_ref[fastest] | 0.05 ± 0.02 | 0.01 ± 0.006 | -0.00 ± 0.002 | 0.04 ± 0.02 | 0.00 ± 0.006 | home | 0.00 ± 0.007 | 3.58 |
+| 2 | p_ref[stiffest] | 0.05 ± 0.02 | 0.03 ± 0.009 | 0.02 ± 0.008 | 0.13 ± 0.03 | 0.03 ± 0.01 | 0.02 ± 0.008 | home | 3.58 |
+| 3 | p* | home | 0.17 ± 0.03 | 0.08 ± 0.03 | 0.25 ± 0.05 | 0.11 ± 0.03 | 0.12 ± 0.03 | — | 3.75 |
+| 3 | p_J | 0.07 ± 0.02 | home | 0.02 ± 0.010 | 0.07 ± 0.02 | 0.06 ± 0.02 | 0.01 ± 0.007 | — | 3.75 |
+| 3 | p_U | 0.08 ± 0.02 | 0.01 ± 0.01 | home | 0.03 ± 0.01 | 0.02 ± 0.010 | 0.00 ± 0.008 | — | 3.75 |
+| 3 | p_LN | 0.08 ± 0.02 | 0.06 ± 0.01 | 0.01 ± 0.006 | home | 0.02 ± 0.01 | 0.04 ± 0.01 | — | 3.75 |
+| 3 | nested:few_rates | 0.07 ± 0.02 | 0.49 ± 0.05 | 0.21 ± 0.03 | 0.19 ± 0.03 | 0.24 ± 0.04 | 0.31 ± 0.04 | — | 3.75 |
+| 3 | p_ref[slowest] | 0.09 ± 0.03 | 0.05 ± 0.02 | 0.02 ± 0.008 | 0.04 ± 0.01 | home | 0.04 ± 0.01 | — | 3.75 |
+| 3 | p_ref[fastest] | 0.08 ± 0.02 | 0.01 ± 0.008 | 0.01 ± 0.007 | 0.05 ± 0.02 | 0.04 ± 0.02 | home | — | 3.75 |
+| 4 | p* | home | 0.42 ± 0.05 | 0.21 ± 0.03 | 0.48 ± 0.06 | 0.34 ± 0.05 | 0.32 ± 0.05 | — | 3.83 |
+| 4 | p_J | 0.07 ± 0.03 | home | 0.02 ± 0.02 | 0.08 ± 0.03 | 0.07 ± 0.02 | 0.01 ± 0.009 | — | 3.83 |
+| 4 | p_U | 0.10 ± 0.02 | 0.10 ± 0.02 | home | 0.04 ± 0.01 | 0.05 ± 0.02 | 0.05 ± 0.02 | — | 3.83 |
+| 4 | p_LN | 0.09 ± 0.02 | 0.13 ± 0.02 | 0.01 ± 0.008 | home | 0.07 ± 0.02 | 0.07 ± 0.02 | — | 3.83 |
+| 4 | nested:few_rates | 0.06 ± 0.01 | 0.98 ± 0.07 | 0.33 ± 0.04 | 0.30 ± 0.04 | 0.53 ± 0.05 | 0.60 ± 0.05 | — | 3.83 |
+| 4 | p_ref[slowest] | 0.10 ± 0.03 | 0.09 ± 0.02 | 0.01 ± 0.01 | 0.03 ± 0.02 | home | 0.07 ± 0.02 | — | 3.83 |
+| 4 | p_ref[fastest] | 0.12 ± 0.02 | 0.02 ± 0.01 | 0.01 ± 0.01 | 0.07 ± 0.02 | 0.07 ± 0.02 | home | — | 3.83 |
 
 **Exp-decay, `N = 4`, `R_N`.**
 
 | `D` | nature | `p*` | `p_J` | `p_U` | `p_LN` | `p_ref[slowest]` | `p_ref[fastest]` | `p_ref[stiffest]` | `C_N` |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | p* | home | 0.02 ± 0.01 | 0.31 ± 0.03† | 1.56 ± 0.13† | — | — | — | 3.32 |
-| 1 | p_J | 0.02 ± 0.007 | home | 0.30 ± 0.03† | 1.37 ± 0.11† | — | — | — | 3.32 |
-| 1 | p_U | 0.27 ± 0.03 | 0.29 ± 0.03 | home | 0.28 ± 0.05 | — | — | — | 3.32 |
-| 1 | p_LN | 0.60 ± 0.04 | 0.67 ± 0.05 | 0.11 ± 0.02 | home | — | — | — | 3.32 |
-| 1 | nested:few_rates | 0.80 ± 0.01 | 0.77 ± 0.01 | 0.79 ± 0.02 | 0.85 ± 0.02 | — | — | — | 3.32 |
-| 2 | p* | home | 0.50 ± 0.07† | 0.45 ± 0.05† | 2.40 ± 0.20† | 0.38 ± 0.05† | 0.26 ± 0.04† | 0.33 ± 0.04† | 4.11 |
-| 2 | p_J | 0.32 ± 0.02 | home | 0.37 ± 0.03 | 1.67 ± 0.10† | 0.45 ± 0.04 | 0.09 ± 0.01 | 0.47 ± 0.03 | 4.11 |
-| 2 | p_U | 0.38 ± 0.04 | 0.45 ± 0.05 | home | 0.51 ± 0.07 | 0.12 ± 0.02 | 0.25 ± 0.03 | 0.40 ± 0.03 | 4.11 |
-| 2 | p_LN | 0.93 ± 0.04 | 1.35 ± 0.07† | 0.27 ± 0.02 | home | 0.53 ± 0.04 | 0.99 ± 0.05 | 0.87 ± 0.03 | 4.11 |
-| 2 | nested:few_rates | 1.60 ± 0.02 | 2.04 ± 0.04† | 1.44 ± 0.03 | 1.60 ± 0.04 | 1.04 ± 0.02 | 1.44 ± 0.03 | 2.54 ± 0.04† | 4.11 |
-| 2 | p_ref[slowest] | 0.30 ± 0.03 | 0.49 ± 0.04 | 0.14 ± 0.02 | 0.94 ± 0.10† | home | 0.18 ± 0.02 | 0.43 ± 0.04 | 4.11 |
-| 2 | p_ref[fastest] | 0.16 ± 0.02 | 0.08 ± 0.02 | 0.17 ± 0.03 | 1.30 ± 0.10† | 0.16 ± 0.03 | home | 0.36 ± 0.03 | 4.11 |
-| 2 | p_ref[stiffest] | 0.27 ± 0.03 | 0.89 ± 0.08† | 0.73 ± 0.07† | 3.32 ± 0.23† | 0.42 ± 0.05 | 0.51 ± 0.05 | home | 4.11 |
-| 3 | p* | home | 1.76 ± 0.15† | 0.88 ± 0.08† | 3.88 ± 0.27† | 1.10 ± 0.10† | 1.05 ± 0.10† | — | 4.32 |
-| 3 | p_J | 0.80 ± 0.04 | home | 0.47 ± 0.03 | 1.93 ± 0.09† | 0.73 ± 0.05 | 0.12 ± 0.02 | — | 4.32 |
-| 3 | p_U | 0.61 ± 0.03 | 0.58 ± 0.06 | home | 0.61 ± 0.06 | 0.17 ± 0.03 | 0.30 ± 0.04 | — | 4.32 |
-| 3 | p_LN | 1.08 ± 0.05 | 1.62 ± 0.09† | 0.30 ± 0.03 | home | 0.45 ± 0.04 | 1.10 ± 0.07 | — | 4.32 |
-| 3 | nested:few_rates | 1.83 ± 0.02 | 4.24 ± 0.07† | 2.13 ± 0.05† | 2.37 ± 0.06† | 2.08 ± 0.05† | 2.98 ± 0.05† | — | 4.32 |
-| 3 | p_ref[slowest] | 0.63 ± 0.04 | 0.93 ± 0.07 | 0.14 ± 0.02 | 0.94 ± 0.08 | home | 0.56 ± 0.05 | — | 4.32 |
-| 3 | p_ref[fastest] | 0.58 ± 0.03 | 0.11 ± 0.02 | 0.24 ± 0.03 | 1.48 ± 0.08† | 0.61 ± 0.05 | home | — | 4.32 |
-| 4 | p* | home | 4.53 ± 0.33† | 1.60 ± 0.14† | 5.67 ± 0.42† | 2.82 ± 0.22† | 2.60 ± 0.18† | — | 4.42 |
-| 4 | p_J | 1.27 ± 0.05 | home | 0.63 ± 0.04 | 2.09 ± 0.09† | 1.04 ± 0.06 | 0.10 ± 0.02 | — | 4.42 |
-| 4 | p_U | 0.70 ± 0.04 | 0.92 ± 0.08 | home | 0.77 ± 0.08 | 0.33 ± 0.04 | 0.50 ± 0.05 | — | 4.42 |
-| 4 | p_LN | 1.38 ± 0.04 | 2.11 ± 0.09† | 0.45 ± 0.03 | home | 0.56 ± 0.05 | 1.59 ± 0.07 | — | 4.42 |
-| 4 | nested:few_rates | 1.90 ± 0.02 | 6.98 ± 0.10† | 2.72 ± 0.06† | 3.18 ± 0.08† | 3.91 ± 0.09† | 4.70 ± 0.07† | — | 4.42 |
-| 4 | p_ref[slowest] | 0.99 ± 0.04 | 1.28 ± 0.09 | 0.14 ± 0.03 | 0.75 ± 0.08 | home | 0.96 ± 0.07 | — | 4.42 |
-| 4 | p_ref[fastest] | 1.05 ± 0.04 | 0.11 ± 0.03 | 0.42 ± 0.04 | 1.72 ± 0.09† | 0.96 ± 0.07 | home | — | 4.42 |
+| 1 | p* | home | 0.02 ± 0.01 | 0.31 ± 0.04† | 1.56 ± 0.16† | — | — | — | 3.32 |
+| 1 | p_J | 0.02 ± 0.009 | home | 0.30 ± 0.04† | 1.37 ± 0.13† | — | — | — | 3.32 |
+| 1 | p_U | 0.27 ± 0.04 | 0.29 ± 0.04 | home | 0.28 ± 0.07 | — | — | — | 3.32 |
+| 1 | p_LN | 0.60 ± 0.05 | 0.67 ± 0.06 | 0.11 ± 0.02 | home | — | — | — | 3.32 |
+| 1 | nested:few_rates | 0.80 ± 0.01 | 0.77 ± 0.01 | 0.79 ± 0.02 | 0.85 ± 0.03 | — | — | — | 3.32 |
+| 2 | p* | home | 0.50 ± 0.08† | 0.45 ± 0.07† | 2.40 ± 0.24† | 0.38 ± 0.06† | 0.26 ± 0.05† | 0.33 ± 0.05† | 4.11 |
+| 2 | p_J | 0.32 ± 0.03 | home | 0.37 ± 0.04 | 1.67 ± 0.12† | 0.45 ± 0.04 | 0.09 ± 0.02 | 0.47 ± 0.03 | 4.11 |
+| 2 | p_U | 0.38 ± 0.05 | 0.45 ± 0.06 | home | 0.51 ± 0.08 | 0.12 ± 0.03 | 0.25 ± 0.04 | 0.40 ± 0.04 | 4.11 |
+| 2 | p_LN | 0.93 ± 0.05 | 1.35 ± 0.08† | 0.27 ± 0.03 | home | 0.53 ± 0.04 | 0.99 ± 0.07 | 0.87 ± 0.03 | 4.11 |
+| 2 | nested:few_rates | 1.60 ± 0.02 | 2.04 ± 0.05† | 1.44 ± 0.04 | 1.60 ± 0.05 | 1.04 ± 0.03 | 1.44 ± 0.04 | 2.54 ± 0.05† | 4.11 |
+| 2 | p_ref[slowest] | 0.30 ± 0.04 | 0.49 ± 0.05 | 0.14 ± 0.03 | 0.94 ± 0.12 | home | 0.18 ± 0.03 | 0.43 ± 0.05 | 4.11 |
+| 2 | p_ref[fastest] | 0.16 ± 0.03 | 0.08 ± 0.02 | 0.17 ± 0.03 | 1.30 ± 0.12† | 0.16 ± 0.03 | home | 0.36 ± 0.04 | 4.11 |
+| 2 | p_ref[stiffest] | 0.27 ± 0.03 | 0.89 ± 0.10† | 0.73 ± 0.08† | 3.32 ± 0.28† | 0.42 ± 0.06 | 0.51 ± 0.07 | home | 4.11 |
+| 3 | p* | home | 1.76 ± 0.18† | 0.88 ± 0.10† | 3.88 ± 0.33† | 1.10 ± 0.12† | 1.05 ± 0.12† | — | 4.32 |
+| 3 | p_J | 0.80 ± 0.05 | home | 0.47 ± 0.04 | 1.93 ± 0.11† | 0.73 ± 0.06 | 0.12 ± 0.02 | — | 4.32 |
+| 3 | p_U | 0.61 ± 0.04 | 0.58 ± 0.07 | home | 0.61 ± 0.08 | 0.17 ± 0.04 | 0.30 ± 0.05 | — | 4.32 |
+| 3 | p_LN | 1.08 ± 0.06 | 1.62 ± 0.11† | 0.30 ± 0.04 | home | 0.45 ± 0.05 | 1.10 ± 0.08 | — | 4.32 |
+| 3 | nested:few_rates | 1.83 ± 0.02 | 4.24 ± 0.08† | 2.13 ± 0.06† | 2.37 ± 0.07† | 2.08 ± 0.06 | 2.98 ± 0.06† | — | 4.32 |
+| 3 | p_ref[slowest] | 0.63 ± 0.05 | 0.93 ± 0.09 | 0.14 ± 0.02 | 0.94 ± 0.10 | home | 0.56 ± 0.06 | — | 4.32 |
+| 3 | p_ref[fastest] | 0.58 ± 0.04 | 0.11 ± 0.03 | 0.24 ± 0.03 | 1.48 ± 0.10† | 0.61 ± 0.07 | home | — | 4.32 |
+| 4 | p* | home | 4.53 ± 0.40† | 1.60 ± 0.17† | 5.67 ± 0.51† | 2.82 ± 0.27† | 2.60 ± 0.22† | — | 4.42 |
+| 4 | p_J | 1.27 ± 0.06 | home | 0.63 ± 0.05 | 2.09 ± 0.11† | 1.04 ± 0.07 | 0.10 ± 0.02 | — | 4.42 |
+| 4 | p_U | 0.70 ± 0.05 | 0.92 ± 0.09 | home | 0.77 ± 0.09 | 0.33 ± 0.05 | 0.50 ± 0.06 | — | 4.42 |
+| 4 | p_LN | 1.38 ± 0.06 | 2.11 ± 0.11† | 0.45 ± 0.04 | home | 0.56 ± 0.06 | 1.59 ± 0.09 | — | 4.42 |
+| 4 | nested:few_rates | 1.90 ± 0.03 | 6.98 ± 0.13† | 2.72 ± 0.07† | 3.18 ± 0.10† | 3.91 ± 0.11† | 4.70 ± 0.09† | — | 4.42 |
+| 4 | p_ref[slowest] | 0.99 ± 0.05 | 1.28 ± 0.11 | 0.14 ± 0.03 | 0.75 ± 0.09 | home | 0.96 ± 0.09 | — | 4.42 |
+| 4 | p_ref[fastest] | 1.05 ± 0.05 | 0.11 ± 0.03 | 0.42 ± 0.05 | 1.72 ± 0.11† | 0.96 ± 0.08 | home | — | 4.42 |
 
 **Exp-decay, `N = 4`, `r_N`.**
 
 | `D` | nature | `p*` | `p_J` | `p_U` | `p_LN` | `p_ref[slowest]` | `p_ref[fastest]` | `p_ref[stiffest]` | `C_N` |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | p* | home | 0.00 ± 0.004 | 0.00 ± 0.004 | 0.02 ± 0.01 | — | — | — | 3.32 |
-| 1 | p_J | -0.00 ± 0.002 | home | 0.00 ± 0.001 | 0.00 ± 0.005 | — | — | — | 3.32 |
-| 1 | p_U | 0.00 ± 0.004 | 0.00 ± 0.001 | home | -0.00 ± 0.004 | — | — | — | 3.32 |
-| 1 | p_LN | 0.01 ± 0.004 | 0.00 ± 0.003 | 0.00 ± 0.003 | home | — | — | — | 3.32 |
-| 1 | nested:few_rates | -0.01 ± 0.005 | -0.01 ± 0.005 | -0.01 ± 0.005 | -0.01 ± 0.005 | — | — | — | 3.32 |
-| 2 | p* | home | 0.04 ± 0.01 | 0.03 ± 0.010 | 0.05 ± 0.02 | 0.03 ± 0.010 | 0.03 ± 0.01 | 0.03 ± 0.01 | 4.11 |
-| 2 | p_J | 0.03 ± 0.009 | home | 0.00 ± 0.004 | 0.03 ± 0.01 | 0.00 ± 0.006 | -0.00 ± 0.003 | 0.00 ± 0.002 | 4.11 |
-| 2 | p_U | 0.02 ± 0.009 | 0.00 ± 0.004 | home | 0.01 ± 0.007 | -0.00 ± 0.003 | -0.00 ± 0.001 | 0.01 ± 0.005 | 4.11 |
-| 2 | p_LN | 0.03 ± 0.008 | -0.01 ± 0.006 | -0.00 ± 0.003 | home | 0.01 ± 0.005 | 0.00 ± 0.004 | -0.01 ± 0.005 | 4.11 |
-| 2 | nested:few_rates | 0.04 ± 0.01 | 0.10 ± 0.02 | 0.06 ± 0.02 | 0.05 ± 0.02 | 0.04 ± 0.01 | 0.06 ± 0.02 | 0.11 ± 0.02 | 4.11 |
-| 2 | p_ref[slowest] | 0.03 ± 0.009 | 0.01 ± 0.007 | -0.00 ± 0.002 | -0.02 ± 0.006 | home | 0.00 ± 0.003 | 0.01 ± 0.007 | 4.11 |
-| 2 | p_ref[fastest] | 0.02 ± 0.008 | 0.01 ± 0.004 | 0.00 ± 0.001 | 0.03 ± 0.008 | -0.00 ± 0.003 | home | 0.01 ± 0.004 | 4.11 |
-| 2 | p_ref[stiffest] | 0.03 ± 0.009 | 0.00 ± 0.004 | 0.01 ± 0.004 | 0.07 ± 0.02 | 0.02 ± 0.006 | 0.01 ± 0.004 | home | 4.11 |
-| 3 | p* | home | 0.07 ± 0.02 | 0.03 ± 0.01 | 0.10 ± 0.02 | 0.06 ± 0.02 | 0.04 ± 0.02 | — | 4.32 |
-| 3 | p_J | 0.03 ± 0.01 | home | 0.01 ± 0.006 | 0.05 ± 0.01 | 0.02 ± 0.008 | 0.00 ± 0.004 | — | 4.32 |
-| 3 | p_U | 0.05 ± 0.01 | 0.01 ± 0.007 | home | 0.00 ± 0.007 | 0.00 ± 0.006 | 0.01 ± 0.005 | — | 4.32 |
-| 3 | p_LN | 0.04 ± 0.01 | 0.01 ± 0.009 | 0.00 ± 0.004 | home | 0.02 ± 0.008 | 0.01 ± 0.006 | — | 4.32 |
-| 3 | nested:few_rates | 0.03 ± 0.01 | 0.28 ± 0.03 | 0.11 ± 0.02 | 0.10 ± 0.02 | 0.14 ± 0.02 | 0.17 ± 0.02 | — | 4.32 |
-| 3 | p_ref[slowest] | 0.05 ± 0.01 | 0.02 ± 0.009 | 0.01 ± 0.004 | 0.02 ± 0.007 | home | 0.02 ± 0.008 | — | 4.32 |
-| 3 | p_ref[fastest] | 0.03 ± 0.01 | 0.00 ± 0.005 | 0.00 ± 0.004 | 0.01 ± 0.01 | 0.01 ± 0.008 | home | — | 4.32 |
-| 4 | p* | home | 0.22 ± 0.03 | 0.10 ± 0.02 | 0.24 ± 0.04 | 0.15 ± 0.03 | 0.17 ± 0.03 | — | 4.42 |
-| 4 | p_J | 0.03 ± 0.02 | home | 0.01 ± 0.008 | 0.05 ± 0.01 | 0.03 ± 0.01 | 0.00 ± 0.005 | — | 4.42 |
-| 4 | p_U | 0.06 ± 0.01 | 0.02 ± 0.01 | home | 0.02 ± 0.008 | 0.02 ± 0.01 | -0.00 ± 0.009 | — | 4.42 |
-| 4 | p_LN | 0.04 ± 0.02 | 0.04 ± 0.01 | 0.01 ± 0.005 | home | 0.04 ± 0.01 | 0.02 ± 0.01 | — | 4.42 |
-| 4 | nested:few_rates | 0.03 ± 0.01 | 0.54 ± 0.04 | 0.18 ± 0.03 | 0.16 ± 0.02 | 0.28 ± 0.03 | 0.32 ± 0.03 | — | 4.42 |
-| 4 | p_ref[slowest] | 0.07 ± 0.02 | 0.02 ± 0.01 | 0.01 ± 0.009 | 0.01 ± 0.01 | home | 0.03 ± 0.01 | — | 4.42 |
-| 4 | p_ref[fastest] | 0.05 ± 0.02 | 0.00 ± 0.006 | 0.02 ± 0.007 | 0.04 ± 0.01 | 0.06 ± 0.02 | home | — | 4.42 |
+| 1 | p* | home | 0.00 ± 0.005 | 0.00 ± 0.005 | 0.02 ± 0.01 | — | — | — | 3.32 |
+| 1 | p_J | -0.00 ± 0.003 | home | 0.00 ± 0.001 | 0.00 ± 0.007 | — | — | — | 3.32 |
+| 1 | p_U | 0.00 ± 0.005 | 0.00 ± 0.001 | home | -0.00 ± 0.005 | — | — | — | 3.32 |
+| 1 | p_LN | 0.01 ± 0.005 | 0.00 ± 0.004 | 0.00 ± 0.003 | home | — | — | — | 3.32 |
+| 1 | nested:few_rates | -0.01 ± 0.006 | -0.01 ± 0.006 | -0.01 ± 0.007 | -0.01 ± 0.007 | — | — | — | 3.32 |
+| 2 | p* | home | 0.04 ± 0.01 | 0.03 ± 0.01 | 0.05 ± 0.02 | 0.03 ± 0.01 | 0.03 ± 0.01 | 0.03 ± 0.01 | 4.11 |
+| 2 | p_J | 0.03 ± 0.01 | home | 0.00 ± 0.004 | 0.03 ± 0.01 | 0.00 ± 0.007 | -0.00 ± 0.004 | 0.00 ± 0.003 | 4.11 |
+| 2 | p_U | 0.02 ± 0.01 | 0.00 ± 0.006 | home | 0.01 ± 0.009 | -0.00 ± 0.003 | -0.00 ± 0.001 | 0.01 ± 0.006 | 4.11 |
+| 2 | p_LN | 0.03 ± 0.010 | -0.01 ± 0.007 | -0.00 ± 0.004 | home | 0.01 ± 0.006 | 0.00 ± 0.005 | -0.01 ± 0.006 | 4.11 |
+| 2 | nested:few_rates | 0.04 ± 0.02 | 0.10 ± 0.03 | 0.06 ± 0.02 | 0.05 ± 0.02 | 0.04 ± 0.02 | 0.06 ± 0.02 | 0.11 ± 0.03 | 4.11 |
+| 2 | p_ref[slowest] | 0.03 ± 0.01 | 0.01 ± 0.009 | -0.00 ± 0.003 | -0.02 ± 0.007 | home | 0.00 ± 0.004 | 0.01 ± 0.009 | 4.11 |
+| 2 | p_ref[fastest] | 0.02 ± 0.010 | 0.01 ± 0.004 | 0.00 ± 0.001 | 0.03 ± 0.01 | -0.00 ± 0.004 | home | 0.01 ± 0.005 | 4.11 |
+| 2 | p_ref[stiffest] | 0.03 ± 0.01 | 0.00 ± 0.005 | 0.01 ± 0.006 | 0.07 ± 0.02 | 0.02 ± 0.007 | 0.01 ± 0.005 | home | 4.11 |
+| 3 | p* | home | 0.07 ± 0.02 | 0.03 ± 0.02 | 0.10 ± 0.03 | 0.06 ± 0.02 | 0.04 ± 0.02 | — | 4.32 |
+| 3 | p_J | 0.03 ± 0.01 | home | 0.01 ± 0.007 | 0.05 ± 0.01 | 0.02 ± 0.01 | 0.00 ± 0.005 | — | 4.32 |
+| 3 | p_U | 0.05 ± 0.01 | 0.01 ± 0.009 | home | 0.00 ± 0.008 | 0.00 ± 0.007 | 0.01 ± 0.006 | — | 4.32 |
+| 3 | p_LN | 0.04 ± 0.01 | 0.01 ± 0.01 | 0.00 ± 0.005 | home | 0.02 ± 0.010 | 0.01 ± 0.008 | — | 4.32 |
+| 3 | nested:few_rates | 0.03 ± 0.01 | 0.28 ± 0.04 | 0.11 ± 0.02 | 0.10 ± 0.02 | 0.14 ± 0.03 | 0.17 ± 0.03 | — | 4.32 |
+| 3 | p_ref[slowest] | 0.05 ± 0.02 | 0.02 ± 0.01 | 0.01 ± 0.005 | 0.02 ± 0.009 | home | 0.02 ± 0.009 | — | 4.32 |
+| 3 | p_ref[fastest] | 0.03 ± 0.01 | 0.00 ± 0.006 | 0.00 ± 0.005 | 0.01 ± 0.01 | 0.01 ± 0.01 | home | — | 4.32 |
+| 4 | p* | home | 0.22 ± 0.04 | 0.10 ± 0.03 | 0.24 ± 0.04 | 0.15 ± 0.03 | 0.17 ± 0.03 | — | 4.42 |
+| 4 | p_J | 0.03 ± 0.02 | home | 0.01 ± 0.01 | 0.05 ± 0.02 | 0.03 ± 0.02 | 0.00 ± 0.006 | — | 4.42 |
+| 4 | p_U | 0.06 ± 0.02 | 0.02 ± 0.02 | home | 0.02 ± 0.01 | 0.02 ± 0.01 | -0.00 ± 0.01 | — | 4.42 |
+| 4 | p_LN | 0.04 ± 0.02 | 0.04 ± 0.02 | 0.01 ± 0.006 | home | 0.04 ± 0.02 | 0.02 ± 0.01 | — | 4.42 |
+| 4 | nested:few_rates | 0.03 ± 0.02 | 0.54 ± 0.05 | 0.18 ± 0.03 | 0.16 ± 0.03 | 0.28 ± 0.04 | 0.32 ± 0.04 | — | 4.42 |
+| 4 | p_ref[slowest] | 0.07 ± 0.02 | 0.02 ± 0.02 | 0.01 ± 0.01 | 0.01 ± 0.01 | home | 0.03 ± 0.02 | — | 4.42 |
+| 4 | p_ref[fastest] | 0.05 ± 0.02 | 0.00 ± 0.008 | 0.02 ± 0.009 | 0.04 ± 0.02 | 0.06 ± 0.02 | home | — | 4.42 |
 
 **Exp-decay, `N = 8`, `R_N`.**
 
 | `D` | nature | `p*` | `p_J` | `p_U` | `p_LN` | `p_ref[slowest]` | `p_ref[fastest]` | `p_ref[stiffest]` | `C_N` |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | p* | home | 0.02 ± 0.01 | 0.27 ± 0.03† | 1.39 ± 0.12† | — | — | — | 3.66 |
-| 1 | p_J | 0.01 ± 0.005 | home | 0.26 ± 0.03† | 1.31 ± 0.11† | — | — | — | 3.66 |
-| 1 | p_U | 0.27 ± 0.03 | 0.28 ± 0.03 | home | 0.32 ± 0.06 | — | — | — | 3.66 |
-| 1 | p_LN | 0.64 ± 0.04 | 0.70 ± 0.05 | 0.13 ± 0.02 | home | — | — | — | 3.66 |
-| 1 | nested:few_rates | 0.79 ± 0.01 | 0.76 ± 0.01 | 0.77 ± 0.02 | 0.82 ± 0.02 | — | — | — | 3.66 |
-| 2 | p* | home | 0.49 ± 0.07† | 0.50 ± 0.05† | 2.72 ± 0.21† | 0.45 ± 0.05† | 0.29 ± 0.04† | 0.29 ± 0.04† | 4.66 |
-| 2 | p_J | 0.21 ± 0.02 | home | 0.33 ± 0.03 | 1.73 ± 0.11† | 0.42 ± 0.04 | 0.07 ± 0.02 | 0.46 ± 0.03† | 4.66 |
-| 2 | p_U | 0.39 ± 0.04 | 0.50 ± 0.05 | home | 0.50 ± 0.07 | 0.16 ± 0.02 | 0.29 ± 0.03 | 0.45 ± 0.03 | 4.66 |
-| 2 | p_LN | 0.88 ± 0.05 | 1.28 ± 0.07† | 0.25 ± 0.03 | home | 0.51 ± 0.04 | 0.93 ± 0.06 | 0.83 ± 0.03 | 4.66 |
-| 2 | nested:few_rates | 1.82 ± 0.02 | 2.43 ± 0.04† | 1.62 ± 0.03 | 1.75 ± 0.04 | 1.20 ± 0.03 | 1.67 ± 0.03 | 2.90 ± 0.04† | 4.66 |
-| 2 | p_ref[slowest] | 0.33 ± 0.03 | 0.44 ± 0.04 | 0.12 ± 0.02 | 0.84 ± 0.09† | home | 0.15 ± 0.02 | 0.46 ± 0.04 | 4.66 |
-| 2 | p_ref[fastest] | 0.12 ± 0.02 | 0.09 ± 0.02 | 0.21 ± 0.03 | 1.48 ± 0.10† | 0.16 ± 0.03 | home | 0.31 ± 0.03† | 4.66 |
-| 2 | p_ref[stiffest] | 0.32 ± 0.03 | 1.05 ± 0.09† | 0.85 ± 0.07† | 3.90 ± 0.26† | 0.54 ± 0.05 | 0.62 ± 0.06 | home | 4.66 |
-| 3 | p* | home | 1.49 ± 0.14† | 0.78 ± 0.08† | 3.56 ± 0.25† | 1.13 ± 0.09† | 0.87 ± 0.09† | — | 4.93 |
-| 3 | p_J | 0.62 ± 0.04 | home | 0.37 ± 0.04 | 1.84 ± 0.10† | 0.67 ± 0.05 | 0.08 ± 0.02 | — | 4.93 |
-| 3 | p_U | 0.53 ± 0.04 | 0.76 ± 0.07 | home | 0.56 ± 0.07 | 0.16 ± 0.03 | 0.36 ± 0.04 | — | 4.93 |
-| 3 | p_LN | 1.10 ± 0.05 | 1.71 ± 0.09† | 0.32 ± 0.03 | home | 0.50 ± 0.05 | 1.16 ± 0.07 | — | 4.93 |
-| 3 | nested:few_rates | 2.07 ± 0.02 | 4.94 ± 0.07† | 2.40 ± 0.05† | 2.65 ± 0.06† | 2.42 ± 0.05† | 3.37 ± 0.05† | — | 4.93 |
-| 3 | p_ref[slowest] | 0.77 ± 0.04 | 1.01 ± 0.07 | 0.12 ± 0.02 | 0.71 ± 0.08 | home | 0.63 ± 0.05 | — | 4.93 |
-| 3 | p_ref[fastest] | 0.60 ± 0.03 | 0.09 ± 0.03 | 0.28 ± 0.03 | 1.53 ± 0.09† | 0.68 ± 0.05 | home | — | 4.93 |
-| 4 | p* | home | 3.79 ± 0.24† | 1.38 ± 0.11† | 5.05 ± 0.32† | 2.39 ± 0.16† | 2.38 ± 0.16† | — | 5.07 |
-| 4 | p_J | 1.26 ± 0.05 | home | 0.62 ± 0.04 | 2.13 ± 0.09† | 1.14 ± 0.06 | 0.08 ± 0.02 | — | 5.07 |
-| 4 | p_U | 0.80 ± 0.04 | 1.20 ± 0.08 | home | 0.64 ± 0.07 | 0.22 ± 0.04 | 0.71 ± 0.06 | — | 5.07 |
-| 4 | p_LN | 1.31 ± 0.05 | 2.08 ± 0.10† | 0.40 ± 0.04 | home | 0.57 ± 0.05 | 1.50 ± 0.08 | — | 5.07 |
-| 4 | nested:few_rates | 2.23 ± 0.02 | 8.55 ± 0.11† | 3.21 ± 0.06† | 3.50 ± 0.08† | 4.67 ± 0.10† | 5.77 ± 0.08† | — | 5.07 |
-| 4 | p_ref[slowest] | 1.06 ± 0.05 | 1.57 ± 0.10† | 0.22 ± 0.03 | 0.89 ± 0.09 | home | 1.26 ± 0.08 | — | 5.07 |
-| 4 | p_ref[fastest] | 1.06 ± 0.04 | 0.11 ± 0.03 | 0.46 ± 0.03 | 1.79 ± 0.09† | 1.18 ± 0.07 | home | — | 5.07 |
+| 1 | p* | home | 0.02 ± 0.01 | 0.27 ± 0.04† | 1.39 ± 0.15† | — | — | — | 3.66 |
+| 1 | p_J | 0.01 ± 0.006 | home | 0.26 ± 0.04† | 1.31 ± 0.13† | — | — | — | 3.66 |
+| 1 | p_U | 0.27 ± 0.04 | 0.28 ± 0.04 | home | 0.32 ± 0.08 | — | — | — | 3.66 |
+| 1 | p_LN | 0.64 ± 0.05 | 0.70 ± 0.06 | 0.13 ± 0.02 | home | — | — | — | 3.66 |
+| 1 | nested:few_rates | 0.79 ± 0.01 | 0.76 ± 0.01 | 0.77 ± 0.02 | 0.82 ± 0.03 | — | — | — | 3.66 |
+| 2 | p* | home | 0.49 ± 0.08† | 0.50 ± 0.07† | 2.72 ± 0.26† | 0.45 ± 0.06† | 0.29 ± 0.05 | 0.29 ± 0.05 | 4.66 |
+| 2 | p_J | 0.21 ± 0.02 | home | 0.33 ± 0.04 | 1.73 ± 0.13† | 0.42 ± 0.05 | 0.07 ± 0.02 | 0.46 ± 0.03 | 4.66 |
+| 2 | p_U | 0.39 ± 0.05 | 0.50 ± 0.06 | home | 0.50 ± 0.09 | 0.16 ± 0.03 | 0.29 ± 0.04 | 0.45 ± 0.04 | 4.66 |
+| 2 | p_LN | 0.88 ± 0.06 | 1.28 ± 0.09† | 0.25 ± 0.03 | home | 0.51 ± 0.05 | 0.93 ± 0.07 | 0.83 ± 0.04 | 4.66 |
+| 2 | nested:few_rates | 1.82 ± 0.03 | 2.43 ± 0.05† | 1.62 ± 0.04 | 1.75 ± 0.05 | 1.20 ± 0.03 | 1.67 ± 0.04 | 2.90 ± 0.05† | 4.66 |
+| 2 | p_ref[slowest] | 0.33 ± 0.04 | 0.44 ± 0.05 | 0.12 ± 0.03 | 0.84 ± 0.12 | home | 0.15 ± 0.03 | 0.46 ± 0.05 | 4.66 |
+| 2 | p_ref[fastest] | 0.12 ± 0.02 | 0.09 ± 0.02 | 0.21 ± 0.03 | 1.48 ± 0.12† | 0.16 ± 0.03 | home | 0.31 ± 0.04 | 4.66 |
+| 2 | p_ref[stiffest] | 0.32 ± 0.04 | 1.05 ± 0.11† | 0.85 ± 0.09† | 3.90 ± 0.32† | 0.54 ± 0.06 | 0.62 ± 0.07 | home | 4.66 |
+| 3 | p* | home | 1.49 ± 0.17† | 0.78 ± 0.09† | 3.56 ± 0.31† | 1.13 ± 0.11† | 0.87 ± 0.11† | — | 4.93 |
+| 3 | p_J | 0.62 ± 0.05 | home | 0.37 ± 0.05 | 1.84 ± 0.12† | 0.67 ± 0.07 | 0.08 ± 0.03 | — | 4.93 |
+| 3 | p_U | 0.53 ± 0.05 | 0.76 ± 0.08 | home | 0.56 ± 0.09 | 0.16 ± 0.04 | 0.36 ± 0.05 | — | 4.93 |
+| 3 | p_LN | 1.10 ± 0.06 | 1.71 ± 0.11† | 0.32 ± 0.04 | home | 0.50 ± 0.06 | 1.16 ± 0.09 | — | 4.93 |
+| 3 | nested:few_rates | 2.07 ± 0.03 | 4.94 ± 0.09† | 2.40 ± 0.06† | 2.65 ± 0.08† | 2.42 ± 0.07† | 3.37 ± 0.07† | — | 4.93 |
+| 3 | p_ref[slowest] | 0.77 ± 0.05 | 1.01 ± 0.09 | 0.12 ± 0.02 | 0.71 ± 0.09 | home | 0.63 ± 0.06 | — | 4.93 |
+| 3 | p_ref[fastest] | 0.60 ± 0.04 | 0.09 ± 0.03 | 0.28 ± 0.03 | 1.53 ± 0.11† | 0.68 ± 0.06 | home | — | 4.93 |
+| 4 | p* | home | 3.79 ± 0.30† | 1.38 ± 0.13† | 5.05 ± 0.40† | 2.39 ± 0.20† | 2.38 ± 0.19† | — | 5.07 |
+| 4 | p_J | 1.26 ± 0.06 | home | 0.62 ± 0.05 | 2.13 ± 0.11† | 1.14 ± 0.08 | 0.08 ± 0.02 | — | 5.07 |
+| 4 | p_U | 0.80 ± 0.05 | 1.20 ± 0.10 | home | 0.64 ± 0.09 | 0.22 ± 0.05 | 0.71 ± 0.07 | — | 5.07 |
+| 4 | p_LN | 1.31 ± 0.06 | 2.08 ± 0.12† | 0.40 ± 0.05 | home | 0.57 ± 0.06 | 1.50 ± 0.10 | — | 5.07 |
+| 4 | nested:few_rates | 2.23 ± 0.03 | 8.55 ± 0.13† | 3.21 ± 0.08† | 3.50 ± 0.10† | 4.67 ± 0.12† | 5.77 ± 0.09† | — | 5.07 |
+| 4 | p_ref[slowest] | 1.06 ± 0.06 | 1.57 ± 0.12 | 0.22 ± 0.03 | 0.89 ± 0.11 | home | 1.26 ± 0.09 | — | 5.07 |
+| 4 | p_ref[fastest] | 1.06 ± 0.05 | 0.11 ± 0.04 | 0.46 ± 0.04 | 1.79 ± 0.11 | 1.18 ± 0.08 | home | — | 5.07 |
 
 **Exp-decay, `N = 8`, `r_N`.**
 
 | `D` | nature | `p*` | `p_J` | `p_U` | `p_LN` | `p_ref[slowest]` | `p_ref[fastest]` | `p_ref[stiffest]` | `C_N` |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | p* | home | 0.00 ± 0.003 | 0.00 ± 0.003 | 0.01 ± 0.008 | — | — | — | 3.66 |
-| 1 | p_J | -0.00 ± 0.002 | home | -0.00 ± 0.000 | 0.00 ± 0.004 | — | — | — | 3.66 |
-| 1 | p_U | 0.00 ± 0.003 | -0.00 ± 0.000 | home | 0.00 ± 0.003 | — | — | — | 3.66 |
-| 1 | p_LN | 0.00 ± 0.002 | -0.00 ± 0.002 | -0.00 ± 0.002 | home | — | — | — | 3.66 |
-| 1 | nested:few_rates | 0.00 ± 0.005 | 0.00 ± 0.005 | 0.00 ± 0.005 | 0.00 ± 0.005 | — | — | — | 3.66 |
-| 2 | p* | home | 0.03 ± 0.008 | 0.03 ± 0.007 | 0.06 ± 0.01 | 0.03 ± 0.007 | 0.03 ± 0.007 | 0.02 ± 0.007 | 4.66 |
-| 2 | p_J | 0.01 ± 0.005 | home | 0.00 ± 0.002 | 0.01 ± 0.007 | 0.00 ± 0.003 | 0.00 ± 0.002 | 0.00 ± 0.001 | 4.66 |
-| 2 | p_U | 0.01 ± 0.006 | -0.00 ± 0.003 | home | 0.00 ± 0.005 | 0.00 ± 0.002 | -0.00 ± 0.001 | -0.00 ± 0.004 | 4.66 |
-| 2 | p_LN | 0.00 ± 0.006 | 0.01 ± 0.005 | 0.01 ± 0.003 | home | 0.01 ± 0.004 | 0.01 ± 0.004 | 0.01 ± 0.004 | 4.66 |
-| 2 | nested:few_rates | 0.02 ± 0.008 | 0.05 ± 0.01 | 0.02 ± 0.01 | 0.02 ± 0.01 | 0.02 ± 0.010 | 0.03 ± 0.01 | 0.05 ± 0.01 | 4.66 |
-| 2 | p_ref[slowest] | 0.00 ± 0.006 | 0.01 ± 0.005 | 0.00 ± 0.002 | 0.00 ± 0.004 | home | 0.00 ± 0.002 | 0.01 ± 0.005 | 4.66 |
-| 2 | p_ref[fastest] | 0.01 ± 0.006 | -0.00 ± 0.003 | 0.00 ± 0.001 | 0.01 ± 0.006 | 0.00 ± 0.002 | home | -0.00 ± 0.003 | 4.66 |
-| 2 | p_ref[stiffest] | 0.01 ± 0.006 | -0.00 ± 0.003 | -0.00 ± 0.003 | 0.01 ± 0.010 | -0.00 ± 0.004 | -0.00 ± 0.003 | home | 4.66 |
-| 3 | p* | home | 0.02 ± 0.01 | 0.01 ± 0.009 | 0.04 ± 0.01 | 0.01 ± 0.01 | 0.02 ± 0.01 | — | 4.93 |
-| 3 | p_J | 0.03 ± 0.008 | home | 0.01 ± 0.004 | 0.00 ± 0.008 | 0.01 ± 0.006 | 0.01 ± 0.003 | — | 4.93 |
-| 3 | p_U | 0.02 ± 0.008 | 0.01 ± 0.006 | home | 0.01 ± 0.005 | 0.01 ± 0.004 | -0.00 ± 0.003 | — | 4.93 |
-| 3 | p_LN | 0.01 ± 0.008 | 0.01 ± 0.006 | 0.00 ± 0.003 | home | 0.01 ± 0.006 | 0.01 ± 0.005 | — | 4.93 |
-| 3 | nested:few_rates | 0.04 ± 0.010 | 0.17 ± 0.02 | 0.08 ± 0.02 | 0.07 ± 0.02 | 0.09 ± 0.02 | 0.11 ± 0.02 | — | 4.93 |
-| 3 | p_ref[slowest] | 0.02 ± 0.008 | 0.00 ± 0.007 | -0.00 ± 0.003 | 0.01 ± 0.005 | home | 0.00 ± 0.006 | — | 4.93 |
-| 3 | p_ref[fastest] | 0.02 ± 0.007 | 0.01 ± 0.003 | 0.00 ± 0.003 | 0.01 ± 0.008 | 0.01 ± 0.007 | home | — | 4.93 |
-| 4 | p* | home | 0.07 ± 0.02 | 0.03 ± 0.01 | 0.07 ± 0.02 | 0.06 ± 0.02 | 0.04 ± 0.02 | — | 5.07 |
-| 4 | p_J | 0.03 ± 0.01 | home | 0.01 ± 0.006 | 0.03 ± 0.01 | 0.04 ± 0.02 | 0.01 ± 0.005 | — | 5.07 |
-| 4 | p_U | 0.03 ± 0.010 | 0.02 ± 0.009 | home | 0.01 ± 0.005 | 0.01 ± 0.010 | 0.00 ± 0.006 | — | 5.07 |
-| 4 | p_LN | 0.01 ± 0.009 | 0.02 ± 0.009 | 0.00 ± 0.003 | home | 0.01 ± 0.01 | 0.01 ± 0.007 | — | 5.07 |
-| 4 | nested:few_rates | 0.02 ± 0.01 | 0.25 ± 0.03 | 0.08 ± 0.02 | 0.07 ± 0.02 | 0.14 ± 0.03 | 0.15 ± 0.03 | — | 5.07 |
-| 4 | p_ref[slowest] | 0.04 ± 0.01 | 0.01 ± 0.01 | 0.01 ± 0.008 | -0.00 ± 0.01 | home | 0.02 ± 0.01 | — | 5.07 |
-| 4 | p_ref[fastest] | 0.04 ± 0.01 | 0.00 ± 0.005 | 0.01 ± 0.004 | 0.03 ± 0.009 | 0.02 ± 0.02 | home | — | 5.07 |
+| 1 | p* | home | 0.00 ± 0.004 | 0.00 ± 0.004 | 0.01 ± 0.010 | — | — | — | 3.66 |
+| 1 | p_J | -0.00 ± 0.002 | home | -0.00 ± 0.000 | 0.00 ± 0.005 | — | — | — | 3.66 |
+| 1 | p_U | 0.00 ± 0.004 | -0.00 ± 0.001 | home | 0.00 ± 0.003 | — | — | — | 3.66 |
+| 1 | p_LN | 0.00 ± 0.003 | -0.00 ± 0.003 | -0.00 ± 0.002 | home | — | — | — | 3.66 |
+| 1 | nested:few_rates | 0.00 ± 0.006 | 0.00 ± 0.006 | 0.00 ± 0.006 | 0.00 ± 0.006 | — | — | — | 3.66 |
+| 2 | p* | home | 0.03 ± 0.01 | 0.03 ± 0.008 | 0.06 ± 0.02 | 0.03 ± 0.009 | 0.03 ± 0.009 | 0.02 ± 0.009 | 4.66 |
+| 2 | p_J | 0.01 ± 0.007 | home | 0.00 ± 0.003 | 0.01 ± 0.009 | 0.00 ± 0.004 | 0.00 ± 0.002 | 0.00 ± 0.002 | 4.66 |
+| 2 | p_U | 0.01 ± 0.007 | -0.00 ± 0.004 | home | 0.00 ± 0.006 | 0.00 ± 0.002 | -0.00 ± 0.001 | -0.00 ± 0.004 | 4.66 |
+| 2 | p_LN | 0.00 ± 0.007 | 0.01 ± 0.006 | 0.01 ± 0.004 | home | 0.01 ± 0.005 | 0.01 ± 0.004 | 0.01 ± 0.005 | 4.66 |
+| 2 | nested:few_rates | 0.02 ± 0.01 | 0.05 ± 0.02 | 0.02 ± 0.01 | 0.02 ± 0.01 | 0.02 ± 0.01 | 0.03 ± 0.01 | 0.05 ± 0.02 | 4.66 |
+| 2 | p_ref[slowest] | 0.00 ± 0.007 | 0.01 ± 0.006 | 0.00 ± 0.002 | 0.00 ± 0.005 | home | 0.00 ± 0.002 | 0.01 ± 0.007 | 4.66 |
+| 2 | p_ref[fastest] | 0.01 ± 0.007 | -0.00 ± 0.003 | 0.00 ± 0.001 | 0.01 ± 0.007 | 0.00 ± 0.002 | home | -0.00 ± 0.004 | 4.66 |
+| 2 | p_ref[stiffest] | 0.01 ± 0.007 | -0.00 ± 0.003 | -0.00 ± 0.004 | 0.01 ± 0.01 | -0.00 ± 0.005 | -0.00 ± 0.004 | home | 4.66 |
+| 3 | p* | home | 0.02 ± 0.02 | 0.01 ± 0.01 | 0.04 ± 0.02 | 0.01 ± 0.01 | 0.02 ± 0.01 | — | 4.93 |
+| 3 | p_J | 0.03 ± 0.01 | home | 0.01 ± 0.005 | 0.00 ± 0.01 | 0.01 ± 0.007 | 0.01 ± 0.004 | — | 4.93 |
+| 3 | p_U | 0.02 ± 0.010 | 0.01 ± 0.007 | home | 0.01 ± 0.006 | 0.01 ± 0.005 | -0.00 ± 0.004 | — | 4.93 |
+| 3 | p_LN | 0.01 ± 0.010 | 0.01 ± 0.008 | 0.00 ± 0.004 | home | 0.01 ± 0.007 | 0.01 ± 0.006 | — | 4.93 |
+| 3 | nested:few_rates | 0.04 ± 0.01 | 0.17 ± 0.03 | 0.08 ± 0.02 | 0.07 ± 0.02 | 0.09 ± 0.02 | 0.11 ± 0.02 | — | 4.93 |
+| 3 | p_ref[slowest] | 0.02 ± 0.010 | 0.00 ± 0.008 | -0.00 ± 0.004 | 0.01 ± 0.006 | home | 0.00 ± 0.007 | — | 4.93 |
+| 3 | p_ref[fastest] | 0.02 ± 0.009 | 0.01 ± 0.004 | 0.00 ± 0.004 | 0.01 ± 0.01 | 0.01 ± 0.008 | home | — | 4.93 |
+| 4 | p* | home | 0.07 ± 0.02 | 0.03 ± 0.02 | 0.07 ± 0.02 | 0.06 ± 0.02 | 0.04 ± 0.02 | — | 5.07 |
+| 4 | p_J | 0.03 ± 0.02 | home | 0.01 ± 0.008 | 0.03 ± 0.01 | 0.04 ± 0.02 | 0.01 ± 0.006 | — | 5.07 |
+| 4 | p_U | 0.03 ± 0.01 | 0.02 ± 0.01 | home | 0.01 ± 0.006 | 0.01 ± 0.01 | 0.00 ± 0.007 | — | 5.07 |
+| 4 | p_LN | 0.01 ± 0.01 | 0.02 ± 0.01 | 0.00 ± 0.004 | home | 0.01 ± 0.01 | 0.01 ± 0.008 | — | 5.07 |
+| 4 | nested:few_rates | 0.02 ± 0.01 | 0.25 ± 0.04 | 0.08 ± 0.02 | 0.07 ± 0.02 | 0.14 ± 0.03 | 0.15 ± 0.03 | — | 5.07 |
+| 4 | p_ref[slowest] | 0.04 ± 0.02 | 0.01 ± 0.01 | 0.01 ± 0.01 | -0.00 ± 0.01 | home | 0.02 ± 0.01 | — | 5.07 |
+| 4 | p_ref[fastest] | 0.04 ± 0.01 | 0.00 ± 0.007 | 0.01 ± 0.005 | 0.03 ± 0.01 | 0.02 ± 0.02 | home | — | 5.07 |
 
 **Exp-decay in the window's box, `R_N`.**
 
 | `D` | nature | `p*` | `p_J` | `p_U` | `p_LN` | `p_ref[slowest]` | `p_ref[fastest]` | `p_ref[stiffest]` | `C_N` |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | p* | home | 0.06 ± 0.02 | 0.10 ± 0.03 | 0.15 ± 0.03 | — | — | — | 1.94 |
-| 1 | p_J | 0.09 ± 0.01 | home | 0.05 ± 0.01 | 0.09 ± 0.02 | — | — | — | 1.94 |
-| 1 | p_U | 0.13 ± 0.02 | 0.08 ± 0.02 | home | 0.00 ± 0.005 | — | — | — | 1.94 |
-| 1 | p_LN | 0.15 ± 0.02 | 0.13 ± 0.02 | 0.01 ± 0.005 | home | — | — | — | 1.94 |
-| 1 | nested:few_rates | 0.06 ± 0.01 | 0.01 ± 0.006 | 0.02 ± 0.01 | 0.06 ± 0.02 | — | — | — | 1.94 |
-| 2 | p* | home | 1.10 ± 0.10† | 0.59 ± 0.07† | 0.73 ± 0.08† | 0.49 ± 0.06† | 0.59 ± 0.07† | 0.15 ± 0.03 | 2.03 |
-| 2 | p_J | 0.46 ± 0.03 | home | 0.11 ± 0.02 | 0.16 ± 0.02 | 0.11 ± 0.02 | 0.04 ± 0.01 | 0.38 ± 0.03 | 2.03 |
-| 2 | p_U | 0.31 ± 0.02 | 0.18 ± 0.03 | home | 0.02 ± 0.008 | 0.02 ± 0.010 | 0.05 ± 0.01 | 0.19 ± 0.02 | 2.03 |
-| 2 | p_LN | 0.40 ± 0.03 | 0.24 ± 0.03 | 0.02 ± 0.007 | home | 0.07 ± 0.02 | 0.10 ± 0.02 | 0.28 ± 0.03 | 2.03 |
-| 2 | nested:few_rates | 0.15 ± 0.02 | 0.91 ± 0.07† | 0.40 ± 0.04† | 0.50 ± 0.05† | 0.30 ± 0.04 | 0.43 ± 0.04† | 0.09 ± 0.02 | 2.03 |
-| 2 | p_ref[slowest] | 0.27 ± 0.02 | 0.16 ± 0.02 | 0.05 ± 0.01 | 0.11 ± 0.02 | home | 0.02 ± 0.008 | 0.16 ± 0.02 | 2.03 |
-| 2 | p_ref[fastest] | 0.36 ± 0.02 | 0.07 ± 0.02 | 0.02 ± 0.01 | 0.07 ± 0.02 | 0.00 ± 0.007 | home | 0.26 ± 0.03 | 2.03 |
-| 2 | p_ref[stiffest] | 0.12 ± 0.01 | 0.73 ± 0.06† | 0.34 ± 0.04 | 0.46 ± 0.05† | 0.24 ± 0.03 | 0.34 ± 0.04 | home | 2.03 |
-| 3 | p* | home | 2.73 ± 0.19† | 1.11 ± 0.10† | 1.31 ± 0.11† | 1.31 ± 0.12† | 1.43 ± 0.12† | — | 2.07 |
-| 3 | p_J | 0.82 ± 0.04 | home | 0.17 ± 0.03 | 0.22 ± 0.03 | 0.16 ± 0.02 | 0.06 ± 0.02 | — | 2.07 |
-| 3 | p_U | 0.49 ± 0.03 | 0.30 ± 0.04 | home | 0.03 ± 0.009 | 0.02 ± 0.008 | 0.07 ± 0.02 | — | 2.07 |
-| 3 | p_LN | 0.51 ± 0.03 | 0.38 ± 0.05 | 0.01 ± 0.009 | home | 0.05 ± 0.01 | 0.13 ± 0.03 | — | 2.07 |
-| 3 | nested:few_rates | 0.23 ± 0.02 | 2.19 ± 0.14† | 0.73 ± 0.07† | 0.86 ± 0.08† | 0.85 ± 0.08† | 1.08 ± 0.08† | — | 2.07 |
-| 3 | p_ref[slowest] | 0.54 ± 0.03 | 0.19 ± 0.03 | 0.02 ± 0.008 | 0.07 ± 0.02 | home | 0.06 ± 0.02 | — | 2.07 |
-| 3 | p_ref[fastest] | 0.64 ± 0.03 | 0.07 ± 0.02 | 0.05 ± 0.01 | 0.10 ± 0.02 | 0.06 ± 0.01 | home | — | 2.07 |
-| 4 | p* | home | 5.27 ± 0.30† | 1.91 ± 0.14† | 2.20 ± 0.16† | 2.86 ± 0.21† | 2.70 ± 0.17† | — | 2.09 |
-| 4 | p_J | 1.07 ± 0.03 | home | 0.23 ± 0.02 | 0.29 ± 0.03 | 0.17 ± 0.02 | 0.06 ± 0.01 | — | 2.09 |
-| 4 | p_U | 0.59 ± 0.03 | 0.50 ± 0.05 | home | 0.01 ± 0.01 | 0.04 ± 0.01 | 0.17 ± 0.02 | — | 2.09 |
-| 4 | p_LN | 0.68 ± 0.03 | 0.49 ± 0.06 | 0.02 ± 0.009 | home | 0.05 ± 0.01 | 0.20 ± 0.03 | — | 2.09 |
-| 4 | nested:few_rates | 0.24 ± 0.02 | 4.27 ± 0.23† | 1.34 ± 0.10† | 1.56 ± 0.11† | 2.09 ± 0.15† | 2.14 ± 0.12† | — | 2.09 |
-| 4 | p_ref[slowest] | 0.65 ± 0.03 | 0.33 ± 0.05 | 0.01 ± 0.010 | 0.04 ± 0.02 | home | 0.13 ± 0.03 | — | 2.09 |
-| 4 | p_ref[fastest] | 0.85 ± 0.04 | 0.08 ± 0.02 | 0.07 ± 0.02 | 0.12 ± 0.02 | 0.06 ± 0.02 | home | — | 2.09 |
+| 1 | p* | home | 0.06 ± 0.03 | 0.10 ± 0.03 | 0.15 ± 0.04 | — | — | — | 1.94 |
+| 1 | p_J | 0.09 ± 0.01 | home | 0.05 ± 0.02 | 0.09 ± 0.02 | — | — | — | 1.94 |
+| 1 | p_U | 0.13 ± 0.02 | 0.08 ± 0.02 | home | 0.00 ± 0.007 | — | — | — | 1.94 |
+| 1 | p_LN | 0.15 ± 0.03 | 0.13 ± 0.02 | 0.01 ± 0.006 | home | — | — | — | 1.94 |
+| 1 | nested:few_rates | 0.06 ± 0.02 | 0.01 ± 0.007 | 0.02 ± 0.01 | 0.06 ± 0.02 | — | — | — | 1.94 |
+| 2 | p* | home | 1.10 ± 0.12† | 0.59 ± 0.08† | 0.73 ± 0.09† | 0.49 ± 0.07† | 0.59 ± 0.08† | 0.15 ± 0.04 | 2.03 |
+| 2 | p_J | 0.46 ± 0.03 | home | 0.11 ± 0.02 | 0.16 ± 0.03 | 0.11 ± 0.03 | 0.04 ± 0.02 | 0.38 ± 0.03 | 2.03 |
+| 2 | p_U | 0.31 ± 0.03 | 0.18 ± 0.03 | home | 0.02 ± 0.010 | 0.02 ± 0.01 | 0.05 ± 0.02 | 0.19 ± 0.03 | 2.03 |
+| 2 | p_LN | 0.40 ± 0.03 | 0.24 ± 0.04 | 0.02 ± 0.009 | home | 0.07 ± 0.02 | 0.10 ± 0.02 | 0.28 ± 0.03 | 2.03 |
+| 2 | nested:few_rates | 0.15 ± 0.03 | 0.91 ± 0.08† | 0.40 ± 0.05 | 0.50 ± 0.06† | 0.30 ± 0.05 | 0.43 ± 0.05† | 0.09 ± 0.02 | 2.03 |
+| 2 | p_ref[slowest] | 0.27 ± 0.03 | 0.16 ± 0.03 | 0.05 ± 0.01 | 0.11 ± 0.02 | home | 0.02 ± 0.009 | 0.16 ± 0.03 | 2.03 |
+| 2 | p_ref[fastest] | 0.36 ± 0.03 | 0.07 ± 0.02 | 0.02 ± 0.01 | 0.07 ± 0.02 | 0.00 ± 0.009 | home | 0.26 ± 0.03 | 2.03 |
+| 2 | p_ref[stiffest] | 0.12 ± 0.02 | 0.73 ± 0.08† | 0.34 ± 0.05 | 0.46 ± 0.06 | 0.24 ± 0.04 | 0.34 ± 0.05 | home | 2.03 |
+| 3 | p* | home | 2.73 ± 0.24† | 1.11 ± 0.13† | 1.31 ± 0.14† | 1.31 ± 0.15† | 1.43 ± 0.14† | — | 2.07 |
+| 3 | p_J | 0.82 ± 0.04 | home | 0.17 ± 0.03 | 0.22 ± 0.04 | 0.16 ± 0.03 | 0.06 ± 0.02 | — | 2.07 |
+| 3 | p_U | 0.49 ± 0.04 | 0.30 ± 0.05 | home | 0.03 ± 0.01 | 0.02 ± 0.010 | 0.07 ± 0.02 | — | 2.07 |
+| 3 | p_LN | 0.51 ± 0.04 | 0.38 ± 0.06 | 0.01 ± 0.01 | home | 0.05 ± 0.02 | 0.13 ± 0.03 | — | 2.07 |
+| 3 | nested:few_rates | 0.23 ± 0.02 | 2.19 ± 0.17† | 0.73 ± 0.08† | 0.86 ± 0.10† | 0.85 ± 0.10† | 1.08 ± 0.10† | — | 2.07 |
+| 3 | p_ref[slowest] | 0.54 ± 0.03 | 0.19 ± 0.04 | 0.02 ± 0.01 | 0.07 ± 0.02 | home | 0.06 ± 0.02 | — | 2.07 |
+| 3 | p_ref[fastest] | 0.64 ± 0.04 | 0.07 ± 0.02 | 0.05 ± 0.02 | 0.10 ± 0.02 | 0.06 ± 0.02 | home | — | 2.07 |
+| 4 | p* | home | 5.27 ± 0.37† | 1.91 ± 0.17† | 2.20 ± 0.19† | 2.86 ± 0.25† | 2.70 ± 0.21† | — | 2.09 |
+| 4 | p_J | 1.07 ± 0.04 | home | 0.23 ± 0.03 | 0.29 ± 0.03 | 0.17 ± 0.03 | 0.06 ± 0.02 | — | 2.09 |
+| 4 | p_U | 0.59 ± 0.04 | 0.50 ± 0.06 | home | 0.01 ± 0.01 | 0.04 ± 0.01 | 0.17 ± 0.03 | — | 2.09 |
+| 4 | p_LN | 0.68 ± 0.04 | 0.49 ± 0.07 | 0.02 ± 0.01 | home | 0.05 ± 0.02 | 0.20 ± 0.04 | — | 2.09 |
+| 4 | nested:few_rates | 0.24 ± 0.03 | 4.27 ± 0.28† | 1.34 ± 0.12† | 1.56 ± 0.14† | 2.09 ± 0.19† | 2.14 ± 0.15† | — | 2.09 |
+| 4 | p_ref[slowest] | 0.65 ± 0.04 | 0.33 ± 0.06 | 0.01 ± 0.01 | 0.04 ± 0.02 | home | 0.13 ± 0.03 | — | 2.09 |
+| 4 | p_ref[fastest] | 0.85 ± 0.04 | 0.08 ± 0.03 | 0.07 ± 0.02 | 0.12 ± 0.02 | 0.06 ± 0.02 | home | — | 2.09 |
 
 **Exp-decay in the window's box, `r_N`.**
 
 | `D` | nature | `p*` | `p_J` | `p_U` | `p_LN` | `p_ref[slowest]` | `p_ref[fastest]` | `p_ref[stiffest]` | `C_N` |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | p* | home | 0.03 ± 0.01 | 0.03 ± 0.01 | 0.03 ± 0.01 | — | — | — | 1.94 |
+| 1 | p* | home | 0.03 ± 0.02 | 0.03 ± 0.02 | 0.03 ± 0.02 | — | — | — | 1.94 |
 | 1 | p_J | 0.02 ± 0.01 | home | 0.00 ± 0.002 | 0.01 ± 0.002 | — | — | — | 1.94 |
-| 1 | p_U | 0.05 ± 0.01 | 0.00 ± 0.002 | home | -0.00 ± 0.001 | — | — | — | 1.94 |
-| 1 | p_LN | 0.03 ± 0.01 | 0.00 ± 0.002 | -0.00 ± 0.001 | home | — | — | — | 1.94 |
+| 1 | p_U | 0.05 ± 0.02 | 0.00 ± 0.002 | home | -0.00 ± 0.001 | — | — | — | 1.94 |
+| 1 | p_LN | 0.03 ± 0.02 | 0.00 ± 0.003 | -0.00 ± 0.001 | home | — | — | — | 1.94 |
 | 1 | nested:few_rates | 0.05 ± 0.01 | 0.00 ± 0.001 | -0.00 ± 0.001 | -0.00 ± 0.002 | — | — | — | 1.94 |
-| 2 | p* | home | 0.26 ± 0.03 | 0.17 ± 0.03 | 0.17 ± 0.03 | 0.17 ± 0.03 | 0.17 ± 0.03 | 0.13 ± 0.02 | 2.03 |
-| 2 | p_J | 0.04 ± 0.02 | home | 0.02 ± 0.008 | 0.03 ± 0.009 | 0.04 ± 0.01 | 0.01 ± 0.006 | 0.00 ± 0.008 | 2.03 |
-| 2 | p_U | 0.04 ± 0.01 | 0.02 ± 0.009 | home | 0.00 ± 0.001 | 0.00 ± 0.003 | 0.00 ± 0.002 | 0.01 ± 0.009 | 2.03 |
-| 2 | p_LN | 0.06 ± 0.01 | 0.01 ± 0.010 | -0.00 ± 0.001 | home | -0.00 ± 0.003 | -0.00 ± 0.004 | 0.01 ± 0.009 | 2.03 |
-| 2 | nested:few_rates | 0.13 ± 0.02 | 0.18 ± 0.02 | 0.09 ± 0.01 | 0.09 ± 0.01 | 0.07 ± 0.01 | 0.10 ± 0.02 | 0.10 ± 0.02 | 2.03 |
-| 2 | p_ref[slowest] | 0.06 ± 0.01 | 0.03 ± 0.01 | 0.00 ± 0.003 | 0.01 ± 0.003 | home | 0.01 ± 0.004 | 0.02 ± 0.01 | 2.03 |
-| 2 | p_ref[fastest] | 0.06 ± 0.01 | 0.01 ± 0.007 | 0.00 ± 0.002 | 0.00 ± 0.003 | 0.00 ± 0.004 | home | 0.03 ± 0.008 | 2.03 |
-| 2 | p_ref[stiffest] | 0.09 ± 0.02 | 0.05 ± 0.02 | 0.02 ± 0.009 | 0.03 ± 0.010 | 0.03 ± 0.010 | 0.02 ± 0.009 | home | 2.03 |
-| 3 | p* | home | 0.62 ± 0.06 | 0.30 ± 0.04 | 0.32 ± 0.04 | 0.37 ± 0.04 | 0.35 ± 0.04 | — | 2.07 |
-| 3 | p_J | 0.13 ± 0.02 | home | 0.05 ± 0.01 | 0.06 ± 0.01 | 0.06 ± 0.01 | 0.03 ± 0.008 | — | 2.07 |
-| 3 | p_U | 0.10 ± 0.02 | 0.02 ± 0.01 | home | 0.00 ± 0.002 | 0.01 ± 0.005 | -0.00 ± 0.007 | — | 2.07 |
-| 3 | p_LN | 0.10 ± 0.02 | 0.06 ± 0.02 | 0.00 ± 0.002 | home | 0.01 ± 0.006 | 0.02 ± 0.008 | — | 2.07 |
-| 3 | nested:few_rates | 0.11 ± 0.02 | 0.41 ± 0.04 | 0.13 ± 0.02 | 0.14 ± 0.02 | 0.17 ± 0.03 | 0.19 ± 0.03 | — | 2.07 |
-| 3 | p_ref[slowest] | 0.09 ± 0.02 | 0.04 ± 0.01 | 0.01 ± 0.005 | 0.01 ± 0.006 | home | 0.03 ± 0.010 | — | 2.07 |
-| 3 | p_ref[fastest] | 0.12 ± 0.02 | 0.02 ± 0.009 | 0.01 ± 0.007 | 0.01 ± 0.008 | 0.02 ± 0.01 | home | — | 2.07 |
-| 4 | p* | home | 1.25 ± 0.08 | 0.52 ± 0.05 | 0.54 ± 0.05 | 0.74 ± 0.06 | 0.68 ± 0.06 | — | 2.09 |
-| 4 | p_J | 0.30 ± 0.03 | home | 0.09 ± 0.02 | 0.09 ± 0.02 | 0.07 ± 0.01 | 0.04 ± 0.009 | — | 2.09 |
-| 4 | p_U | 0.10 ± 0.02 | 0.09 ± 0.02 | home | 0.01 ± 0.002 | 0.01 ± 0.007 | 0.03 ± 0.01 | — | 2.09 |
-| 4 | p_LN | 0.17 ± 0.02 | 0.08 ± 0.02 | 0.00 ± 0.002 | home | 0.01 ± 0.007 | 0.03 ± 0.01 | — | 2.09 |
-| 4 | nested:few_rates | 0.13 ± 0.02 | 0.85 ± 0.06 | 0.22 ± 0.03 | 0.23 ± 0.03 | 0.39 ± 0.04 | 0.37 ± 0.04 | — | 2.09 |
-| 4 | p_ref[slowest] | 0.18 ± 0.02 | 0.06 ± 0.02 | 0.02 ± 0.006 | 0.02 ± 0.007 | home | 0.04 ± 0.01 | — | 2.09 |
-| 4 | p_ref[fastest] | 0.17 ± 0.03 | 0.03 ± 0.01 | 0.03 ± 0.01 | 0.03 ± 0.01 | 0.04 ± 0.01 | home | — | 2.09 |
+| 2 | p* | home | 0.26 ± 0.04 | 0.17 ± 0.03 | 0.17 ± 0.03 | 0.17 ± 0.03 | 0.17 ± 0.03 | 0.13 ± 0.03 | 2.03 |
+| 2 | p_J | 0.04 ± 0.02 | home | 0.02 ± 0.010 | 0.03 ± 0.01 | 0.04 ± 0.01 | 0.01 ± 0.008 | 0.00 ± 0.009 | 2.03 |
+| 2 | p_U | 0.04 ± 0.02 | 0.02 ± 0.01 | home | 0.00 ± 0.002 | 0.00 ± 0.004 | 0.00 ± 0.003 | 0.01 ± 0.01 | 2.03 |
+| 2 | p_LN | 0.06 ± 0.02 | 0.01 ± 0.01 | -0.00 ± 0.002 | home | -0.00 ± 0.003 | -0.00 ± 0.005 | 0.01 ± 0.01 | 2.03 |
+| 2 | nested:few_rates | 0.13 ± 0.02 | 0.18 ± 0.03 | 0.09 ± 0.02 | 0.09 ± 0.02 | 0.07 ± 0.02 | 0.10 ± 0.02 | 0.10 ± 0.02 | 2.03 |
+| 2 | p_ref[slowest] | 0.06 ± 0.02 | 0.03 ± 0.01 | 0.00 ± 0.003 | 0.01 ± 0.004 | home | 0.01 ± 0.005 | 0.02 ± 0.01 | 2.03 |
+| 2 | p_ref[fastest] | 0.06 ± 0.02 | 0.01 ± 0.008 | 0.00 ± 0.003 | 0.00 ± 0.004 | 0.00 ± 0.005 | home | 0.03 ± 0.01 | 2.03 |
+| 2 | p_ref[stiffest] | 0.09 ± 0.02 | 0.05 ± 0.02 | 0.02 ± 0.01 | 0.03 ± 0.01 | 0.03 ± 0.01 | 0.02 ± 0.01 | home | 2.03 |
+| 3 | p* | home | 0.62 ± 0.08 | 0.30 ± 0.05 | 0.32 ± 0.05 | 0.37 ± 0.06 | 0.35 ± 0.05 | — | 2.07 |
+| 3 | p_J | 0.13 ± 0.03 | home | 0.05 ± 0.01 | 0.06 ± 0.02 | 0.06 ± 0.02 | 0.03 ± 0.01 | — | 2.07 |
+| 3 | p_U | 0.10 ± 0.02 | 0.02 ± 0.02 | home | 0.00 ± 0.002 | 0.01 ± 0.006 | -0.00 ± 0.009 | — | 2.07 |
+| 3 | p_LN | 0.10 ± 0.03 | 0.06 ± 0.02 | 0.00 ± 0.002 | home | 0.01 ± 0.007 | 0.02 ± 0.01 | — | 2.07 |
+| 3 | nested:few_rates | 0.11 ± 0.02 | 0.41 ± 0.05 | 0.13 ± 0.03 | 0.14 ± 0.03 | 0.17 ± 0.03 | 0.19 ± 0.03 | — | 2.07 |
+| 3 | p_ref[slowest] | 0.09 ± 0.02 | 0.04 ± 0.02 | 0.01 ± 0.006 | 0.01 ± 0.007 | home | 0.03 ± 0.01 | — | 2.07 |
+| 3 | p_ref[fastest] | 0.12 ± 0.02 | 0.02 ± 0.01 | 0.01 ± 0.009 | 0.01 ± 0.010 | 0.02 ± 0.01 | home | — | 2.07 |
+| 4 | p* | home | 1.25 ± 0.10 | 0.52 ± 0.06 | 0.54 ± 0.06 | 0.74 ± 0.07 | 0.68 ± 0.07 | — | 2.09 |
+| 4 | p_J | 0.30 ± 0.03 | home | 0.09 ± 0.02 | 0.09 ± 0.02 | 0.07 ± 0.02 | 0.04 ± 0.01 | — | 2.09 |
+| 4 | p_U | 0.10 ± 0.03 | 0.09 ± 0.03 | home | 0.01 ± 0.003 | 0.01 ± 0.009 | 0.03 ± 0.01 | — | 2.09 |
+| 4 | p_LN | 0.17 ± 0.03 | 0.08 ± 0.02 | 0.00 ± 0.003 | home | 0.01 ± 0.008 | 0.03 ± 0.02 | — | 2.09 |
+| 4 | nested:few_rates | 0.13 ± 0.02 | 0.85 ± 0.08 | 0.22 ± 0.03 | 0.23 ± 0.04 | 0.39 ± 0.05 | 0.37 ± 0.05 | — | 2.09 |
+| 4 | p_ref[slowest] | 0.18 ± 0.03 | 0.06 ± 0.02 | 0.02 ± 0.007 | 0.02 ± 0.008 | home | 0.04 ± 0.02 | — | 2.09 |
+| 4 | p_ref[fastest] | 0.17 ± 0.03 | 0.03 ± 0.01 | 0.03 ± 0.01 | 0.03 ± 0.01 | 0.04 ± 0.02 | home | — | 2.09 |
 
 **Square cone, `σ = 0.5`, `R_N`.**
 
 | `D` | nature | `p*` | `p_J` | `p_U` | `C_N` |
 |---|---|---|---|---|---|
-| 1 | p* | home | 0.05 ± 0.01† | 0.05 ± 0.01† | 3.23 |
-| 1 | p_J | 0.01 ± 0.008 | home | 0.00 ± 0.000 | 3.23 |
-| 1 | p_U | 0.02 ± 0.005 | 0.00 ± 0.000 | home | 3.23 |
-| 1 | stress:interior | 1.25 ± 0.03 | 1.21 ± 0.03 | 1.21 ± 0.03 | 3.23 |
-| 2 | p* | home | 0.28 ± 0.05 | 0.08 ± 0.02 | 3.36 |
-| 2 | p_J | 0.16 ± 0.02 | home | 0.17 ± 0.02 | 3.36 |
-| 2 | p_U | 0.04 ± 0.01 | 0.37 ± 0.05† | home | 3.36 |
-| 2 | stress:interior | 1.23 ± 0.03 | 1.19 ± 0.03 | 1.17 ± 0.03 | 3.36 |
-| 3 | p* | home | 0.63 ± 0.08† | 0.07 ± 0.02 | 3.51 |
-| 3 | p_J | 0.32 ± 0.03 | home | 0.43 ± 0.03 | 3.51 |
-| 3 | p_U | 0.05 ± 0.01 | 0.65 ± 0.08† | home | 3.51 |
-| 3 | stress:interior | 1.31 ± 0.03 | 1.50 ± 0.03 | 1.19 ± 0.03 | 3.51 |
-| 4 | p* | home | 0.93 ± 0.11† | 0.19 ± 0.03 | 3.68 |
-| 4 | p_J | 0.47 ± 0.03 | home | 0.68 ± 0.03 | 3.68 |
-| 4 | p_U | 0.13 ± 0.02 | 1.66 ± 0.12† | home | 3.68 |
-| 4 | stress:interior | 1.34 ± 0.04 | 1.91 ± 0.04† | 1.17 ± 0.04 | 3.68 |
+| 1 | p* | home | 0.05 ± 0.02 | 0.05 ± 0.02 | 3.23 |
+| 1 | p_J | 0.01 ± 0.010 | home | 0.00 ± 0.000 | 3.23 |
+| 1 | p_U | 0.02 ± 0.007 | 0.00 ± 0.000 | home | 3.23 |
+| 1 | stress:interior | 1.25 ± 0.04 | 1.21 ± 0.04 | 1.21 ± 0.04 | 3.23 |
+| 2 | p* | home | 0.28 ± 0.06 | 0.08 ± 0.02 | 3.36 |
+| 2 | p_J | 0.16 ± 0.03 | home | 0.17 ± 0.03 | 3.36 |
+| 2 | p_U | 0.04 ± 0.01 | 0.37 ± 0.06 | home | 3.36 |
+| 2 | stress:interior | 1.23 ± 0.04 | 1.19 ± 0.04 | 1.17 ± 0.04 | 3.36 |
+| 3 | p* | home | 0.63 ± 0.09† | 0.07 ± 0.02 | 3.51 |
+| 3 | p_J | 0.32 ± 0.03 | home | 0.43 ± 0.04 | 3.51 |
+| 3 | p_U | 0.05 ± 0.02 | 0.65 ± 0.09† | home | 3.51 |
+| 3 | stress:interior | 1.31 ± 0.04 | 1.50 ± 0.04 | 1.19 ± 0.03 | 3.51 |
+| 4 | p* | home | 0.93 ± 0.14† | 0.19 ± 0.04 | 3.68 |
+| 4 | p_J | 0.47 ± 0.04 | home | 0.68 ± 0.04 | 3.68 |
+| 4 | p_U | 0.13 ± 0.02 | 1.66 ± 0.15† | home | 3.68 |
+| 4 | stress:interior | 1.34 ± 0.05 | 1.91 ± 0.05† | 1.17 ± 0.05 | 3.68 |
 
 **Square cone, `σ = 0.5`, `r_N`.**
 
 | `D` | nature | `p*` | `p_J` | `p_U` | `C_N` |
 |---|---|---|---|---|---|
-| 1 | p* | home | 0.03 ± 0.008 | 0.03 ± 0.008 | 3.23 |
-| 1 | p_J | 0.01 ± 0.005 | home | 0.00 ± 0.000 | 3.23 |
-| 1 | p_U | 0.01 ± 0.006 | 0.00 ± 0.000 | home | 3.23 |
-| 1 | stress:interior | 0.00 ± 0.004 | 0.00 ± 0.004 | 0.00 ± 0.004 | 3.23 |
-| 2 | p* | home | 0.09 ± 0.02 | 0.08 ± 0.01 | 3.36 |
-| 2 | p_J | 0.05 ± 0.01 | home | 0.00 ± 0.001 | 3.36 |
-| 2 | p_U | 0.03 ± 0.01 | 0.00 ± 0.004 | home | 3.36 |
-| 2 | stress:interior | 0.01 ± 0.008 | 0.01 ± 0.004 | 0.01 ± 0.004 | 3.36 |
+| 1 | p* | home | 0.03 ± 0.01 | 0.03 ± 0.01 | 3.23 |
+| 1 | p_J | 0.01 ± 0.006 | home | 0.00 ± 0.000 | 3.23 |
+| 1 | p_U | 0.01 ± 0.008 | 0.00 ± 0.000 | home | 3.23 |
+| 1 | stress:interior | 0.00 ± 0.005 | 0.00 ± 0.005 | 0.00 ± 0.005 | 3.23 |
+| 2 | p* | home | 0.09 ± 0.02 | 0.08 ± 0.02 | 3.36 |
+| 2 | p_J | 0.05 ± 0.02 | home | 0.00 ± 0.001 | 3.36 |
+| 2 | p_U | 0.03 ± 0.01 | 0.00 ± 0.005 | home | 3.36 |
+| 2 | stress:interior | 0.01 ± 0.01 | 0.01 ± 0.005 | 0.01 ± 0.005 | 3.36 |
 | 3 | p* | home | 0.10 ± 0.02 | 0.08 ± 0.02 | 3.51 |
-| 3 | p_J | 0.10 ± 0.02 | home | -0.00 ± 0.001 | 3.51 |
-| 3 | p_U | 0.03 ± 0.02 | 0.01 ± 0.005 | home | 3.51 |
-| 3 | stress:interior | 0.04 ± 0.01 | 0.01 ± 0.004 | 0.01 ± 0.004 | 3.51 |
-| 4 | p* | home | 0.14 ± 0.03 | 0.12 ± 0.02 | 3.68 |
-| 4 | p_J | 0.21 ± 0.03 | home | -0.00 ± 0.001 | 3.68 |
-| 4 | p_U | 0.08 ± 0.02 | 0.02 ± 0.009 | home | 3.68 |
-| 4 | stress:interior | 0.04 ± 0.01 | 0.00 ± 0.004 | 0.00 ± 0.004 | 3.68 |
+| 3 | p_J | 0.10 ± 0.03 | home | -0.00 ± 0.001 | 3.51 |
+| 3 | p_U | 0.03 ± 0.02 | 0.01 ± 0.006 | home | 3.51 |
+| 3 | stress:interior | 0.04 ± 0.01 | 0.01 ± 0.005 | 0.01 ± 0.005 | 3.51 |
+| 4 | p* | home | 0.14 ± 0.03 | 0.12 ± 0.03 | 3.68 |
+| 4 | p_J | 0.21 ± 0.03 | home | -0.00 ± 0.002 | 3.68 |
+| 4 | p_U | 0.08 ± 0.02 | 0.02 ± 0.01 | home | 3.68 |
+| 4 | stress:interior | 0.04 ± 0.02 | 0.00 ± 0.005 | 0.00 ± 0.005 | 3.68 |
 
 **Square cone, `σ = 2`, `R_N`.**
 
 | `D` | nature | `p*` | `p_J` | `p_U` | `C_N` |
 |---|---|---|---|---|---|
-| 1 | p* | home | 0.09 ± 0.02 | 0.09 ± 0.02 | 1.95 |
+| 1 | p* | home | 0.09 ± 0.03 | 0.09 ± 0.03 | 1.95 |
 | 1 | p_J | 0.05 ± 0.02 | home | 0.00 ± 0.000 | 1.95 |
 | 1 | p_U | 0.07 ± 0.01 | 0.00 ± 0.000 | home | 1.95 |
 | 1 | stress:interior | 0.18 ± 0.02 | 0.06 ± 0.02 | 0.06 ± 0.02 | 1.95 |
-| 2 | p* | home | 0.42 ± 0.06† | 0.08 ± 0.02 | 1.96 |
-| 2 | p_J | 0.26 ± 0.02 | home | 0.20 ± 0.02 | 1.96 |
-| 2 | p_U | 0.05 ± 0.02 | 0.29 ± 0.04 | home | 1.96 |
-| 2 | stress:interior | 0.20 ± 0.02 | 0.25 ± 0.03 | 0.08 ± 0.02 | 1.96 |
-| 3 | p* | home | 1.09 ± 0.10† | 0.09 ± 0.02 | 1.97 |
-| 3 | p_J | 0.45 ± 0.03 | home | 0.45 ± 0.03 | 1.97 |
-| 3 | p_U | 0.07 ± 0.01 | 0.78 ± 0.07† | home | 1.97 |
-| 3 | stress:interior | 0.17 ± 0.02 | 0.71 ± 0.06† | 0.06 ± 0.02 | 1.97 |
-| 4 | p* | home | 1.88 ± 0.14† | 0.10 ± 0.02 | 1.98 |
-| 4 | p_J | 0.55 ± 0.03 | home | 0.58 ± 0.03 | 1.98 |
-| 4 | p_U | 0.05 ± 0.01 | 1.35 ± 0.11† | home | 1.98 |
-| 4 | stress:interior | 0.19 ± 0.02 | 1.21 ± 0.08† | 0.07 ± 0.01 | 1.98 |
+| 2 | p* | home | 0.42 ± 0.07 | 0.08 ± 0.03 | 1.96 |
+| 2 | p_J | 0.26 ± 0.03 | home | 0.20 ± 0.03 | 1.96 |
+| 2 | p_U | 0.05 ± 0.02 | 0.29 ± 0.05 | home | 1.96 |
+| 2 | stress:interior | 0.20 ± 0.03 | 0.25 ± 0.04 | 0.08 ± 0.02 | 1.96 |
+| 3 | p* | home | 1.09 ± 0.12† | 0.09 ± 0.03 | 1.97 |
+| 3 | p_J | 0.45 ± 0.03 | home | 0.45 ± 0.04 | 1.97 |
+| 3 | p_U | 0.07 ± 0.02 | 0.78 ± 0.09† | home | 1.97 |
+| 3 | stress:interior | 0.17 ± 0.03 | 0.71 ± 0.07† | 0.06 ± 0.02 | 1.97 |
+| 4 | p* | home | 1.88 ± 0.17† | 0.10 ± 0.03 | 1.98 |
+| 4 | p_J | 0.55 ± 0.04 | home | 0.58 ± 0.04 | 1.98 |
+| 4 | p_U | 0.05 ± 0.02 | 1.35 ± 0.13† | home | 1.98 |
+| 4 | stress:interior | 0.19 ± 0.02 | 1.21 ± 0.10† | 0.07 ± 0.02 | 1.98 |
 
 **Square cone, `σ = 2`, `r_N`.**
 
 | `D` | nature | `p*` | `p_J` | `p_U` | `C_N` |
 |---|---|---|---|---|---|
-| 1 | p* | home | 0.07 ± 0.01 | 0.07 ± 0.01 | 1.95 |
-| 1 | p_J | 0.03 ± 0.01 | home | 0.00 ± 0.000 | 1.95 |
-| 1 | p_U | 0.03 ± 0.01 | 0.00 ± 0.000 | home | 1.95 |
-| 1 | stress:interior | 0.02 ± 0.009 | -0.00 ± 0.003 | -0.00 ± 0.003 | 1.95 |
-| 2 | p* | home | 0.07 ± 0.02 | 0.04 ± 0.02 | 1.96 |
+| 1 | p* | home | 0.07 ± 0.02 | 0.07 ± 0.02 | 1.95 |
+| 1 | p_J | 0.03 ± 0.02 | home | 0.00 ± 0.000 | 1.95 |
+| 1 | p_U | 0.03 ± 0.02 | 0.00 ± 0.000 | home | 1.95 |
+| 1 | stress:interior | 0.02 ± 0.01 | -0.00 ± 0.004 | -0.00 ± 0.004 | 1.95 |
+| 2 | p* | home | 0.07 ± 0.03 | 0.04 ± 0.02 | 1.96 |
 | 2 | p_J | 0.04 ± 0.01 | home | 0.00 ± 0.003 | 1.96 |
-| 2 | p_U | 0.04 ± 0.01 | 0.01 ± 0.006 | home | 1.96 |
-| 2 | stress:interior | 0.03 ± 0.009 | 0.00 ± 0.004 | 0.01 ± 0.003 | 1.96 |
-| 3 | p* | home | 0.08 ± 0.02 | 0.03 ± 0.01 | 1.97 |
-| 3 | p_J | 0.07 ± 0.01 | home | 0.01 ± 0.004 | 1.97 |
-| 3 | p_U | 0.03 ± 0.01 | 0.05 ± 0.01 | home | 1.97 |
-| 3 | stress:interior | 0.02 ± 0.009 | 0.02 ± 0.009 | 0.00 ± 0.003 | 1.97 |
-| 4 | p* | home | 0.20 ± 0.03 | 0.05 ± 0.01 | 1.98 |
-| 4 | p_J | 0.05 ± 0.02 | home | 0.01 ± 0.005 | 1.98 |
-| 4 | p_U | 0.03 ± 0.01 | 0.08 ± 0.02 | home | 1.98 |
-| 4 | stress:interior | 0.01 ± 0.009 | 0.06 ± 0.01 | 0.00 ± 0.003 | 1.98 |
+| 2 | p_U | 0.04 ± 0.02 | 0.01 ± 0.008 | home | 1.96 |
+| 2 | stress:interior | 0.03 ± 0.01 | 0.00 ± 0.005 | 0.01 ± 0.004 | 1.96 |
+| 3 | p* | home | 0.08 ± 0.03 | 0.03 ± 0.02 | 1.97 |
+| 3 | p_J | 0.07 ± 0.02 | home | 0.01 ± 0.005 | 1.97 |
+| 3 | p_U | 0.03 ± 0.01 | 0.05 ± 0.02 | home | 1.97 |
+| 3 | stress:interior | 0.02 ± 0.01 | 0.02 ± 0.01 | 0.00 ± 0.004 | 1.97 |
+| 4 | p* | home | 0.20 ± 0.04 | 0.05 ± 0.02 | 1.98 |
+| 4 | p_J | 0.05 ± 0.02 | home | 0.01 ± 0.006 | 1.98 |
+| 4 | p_U | 0.03 ± 0.02 | 0.08 ± 0.02 | home | 1.98 |
+| 4 | stress:interior | 0.01 ± 0.01 | 0.06 ± 0.02 | 0.00 ± 0.004 | 1.98 |
 
 **Square cone, `σ = 4`, `R_N`.**
 
 | `D` | nature | `p*` | `p_J` | `p_U` | `C_N` |
 |---|---|---|---|---|---|
-| 1 | p* | home | 0.17 ± 0.03 | 0.17 ± 0.03 | 1.38 |
+| 1 | p* | home | 0.17 ± 0.04 | 0.17 ± 0.04 | 1.38 |
 | 1 | p_J | 0.14 ± 0.02 | home | 0.00 ± 0.000 | 1.38 |
 | 1 | p_U | 0.12 ± 0.02 | 0.00 ± 0.000 | home | 1.38 |
-| 1 | stress:interior | 0.10 ± 0.02 | -0.00 ± 0.004 | -0.00 ± 0.004 | 1.38 |
-| 2 | p* | home | 0.57 ± 0.06† | 0.16 ± 0.03 | 1.39 |
-| 2 | p_J | 0.30 ± 0.03 | home | 0.19 ± 0.02 | 1.39 |
+| 1 | stress:interior | 0.10 ± 0.03 | -0.00 ± 0.005 | -0.00 ± 0.005 | 1.38 |
+| 2 | p* | home | 0.57 ± 0.08† | 0.16 ± 0.04 | 1.39 |
+| 2 | p_J | 0.30 ± 0.03 | home | 0.19 ± 0.03 | 1.39 |
 | 2 | p_U | 0.10 ± 0.02 | 0.22 ± 0.04 | home | 1.39 |
-| 2 | stress:interior | 0.13 ± 0.02 | 0.28 ± 0.03 | 0.00 ± 0.004 | 1.39 |
-| 3 | p* | home | 1.02 ± 0.10† | 0.15 ± 0.03 | 1.39 |
-| 3 | p_J | 0.45 ± 0.03 | home | 0.37 ± 0.03 | 1.39 |
-| 3 | p_U | 0.12 ± 0.02 | 0.73 ± 0.07† | home | 1.39 |
-| 3 | stress:interior | 0.15 ± 0.02 | 0.54 ± 0.06† | 0.00 ± 0.004 | 1.39 |
-| 4 | p* | home | 1.75 ± 0.13† | 0.16 ± 0.03† | 1.39 |
-| 4 | p_J | 0.54 ± 0.03 | home | 0.50 ± 0.04 | 1.39 |
-| 4 | p_U | 0.14 ± 0.02 | 1.19 ± 0.09† | home | 1.39 |
-| 4 | stress:interior | 0.16 ± 0.02 | 1.10 ± 0.08† | 0.01 ± 0.004 | 1.39 |
+| 2 | stress:interior | 0.13 ± 0.03 | 0.28 ± 0.04 | 0.00 ± 0.005 | 1.39 |
+| 3 | p* | home | 1.02 ± 0.12† | 0.15 ± 0.03 | 1.39 |
+| 3 | p_J | 0.45 ± 0.03 | home | 0.37 ± 0.04 | 1.39 |
+| 3 | p_U | 0.12 ± 0.02 | 0.73 ± 0.08† | home | 1.39 |
+| 3 | stress:interior | 0.15 ± 0.02 | 0.54 ± 0.07† | 0.00 ± 0.005 | 1.39 |
+| 4 | p* | home | 1.75 ± 0.16† | 0.16 ± 0.04 | 1.39 |
+| 4 | p_J | 0.54 ± 0.04 | home | 0.50 ± 0.05 | 1.39 |
+| 4 | p_U | 0.14 ± 0.02 | 1.19 ± 0.11† | home | 1.39 |
+| 4 | stress:interior | 0.16 ± 0.02 | 1.10 ± 0.10† | 0.01 ± 0.005 | 1.39 |
 
 **Square cone, `σ = 4`, `r_N`.**
 
@@ -1516,177 +1516,177 @@ One map per [nature](../../GLOSSARY.md#nature): the agent's `D` in rows, priors 
 | 1 | p_U | 0.04 ± 0.02 | 0.00 ± 0.000 | home | 1.38 |
 | 1 | stress:interior | 0.07 ± 0.02 | -0.00 ± 0.002 | -0.00 ± 0.002 | 1.38 |
 | 2 | p* | home | 0.18 ± 0.03 | 0.12 ± 0.02 | 1.39 |
-| 2 | p_J | 0.08 ± 0.02 | home | 0.00 ± 0.005 | 1.39 |
-| 2 | p_U | 0.07 ± 0.02 | 0.02 ± 0.009 | home | 1.39 |
-| 2 | stress:interior | 0.07 ± 0.02 | 0.01 ± 0.008 | 0.00 ± 0.001 | 1.39 |
-| 3 | p* | home | 0.26 ± 0.03 | 0.11 ± 0.02 | 1.39 |
-| 3 | p_J | 0.05 ± 0.02 | home | -0.01 ± 0.009 | 1.39 |
+| 2 | p_J | 0.08 ± 0.02 | home | 0.00 ± 0.006 | 1.39 |
+| 2 | p_U | 0.07 ± 0.02 | 0.02 ± 0.01 | home | 1.39 |
+| 2 | stress:interior | 0.07 ± 0.02 | 0.01 ± 0.01 | 0.00 ± 0.002 | 1.39 |
+| 3 | p* | home | 0.26 ± 0.04 | 0.11 ± 0.02 | 1.39 |
+| 3 | p_J | 0.05 ± 0.02 | home | -0.01 ± 0.01 | 1.39 |
 | 3 | p_U | 0.05 ± 0.02 | 0.04 ± 0.02 | home | 1.39 |
-| 3 | stress:interior | 0.06 ± 0.02 | 0.06 ± 0.01 | -0.00 ± 0.001 | 1.39 |
-| 4 | p* | home | 0.31 ± 0.04 | 0.09 ± 0.02 | 1.39 |
-| 4 | p_J | 0.11 ± 0.02 | home | 0.02 ± 0.009 | 1.39 |
-| 4 | p_U | 0.06 ± 0.02 | 0.14 ± 0.02 | home | 1.39 |
-| 4 | stress:interior | 0.04 ± 0.02 | 0.13 ± 0.02 | 0.00 ± 0.001 | 1.39 |
+| 3 | stress:interior | 0.06 ± 0.02 | 0.06 ± 0.02 | -0.00 ± 0.002 | 1.39 |
+| 4 | p* | home | 0.31 ± 0.05 | 0.09 ± 0.02 | 1.39 |
+| 4 | p_J | 0.11 ± 0.03 | home | 0.02 ± 0.01 | 1.39 |
+| 4 | p_U | 0.06 ± 0.02 | 0.14 ± 0.03 | home | 1.39 |
+| 4 | stress:interior | 0.04 ± 0.02 | 0.13 ± 0.03 | 0.00 ± 0.002 | 1.39 |
 
 **Square cone, `N = 2`, `R_N`.**
 
 | `D` | nature | `p*` | `p_J` | `p_U` | `C_N` |
 |---|---|---|---|---|---|
-| 1 | p* | home | 0.03 ± 0.01 | 0.03 ± 0.01 | 2.89 |
-| 1 | p_J | 0.03 ± 0.008 | home | 0.00 ± 0.000 | 2.89 |
-| 1 | p_U | 0.03 ± 0.006 | 0.00 ± 0.000 | home | 2.89 |
-| 1 | stress:interior | 0.89 ± 0.03 | 0.84 ± 0.03 | 0.84 ± 0.03 | 2.89 |
-| 2 | p* | home | 0.25 ± 0.05† | 0.05 ± 0.02 | 2.97 |
-| 2 | p_J | 0.16 ± 0.02 | home | 0.14 ± 0.02 | 2.97 |
-| 2 | p_U | 0.02 ± 0.01 | 0.33 ± 0.05 | home | 2.97 |
-| 2 | stress:interior | 0.88 ± 0.03 | 0.84 ± 0.03 | 0.80 ± 0.03 | 2.97 |
-| 3 | p* | home | 0.78 ± 0.08† | 0.06 ± 0.02 | 3.05 |
-| 3 | p_J | 0.36 ± 0.03 | home | 0.43 ± 0.03 | 3.05 |
-| 3 | p_U | 0.03 ± 0.01 | 0.91 ± 0.09† | home | 3.05 |
-| 3 | stress:interior | 0.96 ± 0.03 | 1.21 ± 0.03† | 0.86 ± 0.03 | 3.05 |
-| 4 | p* | home | 1.43 ± 0.13† | 0.06 ± 0.02 | 3.14 |
-| 4 | p_J | 0.52 ± 0.03 | home | 0.68 ± 0.03 | 3.14 |
-| 4 | p_U | 0.06 ± 0.01 | 1.74 ± 0.13† | home | 3.14 |
-| 4 | stress:interior | 0.98 ± 0.03 | 1.61 ± 0.04† | 0.85 ± 0.03 | 3.14 |
+| 1 | p* | home | 0.03 ± 0.02 | 0.03 ± 0.02 | 2.89 |
+| 1 | p_J | 0.03 ± 0.009 | home | 0.00 ± 0.000 | 2.89 |
+| 1 | p_U | 0.03 ± 0.007 | 0.00 ± 0.000 | home | 2.89 |
+| 1 | stress:interior | 0.89 ± 0.04 | 0.84 ± 0.04 | 0.84 ± 0.04 | 2.89 |
+| 2 | p* | home | 0.25 ± 0.06 | 0.05 ± 0.02 | 2.97 |
+| 2 | p_J | 0.16 ± 0.03 | home | 0.14 ± 0.03 | 2.97 |
+| 2 | p_U | 0.02 ± 0.02 | 0.33 ± 0.06 | home | 2.97 |
+| 2 | stress:interior | 0.88 ± 0.04 | 0.84 ± 0.04 | 0.80 ± 0.04 | 2.97 |
+| 3 | p* | home | 0.78 ± 0.10† | 0.06 ± 0.02 | 3.05 |
+| 3 | p_J | 0.36 ± 0.04 | home | 0.43 ± 0.04 | 3.05 |
+| 3 | p_U | 0.03 ± 0.01 | 0.91 ± 0.11† | home | 3.05 |
+| 3 | stress:interior | 0.96 ± 0.03 | 1.21 ± 0.04 | 0.86 ± 0.03 | 3.05 |
+| 4 | p* | home | 1.43 ± 0.16† | 0.06 ± 0.03 | 3.14 |
+| 4 | p_J | 0.52 ± 0.03 | home | 0.68 ± 0.04 | 3.14 |
+| 4 | p_U | 0.06 ± 0.02 | 1.74 ± 0.16† | home | 3.14 |
+| 4 | stress:interior | 0.98 ± 0.04 | 1.61 ± 0.05† | 0.85 ± 0.04 | 3.14 |
 
 **Square cone, `N = 2`, `r_N`.**
 
 | `D` | nature | `p*` | `p_J` | `p_U` | `C_N` |
 |---|---|---|---|---|---|
-| 1 | p* | home | 0.01 ± 0.007 | 0.01 ± 0.007 | 2.89 |
-| 1 | p_J | 0.00 ± 0.005 | home | 0.00 ± 0.000 | 2.89 |
+| 1 | p* | home | 0.01 ± 0.008 | 0.01 ± 0.008 | 2.89 |
+| 1 | p_J | 0.00 ± 0.006 | home | 0.00 ± 0.000 | 2.89 |
 | 1 | p_U | -0.00 ± 0.004 | 0.00 ± 0.000 | home | 2.89 |
 | 1 | stress:interior | 0.01 ± 0.004 | 0.01 ± 0.004 | 0.01 ± 0.004 | 2.89 |
-| 2 | p* | home | 0.02 ± 0.009 | 0.02 ± 0.008 | 2.97 |
-| 2 | p_J | 0.00 ± 0.006 | home | -0.00 ± 0.001 | 2.97 |
-| 2 | p_U | 0.01 ± 0.006 | 0.01 ± 0.004 | home | 2.97 |
-| 2 | stress:interior | 0.01 ± 0.004 | 0.01 ± 0.003 | 0.01 ± 0.003 | 2.97 |
-| 3 | p* | home | 0.02 ± 0.01 | 0.01 ± 0.009 | 3.05 |
-| 3 | p_J | 0.03 ± 0.010 | home | 0.00 ± 0.001 | 3.05 |
-| 3 | p_U | -0.00 ± 0.009 | 0.02 ± 0.007 | home | 3.05 |
-| 3 | stress:interior | 0.00 ± 0.005 | 0.00 ± 0.003 | 0.00 ± 0.003 | 3.05 |
+| 2 | p* | home | 0.02 ± 0.01 | 0.02 ± 0.010 | 2.97 |
+| 2 | p_J | 0.00 ± 0.007 | home | -0.00 ± 0.001 | 2.97 |
+| 2 | p_U | 0.01 ± 0.008 | 0.01 ± 0.004 | home | 2.97 |
+| 2 | stress:interior | 0.01 ± 0.005 | 0.01 ± 0.004 | 0.01 ± 0.004 | 2.97 |
+| 3 | p* | home | 0.02 ± 0.01 | 0.01 ± 0.01 | 3.05 |
+| 3 | p_J | 0.03 ± 0.01 | home | 0.00 ± 0.002 | 3.05 |
+| 3 | p_U | -0.00 ± 0.01 | 0.02 ± 0.008 | home | 3.05 |
+| 3 | stress:interior | 0.00 ± 0.006 | 0.00 ± 0.004 | 0.00 ± 0.004 | 3.05 |
 | 4 | p* | home | 0.05 ± 0.02 | 0.02 ± 0.01 | 3.14 |
-| 4 | p_J | 0.03 ± 0.01 | home | 0.00 ± 0.001 | 3.14 |
-| 4 | p_U | 0.03 ± 0.009 | 0.02 ± 0.009 | home | 3.14 |
-| 4 | stress:interior | 0.01 ± 0.006 | 0.00 ± 0.004 | 0.00 ± 0.004 | 3.14 |
+| 4 | p_J | 0.03 ± 0.01 | home | 0.00 ± 0.002 | 3.14 |
+| 4 | p_U | 0.03 ± 0.01 | 0.02 ± 0.01 | home | 3.14 |
+| 4 | stress:interior | 0.01 ± 0.007 | 0.00 ± 0.005 | 0.00 ± 0.005 | 3.14 |
 
 **Square cone, `N = 4`, `R_N`.**
 
 | `D` | nature | `p*` | `p_J` | `p_U` | `C_N` |
 |---|---|---|---|---|---|
-| 1 | p* | home | -0.00 ± 0.010 | -0.00 ± 0.010 | 3.23 |
-| 1 | p_J | 0.02 ± 0.007 | home | 0.00 ± 0.000 | 3.23 |
-| 1 | p_U | 0.02 ± 0.008 | 0.00 ± 0.000 | home | 3.23 |
-| 1 | stress:interior | 1.18 ± 0.03 | 1.15 ± 0.03 | 1.15 ± 0.03 | 3.23 |
-| 2 | p* | home | 0.32 ± 0.05† | 0.04 ± 0.02 | 3.36 |
-| 2 | p_J | 0.17 ± 0.02 | home | 0.20 ± 0.02 | 3.36 |
-| 2 | p_U | 0.05 ± 0.010 | 0.38 ± 0.04 | home | 3.36 |
-| 2 | stress:interior | 1.24 ± 0.03 | 1.18 ± 0.03 | 1.17 ± 0.03 | 3.36 |
-| 3 | p* | home | 0.71 ± 0.09† | 0.08 ± 0.02 | 3.51 |
+| 1 | p* | home | -0.00 ± 0.01 | -0.00 ± 0.01 | 3.23 |
+| 1 | p_J | 0.02 ± 0.009 | home | 0.00 ± 0.000 | 3.23 |
+| 1 | p_U | 0.02 ± 0.010 | 0.00 ± 0.000 | home | 3.23 |
+| 1 | stress:interior | 1.18 ± 0.04 | 1.15 ± 0.04 | 1.15 ± 0.04 | 3.23 |
+| 2 | p* | home | 0.32 ± 0.06† | 0.04 ± 0.02 | 3.36 |
+| 2 | p_J | 0.17 ± 0.03 | home | 0.20 ± 0.03 | 3.36 |
+| 2 | p_U | 0.05 ± 0.01 | 0.38 ± 0.05 | home | 3.36 |
+| 2 | stress:interior | 1.24 ± 0.04 | 1.18 ± 0.04 | 1.17 ± 0.04 | 3.36 |
+| 3 | p* | home | 0.71 ± 0.11† | 0.08 ± 0.03 | 3.51 |
 | 3 | p_J | 0.34 ± 0.03 | home | 0.45 ± 0.03 | 3.51 |
-| 3 | p_U | 0.10 ± 0.01 | 0.94 ± 0.08† | home | 3.51 |
-| 3 | stress:interior | 1.31 ± 0.03 | 1.51 ± 0.03 | 1.19 ± 0.03 | 3.51 |
-| 4 | p* | home | 1.18 ± 0.12† | 0.16 ± 0.03 | 3.68 |
-| 4 | p_J | 0.36 ± 0.04 | home | 0.54 ± 0.04 | 3.68 |
-| 4 | p_U | 0.13 ± 0.02 | 1.73 ± 0.13† | home | 3.68 |
-| 4 | stress:interior | 1.31 ± 0.03 | 1.87 ± 0.04† | 1.14 ± 0.03 | 3.68 |
+| 3 | p_U | 0.10 ± 0.02 | 0.94 ± 0.10† | home | 3.51 |
+| 3 | stress:interior | 1.31 ± 0.04 | 1.51 ± 0.04 | 1.19 ± 0.04 | 3.51 |
+| 4 | p* | home | 1.18 ± 0.14† | 0.16 ± 0.04 | 3.68 |
+| 4 | p_J | 0.36 ± 0.05 | home | 0.54 ± 0.05 | 3.68 |
+| 4 | p_U | 0.13 ± 0.02 | 1.73 ± 0.16† | home | 3.68 |
+| 4 | stress:interior | 1.31 ± 0.04 | 1.87 ± 0.05† | 1.14 ± 0.04 | 3.68 |
 
 **Square cone, `N = 4`, `r_N`.**
 
 | `D` | nature | `p*` | `p_J` | `p_U` | `C_N` |
 |---|---|---|---|---|---|
 | 1 | p* | home | 0.01 ± 0.004 | 0.01 ± 0.004 | 3.23 |
-| 1 | p_J | 0.00 ± 0.002 | home | 0.00 ± 0.000 | 3.23 |
-| 1 | p_U | 0.00 ± 0.002 | 0.00 ± 0.000 | home | 3.23 |
-| 1 | stress:interior | -0.00 ± 0.003 | -0.00 ± 0.003 | -0.00 ± 0.003 | 3.23 |
-| 2 | p* | home | 0.02 ± 0.007 | 0.02 ± 0.007 | 3.36 |
-| 2 | p_J | 0.01 ± 0.006 | home | 0.00 ± 0.001 | 3.36 |
-| 2 | p_U | 0.00 ± 0.005 | 0.00 ± 0.002 | home | 3.36 |
-| 2 | stress:interior | 0.00 ± 0.004 | -0.00 ± 0.003 | 0.00 ± 0.003 | 3.36 |
-| 3 | p* | home | 0.02 ± 0.01 | 0.02 ± 0.009 | 3.51 |
-| 3 | p_J | 0.01 ± 0.009 | home | -0.00 ± 0.001 | 3.51 |
-| 3 | p_U | 0.01 ± 0.006 | 0.00 ± 0.003 | home | 3.51 |
-| 3 | stress:interior | 0.01 ± 0.005 | 0.01 ± 0.002 | 0.01 ± 0.002 | 3.51 |
-| 4 | p* | home | 0.03 ± 0.01 | 0.02 ± 0.01 | 3.68 |
+| 1 | p_J | 0.00 ± 0.003 | home | 0.00 ± 0.000 | 3.23 |
+| 1 | p_U | 0.00 ± 0.003 | 0.00 ± 0.000 | home | 3.23 |
+| 1 | stress:interior | -0.00 ± 0.004 | -0.00 ± 0.004 | -0.00 ± 0.004 | 3.23 |
+| 2 | p* | home | 0.02 ± 0.009 | 0.02 ± 0.008 | 3.36 |
+| 2 | p_J | 0.01 ± 0.007 | home | 0.00 ± 0.001 | 3.36 |
+| 2 | p_U | 0.00 ± 0.006 | 0.00 ± 0.002 | home | 3.36 |
+| 2 | stress:interior | 0.00 ± 0.005 | -0.00 ± 0.003 | 0.00 ± 0.003 | 3.36 |
+| 3 | p* | home | 0.02 ± 0.01 | 0.02 ± 0.01 | 3.51 |
+| 3 | p_J | 0.01 ± 0.01 | home | -0.00 ± 0.001 | 3.51 |
+| 3 | p_U | 0.01 ± 0.008 | 0.00 ± 0.004 | home | 3.51 |
+| 3 | stress:interior | 0.01 ± 0.007 | 0.01 ± 0.003 | 0.01 ± 0.003 | 3.51 |
+| 4 | p* | home | 0.03 ± 0.02 | 0.02 ± 0.01 | 3.68 |
 | 4 | p_J | 0.03 ± 0.01 | home | 0.00 ± 0.001 | 3.68 |
-| 4 | p_U | 0.02 ± 0.008 | 0.01 ± 0.005 | home | 3.68 |
-| 4 | stress:interior | 0.00 ± 0.006 | 0.00 ± 0.003 | 0.01 ± 0.003 | 3.68 |
+| 4 | p_U | 0.02 ± 0.010 | 0.01 ± 0.006 | home | 3.68 |
+| 4 | stress:interior | 0.00 ± 0.007 | 0.00 ± 0.003 | 0.01 ± 0.003 | 3.68 |
 
 **Square cone, `N = 8`, `R_N`.**
 
 | `D` | nature | `p*` | `p_J` | `p_U` | `C_N` |
 |---|---|---|---|---|---|
-| 1 | p* | home | 0.03 ± 0.01 | 0.03 ± 0.01 | 3.56 |
-| 1 | p_J | 0.01 ± 0.006 | home | 0.00 ± 0.000 | 3.56 |
-| 1 | p_U | 0.01 ± 0.006 | 0.00 ± 0.000 | home | 3.56 |
-| 1 | stress:interior | 1.53 ± 0.03 | 1.51 ± 0.03 | 1.51 ± 0.03 | 3.56 |
-| 2 | p* | home | 0.33 ± 0.05† | 0.10 ± 0.02 | 3.79 |
-| 2 | p_J | 0.24 ± 0.02 | home | 0.23 ± 0.02 | 3.79 |
-| 2 | p_U | 0.07 ± 0.01 | 0.29 ± 0.04 | home | 3.79 |
+| 1 | p* | home | 0.03 ± 0.02 | 0.03 ± 0.02 | 3.56 |
+| 1 | p_J | 0.01 ± 0.007 | home | 0.00 ± 0.000 | 3.56 |
+| 1 | p_U | 0.01 ± 0.007 | 0.00 ± 0.000 | home | 3.56 |
+| 1 | stress:interior | 1.53 ± 0.04 | 1.51 ± 0.04 | 1.51 ± 0.04 | 3.56 |
+| 2 | p* | home | 0.33 ± 0.06† | 0.10 ± 0.03 | 3.79 |
+| 2 | p_J | 0.24 ± 0.03 | home | 0.23 ± 0.03 | 3.79 |
+| 2 | p_U | 0.07 ± 0.02 | 0.29 ± 0.06 | home | 3.79 |
 | 2 | stress:interior | 1.65 ± 0.03 | 1.58 ± 0.03 | 1.57 ± 0.03 | 3.79 |
-| 3 | p* | home | 0.58 ± 0.07† | 0.17 ± 0.03 | 4.05 |
-| 3 | p_J | 0.35 ± 0.03 | home | 0.46 ± 0.03 | 4.05 |
-| 3 | p_U | 0.15 ± 0.02 | 0.94 ± 0.09† | home | 4.05 |
-| 3 | stress:interior | 1.66 ± 0.04 | 1.81 ± 0.04 | 1.52 ± 0.04 | 4.05 |
-| 4 | p* | home | 0.77 ± 0.09† | 0.34 ± 0.04 | 4.34 |
-| 4 | p_J | 0.53 ± 0.04 | home | 0.65 ± 0.03 | 4.34 |
-| 4 | p_U | 0.27 ± 0.02 | 1.67 ± 0.13† | home | 4.34 |
-| 4 | stress:interior | 1.75 ± 0.04 | 2.19 ± 0.04 | 1.50 ± 0.04 | 4.34 |
+| 3 | p* | home | 0.58 ± 0.08† | 0.17 ± 0.04 | 4.05 |
+| 3 | p_J | 0.35 ± 0.04 | home | 0.46 ± 0.04 | 4.05 |
+| 3 | p_U | 0.15 ± 0.02 | 0.94 ± 0.11† | home | 4.05 |
+| 3 | stress:interior | 1.66 ± 0.05 | 1.81 ± 0.05 | 1.52 ± 0.04 | 4.05 |
+| 4 | p* | home | 0.77 ± 0.11† | 0.34 ± 0.05 | 4.34 |
+| 4 | p_J | 0.53 ± 0.05 | home | 0.65 ± 0.04 | 4.34 |
+| 4 | p_U | 0.27 ± 0.03 | 1.67 ± 0.16† | home | 4.34 |
+| 4 | stress:interior | 1.75 ± 0.05 | 2.19 ± 0.05 | 1.50 ± 0.05 | 4.34 |
 
 **Square cone, `N = 8`, `r_N`.**
 
 | `D` | nature | `p*` | `p_J` | `p_U` | `C_N` |
 |---|---|---|---|---|---|
-| 1 | p* | home | 0.00 ± 0.002 | 0.00 ± 0.002 | 3.56 |
+| 1 | p* | home | 0.00 ± 0.003 | 0.00 ± 0.003 | 3.56 |
 | 1 | p_J | 0.00 ± 0.002 | home | 0.00 ± 0.000 | 3.56 |
 | 1 | p_U | 0.00 ± 0.002 | 0.00 ± 0.000 | home | 3.56 |
-| 1 | stress:interior | -0.00 ± 0.002 | -0.00 ± 0.002 | -0.00 ± 0.002 | 3.56 |
-| 2 | p* | home | 0.02 ± 0.007 | 0.02 ± 0.007 | 3.79 |
-| 2 | p_J | 0.02 ± 0.007 | home | 0.00 ± 0.000 | 3.79 |
-| 2 | p_U | 0.01 ± 0.005 | 0.00 ± 0.001 | home | 3.79 |
-| 2 | stress:interior | 0.01 ± 0.004 | 0.00 ± 0.002 | 0.00 ± 0.002 | 3.79 |
-| 3 | p* | home | 0.03 ± 0.009 | 0.03 ± 0.009 | 4.05 |
+| 1 | stress:interior | -0.00 ± 0.003 | -0.00 ± 0.003 | -0.00 ± 0.003 | 3.56 |
+| 2 | p* | home | 0.02 ± 0.009 | 0.02 ± 0.008 | 3.79 |
+| 2 | p_J | 0.02 ± 0.009 | home | 0.00 ± 0.000 | 3.79 |
+| 2 | p_U | 0.01 ± 0.006 | 0.00 ± 0.002 | home | 3.79 |
+| 2 | stress:interior | 0.01 ± 0.005 | 0.00 ± 0.002 | 0.00 ± 0.002 | 3.79 |
+| 3 | p* | home | 0.03 ± 0.01 | 0.03 ± 0.01 | 4.05 |
 | 3 | p_J | 0.02 ± 0.01 | home | -0.00 ± 0.000 | 4.05 |
-| 3 | p_U | 0.01 ± 0.007 | 0.00 ± 0.002 | home | 4.05 |
-| 3 | stress:interior | 0.00 ± 0.006 | -0.00 ± 0.002 | -0.00 ± 0.002 | 4.05 |
-| 4 | p* | home | 0.04 ± 0.01 | 0.04 ± 0.01 | 4.34 |
-| 4 | p_J | 0.03 ± 0.01 | home | 0.00 ± 0.000 | 4.34 |
-| 4 | p_U | 0.04 ± 0.009 | 0.00 ± 0.003 | home | 4.34 |
-| 4 | stress:interior | 0.02 ± 0.007 | 0.01 ± 0.002 | 0.01 ± 0.002 | 4.34 |
+| 3 | p_U | 0.01 ± 0.009 | 0.00 ± 0.003 | home | 4.05 |
+| 3 | stress:interior | 0.00 ± 0.007 | -0.00 ± 0.002 | -0.00 ± 0.002 | 4.05 |
+| 4 | p* | home | 0.04 ± 0.02 | 0.04 ± 0.02 | 4.34 |
+| 4 | p_J | 0.03 ± 0.02 | home | 0.00 ± 0.001 | 4.34 |
+| 4 | p_U | 0.04 ± 0.01 | 0.00 ± 0.004 | home | 4.34 |
+| 4 | stress:interior | 0.02 ± 0.008 | 0.01 ± 0.003 | 0.01 ± 0.003 | 4.34 |
 
 **Square cone, taper ½, `R_N`.**
 
 | `D` | nature | `p*` | `p_J` | `p_U` | `C_N` |
 |---|---|---|---|---|---|
 | 2 | p* | home | 0.05 ± 0.02 | 0.05 ± 0.02 | 2.64 |
-| 2 | p_J | 0.05 ± 0.01 | home | 0.03 ± 0.008 | 2.64 |
-| 2 | p_U | 0.03 ± 0.01 | 0.03 ± 0.009 | home | 2.64 |
-| 2 | stress:interior | 0.53 ± 0.03 | 0.46 ± 0.03 | 0.45 ± 0.03 | 2.64 |
-| 3 | p* | home | 0.12 ± 0.02 | 0.04 ± 0.02 | 2.71 |
+| 2 | p_J | 0.05 ± 0.02 | home | 0.03 ± 0.01 | 2.64 |
+| 2 | p_U | 0.03 ± 0.01 | 0.03 ± 0.01 | home | 2.64 |
+| 2 | stress:interior | 0.53 ± 0.04 | 0.46 ± 0.04 | 0.45 ± 0.04 | 2.64 |
+| 3 | p* | home | 0.12 ± 0.03 | 0.04 ± 0.02 | 2.71 |
 | 3 | p_J | 0.06 ± 0.02 | home | 0.04 ± 0.02 | 2.71 |
-| 3 | p_U | 0.03 ± 0.01 | 0.07 ± 0.02 | home | 2.71 |
-| 3 | stress:interior | 0.54 ± 0.03 | 0.51 ± 0.03 | 0.45 ± 0.03 | 2.71 |
-| 4 | p* | home | 0.23 ± 0.03 | 0.06 ± 0.02 | 2.78 |
-| 4 | p_J | 0.13 ± 0.02 | home | 0.10 ± 0.02 | 2.78 |
+| 3 | p_U | 0.03 ± 0.02 | 0.07 ± 0.02 | home | 2.71 |
+| 3 | stress:interior | 0.54 ± 0.04 | 0.51 ± 0.04 | 0.45 ± 0.04 | 2.71 |
+| 4 | p* | home | 0.23 ± 0.04 | 0.06 ± 0.02 | 2.78 |
+| 4 | p_J | 0.13 ± 0.03 | home | 0.10 ± 0.03 | 2.78 |
 | 4 | p_U | 0.03 ± 0.01 | 0.14 ± 0.03 | home | 2.78 |
-| 4 | stress:interior | 0.55 ± 0.03 | 0.58 ± 0.03 | 0.45 ± 0.03 | 2.78 |
+| 4 | stress:interior | 0.55 ± 0.04 | 0.58 ± 0.04 | 0.45 ± 0.04 | 2.78 |
 
 **Square cone, taper ½, `r_N`.**
 
 | `D` | nature | `p*` | `p_J` | `p_U` | `C_N` |
 |---|---|---|---|---|---|
 | 2 | p* | home | 0.06 ± 0.01 | 0.06 ± 0.01 | 2.64 |
-| 2 | p_J | 0.03 ± 0.010 | home | 0.00 ± 0.000 | 2.64 |
-| 2 | p_U | 0.03 ± 0.009 | 0.00 ± 0.000 | home | 2.64 |
-| 2 | stress:interior | 0.01 ± 0.006 | 0.00 ± 0.004 | 0.00 ± 0.004 | 2.64 |
-| 3 | p* | home | 0.04 ± 0.01 | 0.04 ± 0.01 | 2.71 |
+| 2 | p_J | 0.03 ± 0.01 | home | 0.00 ± 0.001 | 2.64 |
+| 2 | p_U | 0.03 ± 0.01 | 0.00 ± 0.001 | home | 2.64 |
+| 2 | stress:interior | 0.01 ± 0.008 | 0.00 ± 0.005 | 0.00 ± 0.005 | 2.64 |
+| 3 | p* | home | 0.04 ± 0.02 | 0.04 ± 0.02 | 2.71 |
 | 3 | p_J | 0.03 ± 0.01 | home | 0.00 ± 0.001 | 2.71 |
 | 3 | p_U | 0.03 ± 0.01 | -0.00 ± 0.001 | home | 2.71 |
-| 3 | stress:interior | 0.03 ± 0.008 | 0.00 ± 0.005 | 0.01 ± 0.005 | 2.71 |
+| 3 | stress:interior | 0.03 ± 0.009 | 0.00 ± 0.006 | 0.01 ± 0.006 | 2.71 |
 | 4 | p* | home | 0.04 ± 0.02 | 0.04 ± 0.02 | 2.78 |
-| 4 | p_J | 0.05 ± 0.01 | home | 0.00 ± 0.001 | 2.78 |
-| 4 | p_U | 0.03 ± 0.01 | 0.00 ± 0.001 | home | 2.78 |
-| 4 | stress:interior | 0.01 ± 0.009 | -0.00 ± 0.004 | -0.00 ± 0.004 | 2.78 |
+| 4 | p_J | 0.05 ± 0.02 | home | 0.00 ± 0.002 | 2.78 |
+| 4 | p_U | 0.03 ± 0.01 | 0.00 ± 0.002 | home | 2.78 |
+| 4 | stress:interior | 0.01 ± 0.01 | -0.00 ± 0.005 | -0.00 ± 0.005 | 2.78 |
 
 **Square cone, taper 0 (constant cross-section), `R_N`.**
 
@@ -1695,49 +1695,49 @@ One map per [nature](../../GLOSSARY.md#nature): the agent's `D` in rows, priors 
 | 2 | p* | home | 0.07 ± 0.02 | 0.07 ± 0.02 | 2.68 |
 | 2 | p_J | 0.04 ± 0.01 | home | 0.00 ± 0.000 | 2.68 |
 | 2 | p_U | 0.04 ± 0.01 | 0.00 ± 0.000 | home | 2.68 |
-| 2 | stress:interior | 0.50 ± 0.03 | 0.42 ± 0.03 | 0.42 ± 0.03 | 2.68 |
+| 2 | stress:interior | 0.50 ± 0.04 | 0.42 ± 0.04 | 0.42 ± 0.04 | 2.68 |
 | 3 | p* | home | 0.02 ± 0.02 | 0.02 ± 0.02 | 2.79 |
-| 3 | p_J | 0.04 ± 0.01 | home | 0.00 ± 0.000 | 2.79 |
+| 3 | p_J | 0.04 ± 0.02 | home | 0.00 ± 0.000 | 2.79 |
 | 3 | p_U | 0.04 ± 0.01 | 0.00 ± 0.000 | home | 2.79 |
-| 3 | stress:interior | 0.54 ± 0.04 | 0.45 ± 0.04 | 0.45 ± 0.04 | 2.79 |
-| 4 | p* | home | 0.11 ± 0.02 | 0.11 ± 0.02 | 2.90 |
-| 4 | p_J | 0.04 ± 0.01 | home | 0.00 ± 0.000 | 2.90 |
+| 3 | stress:interior | 0.54 ± 0.05 | 0.45 ± 0.05 | 0.45 ± 0.05 | 2.79 |
+| 4 | p* | home | 0.11 ± 0.03 | 0.11 ± 0.03 | 2.90 |
+| 4 | p_J | 0.04 ± 0.02 | home | 0.00 ± 0.000 | 2.90 |
 | 4 | p_U | 0.06 ± 0.01 | 0.00 ± 0.000 | home | 2.90 |
-| 4 | stress:interior | 0.59 ± 0.03 | 0.49 ± 0.03 | 0.49 ± 0.03 | 2.90 |
+| 4 | stress:interior | 0.59 ± 0.04 | 0.49 ± 0.04 | 0.49 ± 0.04 | 2.90 |
 
 **Square cone, taper 0 (constant cross-section), `r_N`.**
 
 | `D` | nature | `p*` | `p_J` | `p_U` | `C_N` |
 |---|---|---|---|---|---|
-| 2 | p* | home | 0.06 ± 0.01 | 0.06 ± 0.01 | 2.68 |
-| 2 | p_J | 0.02 ± 0.010 | home | 0.00 ± 0.000 | 2.68 |
-| 2 | p_U | 0.05 ± 0.009 | 0.00 ± 0.000 | home | 2.68 |
-| 2 | stress:interior | 0.03 ± 0.008 | 0.00 ± 0.004 | 0.00 ± 0.004 | 2.68 |
-| 3 | p* | home | 0.06 ± 0.01 | 0.06 ± 0.01 | 2.79 |
-| 3 | p_J | 0.05 ± 0.01 | home | 0.00 ± 0.000 | 2.79 |
-| 3 | p_U | 0.04 ± 0.01 | 0.00 ± 0.000 | home | 2.79 |
-| 3 | stress:interior | 0.03 ± 0.01 | 0.00 ± 0.004 | 0.00 ± 0.004 | 2.79 |
+| 2 | p* | home | 0.06 ± 0.02 | 0.06 ± 0.02 | 2.68 |
+| 2 | p_J | 0.02 ± 0.01 | home | 0.00 ± 0.000 | 2.68 |
+| 2 | p_U | 0.05 ± 0.01 | 0.00 ± 0.000 | home | 2.68 |
+| 2 | stress:interior | 0.03 ± 0.010 | 0.00 ± 0.005 | 0.00 ± 0.005 | 2.68 |
+| 3 | p* | home | 0.06 ± 0.02 | 0.06 ± 0.02 | 2.79 |
+| 3 | p_J | 0.05 ± 0.02 | home | 0.00 ± 0.000 | 2.79 |
+| 3 | p_U | 0.04 ± 0.02 | 0.00 ± 0.000 | home | 2.79 |
+| 3 | stress:interior | 0.03 ± 0.01 | 0.00 ± 0.005 | 0.00 ± 0.005 | 2.79 |
 | 4 | p* | home | 0.07 ± 0.02 | 0.07 ± 0.02 | 2.90 |
-| 4 | p_J | 0.08 ± 0.01 | home | 0.00 ± 0.000 | 2.90 |
+| 4 | p_J | 0.08 ± 0.02 | home | 0.00 ± 0.000 | 2.90 |
 | 4 | p_U | 0.06 ± 0.02 | 0.00 ± 0.000 | home | 2.90 |
-| 4 | stress:interior | 0.06 ± 0.01 | 0.01 ± 0.004 | 0.01 ± 0.004 | 2.90 |
+| 4 | stress:interior | 0.06 ± 0.01 | 0.01 ± 0.005 | 0.01 ± 0.005 | 2.90 |
 
 **Square cone at fall-off 0.5, `R_N`.**
 
 | `D` | nature | `p*` | `p_J` | `p_U` | `C_N` |
 |---|---|---|---|---|---|
-| 2 | p* | home | 0.42 ± 0.05† | 0.04 ± 0.02 | 2.61 |
-| 2 | p_J | 0.21 ± 0.02 | home | 0.19 ± 0.02 | 2.61 |
-| 2 | p_U | 0.03 ± 0.01 | 0.24 ± 0.04 | home | 2.61 |
-| 2 | stress:interior | 0.55 ± 0.03 | 0.52 ± 0.03 | 0.46 ± 0.03 | 2.61 |
-| 3 | p* | home | 0.93 ± 0.09† | 0.03 ± 0.02 | 2.62 |
-| 3 | p_J | 0.45 ± 0.03 | home | 0.45 ± 0.03 | 2.62 |
-| 3 | p_U | 0.04 ± 0.01 | 0.81 ± 0.08† | home | 2.62 |
-| 3 | stress:interior | 0.54 ± 0.03 | 0.87 ± 0.04† | 0.45 ± 0.03 | 2.62 |
-| 4 | p* | home | 1.73 ± 0.14† | 0.05 ± 0.02 | 2.62 |
-| 4 | p_J | 0.60 ± 0.03 | home | 0.65 ± 0.03 | 2.62 |
-| 4 | p_U | 0.04 ± 0.010 | 1.63 ± 0.12† | home | 2.62 |
-| 4 | stress:interior | 0.52 ± 0.03 | 1.33 ± 0.05† | 0.44 ± 0.03 | 2.62 |
+| 2 | p* | home | 0.42 ± 0.06† | 0.04 ± 0.02 | 2.61 |
+| 2 | p_J | 0.21 ± 0.03 | home | 0.19 ± 0.03 | 2.61 |
+| 2 | p_U | 0.03 ± 0.01 | 0.24 ± 0.05 | home | 2.61 |
+| 2 | stress:interior | 0.55 ± 0.04 | 0.52 ± 0.04 | 0.46 ± 0.04 | 2.61 |
+| 3 | p* | home | 0.93 ± 0.11† | 0.03 ± 0.02 | 2.62 |
+| 3 | p_J | 0.45 ± 0.03 | home | 0.45 ± 0.04 | 2.62 |
+| 3 | p_U | 0.04 ± 0.01 | 0.81 ± 0.10† | home | 2.62 |
+| 3 | stress:interior | 0.54 ± 0.04 | 0.87 ± 0.05† | 0.45 ± 0.04 | 2.62 |
+| 4 | p* | home | 1.73 ± 0.17† | 0.05 ± 0.02 | 2.62 |
+| 4 | p_J | 0.60 ± 0.04 | home | 0.65 ± 0.04 | 2.62 |
+| 4 | p_U | 0.04 ± 0.01 | 1.63 ± 0.15† | home | 2.62 |
+| 4 | stress:interior | 0.52 ± 0.04 | 1.33 ± 0.06† | 0.44 ± 0.04 | 2.62 |
 
 **Square cone at fall-off 0.5, `r_N`.**
 
@@ -1745,16 +1745,16 @@ One map per [nature](../../GLOSSARY.md#nature): the agent's `D` in rows, priors 
 |---|---|---|---|---|---|
 | 2 | p* | home | 0.03 ± 0.01 | 0.02 ± 0.01 | 2.61 |
 | 2 | p_J | 0.02 ± 0.01 | home | 0.00 ± 0.002 | 2.61 |
-| 2 | p_U | 0.02 ± 0.009 | 0.01 ± 0.004 | home | 2.61 |
-| 2 | stress:interior | 0.00 ± 0.005 | 0.01 ± 0.004 | 0.01 ± 0.004 | 2.61 |
+| 2 | p_U | 0.02 ± 0.01 | 0.01 ± 0.005 | home | 2.61 |
+| 2 | stress:interior | 0.00 ± 0.007 | 0.01 ± 0.005 | 0.01 ± 0.005 | 2.61 |
 | 3 | p* | home | 0.05 ± 0.02 | 0.03 ± 0.01 | 2.62 |
 | 3 | p_J | 0.03 ± 0.01 | home | 0.00 ± 0.002 | 2.62 |
-| 3 | p_U | 0.02 ± 0.010 | 0.02 ± 0.009 | home | 2.62 |
-| 3 | stress:interior | 0.00 ± 0.006 | 0.00 ± 0.004 | 0.00 ± 0.004 | 2.62 |
-| 4 | p* | home | 0.11 ± 0.03 | 0.04 ± 0.01 | 2.62 |
-| 4 | p_J | 0.03 ± 0.01 | home | -0.00 ± 0.003 | 2.62 |
-| 4 | p_U | -0.00 ± 0.009 | 0.07 ± 0.01 | home | 2.62 |
-| 4 | stress:interior | 0.01 ± 0.006 | 0.00 ± 0.005 | 0.00 ± 0.004 | 2.62 |
+| 3 | p_U | 0.02 ± 0.01 | 0.02 ± 0.01 | home | 2.62 |
+| 3 | stress:interior | 0.00 ± 0.007 | 0.00 ± 0.005 | 0.00 ± 0.005 | 2.62 |
+| 4 | p* | home | 0.11 ± 0.03 | 0.04 ± 0.02 | 2.62 |
+| 4 | p_J | 0.03 ± 0.02 | home | -0.00 ± 0.003 | 2.62 |
+| 4 | p_U | -0.00 ± 0.01 | 0.07 ± 0.02 | home | 2.62 |
+| 4 | stress:interior | 0.01 ± 0.008 | 0.00 ± 0.006 | 0.00 ± 0.005 | 2.62 |
 
 **Cone at fall-off 0.1 (the nested natures' cells), `R_N`.**
 
@@ -1763,48 +1763,48 @@ One map per [nature](../../GLOSSARY.md#nature): the agent's `D` in rows, priors 
 | 1 | p* | home | 0.04 ± 0.02 | 0.04 ± 0.02 | 2.57 |
 | 1 | p_J | 0.02 ± 0.01 | home | 0.00 ± 0.000 | 2.57 |
 | 1 | p_U | 0.03 ± 0.01 | 0.00 ± 0.000 | home | 2.57 |
-| 1 | nested:thin | 0.69 ± 0.02 | 0.65 ± 0.01 | 0.65 ± 0.01 | 2.57 |
-| 1 | nested:thick | 0.71 ± 0.01 | 0.67 ± 0.007 | 0.67 ± 0.007 | 2.57 |
-| 2 | p* | home | 0.45 ± 0.06† | 0.05 ± 0.02 | 2.61 |
-| 2 | p_J | 0.22 ± 0.02 | home | 0.20 ± 0.02 | 2.61 |
-| 2 | p_U | 0.03 ± 0.01 | 0.26 ± 0.04 | home | 2.61 |
-| 2 | nested:thin | 0.74 ± 0.01 | 1.57 ± 0.04 | 0.65 ± 0.010 | 2.61 |
+| 1 | nested:thin | 0.69 ± 0.02 | 0.65 ± 0.02 | 0.65 ± 0.02 | 2.57 |
+| 1 | nested:thick | 0.71 ± 0.01 | 0.67 ± 0.008 | 0.67 ± 0.008 | 2.57 |
+| 2 | p* | home | 0.45 ± 0.07† | 0.05 ± 0.02 | 2.61 |
+| 2 | p_J | 0.22 ± 0.03 | home | 0.20 ± 0.03 | 2.61 |
+| 2 | p_U | 0.03 ± 0.01 | 0.26 ± 0.05 | home | 2.61 |
+| 2 | nested:thin | 0.74 ± 0.01 | 1.57 ± 0.05 | 0.65 ± 0.01 | 2.61 |
 | 2 | nested:thick | 0.65 ± 0.02 | 0.27 ± 0.01 | 0.65 ± 0.01 | 2.61 |
-| 3 | p* | home | 1.15 ± 0.11† | 0.07 ± 0.02 | 2.61 |
-| 3 | p_J | 0.40 ± 0.03 | home | 0.40 ± 0.03 | 2.61 |
-| 3 | p_U | 0.04 ± 0.010 | 0.83 ± 0.08† | home | 2.61 |
-| 3 | nested:thin | 0.74 ± 0.01 | 2.87 ± 0.07 | 0.66 ± 0.008 | 2.61 |
-| 3 | nested:thick | 0.66 ± 0.01 | 0.16 ± 0.02 | 0.65 ± 0.01 | 2.61 |
-| 4 | p* | home | 1.83 ± 0.14† | 0.04 ± 0.02 | 2.61 |
-| 4 | p_J | 0.63 ± 0.03 | home | 0.65 ± 0.03 | 2.61 |
-| 4 | p_U | 0.04 ± 0.009 | 1.53 ± 0.12† | home | 2.61 |
-| 4 | nested:thin | 0.72 ± 0.01 | 4.05 ± 0.11 | 0.65 ± 0.01 | 2.61 |
-| 4 | nested:thick | 0.68 ± 0.01 | 0.18 ± 0.03 | 0.66 ± 0.01 | 2.61 |
+| 3 | p* | home | 1.15 ± 0.13† | 0.07 ± 0.02 | 2.61 |
+| 3 | p_J | 0.40 ± 0.04 | home | 0.40 ± 0.04 | 2.61 |
+| 3 | p_U | 0.04 ± 0.01 | 0.83 ± 0.10† | home | 2.61 |
+| 3 | nested:thin | 0.74 ± 0.01 | 2.87 ± 0.09 | 0.66 ± 0.01 | 2.61 |
+| 3 | nested:thick | 0.66 ± 0.02 | 0.16 ± 0.02 | 0.65 ± 0.01 | 2.61 |
+| 4 | p* | home | 1.83 ± 0.17† | 0.04 ± 0.02 | 2.61 |
+| 4 | p_J | 0.63 ± 0.04 | home | 0.65 ± 0.04 | 2.61 |
+| 4 | p_U | 0.04 ± 0.01 | 1.53 ± 0.15† | home | 2.61 |
+| 4 | nested:thin | 0.72 ± 0.02 | 4.05 ± 0.14 | 0.65 ± 0.01 | 2.61 |
+| 4 | nested:thick | 0.68 ± 0.02 | 0.18 ± 0.03 | 0.66 ± 0.01 | 2.61 |
 
 **Cone at fall-off 0.1 (the nested natures' cells), `r_N`.**
 
 | `D` | nature | `p*` | `p_J` | `p_U` | `C_N` |
 |---|---|---|---|---|---|
-| 1 | p* | home | 0.01 ± 0.009 | 0.01 ± 0.009 | 2.57 |
+| 1 | p* | home | 0.01 ± 0.01 | 0.01 ± 0.01 | 2.57 |
 | 1 | p_J | 0.03 ± 0.01 | home | 0.00 ± 0.000 | 2.57 |
-| 1 | p_U | 0.04 ± 0.009 | 0.00 ± 0.000 | home | 2.57 |
-| 1 | nested:thin | 0.02 ± 0.009 | 0.01 ± 0.004 | 0.01 ± 0.004 | 2.57 |
-| 1 | nested:thick | 0.01 ± 0.01 | 0.00 ± 0.005 | 0.00 ± 0.005 | 2.57 |
+| 1 | p_U | 0.04 ± 0.01 | 0.00 ± 0.000 | home | 2.57 |
+| 1 | nested:thin | 0.02 ± 0.01 | 0.01 ± 0.005 | 0.01 ± 0.005 | 2.57 |
+| 1 | nested:thick | 0.01 ± 0.01 | 0.00 ± 0.007 | 0.00 ± 0.007 | 2.57 |
 | 2 | p* | home | 0.07 ± 0.02 | 0.05 ± 0.01 | 2.61 |
-| 2 | p_J | 0.01 ± 0.009 | home | 0.00 ± 0.002 | 2.61 |
-| 2 | p_U | 0.04 ± 0.01 | 0.00 ± 0.004 | home | 2.61 |
-| 2 | nested:thin | 0.03 ± 0.01 | 0.00 ± 0.01 | 0.00 ± 0.008 | 2.61 |
-| 2 | nested:thick | 0.03 ± 0.01 | 0.02 ± 0.007 | 0.02 ± 0.008 | 2.61 |
+| 2 | p_J | 0.01 ± 0.01 | home | 0.00 ± 0.002 | 2.61 |
+| 2 | p_U | 0.04 ± 0.01 | 0.00 ± 0.005 | home | 2.61 |
+| 2 | nested:thin | 0.03 ± 0.01 | 0.00 ± 0.01 | 0.00 ± 0.009 | 2.61 |
+| 2 | nested:thick | 0.03 ± 0.02 | 0.02 ± 0.009 | 0.02 ± 0.009 | 2.61 |
 | 3 | p* | home | 0.08 ± 0.02 | 0.03 ± 0.01 | 2.61 |
-| 3 | p_J | 0.03 ± 0.01 | home | 0.00 ± 0.002 | 2.61 |
-| 3 | p_U | 0.03 ± 0.009 | 0.02 ± 0.009 | home | 2.61 |
-| 3 | nested:thin | 0.02 ± 0.01 | 0.05 ± 0.01 | 0.00 ± 0.005 | 2.61 |
-| 3 | nested:thick | 0.03 ± 0.01 | 0.01 ± 0.006 | 0.02 ± 0.006 | 2.61 |
-| 4 | p* | home | 0.11 ± 0.02 | 0.04 ± 0.01 | 2.61 |
-| 4 | p_J | 0.04 ± 0.01 | home | -0.00 ± 0.003 | 2.61 |
-| 4 | p_U | 0.02 ± 0.01 | 0.04 ± 0.01 | home | 2.61 |
-| 4 | nested:thin | 0.01 ± 0.01 | 0.06 ± 0.02 | 0.01 ± 0.007 | 2.61 |
-| 4 | nested:thick | 0.03 ± 0.01 | 0.02 ± 0.004 | 0.01 ± 0.004 | 2.61 |
+| 3 | p_J | 0.03 ± 0.01 | home | 0.00 ± 0.003 | 2.61 |
+| 3 | p_U | 0.03 ± 0.01 | 0.02 ± 0.01 | home | 2.61 |
+| 3 | nested:thin | 0.02 ± 0.01 | 0.05 ± 0.02 | 0.00 ± 0.006 | 2.61 |
+| 3 | nested:thick | 0.03 ± 0.01 | 0.01 ± 0.007 | 0.02 ± 0.008 | 2.61 |
+| 4 | p* | home | 0.11 ± 0.03 | 0.04 ± 0.01 | 2.61 |
+| 4 | p_J | 0.04 ± 0.02 | home | -0.00 ± 0.003 | 2.61 |
+| 4 | p_U | 0.02 ± 0.01 | 0.04 ± 0.02 | home | 2.61 |
+| 4 | nested:thin | 0.01 ± 0.01 | 0.06 ± 0.02 | 0.01 ± 0.008 | 2.61 |
+| 4 | nested:thick | 0.03 ± 0.01 | 0.02 ± 0.005 | 0.01 ± 0.005 | 2.61 |
 
 </details>
 
@@ -2069,19 +2069,19 @@ Each budget-conscious prior's gap to Jeffreys, `Δ^J = S(π) − S(p_J)`, counte
 
 | prior | `R_N`: ahead / tie / behind | `r_N`: ahead / tie / behind |
 |---|---|---|
-| `p*` | 113 / 17 / 30 | 41 / 83 / 36 |
-| `p_lat` | not read | 50 / 57 / 47 |
-| `p_proj` | 117 / 11 / 26 | 81 / 65 / 8 |
-| `p_LN^*` | 26 / 9 / 20 | 31 / 21 / 3 |
+| `p*` | 113 / 17 / 30 | 38 / 90 / 32 |
+| `p_lat` | not read | 47 / 68 / 39 |
+| `p_proj` | 117 / 11 / 26 | 71 / 80 / 3 |
+| `p_LN^*` | 26 / 10 / 19 | 28 / 25 / 2 |
 
 **Whose lead is it** (spec §3.4, §3.6 point 2): the pairwise gaps, `S(first) − S(second)`, ahead meaning the first does better.
 
 | pair | `R_N`: ahead / tie / behind | `r_N`: ahead / tie / behind |
 |---|---|---|
-| `p*` vs `p_lat` | not read | 50 / 73 / 31 |
-| `p*` vs `p_proj` | 12 / 120 / 22 | 0 / 154 / 0 |
+| `p*` vs `p_lat` | not read | 44 / 86 / 24 |
+| `p*` vs `p_proj` | 11 / 124 / 19 | 0 / 154 / 0 |
 | `p_lat` vs `p_proj` | not read | 0 / 148 / 6 |
-| `p*` vs `p_LN^*` | 30 / 12 / 13 | 12 / 18 / 25 |
+| `p*` vs `p_LN^*` | 29 / 16 / 10 | 12 / 23 / 20 |
 
 `p_proj` is a sampled cloud whose build noise is not in the errors: 0.17 nats on `R_N`, the largest move of its gap to `p*` from a cell to its twin. Between it and another budget-conscious prior a gap is read beyond two errors plus that noise (spec §6.4, item 3; MB, 2026-12-06).
 
@@ -2089,11 +2089,11 @@ Each budget-conscious prior's gap to Jeffreys, `Δ^J = S(π) − S(p_J)`, counte
 
 | pair | `R_N` | `r_N` |
 |---|---|---|
-| `p*` vs `p_J` | 70 / 5 / 0 | 33 / 42 / 0 |
-| `p*` vs `p_U` | 25 / 50 / 0 | 15 / 60 / 0 |
+| `p*` vs `p_J` | 63 / 12 / 0 | 25 / 50 / 0 |
+| `p*` vs `p_U` | 24 / 51 / 0 | 14 / 61 / 0 |
 | `p*` vs `p_proj` | 0 / 21 / 0 | 0 / 21 / 0 |
-| `p*` vs `p_lat` | not read | 9 / 12 / 0 |
-| `p_proj` vs `p_J` | 20 / 1 / 0 | 8 / 13 / 0 |
+| `p*` vs `p_lat` | not read | 7 / 14 / 0 |
+| `p_proj` vs `p_J` | 17 / 4 / 0 | 6 / 15 / 0 |
 
 <details><summary>Every row: gaps to Jeffreys and to the best privileged-information prior</summary>
 
@@ -2103,1199 +2103,1199 @@ Each budget-conscious prior's gap to Jeffreys, `Δ^J = S(π) − S(p_J)`, counte
 
 | cell | nature | `Δ^J(p*)` | `Δ^J(p_proj)` | `Δ^J(p_LN^*)` | `Δ^pi(p*)` |
 |---|---|---|---|---|---|
-| exp_decay/base/D1 | p* | — | -0.05 ± 0.01 ahead‡ | -0.00 ± 0.02 tie‡ | — |
-| exp_decay/base/D1 | p_J | — | — | — | -0.19 ± 0.03 ahead |
-| exp_decay/base/D1 | p_U | -0.01 ± 0.01 tie‡ | -0.02 ± 0.009 ahead‡ | -0.05 ± 0.02 ahead‡ | 0.09 ± 0.06 tie |
-| exp_decay/base/D1 | p_LN | -0.08 ± 0.02 ahead‡ | -0.07 ± 0.01 ahead‡ | -0.14 ± 0.02 ahead‡ | 0.49 ± 0.03 behind |
-| exp_decay/base/D1 | p_lat | 0.06 ± 0.004 behind | 0.05 ± 0.003 behind | 0.09 ± 0.006 behind | -0.27 ± 0.02 ahead |
-| exp_decay/base/D1 | p_proj | -0.01 ± 0.01 tie‡ | — | 0.00 ± 0.01 tie‡ | -0.26 ± 0.03 ahead |
-| exp_decay/base/D1 | p*_N/10 | -0.22 ± 0.03 ahead‡ | -0.16 ± 0.02 ahead‡ | -0.02 ± 0.02 tie‡ | -0.39 ± 0.04 ahead |
-| exp_decay/base/D1 | p*_10N | 0.04 ± 0.008 behind‡ | 0.02 ± 0.006 behind‡ | 0.03 ± 0.01 behind‡ | -0.18 ± 0.03 ahead |
-| exp_decay/base/D1 | p_LN^* | 0.00 ± 0.01 tie‡ | -0.01 ± 0.009 tie‡ | — | -0.19 ± 0.03 ahead |
-| exp_decay/base/D1 | nested:few_rates | 0.07 ± 0.000 behind | 0.06 ± 0.002 behind | 0.15 ± 0.001 behind | 0.05 ± 0.02 behind |
-| exp_decay/base/D2 | p* | — | -0.67 ± 0.07 ahead‡ | -0.57 ± 0.07 ahead‡ | — |
-| exp_decay/base/D2 | p_J | — | — | — | 0.30 ± 0.02 behind |
-| exp_decay/base/D2 | p_U | 0.03 ± 0.04 tie‡ | -0.05 ± 0.03 tie‡ | 0.06 ± 0.04 tie‡ | 0.27 ± 0.03 behind |
-| exp_decay/base/D2 | p_LN | -0.32 ± 0.05 ahead‡ | -0.33 ± 0.04 ahead‡ | -0.27 ± 0.05 ahead‡ | 0.65 ± 0.03 behind |
-| exp_decay/base/D2 | p_lat | 0.50 ± 0.03 behind | 0.31 ± 0.02 behind | 0.44 ± 0.02 behind | 0.37 ± 0.02 behind |
-| exp_decay/base/D2 | p_proj | -0.27 ± 0.06 ahead‡ | — | -0.27 ± 0.05 ahead‡ | -0.10 ± 0.03 ahead |
-| exp_decay/base/D2 | p*_N/10 | -1.75 ± 0.11 ahead | -1.54 ± 0.10 ahead | -1.35 ± 0.08 ahead | -0.56 ± 0.04 ahead |
-| exp_decay/base/D2 | p*_10N | -0.06 ± 0.06 tie‡ | -0.16 ± 0.05 ahead‡ | -0.08 ± 0.05 tie‡ | 0.05 ± 0.04 tie |
-| exp_decay/base/D2 | p_LN^* | -0.30 ± 0.06 ahead‡ | -0.36 ± 0.05 ahead‡ | — | -0.12 ± 0.04 ahead |
-| exp_decay/base/D2 | nested:few_rates | -0.11 ± 0.03 ahead‡ | -0.07 ± 0.02 ahead‡ | 0.35 ± 0.01 behind | 0.53 ± 0.01 behind |
-| exp_decay/base/D2 | p_ref[slowest] | -0.07 ± 0.04 tie‡ | -0.13 ± 0.03 ahead‡ | 0.01 ± 0.04 tie‡ | 0.17 ± 0.04 behind |
-| exp_decay/base/D2 | p_ref[fastest] | 0.26 ± 0.03 behind‡ | 0.12 ± 0.02 behind‡ | 0.22 ± 0.03 behind‡ | 0.11 ± 0.03 behind |
-| exp_decay/base/D2 | p_ref[stiffest] | -0.67 ± 0.08 ahead‡ | -0.71 ± 0.07 ahead | -0.72 ± 0.07 ahead | -0.19 ± 0.04 ahead |
-| exp_decay/base/D3 | p* | — | -2.58 ± 0.18 ahead | -2.28 ± 0.17 ahead | — |
+| exp_decay/base/D1 | p* | — | -0.05 ± 0.02 ahead‡ | -0.00 ± 0.02 tie‡ | — |
+| exp_decay/base/D1 | p_J | — | — | — | -0.19 ± 0.04 ahead |
+| exp_decay/base/D1 | p_U | -0.01 ± 0.02 tie‡ | -0.02 ± 0.01 tie‡ | -0.05 ± 0.02 ahead‡ | 0.09 ± 0.08 tie |
+| exp_decay/base/D1 | p_LN | -0.08 ± 0.02 ahead‡ | -0.07 ± 0.02 ahead‡ | -0.14 ± 0.02 ahead‡ | 0.49 ± 0.03 behind |
+| exp_decay/base/D1 | p_lat | 0.06 ± 0.005 behind | 0.05 ± 0.004 behind | 0.09 ± 0.007 behind | -0.27 ± 0.02 ahead |
+| exp_decay/base/D1 | p_proj | -0.01 ± 0.02 tie‡ | — | 0.00 ± 0.02 tie‡ | -0.26 ± 0.04 ahead |
+| exp_decay/base/D1 | p*_N/10 | -0.22 ± 0.03 ahead‡ | -0.16 ± 0.02 ahead‡ | -0.02 ± 0.03 tie‡ | -0.39 ± 0.05 ahead |
+| exp_decay/base/D1 | p*_10N | 0.04 ± 0.01 behind‡ | 0.02 ± 0.008 behind‡ | 0.03 ± 0.01 behind‡ | -0.18 ± 0.04 ahead |
+| exp_decay/base/D1 | p_LN^* | 0.00 ± 0.01 tie‡ | -0.01 ± 0.01 tie‡ | — | -0.19 ± 0.04 ahead |
+| exp_decay/base/D1 | nested:few_rates | 0.07 ± 0.000 behind | 0.06 ± 0.002 behind | 0.15 ± 0.002 behind | 0.05 ± 0.02 behind |
+| exp_decay/base/D2 | p* | — | -0.67 ± 0.09 ahead‡ | -0.57 ± 0.08 ahead‡ | — |
+| exp_decay/base/D2 | p_J | — | — | — | 0.30 ± 0.03 behind |
+| exp_decay/base/D2 | p_U | 0.03 ± 0.05 tie‡ | -0.05 ± 0.04 tie‡ | 0.06 ± 0.04 tie‡ | 0.27 ± 0.04 behind |
+| exp_decay/base/D2 | p_LN | -0.32 ± 0.06 ahead‡ | -0.33 ± 0.05 ahead‡ | -0.27 ± 0.06 ahead‡ | 0.65 ± 0.03 behind |
+| exp_decay/base/D2 | p_lat | 0.50 ± 0.03 behind | 0.31 ± 0.02 behind | 0.44 ± 0.03 behind | 0.37 ± 0.03 behind |
+| exp_decay/base/D2 | p_proj | -0.27 ± 0.08 ahead‡ | — | -0.27 ± 0.07 ahead‡ | -0.10 ± 0.04 ahead |
+| exp_decay/base/D2 | p*_N/10 | -1.75 ± 0.13 ahead | -1.54 ± 0.12 ahead | -1.35 ± 0.10 ahead | -0.56 ± 0.05 ahead |
+| exp_decay/base/D2 | p*_10N | -0.06 ± 0.07 tie‡ | -0.16 ± 0.06 ahead‡ | -0.08 ± 0.06 tie‡ | 0.05 ± 0.05 tie |
+| exp_decay/base/D2 | p_LN^* | -0.30 ± 0.07 ahead‡ | -0.36 ± 0.06 ahead‡ | — | -0.12 ± 0.04 ahead |
+| exp_decay/base/D2 | nested:few_rates | -0.11 ± 0.03 ahead‡ | -0.07 ± 0.02 ahead‡ | 0.35 ± 0.02 behind | 0.53 ± 0.02 behind |
+| exp_decay/base/D2 | p_ref[slowest] | -0.07 ± 0.05 tie‡ | -0.13 ± 0.04 ahead‡ | 0.01 ± 0.05 tie‡ | 0.17 ± 0.05 behind |
+| exp_decay/base/D2 | p_ref[fastest] | 0.26 ± 0.04 behind‡ | 0.12 ± 0.03 behind‡ | 0.22 ± 0.04 behind‡ | 0.11 ± 0.04 behind |
+| exp_decay/base/D2 | p_ref[stiffest] | -0.67 ± 0.09 ahead‡ | -0.71 ± 0.08 ahead‡ | -0.72 ± 0.08 ahead‡ | -0.19 ± 0.05 ahead |
+| exp_decay/base/D3 | p* | — | -2.58 ± 0.22 ahead | -2.28 ± 0.21 ahead | — |
 | exp_decay/base/D3 | p_J | — | — | — | 0.88 ± 0.04 behind |
-| exp_decay/base/D3 | p_U | -0.00 ± 0.07 tie‡ | -0.19 ± 0.06 ahead‡ | 0.16 ± 0.06 behind‡ | 0.50 ± 0.05 behind |
-| exp_decay/base/D3 | p_LN | -0.31 ± 0.07 ahead‡ | -0.47 ± 0.06 ahead‡ | -0.02 ± 0.06 tie‡ | 0.84 ± 0.03 behind |
-| exp_decay/base/D3 | p_lat | 0.71 ± 0.05 behind | 0.47 ± 0.04 behind | 0.63 ± 0.03 behind | 0.75 ± 0.04 behind |
-| exp_decay/base/D3 | p_proj | -1.35 ± 0.16 ahead‡ | — | -1.27 ± 0.14 ahead‡ | -0.62 ± 0.09 ahead |
-| exp_decay/base/D3 | p*_N/10 | -5.45 ± 0.27 ahead | -5.17 ± 0.26 ahead | -4.54 ± 0.24 ahead | -2.71 ± 0.15 ahead |
-| exp_decay/base/D3 | p*_10N | -1.03 ± 0.15 ahead‡ | -1.15 ± 0.14 ahead‡ | -1.05 ± 0.13 ahead‡ | -0.50 ± 0.08 ahead |
-| exp_decay/base/D3 | p_LN^* | -1.10 ± 0.13 ahead‡ | -1.17 ± 0.12 ahead‡ | — | -0.69 ± 0.08 ahead |
-| exp_decay/base/D3 | nested:few_rates | -1.00 ± 0.05 ahead | -0.93 ± 0.04 ahead | 0.33 ± 0.03 behind | 0.23 ± 0.04 behind |
-| exp_decay/base/D3 | p_ref[slowest] | -0.01 ± 0.06 tie‡ | -0.19 ± 0.06 ahead‡ | 0.19 ± 0.05 behind‡ | 0.53 ± 0.04 behind |
-| exp_decay/base/D3 | p_ref[fastest] | 0.64 ± 0.06 behind | 0.35 ± 0.05 behind‡ | 0.47 ± 0.05 behind‡ | 0.51 ± 0.04 behind |
-| exp_decay/base/D4 | p* | — | -5.11 ± 0.33 ahead | -4.57 ± 0.31 ahead | — |
-| exp_decay/base/D4 | p_J | — | — | — | 1.22 ± 0.04 behind |
-| exp_decay/base/D4 | p_U | 0.26 ± 0.08 behind‡ | 0.03 ± 0.07 tie‡ | 0.62 ± 0.06 behind‡ | 0.64 ± 0.06 behind |
-| exp_decay/base/D4 | p_LN | -0.46 ± 0.09 ahead‡ | -0.60 ± 0.08 ahead‡ | 0.17 ± 0.07 behind‡ | 0.91 ± 0.05 behind |
-| exp_decay/base/D4 | p_lat | 0.59 ± 0.07 behind‡ | 0.37 ± 0.06 behind‡ | 0.66 ± 0.05 behind | 0.71 ± 0.06 behind |
-| exp_decay/base/D4 | p_proj | -3.94 ± 0.33 ahead | — | -3.52 ± 0.30 ahead | -1.32 ± 0.15 ahead |
-| exp_decay/base/D4 | p*_N/10 | -8.96 ± 0.43 ahead | -8.72 ± 0.43 ahead | -7.59 ± 0.40 ahead | -3.75 ± 0.18 ahead |
-| exp_decay/base/D4 | p*_10N | -1.99 ± 0.22 ahead‡ | -2.11 ± 0.21 ahead‡ | -1.81 ± 0.20 ahead‡ | -0.56 ± 0.10 ahead |
-| exp_decay/base/D4 | p_LN^* | -2.08 ± 0.22 ahead‡ | -2.21 ± 0.21 ahead | — | -1.03 ± 0.10 ahead |
-| exp_decay/base/D4 | nested:few_rates | -2.38 ± 0.08 ahead | -2.20 ± 0.07 ahead | 0.04 ± 0.05 tie‡ | -0.20 ± 0.05 ahead |
-| exp_decay/base/D4 | p_ref[slowest] | -0.34 ± 0.10 ahead‡ | -0.52 ± 0.09 ahead‡ | 0.11 ± 0.08 tie‡ | 0.77 ± 0.04 behind |
-| exp_decay/base/D4 | p_ref[fastest] | 1.02 ± 0.06 behind | 0.73 ± 0.06 behind | 0.72 ± 0.05 behind | 0.75 ± 0.04 behind |
+| exp_decay/base/D3 | p_U | -0.00 ± 0.08 tie‡ | -0.19 ± 0.07 ahead‡ | 0.16 ± 0.07 behind‡ | 0.50 ± 0.06 behind |
+| exp_decay/base/D3 | p_LN | -0.31 ± 0.09 ahead‡ | -0.47 ± 0.08 ahead‡ | -0.02 ± 0.08 tie‡ | 0.84 ± 0.04 behind |
+| exp_decay/base/D3 | p_lat | 0.71 ± 0.06 behind | 0.47 ± 0.05 behind‡ | 0.63 ± 0.04 behind | 0.75 ± 0.05 behind |
+| exp_decay/base/D3 | p_proj | -1.35 ± 0.20 ahead‡ | — | -1.27 ± 0.17 ahead‡ | -0.62 ± 0.11 ahead |
+| exp_decay/base/D3 | p*_N/10 | -5.45 ± 0.33 ahead | -5.17 ± 0.32 ahead | -4.54 ± 0.29 ahead | -2.71 ± 0.18 ahead |
+| exp_decay/base/D3 | p*_10N | -1.03 ± 0.18 ahead‡ | -1.15 ± 0.17 ahead‡ | -1.05 ± 0.16 ahead‡ | -0.50 ± 0.10 ahead |
+| exp_decay/base/D3 | p_LN^* | -1.10 ± 0.16 ahead‡ | -1.17 ± 0.15 ahead‡ | — | -0.69 ± 0.10 ahead |
+| exp_decay/base/D3 | nested:few_rates | -1.00 ± 0.07 ahead | -0.93 ± 0.05 ahead | 0.33 ± 0.03 behind‡ | 0.23 ± 0.05 behind |
+| exp_decay/base/D3 | p_ref[slowest] | -0.01 ± 0.08 tie‡ | -0.19 ± 0.07 ahead‡ | 0.19 ± 0.07 behind‡ | 0.53 ± 0.05 behind |
+| exp_decay/base/D3 | p_ref[fastest] | 0.64 ± 0.07 behind‡ | 0.35 ± 0.06 behind‡ | 0.47 ± 0.06 behind‡ | 0.51 ± 0.05 behind |
+| exp_decay/base/D4 | p* | — | -5.11 ± 0.40 ahead | -4.57 ± 0.38 ahead | — |
+| exp_decay/base/D4 | p_J | — | — | — | 1.22 ± 0.05 behind |
+| exp_decay/base/D4 | p_U | 0.26 ± 0.10 behind‡ | 0.03 ± 0.09 tie‡ | 0.62 ± 0.08 behind‡ | 0.64 ± 0.08 behind |
+| exp_decay/base/D4 | p_LN | -0.46 ± 0.11 ahead‡ | -0.60 ± 0.10 ahead‡ | 0.17 ± 0.09 tie‡ | 0.91 ± 0.06 behind |
+| exp_decay/base/D4 | p_lat | 0.59 ± 0.09 behind‡ | 0.37 ± 0.08 behind‡ | 0.66 ± 0.06 behind | 0.71 ± 0.07 behind |
+| exp_decay/base/D4 | p_proj | -3.94 ± 0.41 ahead‡ | — | -3.52 ± 0.37 ahead‡ | -1.32 ± 0.18 ahead |
+| exp_decay/base/D4 | p*_N/10 | -8.96 ± 0.52 ahead | -8.72 ± 0.53 ahead | -7.59 ± 0.49 ahead | -3.75 ± 0.23 ahead |
+| exp_decay/base/D4 | p*_10N | -1.99 ± 0.27 ahead‡ | -2.11 ± 0.26 ahead‡ | -1.81 ± 0.25 ahead‡ | -0.56 ± 0.12 ahead |
+| exp_decay/base/D4 | p_LN^* | -2.08 ± 0.27 ahead‡ | -2.21 ± 0.26 ahead‡ | — | -1.03 ± 0.12 ahead |
+| exp_decay/base/D4 | nested:few_rates | -2.38 ± 0.10 ahead | -2.20 ± 0.09 ahead | 0.04 ± 0.07 tie‡ | -0.20 ± 0.06 ahead |
+| exp_decay/base/D4 | p_ref[slowest] | -0.34 ± 0.12 ahead‡ | -0.52 ± 0.11 ahead‡ | 0.11 ± 0.10 tie‡ | 0.77 ± 0.05 behind |
+| exp_decay/base/D4 | p_ref[fastest] | 1.02 ± 0.08 behind | 0.73 ± 0.07 behind | 0.72 ± 0.07 behind | 0.75 ± 0.05 behind |
 | exp_decay/twin/D1 | p* | — | -0.05 ± 0.01 ahead‡ | 0.01 ± 0.02 tie‡ | — |
-| exp_decay/twin/D1 | p_J | — | — | — | -0.20 ± 0.03 ahead |
-| exp_decay/twin/D1 | p_U | -0.01 ± 0.01 tie‡ | -0.00 ± 0.007 tie‡ | -0.05 ± 0.02 ahead‡ | 0.06 ± 0.07 tie |
+| exp_decay/twin/D1 | p_J | — | — | — | -0.20 ± 0.04 ahead |
+| exp_decay/twin/D1 | p_U | -0.01 ± 0.02 tie‡ | -0.00 ± 0.009 tie‡ | -0.05 ± 0.02 ahead‡ | 0.06 ± 0.08 tie |
 | exp_decay/twin/D1 | p_LN | -0.10 ± 0.02 ahead‡ | -0.05 ± 0.01 ahead‡ | -0.15 ± 0.02 ahead‡ | 0.49 ± 0.03 behind |
-| exp_decay/twin/D1 | p_lat | 0.07 ± 0.002 behind | 0.04 ± 0.002 behind | 0.09 ± 0.005 behind | -0.23 ± 0.02 ahead |
-| exp_decay/twin/D1 | p_proj | -0.00 ± 0.01 tie‡ | — | 0.03 ± 0.01 behind‡ | -0.25 ± 0.03 ahead |
-| exp_decay/twin/D1 | p*_N/10 | -0.27 ± 0.03 ahead | -0.18 ± 0.02 ahead | -0.02 ± 0.02 tie‡ | -0.45 ± 0.04 ahead |
-| exp_decay/twin/D1 | p*_10N | 0.02 ± 0.01 tie‡ | 0.00 ± 0.007 tie‡ | 0.02 ± 0.01 tie‡ | -0.22 ± 0.03 ahead |
-| exp_decay/twin/D1 | p_LN^* | 0.02 ± 0.01 tie‡ | 0.00 ± 0.006 tie‡ | — | -0.20 ± 0.03 ahead |
-| exp_decay/twin/D1 | nested:few_rates | 0.07 ± 0.000 behind | 0.05 ± 0.002 behind | 0.16 ± 0.001 behind | 0.04 ± 0.02 behind |
-| exp_decay/twin/D2 | p* | — | -0.69 ± 0.07 ahead‡ | -0.60 ± 0.07 ahead‡ | — |
-| exp_decay/twin/D2 | p_J | — | — | — | 0.12 ± 0.03 behind |
-| exp_decay/twin/D2 | p_U | -0.01 ± 0.04 tie‡ | -0.10 ± 0.03 ahead‡ | -0.01 ± 0.04 tie‡ | -0.12 ± 0.09 tie |
-| exp_decay/twin/D2 | p_LN | -0.37 ± 0.05 ahead‡ | -0.39 ± 0.04 ahead | -0.34 ± 0.05 ahead‡ | 0.67 ± 0.03 behind |
-| exp_decay/twin/D2 | p_lat | 0.55 ± 0.03 behind | 0.35 ± 0.02 behind | 0.45 ± 0.02 behind | 0.01 ± 0.02 tie |
-| exp_decay/twin/D2 | p_proj | -0.31 ± 0.06 ahead‡ | — | -0.29 ± 0.06 ahead‡ | -0.29 ± 0.05 ahead |
-| exp_decay/twin/D2 | p*_N/10 | -2.07 ± 0.12 ahead | -1.83 ± 0.11 ahead | -1.55 ± 0.09 ahead | -1.40 ± 0.09 ahead |
-| exp_decay/twin/D2 | p*_10N | 0.01 ± 0.05 tie‡ | -0.08 ± 0.04 tie‡ | 0.00 ± 0.04 tie‡ | -0.12 ± 0.04 ahead |
-| exp_decay/twin/D2 | p_LN^* | -0.31 ± 0.06 ahead‡ | -0.36 ± 0.05 ahead‡ | — | -0.39 ± 0.05 ahead |
-| exp_decay/twin/D2 | nested:few_rates | -0.04 ± 0.03 tie‡ | -0.02 ± 0.02 tie‡ | 0.35 ± 0.01 behind | 0.24 ± 0.03 behind |
-| exp_decay/twin/D3 | p* | — | -2.41 ± 0.17 ahead | -2.13 ± 0.16 ahead | — |
+| exp_decay/twin/D1 | p_lat | 0.07 ± 0.002 behind | 0.04 ± 0.003 behind | 0.09 ± 0.007 behind | -0.23 ± 0.03 ahead |
+| exp_decay/twin/D1 | p_proj | -0.00 ± 0.02 tie‡ | — | 0.03 ± 0.02 tie‡ | -0.25 ± 0.04 ahead |
+| exp_decay/twin/D1 | p*_N/10 | -0.27 ± 0.03 ahead‡ | -0.18 ± 0.02 ahead‡ | -0.02 ± 0.03 tie‡ | -0.45 ± 0.05 ahead |
+| exp_decay/twin/D1 | p*_10N | 0.02 ± 0.01 tie‡ | 0.00 ± 0.009 tie‡ | 0.02 ± 0.01 tie‡ | -0.22 ± 0.04 ahead |
+| exp_decay/twin/D1 | p_LN^* | 0.02 ± 0.01 tie‡ | 0.00 ± 0.008 tie‡ | — | -0.20 ± 0.04 ahead |
+| exp_decay/twin/D1 | nested:few_rates | 0.07 ± 0.000 behind | 0.05 ± 0.003 behind | 0.16 ± 0.002 behind | 0.04 ± 0.02 behind |
+| exp_decay/twin/D2 | p* | — | -0.69 ± 0.09 ahead‡ | -0.60 ± 0.08 ahead‡ | — |
+| exp_decay/twin/D2 | p_J | — | — | — | 0.12 ± 0.04 behind |
+| exp_decay/twin/D2 | p_U | -0.01 ± 0.05 tie‡ | -0.10 ± 0.04 ahead‡ | -0.01 ± 0.05 tie‡ | -0.12 ± 0.11 tie |
+| exp_decay/twin/D2 | p_LN | -0.37 ± 0.06 ahead‡ | -0.39 ± 0.05 ahead‡ | -0.34 ± 0.06 ahead‡ | 0.67 ± 0.03 behind |
+| exp_decay/twin/D2 | p_lat | 0.55 ± 0.03 behind | 0.35 ± 0.02 behind | 0.45 ± 0.03 behind | 0.01 ± 0.03 tie |
+| exp_decay/twin/D2 | p_proj | -0.31 ± 0.08 ahead‡ | — | -0.29 ± 0.07 ahead‡ | -0.29 ± 0.07 ahead |
+| exp_decay/twin/D2 | p*_N/10 | -2.07 ± 0.15 ahead | -1.83 ± 0.14 ahead | -1.55 ± 0.11 ahead | -1.40 ± 0.12 ahead |
+| exp_decay/twin/D2 | p*_10N | 0.01 ± 0.06 tie‡ | -0.08 ± 0.05 tie‡ | 0.00 ± 0.05 tie‡ | -0.12 ± 0.05 ahead |
+| exp_decay/twin/D2 | p_LN^* | -0.31 ± 0.07 ahead‡ | -0.36 ± 0.06 ahead‡ | — | -0.39 ± 0.06 ahead |
+| exp_decay/twin/D2 | nested:few_rates | -0.04 ± 0.03 tie‡ | -0.02 ± 0.02 tie‡ | 0.35 ± 0.02 behind | 0.24 ± 0.03 behind |
+| exp_decay/twin/D3 | p* | — | -2.41 ± 0.21 ahead | -2.13 ± 0.20 ahead | — |
 | exp_decay/twin/D3 | p_J | — | — | — | 0.52 ± 0.04 behind |
-| exp_decay/twin/D3 | p_U | 0.18 ± 0.06 behind‡ | -0.04 ± 0.05 tie‡ | 0.29 ± 0.05 behind‡ | 0.10 ± 0.08 tie |
-| exp_decay/twin/D3 | p_LN | -0.44 ± 0.07 ahead‡ | -0.59 ± 0.06 ahead‡ | -0.16 ± 0.07 ahead‡ | 0.81 ± 0.03 behind |
-| exp_decay/twin/D3 | p_lat | 0.65 ± 0.06 behind | 0.42 ± 0.04 behind‡ | 0.58 ± 0.04 behind | 0.40 ± 0.04 behind |
-| exp_decay/twin/D3 | p_proj | -1.34 ± 0.14 ahead‡ | — | -1.29 ± 0.13 ahead‡ | -0.63 ± 0.08 ahead |
-| exp_decay/twin/D3 | p*_N/10 | -5.34 ± 0.26 ahead | -5.00 ± 0.25 ahead | -4.43 ± 0.23 ahead | -2.70 ± 0.14 ahead |
-| exp_decay/twin/D3 | p*_10N | -1.12 ± 0.14 ahead‡ | -1.22 ± 0.13 ahead‡ | -1.07 ± 0.13 ahead‡ | -0.56 ± 0.08 ahead |
-| exp_decay/twin/D3 | p_LN^* | -1.04 ± 0.13 ahead‡ | -1.15 ± 0.12 ahead‡ | — | -0.69 ± 0.08 ahead |
-| exp_decay/twin/D3 | nested:few_rates | -1.00 ± 0.05 ahead | -0.88 ± 0.04 ahead | 0.34 ± 0.03 behind | 0.10 ± 0.04 behind |
-| exp_decay/twin/D4 | p* | — | -5.07 ± 0.31 ahead | -4.51 ± 0.30 ahead | — |
-| exp_decay/twin/D4 | p_J | — | — | — | 0.87 ± 0.04 behind |
-| exp_decay/twin/D4 | p_U | 0.15 ± 0.08 tie‡ | -0.10 ± 0.07 tie‡ | 0.58 ± 0.07 behind‡ | 0.20 ± 0.09 behind |
-| exp_decay/twin/D4 | p_LN | -0.41 ± 0.09 ahead‡ | -0.65 ± 0.08 ahead‡ | 0.11 ± 0.08 tie‡ | 0.95 ± 0.04 behind |
-| exp_decay/twin/D4 | p_lat | 0.34 ± 0.08 behind‡ | 0.11 ± 0.07 tie‡ | 0.55 ± 0.06 behind‡ | 0.41 ± 0.05 behind |
-| exp_decay/twin/D4 | p_proj | -3.50 ± 0.28 ahead | — | -3.17 ± 0.26 ahead | -1.16 ± 0.12 ahead |
-| exp_decay/twin/D4 | p*_N/10 | -8.66 ± 0.42 ahead | -8.25 ± 0.41 ahead | -7.24 ± 0.39 ahead | -3.70 ± 0.18 ahead |
-| exp_decay/twin/D4 | p*_10N | -2.94 ± 0.27 ahead | -3.05 ± 0.26 ahead | -2.74 ± 0.25 ahead | -0.98 ± 0.12 ahead |
-| exp_decay/twin/D4 | p_LN^* | -2.18 ± 0.19 ahead | -2.31 ± 0.18 ahead | — | -1.09 ± 0.09 ahead |
-| exp_decay/twin/D4 | nested:few_rates | -2.35 ± 0.08 ahead | -2.19 ± 0.07 ahead | 0.17 ± 0.06 behind‡ | -0.17 ± 0.05 ahead |
+| exp_decay/twin/D3 | p_U | 0.18 ± 0.08 behind‡ | -0.04 ± 0.07 tie‡ | 0.29 ± 0.06 behind‡ | 0.10 ± 0.10 tie |
+| exp_decay/twin/D3 | p_LN | -0.44 ± 0.09 ahead‡ | -0.59 ± 0.08 ahead‡ | -0.16 ± 0.08 ahead‡ | 0.81 ± 0.04 behind |
+| exp_decay/twin/D3 | p_lat | 0.65 ± 0.07 behind‡ | 0.42 ± 0.05 behind‡ | 0.58 ± 0.05 behind | 0.40 ± 0.05 behind |
+| exp_decay/twin/D3 | p_proj | -1.34 ± 0.18 ahead‡ | — | -1.29 ± 0.16 ahead‡ | -0.63 ± 0.10 ahead |
+| exp_decay/twin/D3 | p*_N/10 | -5.34 ± 0.32 ahead | -5.00 ± 0.31 ahead | -4.43 ± 0.28 ahead | -2.70 ± 0.18 ahead |
+| exp_decay/twin/D3 | p*_10N | -1.12 ± 0.17 ahead‡ | -1.22 ± 0.16 ahead‡ | -1.07 ± 0.15 ahead‡ | -0.56 ± 0.10 ahead |
+| exp_decay/twin/D3 | p_LN^* | -1.04 ± 0.16 ahead‡ | -1.15 ± 0.15 ahead‡ | — | -0.69 ± 0.09 ahead |
+| exp_decay/twin/D3 | nested:few_rates | -1.00 ± 0.07 ahead | -0.88 ± 0.05 ahead | 0.34 ± 0.03 behind | 0.10 ± 0.05 behind |
+| exp_decay/twin/D4 | p* | — | -5.07 ± 0.38 ahead | -4.51 ± 0.37 ahead | — |
+| exp_decay/twin/D4 | p_J | — | — | — | 0.87 ± 0.05 behind |
+| exp_decay/twin/D4 | p_U | 0.15 ± 0.10 tie‡ | -0.10 ± 0.09 tie‡ | 0.58 ± 0.08 behind‡ | 0.20 ± 0.11 tie |
+| exp_decay/twin/D4 | p_LN | -0.41 ± 0.11 ahead‡ | -0.65 ± 0.10 ahead‡ | 0.11 ± 0.10 tie‡ | 0.95 ± 0.05 behind |
+| exp_decay/twin/D4 | p_lat | 0.34 ± 0.10 behind‡ | 0.11 ± 0.09 tie‡ | 0.55 ± 0.07 behind‡ | 0.41 ± 0.06 behind |
+| exp_decay/twin/D4 | p_proj | -3.50 ± 0.34 ahead | — | -3.17 ± 0.32 ahead‡ | -1.16 ± 0.15 ahead |
+| exp_decay/twin/D4 | p*_N/10 | -8.66 ± 0.52 ahead | -8.25 ± 0.50 ahead | -7.24 ± 0.48 ahead | -3.70 ± 0.23 ahead |
+| exp_decay/twin/D4 | p*_10N | -2.94 ± 0.33 ahead‡ | -3.05 ± 0.31 ahead‡ | -2.74 ± 0.31 ahead‡ | -0.98 ± 0.15 ahead |
+| exp_decay/twin/D4 | p_LN^* | -2.18 ± 0.23 ahead‡ | -2.31 ± 0.22 ahead | — | -1.09 ± 0.11 ahead |
+| exp_decay/twin/D4 | nested:few_rates | -2.35 ± 0.10 ahead | -2.19 ± 0.09 ahead | 0.17 ± 0.07 behind‡ | -0.17 ± 0.06 ahead |
 | hypercone/base/D1 | p* | — | -0.04 ± 0.01 ahead‡ | — | — |
-| hypercone/base/D1 | p_J | — | — | — | 0.04 ± 0.008 behind |
-| hypercone/base/D1 | p_U | 0.05 ± 0.007 behind‡ | 0.02 ± 0.005 behind‡ | — | — |
-| hypercone/base/D1 | p_lat | 0.07 ± 0.002 behind | 0.04 ± 0.002 behind | — | 0.07 ± 0.002 behind |
-| hypercone/base/D1 | p_proj | 0.01 ± 0.01 tie‡ | — | — | 0.01 ± 0.01 tie |
-| hypercone/base/D1 | p*_N/10 | -0.28 ± 0.03 ahead | -0.20 ± 0.02 ahead | — | -0.28 ± 0.03 ahead |
-| hypercone/base/D1 | p*_10N | 0.01 ± 0.01 tie‡ | -0.00 ± 0.008 tie‡ | — | 0.01 ± 0.01 tie |
+| hypercone/base/D1 | p_J | — | — | — | 0.04 ± 0.010 behind |
+| hypercone/base/D1 | p_U | 0.05 ± 0.008 behind‡ | 0.02 ± 0.006 behind‡ | — | — |
+| hypercone/base/D1 | p_lat | 0.07 ± 0.003 behind | 0.04 ± 0.003 behind | — | 0.07 ± 0.003 behind |
+| hypercone/base/D1 | p_proj | 0.01 ± 0.02 tie‡ | — | — | 0.01 ± 0.02 tie |
+| hypercone/base/D1 | p*_N/10 | -0.28 ± 0.03 ahead‡ | -0.20 ± 0.02 ahead‡ | — | -0.28 ± 0.03 ahead |
+| hypercone/base/D1 | p*_10N | 0.01 ± 0.02 tie‡ | -0.00 ± 0.01 tie‡ | — | 0.01 ± 0.02 tie |
 | hypercone/base/D1 | stress:interior | 0.08 ± 0.000 behind | 0.05 ± 0.002 behind | — | 0.08 ± 0.000 behind |
-| hypercone/base/D2 | p* | — | -0.46 ± 0.05 ahead‡ | — | — |
+| hypercone/base/D2 | p* | — | -0.46 ± 0.06 ahead‡ | — | — |
 | hypercone/base/D2 | p_J | — | — | — | 0.02 ± 0.01 tie |
-| hypercone/base/D2 | p_U | -0.24 ± 0.04 ahead‡ | -0.27 ± 0.04 ahead‡ | — | — |
-| hypercone/base/D2 | p_lat | 0.49 ± 0.01 behind | 0.42 ± 0.007 behind | — | -0.00 ± 0.01 tie |
-| hypercone/base/D2 | p_proj | -0.23 ± 0.05 ahead‡ | — | — | -0.03 ± 0.02 tie |
-| hypercone/base/D2 | p*_N/10 | -0.92 ± 0.08 ahead | -0.80 ± 0.07 ahead | — | -0.31 ± 0.03 ahead |
-| hypercone/base/D2 | p*_10N | -0.14 ± 0.04 ahead‡ | -0.16 ± 0.04 ahead‡ | — | 0.01 ± 0.01 tie |
-| hypercone/base/D2 | stress:interior | 0.03 ± 0.02 tie‡ | -0.01 ± 0.02 tie‡ | — | 0.09 ± 0.001 behind |
-| hypercone/base/D3 | p* | — | -0.96 ± 0.09 ahead | — | — |
+| hypercone/base/D2 | p_U | -0.24 ± 0.05 ahead‡ | -0.27 ± 0.05 ahead‡ | — | — |
+| hypercone/base/D2 | p_lat | 0.49 ± 0.01 behind | 0.42 ± 0.009 behind | — | -0.00 ± 0.01 tie |
+| hypercone/base/D2 | p_proj | -0.23 ± 0.06 ahead‡ | — | — | -0.03 ± 0.02 tie |
+| hypercone/base/D2 | p*_N/10 | -0.92 ± 0.10 ahead‡ | -0.80 ± 0.09 ahead‡ | — | -0.31 ± 0.04 ahead |
+| hypercone/base/D2 | p*_10N | -0.14 ± 0.05 ahead‡ | -0.16 ± 0.04 ahead‡ | — | 0.01 ± 0.02 tie |
+| hypercone/base/D2 | stress:interior | 0.03 ± 0.02 tie‡ | -0.01 ± 0.02 tie‡ | — | 0.09 ± 0.002 behind |
+| hypercone/base/D3 | p* | — | -0.96 ± 0.11 ahead‡ | — | — |
 | hypercone/base/D3 | p_J | — | — | — | -0.01 ± 0.01 tie |
-| hypercone/base/D3 | p_U | -0.76 ± 0.08 ahead‡ | -0.77 ± 0.07 ahead | — | — |
-| hypercone/base/D3 | p_lat | 0.71 ± 0.01 behind | 0.58 ± 0.01 behind | — | -0.11 ± 0.02 ahead |
-| hypercone/base/D3 | p_proj | -0.67 ± 0.09 ahead‡ | — | — | -0.03 ± 0.02 ahead |
-| hypercone/base/D3 | p*_N/10 | -1.61 ± 0.13 ahead | -1.52 ± 0.12 ahead | — | -0.26 ± 0.03 ahead |
-| hypercone/base/D3 | p*_10N | -0.33 ± 0.08 ahead‡ | -0.38 ± 0.07 ahead‡ | — | -0.02 ± 0.01 tie |
-| hypercone/base/D3 | stress:interior | -0.32 ± 0.03 ahead‡ | -0.35 ± 0.03 ahead | — | 0.09 ± 0.003 behind |
-| hypercone/base/D4 | p* | — | -1.39 ± 0.12 ahead | — | — |
+| hypercone/base/D3 | p_U | -0.76 ± 0.10 ahead‡ | -0.77 ± 0.09 ahead‡ | — | — |
+| hypercone/base/D3 | p_lat | 0.71 ± 0.02 behind | 0.58 ± 0.01 behind | — | -0.11 ± 0.02 ahead |
+| hypercone/base/D3 | p_proj | -0.67 ± 0.11 ahead‡ | — | — | -0.03 ± 0.02 tie |
+| hypercone/base/D3 | p*_N/10 | -1.61 ± 0.16 ahead‡ | -1.52 ± 0.15 ahead | — | -0.26 ± 0.03 ahead |
+| hypercone/base/D3 | p*_10N | -0.33 ± 0.09 ahead‡ | -0.38 ± 0.09 ahead‡ | — | -0.02 ± 0.02 tie |
+| hypercone/base/D3 | stress:interior | -0.32 ± 0.04 ahead‡ | -0.35 ± 0.04 ahead‡ | — | 0.09 ± 0.003 behind |
+| hypercone/base/D4 | p* | — | -1.39 ± 0.15 ahead‡ | — | — |
 | hypercone/base/D4 | p_J | — | — | — | -0.13 ± 0.02 ahead |
-| hypercone/base/D4 | p_U | -1.50 ± 0.11 ahead | -1.48 ± 0.11 ahead | — | — |
-| hypercone/base/D4 | p_lat | 0.86 ± 0.02 behind | 0.67 ± 0.01 behind | — | -0.19 ± 0.02 ahead |
-| hypercone/base/D4 | p_proj | -0.96 ± 0.12 ahead‡ | — | — | -0.07 ± 0.02 ahead |
-| hypercone/base/D4 | p*_N/10 | -2.01 ± 0.16 ahead | -1.93 ± 0.15 ahead | — | -0.24 ± 0.03 ahead |
-| hypercone/base/D4 | p*_10N | -0.48 ± 0.10 ahead‡ | -0.56 ± 0.10 ahead‡ | — | -0.07 ± 0.02 ahead |
-| hypercone/base/D4 | stress:interior | -0.72 ± 0.04 ahead | -0.73 ± 0.04 ahead | — | 0.10 ± 0.004 behind |
-| hypercone/twin/D1 | p* | — | -0.05 ± 0.01 ahead‡ | — | — |
+| hypercone/base/D4 | p_U | -1.50 ± 0.14 ahead | -1.48 ± 0.13 ahead | — | — |
+| hypercone/base/D4 | p_lat | 0.86 ± 0.02 behind | 0.67 ± 0.02 behind | — | -0.19 ± 0.02 ahead |
+| hypercone/base/D4 | p_proj | -0.96 ± 0.15 ahead‡ | — | — | -0.07 ± 0.02 ahead |
+| hypercone/base/D4 | p*_N/10 | -2.01 ± 0.20 ahead | -1.93 ± 0.18 ahead | — | -0.24 ± 0.03 ahead |
+| hypercone/base/D4 | p*_10N | -0.48 ± 0.13 ahead‡ | -0.56 ± 0.12 ahead‡ | — | -0.07 ± 0.02 ahead |
+| hypercone/base/D4 | stress:interior | -0.72 ± 0.05 ahead | -0.73 ± 0.05 ahead | — | 0.10 ± 0.005 behind |
+| hypercone/twin/D1 | p* | — | -0.05 ± 0.02 ahead‡ | — | — |
 | hypercone/twin/D1 | p_J | — | — | — | 0.04 ± 0.01 behind |
-| hypercone/twin/D1 | p_U | 0.02 ± 0.01 tie‡ | 0.01 ± 0.008 tie‡ | — | — |
-| hypercone/twin/D1 | p_lat | 0.07 ± 0.004 behind | 0.05 ± 0.003 behind | — | 0.07 ± 0.004 behind |
-| hypercone/twin/D1 | p_proj | -0.02 ± 0.01 tie‡ | — | — | -0.02 ± 0.01 tie |
-| hypercone/twin/D1 | p*_N/10 | -0.30 ± 0.03 ahead | -0.22 ± 0.02 ahead | — | -0.30 ± 0.03 ahead |
-| hypercone/twin/D1 | p*_10N | 0.03 ± 0.01 behind‡ | 0.01 ± 0.007 tie‡ | — | 0.03 ± 0.01 behind |
+| hypercone/twin/D1 | p_U | 0.02 ± 0.01 tie‡ | 0.01 ± 0.010 tie‡ | — | — |
+| hypercone/twin/D1 | p_lat | 0.07 ± 0.005 behind | 0.05 ± 0.004 behind | — | 0.07 ± 0.005 behind |
+| hypercone/twin/D1 | p_proj | -0.02 ± 0.02 tie‡ | — | — | -0.02 ± 0.02 tie |
+| hypercone/twin/D1 | p*_N/10 | -0.30 ± 0.03 ahead‡ | -0.22 ± 0.02 ahead‡ | — | -0.30 ± 0.03 ahead |
+| hypercone/twin/D1 | p*_10N | 0.03 ± 0.01 behind‡ | 0.01 ± 0.009 tie‡ | — | 0.03 ± 0.01 behind |
 | hypercone/twin/D1 | stress:interior | 0.08 ± 0.000 behind | 0.05 ± 0.001 behind | — | 0.08 ± 0.000 behind |
-| hypercone/twin/D2 | p* | — | -0.37 ± 0.05 ahead‡ | — | — |
-| hypercone/twin/D2 | p_J | — | — | — | 0.02 ± 0.01 behind |
-| hypercone/twin/D2 | p_U | -0.24 ± 0.04 ahead‡ | -0.26 ± 0.04 ahead‡ | — | — |
-| hypercone/twin/D2 | p_lat | 0.46 ± 0.01 behind | 0.37 ± 0.008 behind | — | 0.01 ± 0.009 tie |
-| hypercone/twin/D2 | p_proj | -0.29 ± 0.05 ahead‡ | — | — | -0.02 ± 0.02 tie |
-| hypercone/twin/D2 | p*_N/10 | -0.88 ± 0.08 ahead | -0.76 ± 0.07 ahead | — | -0.33 ± 0.03 ahead |
-| hypercone/twin/D2 | p*_10N | -0.24 ± 0.04 ahead‡ | -0.25 ± 0.04 ahead‡ | — | -0.02 ± 0.02 tie |
+| hypercone/twin/D2 | p* | — | -0.37 ± 0.06 ahead‡ | — | — |
+| hypercone/twin/D2 | p_J | — | — | — | 0.02 ± 0.01 tie |
+| hypercone/twin/D2 | p_U | -0.24 ± 0.05 ahead‡ | -0.26 ± 0.05 ahead‡ | — | — |
+| hypercone/twin/D2 | p_lat | 0.46 ± 0.01 behind | 0.37 ± 0.010 behind | — | 0.01 ± 0.01 tie |
+| hypercone/twin/D2 | p_proj | -0.29 ± 0.07 ahead‡ | — | — | -0.02 ± 0.02 tie |
+| hypercone/twin/D2 | p*_N/10 | -0.88 ± 0.10 ahead‡ | -0.76 ± 0.08 ahead‡ | — | -0.33 ± 0.04 ahead |
+| hypercone/twin/D2 | p*_10N | -0.24 ± 0.06 ahead‡ | -0.25 ± 0.05 ahead‡ | — | -0.02 ± 0.02 tie |
 | hypercone/twin/D2 | stress:interior | 0.02 ± 0.02 tie‡ | -0.01 ± 0.02 tie‡ | — | 0.08 ± 0.003 behind |
-| hypercone/twin/D3 | p* | — | -0.95 ± 0.09 ahead | — | — |
+| hypercone/twin/D3 | p* | — | -0.95 ± 0.11 ahead‡ | — | — |
 | hypercone/twin/D3 | p_J | — | — | — | -0.02 ± 0.01 tie |
-| hypercone/twin/D3 | p_U | -0.73 ± 0.08 ahead‡ | -0.74 ± 0.07 ahead | — | — |
-| hypercone/twin/D3 | p_lat | 0.70 ± 0.01 behind | 0.56 ± 0.01 behind | — | -0.08 ± 0.02 ahead |
-| hypercone/twin/D3 | p_proj | -0.56 ± 0.08 ahead‡ | — | — | 0.01 ± 0.01 tie |
-| hypercone/twin/D3 | p*_N/10 | -1.54 ± 0.13 ahead | -1.44 ± 0.12 ahead | — | -0.27 ± 0.03 ahead |
-| hypercone/twin/D3 | p*_10N | -0.26 ± 0.06 ahead‡ | -0.31 ± 0.06 ahead‡ | — | -0.01 ± 0.01 tie |
-| hypercone/twin/D3 | stress:interior | -0.25 ± 0.03 ahead‡ | -0.31 ± 0.02 ahead | — | 0.09 ± 0.003 behind |
-| hypercone/twin/D4 | p* | — | -1.33 ± 0.12 ahead | — | — |
-| hypercone/twin/D4 | p_J | — | — | — | -0.09 ± 0.01 ahead |
-| hypercone/twin/D4 | p_U | -1.60 ± 0.13 ahead | -1.59 ± 0.12 ahead | — | — |
+| hypercone/twin/D3 | p_U | -0.73 ± 0.10 ahead‡ | -0.74 ± 0.09 ahead‡ | — | — |
+| hypercone/twin/D3 | p_lat | 0.70 ± 0.02 behind | 0.56 ± 0.01 behind | — | -0.08 ± 0.02 ahead |
+| hypercone/twin/D3 | p_proj | -0.56 ± 0.10 ahead‡ | — | — | 0.01 ± 0.02 tie |
+| hypercone/twin/D3 | p*_N/10 | -1.54 ± 0.16 ahead‡ | -1.44 ± 0.15 ahead‡ | — | -0.27 ± 0.03 ahead |
+| hypercone/twin/D3 | p*_10N | -0.26 ± 0.08 ahead‡ | -0.31 ± 0.07 ahead‡ | — | -0.01 ± 0.02 tie |
+| hypercone/twin/D3 | stress:interior | -0.25 ± 0.03 ahead‡ | -0.31 ± 0.03 ahead | — | 0.09 ± 0.003 behind |
+| hypercone/twin/D4 | p* | — | -1.33 ± 0.14 ahead‡ | — | — |
+| hypercone/twin/D4 | p_J | — | — | — | -0.09 ± 0.02 ahead |
+| hypercone/twin/D4 | p_U | -1.60 ± 0.16 ahead | -1.59 ± 0.15 ahead | — | — |
 | hypercone/twin/D4 | p_lat | 0.81 ± 0.02 behind | 0.64 ± 0.01 behind | — | -0.18 ± 0.02 ahead |
-| hypercone/twin/D4 | p_proj | -0.91 ± 0.11 ahead‡ | — | — | -0.02 ± 0.02 tie |
-| hypercone/twin/D4 | p*_N/10 | -2.63 ± 0.18 ahead | -2.48 ± 0.16 ahead | — | -0.24 ± 0.03 ahead |
-| hypercone/twin/D4 | p*_10N | -0.46 ± 0.10 ahead‡ | -0.53 ± 0.09 ahead‡ | — | -0.05 ± 0.02 ahead |
-| hypercone/twin/D4 | stress:interior | -0.70 ± 0.05 ahead | -0.73 ± 0.04 ahead | — | 0.11 ± 0.003 behind |
-| hypercone/nested/D1 | p* | — | -0.05 ± 0.01 ahead‡ | — | — |
+| hypercone/twin/D4 | p_proj | -0.91 ± 0.14 ahead‡ | — | — | -0.02 ± 0.02 tie |
+| hypercone/twin/D4 | p*_N/10 | -2.63 ± 0.22 ahead | -2.48 ± 0.20 ahead | — | -0.24 ± 0.03 ahead |
+| hypercone/twin/D4 | p*_10N | -0.46 ± 0.12 ahead‡ | -0.53 ± 0.11 ahead‡ | — | -0.05 ± 0.02 ahead |
+| hypercone/twin/D4 | stress:interior | -0.70 ± 0.06 ahead | -0.73 ± 0.05 ahead | — | 0.11 ± 0.004 behind |
+| hypercone/nested/D1 | p* | — | -0.05 ± 0.02 ahead‡ | — | — |
 | hypercone/nested/D1 | p_J | — | — | — | 0.02 ± 0.01 tie |
-| hypercone/nested/D1 | p_U | 0.05 ± 0.006 behind‡ | 0.03 ± 0.005 behind‡ | — | — |
-| hypercone/nested/D1 | p_lat | 0.07 ± 0.005 behind | 0.04 ± 0.003 behind | — | 0.07 ± 0.005 behind |
+| hypercone/nested/D1 | p_U | 0.05 ± 0.008 behind‡ | 0.03 ± 0.006 behind‡ | — | — |
+| hypercone/nested/D1 | p_lat | 0.07 ± 0.006 behind | 0.04 ± 0.004 behind‡ | — | 0.07 ± 0.006 behind |
 | hypercone/nested/D1 | p_proj | 0.02 ± 0.01 tie‡ | — | — | 0.02 ± 0.01 tie |
-| hypercone/nested/D1 | p*_N/10 | -0.25 ± 0.03 ahead‡ | -0.19 ± 0.02 ahead | — | -0.25 ± 0.03 ahead |
-| hypercone/nested/D1 | p*_10N | 0.02 ± 0.01 tie‡ | 0.01 ± 0.009 tie‡ | — | 0.02 ± 0.01 tie |
-| hypercone/nested/D1 | nested:thin | 0.04 ± 0.008 behind‡ | 0.01 ± 0.006 tie‡ | — | 0.04 ± 0.008 behind |
-| hypercone/nested/D1 | nested:thick | 0.02 ± 0.01 behind‡ | 0.02 ± 0.008 behind‡ | — | 0.02 ± 0.01 behind |
-| hypercone/nested/D2 | p* | — | -0.34 ± 0.05 ahead‡ | — | — |
-| hypercone/nested/D2 | p_J | — | — | — | 0.00 ± 0.01 tie |
-| hypercone/nested/D2 | p_U | -0.25 ± 0.04 ahead‡ | -0.27 ± 0.04 ahead‡ | — | — |
-| hypercone/nested/D2 | p_lat | 0.48 ± 0.01 behind | 0.39 ± 0.007 behind | — | -0.01 ± 0.01 tie |
-| hypercone/nested/D2 | p_proj | -0.31 ± 0.05 ahead‡ | — | — | -0.03 ± 0.02 tie |
-| hypercone/nested/D2 | p*_N/10 | -0.81 ± 0.08 ahead | -0.73 ± 0.07 ahead | — | -0.29 ± 0.03 ahead |
-| hypercone/nested/D2 | p*_10N | -0.20 ± 0.05 ahead‡ | -0.21 ± 0.04 ahead‡ | — | 0.01 ± 0.01 tie |
-| hypercone/nested/D2 | nested:thin | -0.84 ± 0.04 ahead | -0.80 ± 0.04 ahead | — | 0.07 ± 0.010 behind |
-| hypercone/nested/D2 | nested:thick | 0.39 ± 0.01 behind | 0.32 ± 0.008 behind | — | 0.02 ± 0.009 tie |
-| hypercone/nested/D3 | p* | — | -0.92 ± 0.09 ahead‡ | — | — |
+| hypercone/nested/D1 | p*_N/10 | -0.25 ± 0.03 ahead‡ | -0.19 ± 0.02 ahead‡ | — | -0.25 ± 0.03 ahead |
+| hypercone/nested/D1 | p*_10N | 0.02 ± 0.02 tie‡ | 0.01 ± 0.01 tie‡ | — | 0.02 ± 0.02 tie |
+| hypercone/nested/D1 | nested:thin | 0.04 ± 0.010 behind‡ | 0.01 ± 0.008 tie‡ | — | 0.04 ± 0.010 behind |
+| hypercone/nested/D1 | nested:thick | 0.02 ± 0.01 tie‡ | 0.02 ± 0.009 behind‡ | — | 0.02 ± 0.01 tie |
+| hypercone/nested/D2 | p* | — | -0.34 ± 0.06 ahead‡ | — | — |
+| hypercone/nested/D2 | p_J | — | — | — | 0.00 ± 0.02 tie |
+| hypercone/nested/D2 | p_U | -0.25 ± 0.05 ahead‡ | -0.27 ± 0.05 ahead‡ | — | — |
+| hypercone/nested/D2 | p_lat | 0.48 ± 0.01 behind | 0.39 ± 0.009 behind | — | -0.01 ± 0.01 tie |
+| hypercone/nested/D2 | p_proj | -0.31 ± 0.07 ahead‡ | — | — | -0.03 ± 0.02 tie |
+| hypercone/nested/D2 | p*_N/10 | -0.81 ± 0.09 ahead‡ | -0.73 ± 0.08 ahead‡ | — | -0.29 ± 0.03 ahead |
+| hypercone/nested/D2 | p*_10N | -0.20 ± 0.06 ahead‡ | -0.21 ± 0.05 ahead‡ | — | 0.01 ± 0.02 tie |
+| hypercone/nested/D2 | nested:thin | -0.84 ± 0.05 ahead | -0.80 ± 0.05 ahead | — | 0.07 ± 0.01 behind |
+| hypercone/nested/D2 | nested:thick | 0.39 ± 0.01 behind | 0.32 ± 0.010 behind | — | 0.02 ± 0.01 tie |
+| hypercone/nested/D3 | p* | — | -0.92 ± 0.11 ahead‡ | — | — |
 | hypercone/nested/D3 | p_J | — | — | — | -0.01 ± 0.01 tie |
-| hypercone/nested/D3 | p_U | -0.69 ± 0.08 ahead‡ | -0.71 ± 0.07 ahead | — | — |
-| hypercone/nested/D3 | p_lat | 0.72 ± 0.01 behind | 0.58 ± 0.010 behind | — | -0.05 ± 0.01 ahead |
-| hypercone/nested/D3 | p_proj | -0.46 ± 0.08 ahead‡ | — | — | 0.00 ± 0.01 tie |
-| hypercone/nested/D3 | p*_N/10 | -1.65 ± 0.13 ahead | -1.55 ± 0.12 ahead | — | -0.27 ± 0.03 ahead |
-| hypercone/nested/D3 | p*_10N | -0.56 ± 0.08 ahead‡ | -0.59 ± 0.08 ahead‡ | — | 0.00 ± 0.01 tie |
-| hypercone/nested/D3 | nested:thin | -2.01 ± 0.08 ahead | -1.91 ± 0.08 ahead | — | 0.07 ± 0.01 behind |
-| hypercone/nested/D3 | nested:thick | 0.48 ± 0.02 behind | 0.36 ± 0.01 behind | — | 0.01 ± 0.010 tie |
-| hypercone/nested/D4 | p* | — | -1.65 ± 0.13 ahead | — | — |
-| hypercone/nested/D4 | p_J | — | — | — | -0.03 ± 0.01 ahead |
-| hypercone/nested/D4 | p_U | -1.47 ± 0.12 ahead | -1.48 ± 0.12 ahead | — | — |
-| hypercone/nested/D4 | p_lat | 0.85 ± 0.02 behind | 0.68 ± 0.01 behind | — | -0.05 ± 0.01 ahead |
-| hypercone/nested/D4 | p_proj | -1.30 ± 0.12 ahead | — | — | -0.02 ± 0.02 tie |
-| hypercone/nested/D4 | p*_N/10 | -2.44 ± 0.19 ahead | -2.32 ± 0.17 ahead | — | -0.31 ± 0.03 ahead |
-| hypercone/nested/D4 | p*_10N | -1.02 ± 0.12 ahead‡ | -1.06 ± 0.11 ahead‡ | — | 0.00 ± 0.01 tie |
-| hypercone/nested/D4 | nested:thin | -3.23 ± 0.11 ahead | -3.12 ± 0.10 ahead | — | 0.09 ± 0.009 behind |
-| hypercone/nested/D4 | nested:thick | 0.48 ± 0.02 behind | 0.34 ± 0.02 behind | — | -0.00 ± 0.01 tie |
+| hypercone/nested/D3 | p_U | -0.69 ± 0.09 ahead‡ | -0.71 ± 0.09 ahead‡ | — | — |
+| hypercone/nested/D3 | p_lat | 0.72 ± 0.02 behind | 0.58 ± 0.01 behind | — | -0.05 ± 0.02 ahead |
+| hypercone/nested/D3 | p_proj | -0.46 ± 0.09 ahead‡ | — | — | 0.00 ± 0.02 tie |
+| hypercone/nested/D3 | p*_N/10 | -1.65 ± 0.16 ahead | -1.55 ± 0.15 ahead | — | -0.27 ± 0.03 ahead |
+| hypercone/nested/D3 | p*_10N | -0.56 ± 0.10 ahead‡ | -0.59 ± 0.10 ahead‡ | — | 0.00 ± 0.02 tie |
+| hypercone/nested/D3 | nested:thin | -2.01 ± 0.10 ahead | -1.91 ± 0.09 ahead | — | 0.07 ± 0.01 behind |
+| hypercone/nested/D3 | nested:thick | 0.48 ± 0.02 behind | 0.36 ± 0.02 behind | — | 0.01 ± 0.01 tie |
+| hypercone/nested/D4 | p* | — | -1.65 ± 0.16 ahead | — | — |
+| hypercone/nested/D4 | p_J | — | — | — | -0.03 ± 0.02 tie |
+| hypercone/nested/D4 | p_U | -1.47 ± 0.15 ahead‡ | -1.48 ± 0.14 ahead | — | — |
+| hypercone/nested/D4 | p_lat | 0.85 ± 0.02 behind | 0.68 ± 0.02 behind | — | -0.05 ± 0.02 ahead |
+| hypercone/nested/D4 | p_proj | -1.30 ± 0.15 ahead‡ | — | — | -0.02 ± 0.02 tie |
+| hypercone/nested/D4 | p*_N/10 | -2.44 ± 0.23 ahead | -2.32 ± 0.21 ahead | — | -0.31 ± 0.03 ahead |
+| hypercone/nested/D4 | p*_10N | -1.02 ± 0.15 ahead‡ | -1.06 ± 0.14 ahead‡ | — | 0.00 ± 0.02 tie |
+| hypercone/nested/D4 | nested:thin | -3.23 ± 0.13 ahead | -3.12 ± 0.12 ahead | — | 0.09 ± 0.01 behind |
+| hypercone/nested/D4 | nested:thick | 0.48 ± 0.03 behind | 0.34 ± 0.03 behind | — | -0.00 ± 0.01 tie |
 | hypercone/falloff0.1/D2 | p* | — | — | — | — |
-| hypercone/falloff0.1/D2 | p_J | — | — | — | 0.03 ± 0.010 behind |
-| hypercone/falloff0.1/D2 | p_U | -0.24 ± 0.04 ahead‡ | — | — | — |
-| hypercone/falloff0.1/D2 | stress:interior | 0.05 ± 0.02 behind‡ | — | — | 0.08 ± 0.002 behind |
+| hypercone/falloff0.1/D2 | p_J | — | — | — | 0.03 ± 0.01 behind |
+| hypercone/falloff0.1/D2 | p_U | -0.24 ± 0.05 ahead‡ | — | — | — |
+| hypercone/falloff0.1/D2 | stress:interior | 0.05 ± 0.02 behind‡ | — | — | 0.08 ± 0.003 behind |
 | hypercone/falloff0.1/D3 | p* | — | — | — | — |
-| hypercone/falloff0.1/D3 | p_J | — | — | — | -0.03 ± 0.01 tie |
-| hypercone/falloff0.1/D3 | p_U | -0.88 ± 0.08 ahead | — | — | — |
-| hypercone/falloff0.1/D3 | stress:interior | -0.37 ± 0.04 ahead‡ | — | — | 0.08 ± 0.003 behind |
+| hypercone/falloff0.1/D3 | p_J | — | — | — | -0.03 ± 0.02 tie |
+| hypercone/falloff0.1/D3 | p_U | -0.88 ± 0.10 ahead‡ | — | — | — |
+| hypercone/falloff0.1/D3 | stress:interior | -0.37 ± 0.05 ahead‡ | — | — | 0.08 ± 0.004 behind |
 | hypercone/falloff0.1/D4 | p* | — | — | — | — |
-| hypercone/falloff0.1/D4 | p_J | — | — | — | -0.03 ± 0.01 ahead |
-| hypercone/falloff0.1/D4 | p_U | -1.64 ± 0.13 ahead | — | — | — |
-| hypercone/falloff0.1/D4 | stress:interior | -0.75 ± 0.04 ahead | — | — | 0.09 ± 0.002 behind |
-| hypercone/curv0.5/D2 | p* | — | -0.27 ± 0.03 ahead‡ | — | — |
-| hypercone/curv0.5/D2 | p_J | — | — | — | 0.06 ± 0.03 behind |
-| hypercone/curv0.5/D2 | p_U | -0.12 ± 0.04 ahead‡ | -0.19 ± 0.03 ahead‡ | — | 0.18 ± 0.03 behind |
-| hypercone/curv0.5/D2 | p_lat | 0.40 ± 0.02 behind | 0.22 ± 0.02 behind | — | -0.07 ± 0.02 ahead |
-| hypercone/curv0.5/D2 | p_proj | -0.18 ± 0.04 ahead‡ | — | — | -0.19 ± 0.04 ahead |
-| hypercone/curv0.5/D2 | p*_N/10 | -1.08 ± 0.06 ahead | -0.87 ± 0.05 ahead | — | -0.71 ± 0.05 ahead |
-| hypercone/curv0.5/D2 | p*_10N | 0.05 ± 0.03 tie‡ | -0.01 ± 0.02 tie‡ | — | -0.06 ± 0.03 tie |
-| hypercone/curv0.5/D2 | stress:vertex | -0.57 ± 0.04 ahead | -0.52 ± 0.03 ahead | — | -0.84 ± 0.04 ahead |
-| hypercone/curv0.5/D2 | p_ref | -0.02 ± 0.04 tie‡ | -0.12 ± 0.03 ahead‡ | — | 0.20 ± 0.03 behind |
-| hypercone/curv0.5/D3 | p* | — | -0.55 ± 0.06 ahead‡ | — | — |
+| hypercone/falloff0.1/D4 | p_J | — | — | — | -0.03 ± 0.02 tie |
+| hypercone/falloff0.1/D4 | p_U | -1.64 ± 0.16 ahead | — | — | — |
+| hypercone/falloff0.1/D4 | stress:interior | -0.75 ± 0.05 ahead | — | — | 0.09 ± 0.002 behind |
+| hypercone/curv0.5/D2 | p* | — | -0.27 ± 0.04 ahead‡ | — | — |
+| hypercone/curv0.5/D2 | p_J | — | — | — | 0.06 ± 0.03 tie |
+| hypercone/curv0.5/D2 | p_U | -0.12 ± 0.05 ahead‡ | -0.19 ± 0.04 ahead‡ | — | 0.18 ± 0.04 behind |
+| hypercone/curv0.5/D2 | p_lat | 0.40 ± 0.03 behind | 0.22 ± 0.02 behind | — | -0.07 ± 0.03 ahead |
+| hypercone/curv0.5/D2 | p_proj | -0.18 ± 0.05 ahead‡ | — | — | -0.19 ± 0.05 ahead |
+| hypercone/curv0.5/D2 | p*_N/10 | -1.08 ± 0.08 ahead | -0.87 ± 0.06 ahead | — | -0.71 ± 0.06 ahead |
+| hypercone/curv0.5/D2 | p*_10N | 0.05 ± 0.04 tie‡ | -0.01 ± 0.03 tie‡ | — | -0.06 ± 0.04 tie |
+| hypercone/curv0.5/D2 | stress:vertex | -0.57 ± 0.05 ahead | -0.52 ± 0.04 ahead | — | -0.84 ± 0.05 ahead |
+| hypercone/curv0.5/D2 | p_ref | -0.02 ± 0.05 tie‡ | -0.12 ± 0.04 ahead‡ | — | 0.20 ± 0.03 behind |
+| hypercone/curv0.5/D3 | p* | — | -0.55 ± 0.07 ahead‡ | — | — |
 | hypercone/curv0.5/D3 | p_J | — | — | — | -0.02 ± 0.03 tie |
-| hypercone/curv0.5/D3 | p_U | -0.47 ± 0.07 ahead‡ | -0.56 ± 0.06 ahead‡ | — | 0.24 ± 0.03 behind |
-| hypercone/curv0.5/D3 | p_lat | 0.60 ± 0.03 behind | 0.40 ± 0.02 behind | — | -0.12 ± 0.02 ahead |
-| hypercone/curv0.5/D3 | p_proj | -0.43 ± 0.07 ahead‡ | — | — | -0.14 ± 0.04 ahead |
-| hypercone/curv0.5/D3 | p*_N/10 | -1.75 ± 0.10 ahead | -1.50 ± 0.09 ahead | — | -0.73 ± 0.05 ahead |
-| hypercone/curv0.5/D3 | p*_10N | -0.05 ± 0.05 tie‡ | -0.16 ± 0.04 ahead‡ | — | -0.03 ± 0.03 tie |
-| hypercone/curv0.5/D3 | stress:vertex | -0.44 ± 0.05 ahead‡ | -0.47 ± 0.04 ahead | — | -0.78 ± 0.04 ahead |
-| hypercone/curv0.5/D3 | p_ref | -0.54 ± 0.07 ahead‡ | -0.61 ± 0.06 ahead | — | 0.25 ± 0.02 behind |
-| hypercone/curv0.5/D4 | p* | — | -1.10 ± 0.10 ahead | — | — |
+| hypercone/curv0.5/D3 | p_U | -0.47 ± 0.08 ahead‡ | -0.56 ± 0.07 ahead‡ | — | 0.24 ± 0.03 behind |
+| hypercone/curv0.5/D3 | p_lat | 0.60 ± 0.03 behind | 0.40 ± 0.02 behind | — | -0.12 ± 0.03 ahead |
+| hypercone/curv0.5/D3 | p_proj | -0.43 ± 0.09 ahead‡ | — | — | -0.14 ± 0.05 ahead |
+| hypercone/curv0.5/D3 | p*_N/10 | -1.75 ± 0.13 ahead | -1.50 ± 0.11 ahead | — | -0.73 ± 0.06 ahead |
+| hypercone/curv0.5/D3 | p*_10N | -0.05 ± 0.06 tie‡ | -0.16 ± 0.05 ahead‡ | — | -0.03 ± 0.04 tie |
+| hypercone/curv0.5/D3 | stress:vertex | -0.44 ± 0.06 ahead‡ | -0.47 ± 0.04 ahead | — | -0.78 ± 0.05 ahead |
+| hypercone/curv0.5/D3 | p_ref | -0.54 ± 0.09 ahead‡ | -0.61 ± 0.08 ahead‡ | — | 0.25 ± 0.03 behind |
+| hypercone/curv0.5/D4 | p* | — | -1.10 ± 0.12 ahead‡ | — | — |
 | hypercone/curv0.5/D4 | p_J | — | — | — | -0.14 ± 0.03 ahead |
-| hypercone/curv0.5/D4 | p_U | -1.24 ± 0.12 ahead | -1.30 ± 0.11 ahead | — | 0.18 ± 0.03 behind |
+| hypercone/curv0.5/D4 | p_U | -1.24 ± 0.15 ahead‡ | -1.30 ± 0.13 ahead‡ | — | 0.18 ± 0.04 behind |
 | hypercone/curv0.5/D4 | p_lat | 0.68 ± 0.03 behind | 0.47 ± 0.02 behind | — | -0.11 ± 0.03 ahead |
-| hypercone/curv0.5/D4 | p_proj | -0.64 ± 0.09 ahead‡ | — | — | -0.11 ± 0.03 ahead |
-| hypercone/curv0.5/D4 | p*_N/10 | -2.41 ± 0.15 ahead | -2.10 ± 0.14 ahead | — | -0.79 ± 0.05 ahead |
-| hypercone/curv0.5/D4 | p*_10N | -0.31 ± 0.08 ahead‡ | -0.40 ± 0.07 ahead‡ | — | -0.08 ± 0.03 ahead |
-| hypercone/curv0.5/D4 | stress:vertex | -0.41 ± 0.05 ahead‡ | -0.33 ± 0.04 ahead‡ | — | -0.78 ± 0.04 ahead |
-| hypercone/curv0.5/D4 | p_ref | -1.35 ± 0.11 ahead | -1.41 ± 0.10 ahead | — | 0.24 ± 0.02 behind |
+| hypercone/curv0.5/D4 | p_proj | -0.64 ± 0.11 ahead‡ | — | — | -0.11 ± 0.04 ahead |
+| hypercone/curv0.5/D4 | p*_N/10 | -2.41 ± 0.18 ahead | -2.10 ± 0.17 ahead | — | -0.79 ± 0.06 ahead |
+| hypercone/curv0.5/D4 | p*_10N | -0.31 ± 0.09 ahead‡ | -0.40 ± 0.08 ahead‡ | — | -0.08 ± 0.04 tie |
+| hypercone/curv0.5/D4 | stress:vertex | -0.41 ± 0.06 ahead‡ | -0.33 ± 0.05 ahead‡ | — | -0.78 ± 0.05 ahead |
+| hypercone/curv0.5/D4 | p_ref | -1.35 ± 0.13 ahead | -1.41 ± 0.12 ahead | — | 0.24 ± 0.03 behind |
 | hypercone/curv0.25/D2 | p* | — | -0.34 ± 0.04 ahead‡ | — | — |
 | hypercone/curv0.25/D2 | p_J | — | — | — | 0.07 ± 0.03 behind |
-| hypercone/curv0.25/D2 | p_U | -0.07 ± 0.04 tie‡ | -0.17 ± 0.03 ahead‡ | — | 0.28 ± 0.03 behind |
+| hypercone/curv0.25/D2 | p_U | -0.07 ± 0.05 tie‡ | -0.17 ± 0.04 ahead‡ | — | 0.28 ± 0.04 behind |
 | hypercone/curv0.25/D2 | p_lat | 0.38 ± 0.03 behind | 0.21 ± 0.02 behind | — | -0.06 ± 0.03 ahead |
-| hypercone/curv0.25/D2 | p_proj | -0.14 ± 0.04 ahead‡ | — | — | -0.15 ± 0.04 ahead |
-| hypercone/curv0.25/D2 | p*_N/10 | -1.13 ± 0.06 ahead | -0.88 ± 0.05 ahead | — | -0.65 ± 0.05 ahead |
-| hypercone/curv0.25/D2 | p*_10N | 0.03 ± 0.04 tie‡ | -0.05 ± 0.02 tie‡ | — | -0.05 ± 0.03 tie |
-| hypercone/curv0.25/D2 | stress:vertex | -0.95 ± 0.05 ahead | -0.86 ± 0.04 ahead | — | -0.84 ± 0.04 ahead |
-| hypercone/curv0.25/D2 | p_ref | -0.06 ± 0.04 tie‡ | -0.15 ± 0.03 ahead‡ | — | 0.24 ± 0.03 behind |
-| hypercone/curv0.25/D3 | p* | — | -0.63 ± 0.06 ahead | — | — |
+| hypercone/curv0.25/D2 | p_proj | -0.14 ± 0.06 ahead‡ | — | — | -0.15 ± 0.05 ahead |
+| hypercone/curv0.25/D2 | p*_N/10 | -1.13 ± 0.08 ahead | -0.88 ± 0.06 ahead | — | -0.65 ± 0.06 ahead |
+| hypercone/curv0.25/D2 | p*_10N | 0.03 ± 0.04 tie‡ | -0.05 ± 0.03 tie‡ | — | -0.05 ± 0.04 tie |
+| hypercone/curv0.25/D2 | stress:vertex | -0.95 ± 0.06 ahead | -0.86 ± 0.05 ahead | — | -0.84 ± 0.05 ahead |
+| hypercone/curv0.25/D2 | p_ref | -0.06 ± 0.05 tie‡ | -0.15 ± 0.03 ahead‡ | — | 0.24 ± 0.03 behind |
+| hypercone/curv0.25/D3 | p* | — | -0.63 ± 0.08 ahead‡ | — | — |
 | hypercone/curv0.25/D3 | p_J | — | — | — | -0.04 ± 0.03 tie |
-| hypercone/curv0.25/D3 | p_U | -0.70 ± 0.08 ahead‡ | -0.77 ± 0.07 ahead | — | 0.23 ± 0.03 behind |
-| hypercone/curv0.25/D3 | p_lat | 0.60 ± 0.03 behind | 0.38 ± 0.02 behind | — | -0.09 ± 0.02 ahead |
-| hypercone/curv0.25/D3 | p_proj | -0.41 ± 0.07 ahead‡ | — | — | -0.09 ± 0.03 ahead |
-| hypercone/curv0.25/D3 | p*_N/10 | -1.97 ± 0.11 ahead | -1.67 ± 0.09 ahead | — | -0.69 ± 0.05 ahead |
-| hypercone/curv0.25/D3 | p*_10N | -0.15 ± 0.05 ahead‡ | -0.22 ± 0.04 ahead‡ | — | -0.09 ± 0.03 ahead |
-| hypercone/curv0.25/D3 | stress:vertex | -1.07 ± 0.07 ahead | -0.88 ± 0.05 ahead | — | -0.77 ± 0.04 ahead |
-| hypercone/curv0.25/D3 | p_ref | -0.61 ± 0.07 ahead‡ | -0.67 ± 0.06 ahead | — | 0.22 ± 0.03 behind |
-| hypercone/curv0.25/D4 | p* | — | -1.08 ± 0.10 ahead | — | — |
+| hypercone/curv0.25/D3 | p_U | -0.70 ± 0.10 ahead‡ | -0.77 ± 0.08 ahead‡ | — | 0.23 ± 0.03 behind |
+| hypercone/curv0.25/D3 | p_lat | 0.60 ± 0.03 behind | 0.38 ± 0.02 behind | — | -0.09 ± 0.03 ahead |
+| hypercone/curv0.25/D3 | p_proj | -0.41 ± 0.08 ahead‡ | — | — | -0.09 ± 0.04 ahead |
+| hypercone/curv0.25/D3 | p*_N/10 | -1.97 ± 0.13 ahead | -1.67 ± 0.11 ahead | — | -0.69 ± 0.06 ahead |
+| hypercone/curv0.25/D3 | p*_10N | -0.15 ± 0.07 ahead‡ | -0.22 ± 0.05 ahead‡ | — | -0.09 ± 0.04 ahead |
+| hypercone/curv0.25/D3 | stress:vertex | -1.07 ± 0.08 ahead | -0.88 ± 0.06 ahead | — | -0.77 ± 0.05 ahead |
+| hypercone/curv0.25/D3 | p_ref | -0.61 ± 0.09 ahead‡ | -0.67 ± 0.08 ahead‡ | — | 0.22 ± 0.03 behind |
+| hypercone/curv0.25/D4 | p* | — | -1.08 ± 0.12 ahead‡ | — | — |
 | hypercone/curv0.25/D4 | p_J | — | — | — | -0.11 ± 0.03 ahead |
-| hypercone/curv0.25/D4 | p_U | -1.32 ± 0.11 ahead | -1.38 ± 0.10 ahead | — | 0.20 ± 0.03 behind |
-| hypercone/curv0.25/D4 | p_lat | 0.68 ± 0.03 behind | 0.49 ± 0.02 behind | — | -0.11 ± 0.02 ahead |
-| hypercone/curv0.25/D4 | p_proj | -0.62 ± 0.08 ahead‡ | — | — | -0.11 ± 0.03 ahead |
-| hypercone/curv0.25/D4 | p*_N/10 | -2.34 ± 0.14 ahead | -2.09 ± 0.13 ahead | — | -0.69 ± 0.05 ahead |
-| hypercone/curv0.25/D4 | p*_10N | -0.31 ± 0.07 ahead‡ | -0.38 ± 0.06 ahead‡ | — | -0.13 ± 0.03 ahead |
-| hypercone/curv0.25/D4 | stress:vertex | -1.37 ± 0.08 ahead | -1.20 ± 0.07 ahead | — | -0.77 ± 0.04 ahead |
-| hypercone/curv0.25/D4 | p_ref | -0.98 ± 0.10 ahead‡ | -1.08 ± 0.09 ahead | — | 0.26 ± 0.03 behind |
+| hypercone/curv0.25/D4 | p_U | -1.32 ± 0.13 ahead | -1.38 ± 0.12 ahead | — | 0.20 ± 0.04 behind |
+| hypercone/curv0.25/D4 | p_lat | 0.68 ± 0.04 behind | 0.49 ± 0.03 behind | — | -0.11 ± 0.03 ahead |
+| hypercone/curv0.25/D4 | p_proj | -0.62 ± 0.10 ahead‡ | — | — | -0.11 ± 0.04 ahead |
+| hypercone/curv0.25/D4 | p*_N/10 | -2.34 ± 0.18 ahead | -2.09 ± 0.16 ahead | — | -0.69 ± 0.06 ahead |
+| hypercone/curv0.25/D4 | p*_10N | -0.31 ± 0.09 ahead‡ | -0.38 ± 0.08 ahead‡ | — | -0.13 ± 0.04 ahead |
+| hypercone/curv0.25/D4 | stress:vertex | -1.37 ± 0.10 ahead | -1.20 ± 0.08 ahead | — | -0.77 ± 0.05 ahead |
+| hypercone/curv0.25/D4 | p_ref | -0.98 ± 0.12 ahead‡ | -1.08 ± 0.11 ahead‡ | — | 0.26 ± 0.03 behind |
 | exp_decay/sigma0.05/D1 | p* | — | — | — | — |
-| exp_decay/sigma0.05/D1 | p_J | — | — | — | -0.27 ± 0.03 ahead |
-| exp_decay/sigma0.05/D1 | p_U | -0.00 ± 0.010 tie‡ | — | — | -0.03 ± 0.08 tie |
+| exp_decay/sigma0.05/D1 | p_J | — | — | — | -0.27 ± 0.04 ahead |
+| exp_decay/sigma0.05/D1 | p_U | -0.00 ± 0.01 tie‡ | — | — | -0.03 ± 0.10 tie |
 | exp_decay/sigma0.05/D1 | p_LN | -0.06 ± 0.02 ahead‡ | — | — | 0.52 ± 0.03 behind |
 | exp_decay/sigma0.05/D1 | nested:few_rates | 0.04 ± 0.000 behind | — | — | 0.02 ± 0.02 tie |
 | exp_decay/sigma0.05/D2 | p* | — | — | — | — |
 | exp_decay/sigma0.05/D2 | p_J | — | — | — | 0.19 ± 0.02 behind |
-| exp_decay/sigma0.05/D2 | p_U | -0.03 ± 0.03 tie‡ | — | — | 0.29 ± 0.03 behind |
-| exp_decay/sigma0.05/D2 | p_LN | -0.36 ± 0.05 ahead‡ | — | — | 0.65 ± 0.03 behind |
-| exp_decay/sigma0.05/D2 | nested:few_rates | -0.43 ± 0.03 ahead | — | — | 0.57 ± 0.02 behind |
-| exp_decay/sigma0.05/D2 | p_ref[slowest] | -0.06 ± 0.03 tie‡ | — | — | 0.18 ± 0.02 behind |
-| exp_decay/sigma0.05/D2 | p_ref[fastest] | 0.09 ± 0.03 behind‡ | — | — | 0.01 ± 0.03 tie |
-| exp_decay/sigma0.05/D2 | p_ref[stiffest] | -0.55 ± 0.07 ahead‡ | — | — | -0.15 ± 0.04 ahead |
+| exp_decay/sigma0.05/D2 | p_U | -0.03 ± 0.04 tie‡ | — | — | 0.29 ± 0.04 behind |
+| exp_decay/sigma0.05/D2 | p_LN | -0.36 ± 0.06 ahead‡ | — | — | 0.65 ± 0.04 behind |
+| exp_decay/sigma0.05/D2 | nested:few_rates | -0.43 ± 0.04 ahead | — | — | 0.57 ± 0.02 behind |
+| exp_decay/sigma0.05/D2 | p_ref[slowest] | -0.06 ± 0.04 tie‡ | — | — | 0.18 ± 0.03 behind |
+| exp_decay/sigma0.05/D2 | p_ref[fastest] | 0.09 ± 0.04 behind‡ | — | — | 0.01 ± 0.04 tie |
+| exp_decay/sigma0.05/D2 | p_ref[stiffest] | -0.55 ± 0.09 ahead‡ | — | — | -0.15 ± 0.05 ahead |
 | exp_decay/sigma0.05/D3 | p* | — | — | — | — |
-| exp_decay/sigma0.05/D3 | p_J | — | — | — | 0.74 ± 0.03 behind |
-| exp_decay/sigma0.05/D3 | p_U | 0.00 ± 0.07 tie‡ | — | — | 0.47 ± 0.05 behind |
-| exp_decay/sigma0.05/D3 | p_LN | -0.54 ± 0.07 ahead‡ | — | — | 0.83 ± 0.03 behind |
-| exp_decay/sigma0.05/D3 | nested:few_rates | -2.27 ± 0.06 ahead | — | — | -0.16 ± 0.05 ahead |
-| exp_decay/sigma0.05/D3 | p_ref[slowest] | -0.31 ± 0.07 ahead‡ | — | — | 0.49 ± 0.04 behind |
-| exp_decay/sigma0.05/D3 | p_ref[fastest] | 0.45 ± 0.06 behind‡ | — | — | 0.32 ± 0.04 behind |
+| exp_decay/sigma0.05/D3 | p_J | — | — | — | 0.74 ± 0.04 behind |
+| exp_decay/sigma0.05/D3 | p_U | 0.00 ± 0.08 tie‡ | — | — | 0.47 ± 0.06 behind |
+| exp_decay/sigma0.05/D3 | p_LN | -0.54 ± 0.09 ahead‡ | — | — | 0.83 ± 0.04 behind |
+| exp_decay/sigma0.05/D3 | nested:few_rates | -2.27 ± 0.07 ahead | — | — | -0.16 ± 0.06 ahead |
+| exp_decay/sigma0.05/D3 | p_ref[slowest] | -0.31 ± 0.09 ahead‡ | — | — | 0.49 ± 0.05 behind |
+| exp_decay/sigma0.05/D3 | p_ref[fastest] | 0.45 ± 0.07 behind‡ | — | — | 0.32 ± 0.05 behind |
 | exp_decay/sigma0.05/D4 | p* | — | — | — | — |
-| exp_decay/sigma0.05/D4 | p_J | — | — | — | 1.20 ± 0.04 behind |
-| exp_decay/sigma0.05/D4 | p_U | -0.09 ± 0.09 tie‡ | — | — | 0.54 ± 0.06 behind |
-| exp_decay/sigma0.05/D4 | p_LN | -0.73 ± 0.10 ahead‡ | — | — | 0.92 ± 0.04 behind |
-| exp_decay/sigma0.05/D4 | nested:few_rates | -4.81 ± 0.09 ahead | — | — | -0.66 ± 0.05 ahead |
-| exp_decay/sigma0.05/D4 | p_ref[slowest] | -0.34 ± 0.09 ahead‡ | — | — | 0.85 ± 0.04 behind |
-| exp_decay/sigma0.05/D4 | p_ref[fastest] | 0.90 ± 0.06 behind | — | — | 0.62 ± 0.04 behind |
+| exp_decay/sigma0.05/D4 | p_J | — | — | — | 1.20 ± 0.05 behind |
+| exp_decay/sigma0.05/D4 | p_U | -0.09 ± 0.11 tie‡ | — | — | 0.54 ± 0.07 behind |
+| exp_decay/sigma0.05/D4 | p_LN | -0.73 ± 0.12 ahead‡ | — | — | 0.92 ± 0.05 behind |
+| exp_decay/sigma0.05/D4 | nested:few_rates | -4.81 ± 0.12 ahead | — | — | -0.66 ± 0.06 ahead |
+| exp_decay/sigma0.05/D4 | p_ref[slowest] | -0.34 ± 0.11 ahead‡ | — | — | 0.85 ± 0.05 behind |
+| exp_decay/sigma0.05/D4 | p_ref[fastest] | 0.90 ± 0.07 behind | — | — | 0.62 ± 0.05 behind |
 | exp_decay/sigma0.2/D1 | p* | — | — | — | — |
-| exp_decay/sigma0.2/D1 | p_J | — | — | — | -0.21 ± 0.03 ahead |
-| exp_decay/sigma0.2/D1 | p_U | -0.02 ± 0.02 tie‡ | — | — | -0.02 ± 0.07 tie |
-| exp_decay/sigma0.2/D1 | p_LN | -0.11 ± 0.02 ahead‡ | — | — | 0.47 ± 0.02 behind |
+| exp_decay/sigma0.2/D1 | p_J | — | — | — | -0.21 ± 0.04 ahead |
+| exp_decay/sigma0.2/D1 | p_U | -0.02 ± 0.02 tie‡ | — | — | -0.02 ± 0.09 tie |
+| exp_decay/sigma0.2/D1 | p_LN | -0.11 ± 0.03 ahead‡ | — | — | 0.47 ± 0.03 behind |
 | exp_decay/sigma0.2/D1 | nested:few_rates | 0.13 ± 0.000 behind | — | — | 0.15 ± 0.02 behind |
 | exp_decay/sigma0.2/D2 | p* | — | — | — | — |
 | exp_decay/sigma0.2/D2 | p_J | — | — | — | 0.43 ± 0.03 behind |
-| exp_decay/sigma0.2/D2 | p_U | 0.10 ± 0.04 behind‡ | — | — | 0.33 ± 0.03 behind |
-| exp_decay/sigma0.2/D2 | p_LN | -0.17 ± 0.05 ahead‡ | — | — | 0.65 ± 0.02 behind |
-| exp_decay/sigma0.2/D2 | nested:few_rates | 0.25 ± 0.02 behind | — | — | 0.55 ± 0.01 behind |
-| exp_decay/sigma0.2/D2 | p_ref[slowest] | 0.05 ± 0.04 tie‡ | — | — | 0.20 ± 0.03 behind |
-| exp_decay/sigma0.2/D2 | p_ref[fastest] | 0.32 ± 0.04 behind‡ | — | — | 0.23 ± 0.03 behind |
-| exp_decay/sigma0.2/D2 | p_ref[stiffest] | -0.64 ± 0.07 ahead‡ | — | — | -0.22 ± 0.04 ahead |
+| exp_decay/sigma0.2/D2 | p_U | 0.10 ± 0.05 tie‡ | — | — | 0.33 ± 0.04 behind |
+| exp_decay/sigma0.2/D2 | p_LN | -0.17 ± 0.06 ahead‡ | — | — | 0.65 ± 0.03 behind |
+| exp_decay/sigma0.2/D2 | nested:few_rates | 0.25 ± 0.03 behind‡ | — | — | 0.55 ± 0.01 behind |
+| exp_decay/sigma0.2/D2 | p_ref[slowest] | 0.05 ± 0.06 tie‡ | — | — | 0.20 ± 0.04 behind |
+| exp_decay/sigma0.2/D2 | p_ref[fastest] | 0.32 ± 0.05 behind‡ | — | — | 0.23 ± 0.04 behind |
+| exp_decay/sigma0.2/D2 | p_ref[stiffest] | -0.64 ± 0.09 ahead‡ | — | — | -0.22 ± 0.05 ahead |
 | exp_decay/sigma0.2/D3 | p* | — | — | — | — |
 | exp_decay/sigma0.2/D3 | p_J | — | — | — | 0.92 ± 0.04 behind |
-| exp_decay/sigma0.2/D3 | p_U | 0.28 ± 0.06 behind‡ | — | — | 0.60 ± 0.04 behind |
-| exp_decay/sigma0.2/D3 | p_LN | -0.39 ± 0.07 ahead‡ | — | — | 0.72 ± 0.03 behind |
-| exp_decay/sigma0.2/D3 | nested:few_rates | 0.12 ± 0.04 behind‡ | — | — | 0.61 ± 0.03 behind |
-| exp_decay/sigma0.2/D3 | p_ref[slowest] | 0.10 ± 0.07 tie‡ | — | — | 0.54 ± 0.04 behind |
-| exp_decay/sigma0.2/D3 | p_ref[fastest] | 0.74 ± 0.05 behind | — | — | 0.62 ± 0.04 behind |
+| exp_decay/sigma0.2/D3 | p_U | 0.28 ± 0.08 behind‡ | — | — | 0.60 ± 0.05 behind |
+| exp_decay/sigma0.2/D3 | p_LN | -0.39 ± 0.09 ahead‡ | — | — | 0.72 ± 0.04 behind |
+| exp_decay/sigma0.2/D3 | nested:few_rates | 0.12 ± 0.05 behind‡ | — | — | 0.61 ± 0.03 behind |
+| exp_decay/sigma0.2/D3 | p_ref[slowest] | 0.10 ± 0.09 tie‡ | — | — | 0.54 ± 0.05 behind |
+| exp_decay/sigma0.2/D3 | p_ref[fastest] | 0.74 ± 0.06 behind | — | — | 0.62 ± 0.04 behind |
 | exp_decay/sigma0.2/D4 | p* | — | — | — | — |
-| exp_decay/sigma0.2/D4 | p_J | — | — | — | 1.23 ± 0.04 behind |
-| exp_decay/sigma0.2/D4 | p_U | 0.28 ± 0.08 behind‡ | — | — | 0.70 ± 0.05 behind |
-| exp_decay/sigma0.2/D4 | p_LN | -0.01 ± 0.08 tie‡ | — | — | 0.90 ± 0.03 behind |
-| exp_decay/sigma0.2/D4 | nested:few_rates | -0.43 ± 0.06 ahead‡ | — | — | 0.43 ± 0.04 behind |
-| exp_decay/sigma0.2/D4 | p_ref[slowest] | 0.06 ± 0.08 tie‡ | — | — | 0.74 ± 0.04 behind |
-| exp_decay/sigma0.2/D4 | p_ref[fastest] | 1.09 ± 0.06 behind | — | — | 0.94 ± 0.04 behind |
+| exp_decay/sigma0.2/D4 | p_J | — | — | — | 1.23 ± 0.05 behind |
+| exp_decay/sigma0.2/D4 | p_U | 0.28 ± 0.10 behind‡ | — | — | 0.70 ± 0.06 behind |
+| exp_decay/sigma0.2/D4 | p_LN | -0.01 ± 0.10 tie‡ | — | — | 0.90 ± 0.04 behind |
+| exp_decay/sigma0.2/D4 | nested:few_rates | -0.43 ± 0.08 ahead‡ | — | — | 0.43 ± 0.05 behind |
+| exp_decay/sigma0.2/D4 | p_ref[slowest] | 0.06 ± 0.10 tie‡ | — | — | 0.74 ± 0.05 behind |
+| exp_decay/sigma0.2/D4 | p_ref[fastest] | 1.09 ± 0.07 behind | — | — | 0.94 ± 0.05 behind |
 | exp_decay/sigma0.4/D1 | p* | — | — | — | — |
-| exp_decay/sigma0.4/D1 | p_J | — | — | — | -0.14 ± 0.03 ahead |
-| exp_decay/sigma0.4/D1 | p_U | 0.00 ± 0.02 tie‡ | — | — | 0.22 ± 0.05 behind |
-| exp_decay/sigma0.4/D1 | p_LN | -0.07 ± 0.02 ahead‡ | — | — | 0.43 ± 0.02 behind |
-| exp_decay/sigma0.4/D1 | nested:few_rates | 0.23 ± 0.007 behind | — | — | 0.25 ± 0.02 behind |
+| exp_decay/sigma0.4/D1 | p_J | — | — | — | -0.14 ± 0.04 ahead |
+| exp_decay/sigma0.4/D1 | p_U | 0.00 ± 0.03 tie‡ | — | — | 0.22 ± 0.07 behind |
+| exp_decay/sigma0.4/D1 | p_LN | -0.07 ± 0.03 ahead‡ | — | — | 0.43 ± 0.03 behind |
+| exp_decay/sigma0.4/D1 | nested:few_rates | 0.23 ± 0.008 behind | — | — | 0.25 ± 0.02 behind |
 | exp_decay/sigma0.4/D2 | p* | — | — | — | — |
-| exp_decay/sigma0.4/D2 | p_J | — | — | — | 0.48 ± 0.02 behind |
-| exp_decay/sigma0.4/D2 | p_U | 0.22 ± 0.04 behind‡ | — | — | 0.41 ± 0.02 behind |
-| exp_decay/sigma0.4/D2 | p_LN | -0.12 ± 0.05 ahead‡ | — | — | 0.60 ± 0.02 behind |
-| exp_decay/sigma0.4/D2 | nested:few_rates | 0.51 ± 0.02 behind | — | — | 0.59 ± 0.01 behind |
-| exp_decay/sigma0.4/D2 | p_ref[slowest] | 0.19 ± 0.04 behind‡ | — | — | 0.28 ± 0.03 behind |
-| exp_decay/sigma0.4/D2 | p_ref[fastest] | 0.35 ± 0.04 behind‡ | — | — | 0.29 ± 0.03 behind |
-| exp_decay/sigma0.4/D2 | p_ref[stiffest] | -0.59 ± 0.08 ahead‡ | — | — | -0.20 ± 0.05 ahead |
+| exp_decay/sigma0.4/D2 | p_J | — | — | — | 0.48 ± 0.03 behind |
+| exp_decay/sigma0.4/D2 | p_U | 0.22 ± 0.05 behind‡ | — | — | 0.41 ± 0.03 behind |
+| exp_decay/sigma0.4/D2 | p_LN | -0.12 ± 0.06 ahead‡ | — | — | 0.60 ± 0.03 behind |
+| exp_decay/sigma0.4/D2 | nested:few_rates | 0.51 ± 0.03 behind | — | — | 0.59 ± 0.01 behind |
+| exp_decay/sigma0.4/D2 | p_ref[slowest] | 0.19 ± 0.05 behind‡ | — | — | 0.28 ± 0.04 behind |
+| exp_decay/sigma0.4/D2 | p_ref[fastest] | 0.35 ± 0.05 behind‡ | — | — | 0.29 ± 0.03 behind |
+| exp_decay/sigma0.4/D2 | p_ref[stiffest] | -0.59 ± 0.10 ahead‡ | — | — | -0.20 ± 0.06 ahead |
 | exp_decay/sigma0.4/D3 | p* | — | — | — | — |
-| exp_decay/sigma0.4/D3 | p_J | — | — | — | 0.79 ± 0.03 behind |
-| exp_decay/sigma0.4/D3 | p_U | 0.27 ± 0.05 behind‡ | — | — | 0.56 ± 0.03 behind |
-| exp_decay/sigma0.4/D3 | p_LN | -0.16 ± 0.06 ahead‡ | — | — | 0.63 ± 0.03 behind |
-| exp_decay/sigma0.4/D3 | nested:few_rates | 0.49 ± 0.04 behind | — | — | 0.65 ± 0.02 behind |
-| exp_decay/sigma0.4/D3 | p_ref[slowest] | 0.21 ± 0.06 behind‡ | — | — | 0.52 ± 0.03 behind |
-| exp_decay/sigma0.4/D3 | p_ref[fastest] | 0.68 ± 0.04 behind | — | — | 0.59 ± 0.03 behind |
+| exp_decay/sigma0.4/D3 | p_J | — | — | — | 0.79 ± 0.04 behind |
+| exp_decay/sigma0.4/D3 | p_U | 0.27 ± 0.07 behind‡ | — | — | 0.56 ± 0.03 behind |
+| exp_decay/sigma0.4/D3 | p_LN | -0.16 ± 0.08 ahead‡ | — | — | 0.63 ± 0.04 behind |
+| exp_decay/sigma0.4/D3 | nested:few_rates | 0.49 ± 0.05 behind | — | — | 0.65 ± 0.02 behind |
+| exp_decay/sigma0.4/D3 | p_ref[slowest] | 0.21 ± 0.07 behind‡ | — | — | 0.52 ± 0.04 behind |
+| exp_decay/sigma0.4/D3 | p_ref[fastest] | 0.68 ± 0.05 behind | — | — | 0.59 ± 0.04 behind |
 | exp_decay/sigma0.4/D4 | p* | — | — | — | — |
 | exp_decay/sigma0.4/D4 | p_J | — | — | — | 0.93 ± 0.04 behind |
-| exp_decay/sigma0.4/D4 | p_U | 0.48 ± 0.06 behind‡ | — | — | 0.69 ± 0.03 behind |
-| exp_decay/sigma0.4/D4 | p_LN | 0.09 ± 0.06 tie‡ | — | — | 0.75 ± 0.02 behind |
-| exp_decay/sigma0.4/D4 | nested:few_rates | 0.41 ± 0.05 behind‡ | — | — | 0.66 ± 0.03 behind |
-| exp_decay/sigma0.4/D4 | p_ref[slowest] | 0.27 ± 0.06 behind‡ | — | — | 0.59 ± 0.03 behind |
-| exp_decay/sigma0.4/D4 | p_ref[fastest] | 0.87 ± 0.05 behind | — | — | 0.76 ± 0.03 behind |
+| exp_decay/sigma0.4/D4 | p_U | 0.48 ± 0.07 behind‡ | — | — | 0.69 ± 0.03 behind |
+| exp_decay/sigma0.4/D4 | p_LN | 0.09 ± 0.08 tie‡ | — | — | 0.75 ± 0.03 behind |
+| exp_decay/sigma0.4/D4 | nested:few_rates | 0.41 ± 0.06 behind‡ | — | — | 0.66 ± 0.04 behind |
+| exp_decay/sigma0.4/D4 | p_ref[slowest] | 0.27 ± 0.07 behind‡ | — | — | 0.59 ± 0.04 behind |
+| exp_decay/sigma0.4/D4 | p_ref[fastest] | 0.87 ± 0.06 behind | — | — | 0.76 ± 0.04 behind |
 | exp_decay/N2/D1 | p* | — | — | — | — |
-| exp_decay/N2/D1 | p_J | — | — | — | -0.23 ± 0.03 ahead |
-| exp_decay/N2/D1 | p_U | -0.01 ± 0.01 tie‡ | — | — | 0.09 ± 0.07 tie |
+| exp_decay/N2/D1 | p_J | — | — | — | -0.23 ± 0.04 ahead |
+| exp_decay/N2/D1 | p_U | -0.01 ± 0.01 tie‡ | — | — | 0.09 ± 0.08 tie |
 | exp_decay/N2/D1 | p_LN | -0.08 ± 0.02 ahead‡ | — | — | 0.46 ± 0.03 behind |
-| exp_decay/N2/D1 | nested:few_rates | 0.05 ± 0.000 behind | — | — | 0.04 ± 0.02 behind |
+| exp_decay/N2/D1 | nested:few_rates | 0.05 ± 0.000 behind | — | — | 0.04 ± 0.02 tie |
 | exp_decay/N2/D2 | p* | — | — | — | — |
-| exp_decay/N2/D2 | p_J | — | — | — | 0.28 ± 0.02 behind |
-| exp_decay/N2/D2 | p_U | -0.07 ± 0.03 ahead‡ | — | — | 0.21 ± 0.03 behind |
-| exp_decay/N2/D2 | p_LN | -0.42 ± 0.05 ahead‡ | — | — | 0.61 ± 0.03 behind |
-| exp_decay/N2/D2 | nested:few_rates | -0.26 ± 0.03 ahead‡ | — | — | 0.53 ± 0.01 behind |
-| exp_decay/N2/D2 | p_ref[slowest] | -0.15 ± 0.04 ahead‡ | — | — | 0.12 ± 0.04 behind |
-| exp_decay/N2/D2 | p_ref[fastest] | 0.16 ± 0.03 behind‡ | — | — | 0.08 ± 0.03 behind |
-| exp_decay/N2/D2 | p_ref[stiffest] | -0.61 ± 0.07 ahead‡ | — | — | -0.14 ± 0.04 ahead |
+| exp_decay/N2/D2 | p_J | — | — | — | 0.28 ± 0.03 behind |
+| exp_decay/N2/D2 | p_U | -0.07 ± 0.04 tie‡ | — | — | 0.21 ± 0.04 behind |
+| exp_decay/N2/D2 | p_LN | -0.42 ± 0.06 ahead‡ | — | — | 0.61 ± 0.04 behind |
+| exp_decay/N2/D2 | nested:few_rates | -0.26 ± 0.03 ahead‡ | — | — | 0.53 ± 0.02 behind |
+| exp_decay/N2/D2 | p_ref[slowest] | -0.15 ± 0.05 ahead‡ | — | — | 0.12 ± 0.05 behind |
+| exp_decay/N2/D2 | p_ref[fastest] | 0.16 ± 0.04 behind‡ | — | — | 0.08 ± 0.04 tie |
+| exp_decay/N2/D2 | p_ref[stiffest] | -0.61 ± 0.08 ahead‡ | — | — | -0.14 ± 0.05 ahead |
 | exp_decay/N2/D3 | p* | — | — | — | — |
-| exp_decay/N2/D3 | p_J | — | — | — | 0.84 ± 0.03 behind |
-| exp_decay/N2/D3 | p_U | 0.14 ± 0.06 behind‡ | — | — | 0.47 ± 0.05 behind |
-| exp_decay/N2/D3 | p_LN | -0.54 ± 0.08 ahead‡ | — | — | 0.80 ± 0.03 behind |
-| exp_decay/N2/D3 | nested:few_rates | -1.75 ± 0.06 ahead | — | — | -0.08 ± 0.04 tie |
-| exp_decay/N2/D3 | p_ref[slowest] | -0.20 ± 0.07 ahead‡ | — | — | 0.60 ± 0.04 behind |
-| exp_decay/N2/D3 | p_ref[fastest] | 0.69 ± 0.05 behind | — | — | 0.49 ± 0.03 behind |
+| exp_decay/N2/D3 | p_J | — | — | — | 0.84 ± 0.04 behind |
+| exp_decay/N2/D3 | p_U | 0.14 ± 0.07 tie‡ | — | — | 0.47 ± 0.06 behind |
+| exp_decay/N2/D3 | p_LN | -0.54 ± 0.10 ahead‡ | — | — | 0.80 ± 0.04 behind |
+| exp_decay/N2/D3 | nested:few_rates | -1.75 ± 0.07 ahead | — | — | -0.08 ± 0.05 tie |
+| exp_decay/N2/D3 | p_ref[slowest] | -0.20 ± 0.09 ahead‡ | — | — | 0.60 ± 0.05 behind |
+| exp_decay/N2/D3 | p_ref[fastest] | 0.69 ± 0.06 behind | — | — | 0.49 ± 0.04 behind |
 | exp_decay/N2/D4 | p* | — | — | — | — |
-| exp_decay/N2/D4 | p_J | — | — | — | 1.23 ± 0.04 behind |
-| exp_decay/N2/D4 | p_U | -0.03 ± 0.09 tie‡ | — | — | 0.53 ± 0.06 behind |
-| exp_decay/N2/D4 | p_LN | -0.55 ± 0.09 ahead‡ | — | — | 0.97 ± 0.05 behind |
-| exp_decay/N2/D4 | nested:few_rates | -3.64 ± 0.09 ahead | — | — | -0.45 ± 0.05 ahead |
-| exp_decay/N2/D4 | p_ref[slowest] | -0.22 ± 0.09 ahead‡ | — | — | 0.86 ± 0.04 behind |
-| exp_decay/N2/D4 | p_ref[fastest] | 0.96 ± 0.07 behind | — | — | 0.69 ± 0.04 behind |
+| exp_decay/N2/D4 | p_J | — | — | — | 1.23 ± 0.05 behind |
+| exp_decay/N2/D4 | p_U | -0.03 ± 0.11 tie‡ | — | — | 0.53 ± 0.08 behind |
+| exp_decay/N2/D4 | p_LN | -0.55 ± 0.12 ahead‡ | — | — | 0.97 ± 0.07 behind |
+| exp_decay/N2/D4 | nested:few_rates | -3.64 ± 0.11 ahead | — | — | -0.45 ± 0.06 ahead |
+| exp_decay/N2/D4 | p_ref[slowest] | -0.22 ± 0.12 tie‡ | — | — | 0.86 ± 0.05 behind |
+| exp_decay/N2/D4 | p_ref[fastest] | 0.96 ± 0.08 behind | — | — | 0.69 ± 0.05 behind |
 | exp_decay/N4/D1 | p* | — | — | — | — |
-| exp_decay/N4/D1 | p_J | — | — | — | -0.29 ± 0.03 ahead |
-| exp_decay/N4/D1 | p_U | -0.01 ± 0.01 tie‡ | — | — | -0.01 ± 0.08 tie |
+| exp_decay/N4/D1 | p_J | — | — | — | -0.29 ± 0.04 ahead |
+| exp_decay/N4/D1 | p_U | -0.01 ± 0.01 tie‡ | — | — | -0.01 ± 0.10 tie |
 | exp_decay/N4/D1 | p_LN | -0.06 ± 0.02 ahead‡ | — | — | 0.50 ± 0.03 behind |
 | exp_decay/N4/D1 | nested:few_rates | 0.04 ± 0.000 behind | — | — | 0.01 ± 0.02 tie |
 | exp_decay/N4/D2 | p* | — | — | — | — |
 | exp_decay/N4/D2 | p_J | — | — | — | 0.23 ± 0.02 behind |
-| exp_decay/N4/D2 | p_U | -0.06 ± 0.03 tie‡ | — | — | 0.26 ± 0.03 behind |
-| exp_decay/N4/D2 | p_LN | -0.43 ± 0.05 ahead‡ | — | — | 0.66 ± 0.03 behind |
-| exp_decay/N4/D2 | nested:few_rates | -0.43 ± 0.03 ahead | — | — | 0.56 ± 0.01 behind |
-| exp_decay/N4/D2 | p_ref[slowest] | -0.19 ± 0.04 ahead‡ | — | — | 0.16 ± 0.04 behind |
-| exp_decay/N4/D2 | p_ref[fastest] | 0.08 ± 0.03 behind‡ | — | — | -0.00 ± 0.04 tie |
-| exp_decay/N4/D2 | p_ref[stiffest] | -0.62 ± 0.07 ahead‡ | — | — | -0.15 ± 0.04 ahead |
+| exp_decay/N4/D2 | p_U | -0.06 ± 0.04 tie‡ | — | — | 0.26 ± 0.04 behind |
+| exp_decay/N4/D2 | p_LN | -0.43 ± 0.06 ahead‡ | — | — | 0.66 ± 0.04 behind |
+| exp_decay/N4/D2 | nested:few_rates | -0.43 ± 0.03 ahead | — | — | 0.56 ± 0.02 behind |
+| exp_decay/N4/D2 | p_ref[slowest] | -0.19 ± 0.05 ahead‡ | — | — | 0.16 ± 0.05 behind |
+| exp_decay/N4/D2 | p_ref[fastest] | 0.08 ± 0.04 tie‡ | — | — | -0.00 ± 0.04 tie |
+| exp_decay/N4/D2 | p_ref[stiffest] | -0.62 ± 0.09 ahead‡ | — | — | -0.15 ± 0.05 ahead |
 | exp_decay/N4/D3 | p* | — | — | — | — |
-| exp_decay/N4/D3 | p_J | — | — | — | 0.67 ± 0.03 behind |
-| exp_decay/N4/D3 | p_U | 0.02 ± 0.06 tie‡ | — | — | 0.44 ± 0.05 behind |
-| exp_decay/N4/D3 | p_LN | -0.54 ± 0.07 ahead‡ | — | — | 0.78 ± 0.03 behind |
-| exp_decay/N4/D3 | nested:few_rates | -2.40 ± 0.06 ahead | — | — | -0.24 ± 0.04 ahead |
-| exp_decay/N4/D3 | p_ref[slowest] | -0.30 ± 0.07 ahead‡ | — | — | 0.49 ± 0.04 behind |
-| exp_decay/N4/D3 | p_ref[fastest] | 0.47 ± 0.05 behind‡ | — | — | 0.34 ± 0.03 behind |
+| exp_decay/N4/D3 | p_J | — | — | — | 0.67 ± 0.04 behind |
+| exp_decay/N4/D3 | p_U | 0.02 ± 0.07 tie‡ | — | — | 0.44 ± 0.06 behind |
+| exp_decay/N4/D3 | p_LN | -0.54 ± 0.09 ahead‡ | — | — | 0.78 ± 0.04 behind |
+| exp_decay/N4/D3 | nested:few_rates | -2.40 ± 0.07 ahead | — | — | -0.24 ± 0.05 ahead |
+| exp_decay/N4/D3 | p_ref[slowest] | -0.30 ± 0.09 ahead‡ | — | — | 0.49 ± 0.05 behind |
+| exp_decay/N4/D3 | p_ref[fastest] | 0.47 ± 0.06 behind‡ | — | — | 0.34 ± 0.04 behind |
 | exp_decay/N4/D4 | p* | — | — | — | — |
-| exp_decay/N4/D4 | p_J | — | — | — | 1.17 ± 0.04 behind |
-| exp_decay/N4/D4 | p_U | -0.21 ± 0.10 ahead‡ | — | — | 0.37 ± 0.07 behind |
-| exp_decay/N4/D4 | p_LN | -0.73 ± 0.09 ahead‡ | — | — | 0.93 ± 0.04 behind |
-| exp_decay/N4/D4 | nested:few_rates | -5.07 ± 0.09 ahead | — | — | -0.81 ± 0.05 ahead |
-| exp_decay/N4/D4 | p_ref[slowest] | -0.28 ± 0.09 ahead‡ | — | — | 0.86 ± 0.04 behind |
-| exp_decay/N4/D4 | p_ref[fastest] | 0.95 ± 0.06 behind | — | — | 0.64 ± 0.04 behind |
+| exp_decay/N4/D4 | p_J | — | — | — | 1.17 ± 0.05 behind |
+| exp_decay/N4/D4 | p_U | -0.21 ± 0.12 tie‡ | — | — | 0.37 ± 0.09 behind |
+| exp_decay/N4/D4 | p_LN | -0.73 ± 0.11 ahead‡ | — | — | 0.93 ± 0.05 behind |
+| exp_decay/N4/D4 | nested:few_rates | -5.07 ± 0.12 ahead | — | — | -0.81 ± 0.06 ahead |
+| exp_decay/N4/D4 | p_ref[slowest] | -0.28 ± 0.11 ahead‡ | — | — | 0.86 ± 0.05 behind |
+| exp_decay/N4/D4 | p_ref[fastest] | 0.95 ± 0.08 behind | — | — | 0.64 ± 0.05 behind |
 | exp_decay/N8/D1 | p* | — | — | — | — |
-| exp_decay/N8/D1 | p_J | — | — | — | -0.25 ± 0.03 ahead |
-| exp_decay/N8/D1 | p_U | -0.01 ± 0.009 tie‡ | — | — | -0.05 ± 0.09 tie |
-| exp_decay/N8/D1 | p_LN | -0.06 ± 0.01 ahead‡ | — | — | 0.51 ± 0.03 behind |
+| exp_decay/N8/D1 | p_J | — | — | — | -0.25 ± 0.04 ahead |
+| exp_decay/N8/D1 | p_U | -0.01 ± 0.01 tie‡ | — | — | -0.05 ± 0.11 tie |
+| exp_decay/N8/D1 | p_LN | -0.06 ± 0.02 ahead‡ | — | — | 0.51 ± 0.03 behind |
 | exp_decay/N8/D1 | nested:few_rates | 0.02 ± 0.000 behind | — | — | 0.02 ± 0.02 tie |
 | exp_decay/N8/D2 | p* | — | — | — | — |
 | exp_decay/N8/D2 | p_J | — | — | — | 0.14 ± 0.02 behind |
-| exp_decay/N8/D2 | p_U | -0.11 ± 0.03 ahead‡ | — | — | 0.23 ± 0.04 behind |
-| exp_decay/N8/D2 | p_LN | -0.40 ± 0.05 ahead‡ | — | — | 0.63 ± 0.03 behind |
-| exp_decay/N8/D2 | nested:few_rates | -0.60 ± 0.03 ahead | — | — | 0.62 ± 0.01 behind |
-| exp_decay/N8/D2 | p_ref[slowest] | -0.12 ± 0.04 ahead‡ | — | — | 0.21 ± 0.04 behind |
-| exp_decay/N8/D2 | p_ref[fastest] | 0.03 ± 0.03 tie‡ | — | — | -0.03 ± 0.04 tie |
-| exp_decay/N8/D2 | p_ref[stiffest] | -0.73 ± 0.08 ahead‡ | — | — | -0.22 ± 0.04 ahead |
+| exp_decay/N8/D2 | p_U | -0.11 ± 0.04 ahead‡ | — | — | 0.23 ± 0.05 behind |
+| exp_decay/N8/D2 | p_LN | -0.40 ± 0.06 ahead‡ | — | — | 0.63 ± 0.04 behind |
+| exp_decay/N8/D2 | nested:few_rates | -0.60 ± 0.04 ahead | — | — | 0.62 ± 0.02 behind |
+| exp_decay/N8/D2 | p_ref[slowest] | -0.12 ± 0.04 ahead‡ | — | — | 0.21 ± 0.05 behind |
+| exp_decay/N8/D2 | p_ref[fastest] | 0.03 ± 0.04 tie‡ | — | — | -0.03 ± 0.04 tie |
+| exp_decay/N8/D2 | p_ref[stiffest] | -0.73 ± 0.09 ahead‡ | — | — | -0.22 ± 0.05 ahead |
 | exp_decay/N8/D3 | p* | — | — | — | — |
-| exp_decay/N8/D3 | p_J | — | — | — | 0.54 ± 0.03 behind |
-| exp_decay/N8/D3 | p_U | -0.22 ± 0.07 ahead‡ | — | — | 0.37 ± 0.06 behind |
-| exp_decay/N8/D3 | p_LN | -0.62 ± 0.08 ahead‡ | — | — | 0.78 ± 0.04 behind |
-| exp_decay/N8/D3 | nested:few_rates | -2.87 ± 0.06 ahead | — | — | -0.33 ± 0.04 ahead |
-| exp_decay/N8/D3 | p_ref[slowest] | -0.24 ± 0.07 ahead‡ | — | — | 0.65 ± 0.04 behind |
-| exp_decay/N8/D3 | p_ref[fastest] | 0.51 ± 0.05 behind | — | — | 0.33 ± 0.03 behind |
+| exp_decay/N8/D3 | p_J | — | — | — | 0.54 ± 0.04 behind |
+| exp_decay/N8/D3 | p_U | -0.22 ± 0.09 ahead‡ | — | — | 0.37 ± 0.07 behind |
+| exp_decay/N8/D3 | p_LN | -0.62 ± 0.09 ahead‡ | — | — | 0.78 ± 0.05 behind |
+| exp_decay/N8/D3 | nested:few_rates | -2.87 ± 0.07 ahead | — | — | -0.33 ± 0.05 ahead |
+| exp_decay/N8/D3 | p_ref[slowest] | -0.24 ± 0.08 ahead‡ | — | — | 0.65 ± 0.05 behind |
+| exp_decay/N8/D3 | p_ref[fastest] | 0.51 ± 0.06 behind‡ | — | — | 0.33 ± 0.04 behind |
 | exp_decay/N8/D4 | p* | — | — | — | — |
-| exp_decay/N8/D4 | p_J | — | — | — | 1.17 ± 0.04 behind |
-| exp_decay/N8/D4 | p_U | -0.40 ± 0.10 ahead‡ | — | — | 0.58 ± 0.07 behind |
-| exp_decay/N8/D4 | p_LN | -0.77 ± 0.09 ahead‡ | — | — | 0.91 ± 0.04 behind |
-| exp_decay/N8/D4 | nested:few_rates | -6.33 ± 0.10 ahead | — | — | -0.98 ± 0.05 ahead |
-| exp_decay/N8/D4 | p_ref[slowest] | -0.51 ± 0.09 ahead‡ | — | — | 0.84 ± 0.04 behind |
-| exp_decay/N8/D4 | p_ref[fastest] | 0.94 ± 0.06 behind | — | — | 0.60 ± 0.04 behind |
+| exp_decay/N8/D4 | p_J | — | — | — | 1.17 ± 0.05 behind |
+| exp_decay/N8/D4 | p_U | -0.40 ± 0.12 ahead‡ | — | — | 0.58 ± 0.08 behind |
+| exp_decay/N8/D4 | p_LN | -0.77 ± 0.12 ahead‡ | — | — | 0.91 ± 0.05 behind |
+| exp_decay/N8/D4 | nested:few_rates | -6.33 ± 0.12 ahead | — | — | -0.98 ± 0.06 ahead |
+| exp_decay/N8/D4 | p_ref[slowest] | -0.51 ± 0.11 ahead‡ | — | — | 0.84 ± 0.05 behind |
+| exp_decay/N8/D4 | p_ref[fastest] | 0.94 ± 0.08 behind | — | — | 0.60 ± 0.05 behind |
 | exp_decay/matched/D1 | p* | — | — | — | — |
 | exp_decay/matched/D1 | p_J | — | — | — | 0.03 ± 0.02 tie |
-| exp_decay/matched/D1 | p_U | 0.06 ± 0.01 behind‡ | — | — | 0.13 ± 0.02 behind |
+| exp_decay/matched/D1 | p_U | 0.06 ± 0.02 behind‡ | — | — | 0.13 ± 0.03 behind |
 | exp_decay/matched/D1 | p_LN | 0.02 ± 0.02 tie‡ | — | — | 0.14 ± 0.02 behind |
-| exp_decay/matched/D1 | nested:few_rates | 0.06 ± 0.01 behind‡ | — | — | 0.04 ± 0.02 behind |
+| exp_decay/matched/D1 | nested:few_rates | 0.06 ± 0.02 behind‡ | — | — | 0.04 ± 0.02 tie |
 | exp_decay/matched/D2 | p* | — | — | — | — |
 | exp_decay/matched/D2 | p_J | — | — | — | 0.42 ± 0.02 behind |
-| exp_decay/matched/D2 | p_U | 0.12 ± 0.04 behind‡ | — | — | 0.29 ± 0.03 behind |
-| exp_decay/matched/D2 | p_LN | 0.16 ± 0.04 behind‡ | — | — | 0.39 ± 0.02 behind |
-| exp_decay/matched/D2 | nested:few_rates | -0.76 ± 0.07 ahead | — | — | 0.06 ± 0.02 behind |
-| exp_decay/matched/D2 | p_ref[slowest] | 0.11 ± 0.04 behind‡ | — | — | 0.25 ± 0.03 behind |
-| exp_decay/matched/D2 | p_ref[fastest] | 0.29 ± 0.04 behind‡ | — | — | 0.36 ± 0.02 behind |
-| exp_decay/matched/D2 | p_ref[stiffest] | -0.61 ± 0.07 ahead‡ | — | — | -0.13 ± 0.04 ahead |
+| exp_decay/matched/D2 | p_U | 0.12 ± 0.05 behind‡ | — | — | 0.29 ± 0.03 behind |
+| exp_decay/matched/D2 | p_LN | 0.16 ± 0.05 behind‡ | — | — | 0.39 ± 0.03 behind |
+| exp_decay/matched/D2 | nested:few_rates | -0.76 ± 0.09 ahead‡ | — | — | 0.06 ± 0.02 behind |
+| exp_decay/matched/D2 | p_ref[slowest] | 0.11 ± 0.05 behind‡ | — | — | 0.25 ± 0.03 behind |
+| exp_decay/matched/D2 | p_ref[fastest] | 0.29 ± 0.04 behind‡ | — | — | 0.36 ± 0.03 behind |
+| exp_decay/matched/D2 | p_ref[stiffest] | -0.61 ± 0.08 ahead‡ | — | — | -0.13 ± 0.05 ahead |
 | exp_decay/matched/D3 | p* | — | — | — | — |
 | exp_decay/matched/D3 | p_J | — | — | — | 0.76 ± 0.03 behind |
-| exp_decay/matched/D3 | p_U | 0.19 ± 0.06 behind‡ | — | — | 0.47 ± 0.03 behind |
-| exp_decay/matched/D3 | p_LN | 0.13 ± 0.07 tie‡ | — | — | 0.50 ± 0.03 behind |
-| exp_decay/matched/D3 | nested:few_rates | -1.96 ± 0.14 ahead | — | — | -0.50 ± 0.07 ahead |
-| exp_decay/matched/D3 | p_ref[slowest] | 0.35 ± 0.05 behind‡ | — | — | 0.51 ± 0.03 behind |
-| exp_decay/matched/D3 | p_ref[fastest] | 0.56 ± 0.05 behind | — | — | 0.58 ± 0.02 behind |
+| exp_decay/matched/D3 | p_U | 0.19 ± 0.08 behind‡ | — | — | 0.47 ± 0.04 behind |
+| exp_decay/matched/D3 | p_LN | 0.13 ± 0.08 tie‡ | — | — | 0.50 ± 0.03 behind |
+| exp_decay/matched/D3 | nested:few_rates | -1.96 ± 0.17 ahead | — | — | -0.50 ± 0.09 ahead |
+| exp_decay/matched/D3 | p_ref[slowest] | 0.35 ± 0.07 behind‡ | — | — | 0.51 ± 0.03 behind |
+| exp_decay/matched/D3 | p_ref[fastest] | 0.56 ± 0.06 behind | — | — | 0.58 ± 0.03 behind |
 | exp_decay/matched/D4 | p* | — | — | — | — |
 | exp_decay/matched/D4 | p_J | — | — | — | 1.01 ± 0.03 behind |
-| exp_decay/matched/D4 | p_U | 0.08 ± 0.07 tie‡ | — | — | 0.57 ± 0.04 behind |
-| exp_decay/matched/D4 | p_LN | 0.19 ± 0.08 behind‡ | — | — | 0.65 ± 0.03 behind |
-| exp_decay/matched/D4 | nested:few_rates | -4.03 ± 0.23 ahead | — | — | -1.10 ± 0.10 ahead |
-| exp_decay/matched/D4 | p_ref[slowest] | 0.32 ± 0.07 behind‡ | — | — | 0.64 ± 0.03 behind |
-| exp_decay/matched/D4 | p_ref[fastest] | 0.78 ± 0.06 behind | — | — | 0.79 ± 0.03 behind |
+| exp_decay/matched/D4 | p_U | 0.08 ± 0.09 tie‡ | — | — | 0.57 ± 0.05 behind |
+| exp_decay/matched/D4 | p_LN | 0.19 ± 0.10 tie‡ | — | — | 0.65 ± 0.04 behind |
+| exp_decay/matched/D4 | nested:few_rates | -4.03 ± 0.29 ahead | — | — | -1.10 ± 0.13 ahead |
+| exp_decay/matched/D4 | p_ref[slowest] | 0.32 ± 0.09 behind‡ | — | — | 0.64 ± 0.04 behind |
+| exp_decay/matched/D4 | p_ref[fastest] | 0.78 ± 0.07 behind | — | — | 0.79 ± 0.04 behind |
 | hypercone/sigma0.5/D1 | p* | — | — | — | — |
-| hypercone/sigma0.5/D1 | p_J | — | — | — | 0.01 ± 0.008 tie |
-| hypercone/sigma0.5/D1 | p_U | 0.02 ± 0.005 behind‡ | — | — | — |
+| hypercone/sigma0.5/D1 | p_J | — | — | — | 0.01 ± 0.010 tie |
+| hypercone/sigma0.5/D1 | p_U | 0.02 ± 0.007 behind‡ | — | — | — |
 | hypercone/sigma0.5/D1 | stress:interior | 0.04 ± 0.000 behind | — | — | 0.04 ± 0.000 behind |
 | hypercone/sigma0.5/D2 | p* | — | — | — | — |
 | hypercone/sigma0.5/D2 | p_J | — | — | — | -0.01 ± 0.01 tie |
-| hypercone/sigma0.5/D2 | p_U | -0.33 ± 0.05 ahead‡ | — | — | — |
-| hypercone/sigma0.5/D2 | stress:interior | 0.04 ± 0.007 behind‡ | — | — | 0.07 ± 0.005 behind |
+| hypercone/sigma0.5/D2 | p_U | -0.33 ± 0.06 ahead‡ | — | — | — |
+| hypercone/sigma0.5/D2 | stress:interior | 0.04 ± 0.009 behind‡ | — | — | 0.07 ± 0.006 behind |
 | hypercone/sigma0.5/D3 | p* | — | — | — | — |
 | hypercone/sigma0.5/D3 | p_J | — | — | — | -0.10 ± 0.02 ahead |
-| hypercone/sigma0.5/D3 | p_U | -0.60 ± 0.07 ahead‡ | — | — | — |
-| hypercone/sigma0.5/D3 | stress:interior | -0.18 ± 0.01 ahead | — | — | 0.12 ± 0.007 behind |
+| hypercone/sigma0.5/D3 | p_U | -0.60 ± 0.09 ahead‡ | — | — | — |
+| hypercone/sigma0.5/D3 | stress:interior | -0.18 ± 0.02 ahead | — | — | 0.12 ± 0.008 behind |
 | hypercone/sigma0.5/D4 | p* | — | — | — | — |
-| hypercone/sigma0.5/D4 | p_J | — | — | — | -0.21 ± 0.02 ahead |
-| hypercone/sigma0.5/D4 | p_U | -1.53 ± 0.12 ahead | — | — | — |
-| hypercone/sigma0.5/D4 | stress:interior | -0.57 ± 0.02 ahead | — | — | 0.17 ± 0.008 behind |
+| hypercone/sigma0.5/D4 | p_J | — | — | — | -0.21 ± 0.03 ahead |
+| hypercone/sigma0.5/D4 | p_U | -1.53 ± 0.14 ahead | — | — | — |
+| hypercone/sigma0.5/D4 | stress:interior | -0.57 ± 0.02 ahead | — | — | 0.17 ± 0.010 behind |
 | hypercone/sigma2/D1 | p* | — | — | — | — |
 | hypercone/sigma2/D1 | p_J | — | — | — | 0.05 ± 0.02 behind |
 | hypercone/sigma2/D1 | p_U | 0.07 ± 0.01 behind‡ | — | — | — |
-| hypercone/sigma2/D1 | stress:interior | 0.12 ± 0.007 behind | — | — | 0.12 ± 0.007 behind |
+| hypercone/sigma2/D1 | stress:interior | 0.12 ± 0.009 behind | — | — | 0.12 ± 0.009 behind |
 | hypercone/sigma2/D2 | p* | — | — | — | — |
-| hypercone/sigma2/D2 | p_J | — | — | — | 0.06 ± 0.01 behind |
-| hypercone/sigma2/D2 | p_U | -0.24 ± 0.04 ahead‡ | — | — | — |
-| hypercone/sigma2/D2 | stress:interior | -0.05 ± 0.03 tie‡ | — | — | 0.11 ± 0.009 behind |
+| hypercone/sigma2/D2 | p_J | — | — | — | 0.06 ± 0.02 behind |
+| hypercone/sigma2/D2 | p_U | -0.24 ± 0.06 ahead‡ | — | — | — |
+| hypercone/sigma2/D2 | stress:interior | -0.05 ± 0.04 tie‡ | — | — | 0.11 ± 0.01 behind |
 | hypercone/sigma2/D3 | p* | — | — | — | — |
 | hypercone/sigma2/D3 | p_J | — | — | — | 0.00 ± 0.02 tie |
-| hypercone/sigma2/D3 | p_U | -0.71 ± 0.08 ahead‡ | — | — | — |
-| hypercone/sigma2/D3 | stress:interior | -0.54 ± 0.07 ahead‡ | — | — | 0.11 ± 0.009 behind |
+| hypercone/sigma2/D3 | p_U | -0.71 ± 0.10 ahead‡ | — | — | — |
+| hypercone/sigma2/D3 | stress:interior | -0.54 ± 0.08 ahead‡ | — | — | 0.11 ± 0.01 behind |
 | hypercone/sigma2/D4 | p* | — | — | — | — |
 | hypercone/sigma2/D4 | p_J | — | — | — | -0.03 ± 0.02 tie |
-| hypercone/sigma2/D4 | p_U | -1.29 ± 0.11 ahead | — | — | — |
-| hypercone/sigma2/D4 | stress:interior | -1.01 ± 0.08 ahead | — | — | 0.13 ± 0.007 behind |
+| hypercone/sigma2/D4 | p_U | -1.29 ± 0.14 ahead‡ | — | — | — |
+| hypercone/sigma2/D4 | stress:interior | -1.01 ± 0.10 ahead‡ | — | — | 0.13 ± 0.009 behind |
 | hypercone/sigma4/D1 | p* | — | — | — | — |
 | hypercone/sigma4/D1 | p_J | — | — | — | 0.14 ± 0.02 behind |
 | hypercone/sigma4/D1 | p_U | 0.12 ± 0.02 behind‡ | — | — | — |
 | hypercone/sigma4/D1 | stress:interior | 0.11 ± 0.02 behind‡ | — | — | 0.11 ± 0.02 behind |
 | hypercone/sigma4/D2 | p* | — | — | — | — |
 | hypercone/sigma4/D2 | p_J | — | — | — | 0.11 ± 0.02 behind |
-| hypercone/sigma4/D2 | p_U | -0.11 ± 0.04 ahead‡ | — | — | — |
-| hypercone/sigma4/D2 | stress:interior | -0.15 ± 0.05 ahead‡ | — | — | 0.13 ± 0.02 behind |
+| hypercone/sigma4/D2 | p_U | -0.11 ± 0.05 ahead‡ | — | — | — |
+| hypercone/sigma4/D2 | stress:interior | -0.15 ± 0.06 ahead‡ | — | — | 0.13 ± 0.02 behind |
 | hypercone/sigma4/D3 | p* | — | — | — | — |
 | hypercone/sigma4/D3 | p_J | — | — | — | 0.08 ± 0.02 behind |
-| hypercone/sigma4/D3 | p_U | -0.61 ± 0.07 ahead‡ | — | — | — |
-| hypercone/sigma4/D3 | stress:interior | -0.39 ± 0.06 ahead‡ | — | — | 0.15 ± 0.02 behind |
+| hypercone/sigma4/D3 | p_U | -0.61 ± 0.09 ahead‡ | — | — | — |
+| hypercone/sigma4/D3 | stress:interior | -0.39 ± 0.08 ahead‡ | — | — | 0.15 ± 0.02 behind |
 | hypercone/sigma4/D4 | p* | — | — | — | — |
-| hypercone/sigma4/D4 | p_J | — | — | — | 0.05 ± 0.02 behind |
-| hypercone/sigma4/D4 | p_U | -1.05 ± 0.10 ahead | — | — | — |
-| hypercone/sigma4/D4 | stress:interior | -0.94 ± 0.09 ahead | — | — | 0.15 ± 0.02 behind |
+| hypercone/sigma4/D4 | p_J | — | — | — | 0.05 ± 0.03 tie |
+| hypercone/sigma4/D4 | p_U | -1.05 ± 0.12 ahead‡ | — | — | — |
+| hypercone/sigma4/D4 | stress:interior | -0.94 ± 0.11 ahead‡ | — | — | 0.15 ± 0.02 behind |
 | hypercone/N2/D1 | p* | — | — | — | — |
-| hypercone/N2/D1 | p_J | — | — | — | 0.03 ± 0.008 behind |
-| hypercone/N2/D1 | p_U | 0.03 ± 0.006 behind‡ | — | — | — |
+| hypercone/N2/D1 | p_J | — | — | — | 0.03 ± 0.009 behind |
+| hypercone/N2/D1 | p_U | 0.03 ± 0.007 behind‡ | — | — | — |
 | hypercone/N2/D1 | stress:interior | 0.05 ± 0.000 behind | — | — | 0.05 ± 0.000 behind |
 | hypercone/N2/D2 | p* | — | — | — | — |
-| hypercone/N2/D2 | p_J | — | — | — | 0.02 ± 0.009 tie |
-| hypercone/N2/D2 | p_U | -0.31 ± 0.05 ahead‡ | — | — | — |
+| hypercone/N2/D2 | p_J | — | — | — | 0.02 ± 0.01 tie |
+| hypercone/N2/D2 | p_U | -0.31 ± 0.06 ahead‡ | — | — | — |
 | hypercone/N2/D2 | stress:interior | 0.04 ± 0.01 behind‡ | — | — | 0.08 ± 0.003 behind |
 | hypercone/N2/D3 | p* | — | — | — | — |
-| hypercone/N2/D3 | p_J | — | — | — | -0.06 ± 0.01 ahead |
-| hypercone/N2/D3 | p_U | -0.88 ± 0.09 ahead | — | — | — |
-| hypercone/N2/D3 | stress:interior | -0.24 ± 0.02 ahead | — | — | 0.10 ± 0.004 behind |
+| hypercone/N2/D3 | p_J | — | — | — | -0.06 ± 0.02 ahead |
+| hypercone/N2/D3 | p_U | -0.88 ± 0.11 ahead‡ | — | — | — |
+| hypercone/N2/D3 | stress:interior | -0.24 ± 0.02 ahead | — | — | 0.10 ± 0.005 behind |
 | hypercone/N2/D4 | p* | — | — | — | — |
 | hypercone/N2/D4 | p_J | — | — | — | -0.16 ± 0.02 ahead |
-| hypercone/N2/D4 | p_U | -1.69 ± 0.13 ahead | — | — | — |
-| hypercone/N2/D4 | stress:interior | -0.63 ± 0.03 ahead | — | — | 0.12 ± 0.005 behind |
+| hypercone/N2/D4 | p_U | -1.69 ± 0.16 ahead | — | — | — |
+| hypercone/N2/D4 | stress:interior | -0.63 ± 0.03 ahead | — | — | 0.12 ± 0.006 behind |
 | hypercone/N4/D1 | p* | — | — | — | — |
-| hypercone/N4/D1 | p_J | — | — | — | 0.02 ± 0.007 behind |
-| hypercone/N4/D1 | p_U | 0.02 ± 0.008 behind‡ | — | — | — |
+| hypercone/N4/D1 | p_J | — | — | — | 0.02 ± 0.009 tie |
+| hypercone/N4/D1 | p_U | 0.02 ± 0.010 tie‡ | — | — | — |
 | hypercone/N4/D1 | stress:interior | 0.04 ± 0.000 behind | — | — | 0.04 ± 0.000 behind |
 | hypercone/N4/D2 | p* | — | — | — | — |
-| hypercone/N4/D2 | p_J | — | — | — | -0.03 ± 0.01 ahead |
-| hypercone/N4/D2 | p_U | -0.33 ± 0.04 ahead‡ | — | — | — |
-| hypercone/N4/D2 | stress:interior | 0.05 ± 0.007 behind‡ | — | — | 0.07 ± 0.005 behind |
+| hypercone/N4/D2 | p_J | — | — | — | -0.03 ± 0.02 ahead |
+| hypercone/N4/D2 | p_U | -0.33 ± 0.05 ahead‡ | — | — | — |
+| hypercone/N4/D2 | stress:interior | 0.05 ± 0.009 behind‡ | — | — | 0.07 ± 0.006 behind |
 | hypercone/N4/D3 | p* | — | — | — | — |
 | hypercone/N4/D3 | p_J | — | — | — | -0.12 ± 0.02 ahead |
-| hypercone/N4/D3 | p_U | -0.84 ± 0.08 ahead | — | — | — |
-| hypercone/N4/D3 | stress:interior | -0.19 ± 0.01 ahead | — | — | 0.12 ± 0.007 behind |
+| hypercone/N4/D3 | p_U | -0.84 ± 0.10 ahead‡ | — | — | — |
+| hypercone/N4/D3 | stress:interior | -0.19 ± 0.02 ahead | — | — | 0.12 ± 0.008 behind |
 | hypercone/N4/D4 | p* | — | — | — | — |
-| hypercone/N4/D4 | p_J | — | — | — | -0.19 ± 0.02 ahead |
-| hypercone/N4/D4 | p_U | -1.60 ± 0.12 ahead | — | — | — |
-| hypercone/N4/D4 | stress:interior | -0.56 ± 0.02 ahead | — | — | 0.18 ± 0.008 behind |
+| hypercone/N4/D4 | p_J | — | — | — | -0.19 ± 0.03 ahead |
+| hypercone/N4/D4 | p_U | -1.60 ± 0.15 ahead | — | — | — |
+| hypercone/N4/D4 | stress:interior | -0.56 ± 0.02 ahead | — | — | 0.18 ± 0.01 behind |
 | hypercone/N8/D1 | p* | — | — | — | — |
-| hypercone/N8/D1 | p_J | — | — | — | 0.01 ± 0.006 behind |
-| hypercone/N8/D1 | p_U | 0.01 ± 0.006 tie‡ | — | — | — |
+| hypercone/N8/D1 | p_J | — | — | — | 0.01 ± 0.007 tie |
+| hypercone/N8/D1 | p_U | 0.01 ± 0.007 tie‡ | — | — | — |
 | hypercone/N8/D1 | stress:interior | 0.03 ± 0.000 behind | — | — | 0.03 ± 0.000 behind |
 | hypercone/N8/D2 | p* | — | — | — | — |
 | hypercone/N8/D2 | p_J | — | — | — | 0.01 ± 0.02 tie |
-| hypercone/N8/D2 | p_U | -0.22 ± 0.04 ahead‡ | — | — | — |
-| hypercone/N8/D2 | stress:interior | 0.06 ± 0.009 behind‡ | — | — | 0.07 ± 0.008 behind |
+| hypercone/N8/D2 | p_U | -0.22 ± 0.05 ahead‡ | — | — | — |
+| hypercone/N8/D2 | stress:interior | 0.06 ± 0.01 behind‡ | — | — | 0.07 ± 0.01 behind |
 | hypercone/N8/D3 | p* | — | — | — | — |
-| hypercone/N8/D3 | p_J | — | — | — | -0.10 ± 0.02 ahead |
-| hypercone/N8/D3 | p_U | -0.79 ± 0.08 ahead‡ | — | — | — |
-| hypercone/N8/D3 | stress:interior | -0.15 ± 0.01 ahead | — | — | 0.14 ± 0.01 behind |
+| hypercone/N8/D3 | p_J | — | — | — | -0.10 ± 0.03 ahead |
+| hypercone/N8/D3 | p_U | -0.79 ± 0.10 ahead‡ | — | — | — |
+| hypercone/N8/D3 | stress:interior | -0.15 ± 0.02 ahead‡ | — | — | 0.14 ± 0.01 behind |
 | hypercone/N8/D4 | p* | — | — | — | — |
-| hypercone/N8/D4 | p_J | — | — | — | -0.13 ± 0.03 ahead |
-| hypercone/N8/D4 | p_U | -1.40 ± 0.12 ahead | — | — | — |
-| hypercone/N8/D4 | stress:interior | -0.44 ± 0.02 ahead | — | — | 0.25 ± 0.01 behind |
+| hypercone/N8/D4 | p_J | — | — | — | -0.13 ± 0.04 ahead |
+| hypercone/N8/D4 | p_U | -1.40 ± 0.14 ahead‡ | — | — | — |
+| hypercone/N8/D4 | stress:interior | -0.44 ± 0.02 ahead | — | — | 0.25 ± 0.02 behind |
 | hypercone/taper0.5/D2 | p* | — | — | — | — |
-| hypercone/taper0.5/D2 | p_J | — | — | — | 0.02 ± 0.01 behind |
-| hypercone/taper0.5/D2 | p_U | 0.00 ± 0.01 tie‡ | — | — | — |
-| hypercone/taper0.5/D2 | stress:interior | 0.07 ± 0.005 behind | — | — | 0.08 ± 0.004 behind |
+| hypercone/taper0.5/D2 | p_J | — | — | — | 0.02 ± 0.01 tie |
+| hypercone/taper0.5/D2 | p_U | 0.00 ± 0.02 tie‡ | — | — | — |
+| hypercone/taper0.5/D2 | stress:interior | 0.07 ± 0.007 behind | — | — | 0.08 ± 0.005 behind |
 | hypercone/taper0.5/D3 | p* | — | — | — | — |
 | hypercone/taper0.5/D3 | p_J | — | — | — | 0.02 ± 0.01 tie |
 | hypercone/taper0.5/D3 | p_U | -0.04 ± 0.02 tie‡ | — | — | — |
-| hypercone/taper0.5/D3 | stress:interior | 0.03 ± 0.009 behind‡ | — | — | 0.09 ± 0.004 behind |
+| hypercone/taper0.5/D3 | stress:interior | 0.03 ± 0.01 behind‡ | — | — | 0.09 ± 0.005 behind |
 | hypercone/taper0.5/D4 | p* | — | — | — | — |
-| hypercone/taper0.5/D4 | p_J | — | — | — | 0.04 ± 0.010 behind |
+| hypercone/taper0.5/D4 | p_J | — | — | — | 0.04 ± 0.01 behind |
 | hypercone/taper0.5/D4 | p_U | -0.10 ± 0.03 ahead‡ | — | — | — |
-| hypercone/taper0.5/D4 | stress:interior | -0.03 ± 0.01 ahead‡ | — | — | 0.10 ± 0.004 behind |
+| hypercone/taper0.5/D4 | stress:interior | -0.03 ± 0.02 tie‡ | — | — | 0.10 ± 0.005 behind |
 | hypercone/taper0/D2 | p* | — | — | — | — |
 | hypercone/taper0/D2 | p_J | — | — | — | 0.04 ± 0.01 behind |
 | hypercone/taper0/D2 | p_U | 0.04 ± 0.01 behind‡ | — | — | — |
-| hypercone/taper0/D2 | stress:interior | 0.08 ± 0.004 behind | — | — | 0.08 ± 0.004 behind |
+| hypercone/taper0/D2 | stress:interior | 0.08 ± 0.005 behind | — | — | 0.08 ± 0.005 behind |
 | hypercone/taper0/D3 | p* | — | — | — | — |
-| hypercone/taper0/D3 | p_J | — | — | — | 0.04 ± 0.01 behind |
+| hypercone/taper0/D3 | p_J | — | — | — | 0.04 ± 0.02 behind |
 | hypercone/taper0/D3 | p_U | 0.04 ± 0.01 behind‡ | — | — | — |
-| hypercone/taper0/D3 | stress:interior | 0.09 ± 0.007 behind | — | — | 0.09 ± 0.007 behind |
+| hypercone/taper0/D3 | stress:interior | 0.09 ± 0.008 behind | — | — | 0.09 ± 0.008 behind |
 | hypercone/taper0/D4 | p* | — | — | — | — |
-| hypercone/taper0/D4 | p_J | — | — | — | 0.04 ± 0.01 behind |
+| hypercone/taper0/D4 | p_J | — | — | — | 0.04 ± 0.02 behind |
 | hypercone/taper0/D4 | p_U | 0.06 ± 0.01 behind‡ | — | — | — |
-| hypercone/taper0/D4 | stress:interior | 0.09 ± 0.007 behind | — | — | 0.09 ± 0.007 behind |
+| hypercone/taper0/D4 | stress:interior | 0.09 ± 0.009 behind | — | — | 0.09 ± 0.009 behind |
 | hypercone/falloff0.5/D2 | p* | — | — | — | — |
 | hypercone/falloff0.5/D2 | p_J | — | — | — | 0.02 ± 0.01 tie |
-| hypercone/falloff0.5/D2 | p_U | -0.21 ± 0.04 ahead‡ | — | — | — |
-| hypercone/falloff0.5/D2 | stress:interior | 0.03 ± 0.01 behind‡ | — | — | 0.08 ± 0.002 behind |
+| hypercone/falloff0.5/D2 | p_U | -0.21 ± 0.05 ahead‡ | — | — | — |
+| hypercone/falloff0.5/D2 | stress:interior | 0.03 ± 0.02 tie‡ | — | — | 0.08 ± 0.002 behind |
 | hypercone/falloff0.5/D3 | p* | — | — | — | — |
-| hypercone/falloff0.5/D3 | p_J | — | — | — | 0.00 ± 0.010 tie |
-| hypercone/falloff0.5/D3 | p_U | -0.77 ± 0.08 ahead‡ | — | — | — |
-| hypercone/falloff0.5/D3 | stress:interior | -0.33 ± 0.03 ahead | — | — | 0.09 ± 0.002 behind |
+| hypercone/falloff0.5/D3 | p_J | — | — | — | 0.00 ± 0.01 tie |
+| hypercone/falloff0.5/D3 | p_U | -0.77 ± 0.10 ahead‡ | — | — | — |
+| hypercone/falloff0.5/D3 | stress:interior | -0.33 ± 0.04 ahead‡ | — | — | 0.09 ± 0.003 behind |
 | hypercone/falloff0.5/D4 | p* | — | — | — | — |
-| hypercone/falloff0.5/D4 | p_J | — | — | — | -0.05 ± 0.01 ahead |
-| hypercone/falloff0.5/D4 | p_U | -1.59 ± 0.12 ahead | — | — | — |
-| hypercone/falloff0.5/D4 | stress:interior | -0.81 ± 0.05 ahead | — | — | 0.08 ± 0.003 behind |
+| hypercone/falloff0.5/D4 | p_J | — | — | — | -0.05 ± 0.02 ahead |
+| hypercone/falloff0.5/D4 | p_U | -1.59 ± 0.15 ahead | — | — | — |
+| hypercone/falloff0.5/D4 | stress:interior | -0.81 ± 0.06 ahead | — | — | 0.08 ± 0.004 behind |
 | hypercone/nested_falloff0.1/D1 | p* | — | — | — | — |
-| hypercone/nested_falloff0.1/D1 | p_J | — | — | — | 0.02 ± 0.01 behind |
+| hypercone/nested_falloff0.1/D1 | p_J | — | — | — | 0.02 ± 0.01 tie |
 | hypercone/nested_falloff0.1/D1 | p_U | 0.03 ± 0.01 behind‡ | — | — | — |
-| hypercone/nested_falloff0.1/D1 | nested:thin | 0.04 ± 0.009 behind‡ | — | — | 0.04 ± 0.009 behind |
-| hypercone/nested_falloff0.1/D1 | nested:thick | 0.04 ± 0.009 behind‡ | — | — | 0.04 ± 0.009 behind |
+| hypercone/nested_falloff0.1/D1 | nested:thin | 0.04 ± 0.01 behind‡ | — | — | 0.04 ± 0.01 behind |
+| hypercone/nested_falloff0.1/D1 | nested:thick | 0.04 ± 0.01 behind‡ | — | — | 0.04 ± 0.01 behind |
 | hypercone/nested_falloff0.1/D2 | p* | — | — | — | — |
-| hypercone/nested_falloff0.1/D2 | p_J | — | — | — | 0.02 ± 0.01 behind |
-| hypercone/nested_falloff0.1/D2 | p_U | -0.22 ± 0.05 ahead‡ | — | — | — |
-| hypercone/nested_falloff0.1/D2 | nested:thin | -0.83 ± 0.04 ahead | — | — | 0.09 ± 0.007 behind |
-| hypercone/nested_falloff0.1/D2 | nested:thick | 0.38 ± 0.01 behind | — | — | -0.00 ± 0.01 tie |
+| hypercone/nested_falloff0.1/D2 | p_J | — | — | — | 0.02 ± 0.01 tie |
+| hypercone/nested_falloff0.1/D2 | p_U | -0.22 ± 0.06 ahead‡ | — | — | — |
+| hypercone/nested_falloff0.1/D2 | nested:thin | -0.83 ± 0.05 ahead | — | — | 0.09 ± 0.009 behind |
+| hypercone/nested_falloff0.1/D2 | nested:thick | 0.38 ± 0.01 behind | — | — | -0.00 ± 0.02 tie |
 | hypercone/nested_falloff0.1/D3 | p* | — | — | — | — |
 | hypercone/nested_falloff0.1/D3 | p_J | — | — | — | -0.00 ± 0.01 tie |
-| hypercone/nested_falloff0.1/D3 | p_U | -0.79 ± 0.08 ahead‡ | — | — | — |
-| hypercone/nested_falloff0.1/D3 | nested:thin | -2.13 ± 0.08 ahead | — | — | 0.08 ± 0.008 behind |
+| hypercone/nested_falloff0.1/D3 | p_U | -0.79 ± 0.10 ahead‡ | — | — | — |
+| hypercone/nested_falloff0.1/D3 | nested:thin | -2.13 ± 0.09 ahead | — | — | 0.08 ± 0.010 behind |
 | hypercone/nested_falloff0.1/D3 | nested:thick | 0.50 ± 0.02 behind | — | — | 0.01 ± 0.01 tie |
 | hypercone/nested_falloff0.1/D4 | p* | — | — | — | — |
 | hypercone/nested_falloff0.1/D4 | p_J | — | — | — | -0.02 ± 0.01 tie |
-| hypercone/nested_falloff0.1/D4 | p_U | -1.49 ± 0.12 ahead | — | — | — |
-| hypercone/nested_falloff0.1/D4 | nested:thin | -3.33 ± 0.11 ahead | — | — | 0.07 ± 0.010 behind |
-| hypercone/nested_falloff0.1/D4 | nested:thick | 0.50 ± 0.03 behind | — | — | 0.02 ± 0.009 behind |
+| hypercone/nested_falloff0.1/D4 | p_U | -1.49 ± 0.15 ahead | — | — | — |
+| hypercone/nested_falloff0.1/D4 | nested:thin | -3.33 ± 0.14 ahead | — | — | 0.07 ± 0.01 behind |
+| hypercone/nested_falloff0.1/D4 | nested:thick | 0.50 ± 0.03 behind | — | — | 0.02 ± 0.01 behind |
 
 **`r_N`.**
 
 | cell | nature | `Δ^J(p*)` | `Δ^J(p_lat)` | `Δ^J(p_proj)` | `Δ^J(p_LN^*)` | `Δ^pi(p*)` |
 |---|---|---|---|---|---|---|
-| exp_decay/base/D1 | p* | — | -0.00 ± 0.006 tie‡ | -0.02 ± 0.006 ahead‡ | 0.00 ± 0.006 tie‡ | — |
-| exp_decay/base/D1 | p_J | — | — | — | — | 0.00 ± 0.007 tie |
-| exp_decay/base/D1 | p_U | 0.02 ± 0.01 tie‡ | 0.01 ± 0.006 tie‡ | 0.00 ± 0.006 tie‡ | 0.00 ± 0.006 tie‡ | 0.01 ± 0.01 tie |
-| exp_decay/base/D1 | p_LN | 0.02 ± 0.01 tie‡ | 0.02 ± 0.007 behind‡ | -0.00 ± 0.007 tie‡ | -0.00 ± 0.006 tie‡ | 0.03 ± 0.01 behind |
-| exp_decay/base/D1 | p_lat | -0.00 ± 0.003 tie‡ | — | -0.00 ± 0.002 tie‡ | 0.00 ± 0.002 tie‡ | -0.01 ± 0.004 tie |
-| exp_decay/base/D1 | p_proj | -0.00 ± 0.009 tie‡ | 0.00 ± 0.006 tie‡ | — | 0.00 ± 0.005 tie‡ | -0.00 ± 0.009 tie |
-| exp_decay/base/D1 | p*_N/10 | -0.09 ± 0.01 ahead‡ | -0.01 ± 0.008 tie‡ | -0.07 ± 0.009 ahead‡ | -0.00 ± 0.009 tie‡ | -0.08 ± 0.01 ahead |
-| exp_decay/base/D1 | p*_10N | 0.00 ± 0.007 tie‡ | 0.00 ± 0.005 tie‡ | -0.01 ± 0.003 tie‡ | 0.00 ± 0.003 tie‡ | 0.01 ± 0.007 tie |
-| exp_decay/base/D1 | p_LN^* | 0.01 ± 0.01 tie‡ | 0.00 ± 0.006 tie‡ | 0.00 ± 0.005 tie‡ | — | 0.01 ± 0.010 tie |
-| exp_decay/base/D1 | nested:few_rates | -0.00 ± 0.001 tie‡ | -0.00 ± 0.002 tie‡ | -0.00 ± 0.001 tie‡ | 0.00 ± 0.000 tie‡ | -0.00 ± 0.002 tie |
-| exp_decay/base/D2 | p* | — | -0.06 ± 0.02 ahead‡ | -0.15 ± 0.02 ahead‡ | -0.10 ± 0.01 ahead‡ | — |
-| exp_decay/base/D2 | p_J | — | — | — | — | 0.15 ± 0.02 behind |
-| exp_decay/base/D2 | p_U | 0.10 ± 0.02 behind‡ | 0.08 ± 0.01 behind‡ | 0.01 ± 0.01 tie‡ | 0.01 ± 0.01 tie‡ | 0.11 ± 0.02 behind |
-| exp_decay/base/D2 | p_LN | 0.05 ± 0.02 behind‡ | 0.10 ± 0.02 behind‡ | -0.01 ± 0.02 tie‡ | -0.01 ± 0.02 tie‡ | 0.08 ± 0.02 behind |
-| exp_decay/base/D2 | p_lat | 0.11 ± 0.02 behind‡ | — | 0.02 ± 0.01 tie‡ | 0.03 ± 0.01 behind‡ | 0.10 ± 0.02 behind |
-| exp_decay/base/D2 | p_proj | 0.01 ± 0.02 tie‡ | 0.05 ± 0.02 behind‡ | — | -0.02 ± 0.01 ahead‡ | 0.03 ± 0.02 tie |
-| exp_decay/base/D2 | p*_N/10 | -0.37 ± 0.04 ahead | -0.11 ± 0.02 ahead‡ | -0.31 ± 0.03 ahead | -0.21 ± 0.02 ahead | -0.23 ± 0.03 ahead |
-| exp_decay/base/D2 | p*_10N | 0.04 ± 0.02 tie‡ | -0.00 ± 0.01 tie‡ | -0.02 ± 0.01 tie‡ | -0.00 ± 0.01 tie‡ | 0.05 ± 0.02 behind |
-| exp_decay/base/D2 | p_LN^* | 0.08 ± 0.03 behind‡ | 0.10 ± 0.02 behind‡ | -0.00 ± 0.02 tie‡ | — | 0.08 ± 0.02 behind |
-| exp_decay/base/D2 | nested:few_rates | -0.26 ± 0.03 ahead | -0.09 ± 0.02 ahead‡ | -0.18 ± 0.01 ahead | -0.11 ± 0.009 ahead | -0.05 ± 0.01 ahead |
-| exp_decay/base/D2 | p_ref[slowest] | 0.07 ± 0.02 behind‡ | 0.06 ± 0.02 behind‡ | -0.00 ± 0.01 tie‡ | -0.00 ± 0.01 tie‡ | 0.10 ± 0.02 behind |
-| exp_decay/base/D2 | p_ref[fastest] | 0.11 ± 0.02 behind‡ | 0.06 ± 0.01 behind‡ | 0.00 ± 0.01 tie‡ | 0.01 ± 0.01 tie‡ | 0.12 ± 0.02 behind |
-| exp_decay/base/D2 | p_ref[stiffest] | 0.04 ± 0.03 tie‡ | 0.10 ± 0.02 behind‡ | -0.03 ± 0.02 tie‡ | -0.03 ± 0.01 ahead‡ | 0.06 ± 0.02 behind |
-| exp_decay/base/D3 | p* | — | -0.28 ± 0.03 ahead‡ | -0.41 ± 0.03 ahead | -0.30 ± 0.03 ahead | — |
-| exp_decay/base/D3 | p_J | — | — | — | — | 0.17 ± 0.02 behind |
-| exp_decay/base/D3 | p_U | 0.15 ± 0.04 behind‡ | 0.03 ± 0.02 tie‡ | 0.02 ± 0.02 tie‡ | 0.01 ± 0.02 tie‡ | 0.18 ± 0.03 behind |
+| exp_decay/base/D1 | p* | — | -0.00 ± 0.007 tie‡ | -0.02 ± 0.007 ahead‡ | 0.00 ± 0.007 tie‡ | — |
+| exp_decay/base/D1 | p_J | — | — | — | — | 0.00 ± 0.008 tie |
+| exp_decay/base/D1 | p_U | 0.02 ± 0.01 tie‡ | 0.01 ± 0.008 tie‡ | 0.00 ± 0.007 tie‡ | 0.00 ± 0.007 tie‡ | 0.01 ± 0.01 tie |
+| exp_decay/base/D1 | p_LN | 0.02 ± 0.02 tie‡ | 0.02 ± 0.009 behind‡ | -0.00 ± 0.008 tie‡ | -0.00 ± 0.008 tie‡ | 0.03 ± 0.01 tie |
+| exp_decay/base/D1 | p_lat | -0.00 ± 0.004 tie‡ | — | -0.00 ± 0.003 tie‡ | 0.00 ± 0.002 tie‡ | -0.01 ± 0.004 tie |
+| exp_decay/base/D1 | p_proj | -0.00 ± 0.01 tie‡ | 0.00 ± 0.008 tie‡ | — | 0.00 ± 0.006 tie‡ | -0.00 ± 0.01 tie |
+| exp_decay/base/D1 | p*_N/10 | -0.09 ± 0.02 ahead‡ | -0.01 ± 0.010 tie‡ | -0.07 ± 0.01 ahead‡ | -0.00 ± 0.01 tie‡ | -0.08 ± 0.02 ahead |
+| exp_decay/base/D1 | p*_10N | 0.00 ± 0.009 tie‡ | 0.00 ± 0.006 tie‡ | -0.01 ± 0.004 tie‡ | 0.00 ± 0.004 tie‡ | 0.01 ± 0.009 tie |
+| exp_decay/base/D1 | p_LN^* | 0.01 ± 0.01 tie‡ | 0.00 ± 0.007 tie‡ | 0.00 ± 0.007 tie‡ | — | 0.01 ± 0.01 tie |
+| exp_decay/base/D1 | nested:few_rates | -0.00 ± 0.001 tie‡ | -0.00 ± 0.003 tie‡ | -0.00 ± 0.001 tie‡ | 0.00 ± 0.000 tie‡ | -0.00 ± 0.002 tie |
+| exp_decay/base/D2 | p* | — | -0.06 ± 0.02 ahead‡ | -0.15 ± 0.02 ahead‡ | -0.10 ± 0.02 ahead‡ | — |
+| exp_decay/base/D2 | p_J | — | — | — | — | 0.15 ± 0.03 behind |
+| exp_decay/base/D2 | p_U | 0.10 ± 0.03 behind‡ | 0.08 ± 0.02 behind‡ | 0.01 ± 0.02 tie‡ | 0.01 ± 0.02 tie‡ | 0.11 ± 0.03 behind |
+| exp_decay/base/D2 | p_LN | 0.05 ± 0.03 tie‡ | 0.10 ± 0.02 behind‡ | -0.01 ± 0.02 tie‡ | -0.01 ± 0.02 tie‡ | 0.08 ± 0.02 behind |
+| exp_decay/base/D2 | p_lat | 0.11 ± 0.03 behind‡ | — | 0.02 ± 0.01 tie‡ | 0.03 ± 0.01 behind‡ | 0.10 ± 0.03 behind |
+| exp_decay/base/D2 | p_proj | 0.01 ± 0.03 tie‡ | 0.05 ± 0.02 behind‡ | — | -0.02 ± 0.02 tie‡ | 0.03 ± 0.02 tie |
+| exp_decay/base/D2 | p*_N/10 | -0.37 ± 0.04 ahead‡ | -0.11 ± 0.03 ahead‡ | -0.31 ± 0.03 ahead‡ | -0.21 ± 0.02 ahead‡ | -0.23 ± 0.04 ahead |
+| exp_decay/base/D2 | p*_10N | 0.04 ± 0.03 tie‡ | -0.00 ± 0.02 tie‡ | -0.02 ± 0.02 tie‡ | -0.00 ± 0.01 tie‡ | 0.05 ± 0.03 behind |
+| exp_decay/base/D2 | p_LN^* | 0.08 ± 0.03 behind‡ | 0.10 ± 0.02 behind‡ | -0.00 ± 0.02 tie‡ | — | 0.08 ± 0.03 behind |
+| exp_decay/base/D2 | nested:few_rates | -0.26 ± 0.03 ahead‡ | -0.09 ± 0.02 ahead‡ | -0.18 ± 0.02 ahead | -0.11 ± 0.01 ahead‡ | -0.05 ± 0.02 ahead |
+| exp_decay/base/D2 | p_ref[slowest] | 0.07 ± 0.03 behind‡ | 0.06 ± 0.02 behind‡ | -0.00 ± 0.02 tie‡ | -0.00 ± 0.01 tie‡ | 0.10 ± 0.02 behind |
+| exp_decay/base/D2 | p_ref[fastest] | 0.11 ± 0.03 behind‡ | 0.06 ± 0.02 behind‡ | 0.00 ± 0.01 tie‡ | 0.01 ± 0.01 tie‡ | 0.12 ± 0.02 behind |
+| exp_decay/base/D2 | p_ref[stiffest] | 0.04 ± 0.03 tie‡ | 0.10 ± 0.02 behind‡ | -0.03 ± 0.02 tie‡ | -0.03 ± 0.02 tie‡ | 0.06 ± 0.03 behind |
+| exp_decay/base/D3 | p* | — | -0.28 ± 0.04 ahead‡ | -0.41 ± 0.04 ahead‡ | -0.30 ± 0.03 ahead‡ | — |
+| exp_decay/base/D3 | p_J | — | — | — | — | 0.17 ± 0.03 behind |
+| exp_decay/base/D3 | p_U | 0.15 ± 0.04 behind‡ | 0.03 ± 0.02 tie‡ | 0.02 ± 0.03 tie‡ | 0.01 ± 0.02 tie‡ | 0.18 ± 0.04 behind |
 | exp_decay/base/D3 | p_LN | 0.11 ± 0.04 behind‡ | 0.07 ± 0.02 behind‡ | -0.01 ± 0.03 tie‡ | 0.00 ± 0.02 tie‡ | 0.17 ± 0.03 behind |
-| exp_decay/base/D3 | p_lat | -0.00 ± 0.04 tie‡ | — | -0.06 ± 0.03 ahead‡ | -0.03 ± 0.02 tie‡ | 0.06 ± 0.03 behind |
-| exp_decay/base/D3 | p_proj | -0.12 ± 0.04 ahead‡ | -0.10 ± 0.03 ahead‡ | — | -0.15 ± 0.02 ahead‡ | 0.01 ± 0.03 tie |
-| exp_decay/base/D3 | p*_N/10 | -0.99 ± 0.06 ahead | -0.64 ± 0.04 ahead | -0.90 ± 0.05 ahead | -0.69 ± 0.04 ahead | -0.52 ± 0.04 ahead |
-| exp_decay/base/D3 | p*_10N | -0.05 ± 0.04 tie‡ | -0.07 ± 0.02 ahead‡ | -0.13 ± 0.03 ahead‡ | -0.11 ± 0.02 ahead‡ | 0.03 ± 0.03 tie |
-| exp_decay/base/D3 | p_LN^* | 0.05 ± 0.04 tie‡ | 0.00 ± 0.02 tie‡ | -0.04 ± 0.03 tie‡ | — | 0.06 ± 0.03 behind |
-| exp_decay/base/D3 | nested:few_rates | -0.73 ± 0.05 ahead | -0.54 ± 0.03 ahead | -0.65 ± 0.03 ahead | -0.33 ± 0.02 ahead | -0.21 ± 0.03 ahead |
+| exp_decay/base/D3 | p_lat | -0.00 ± 0.05 tie‡ | — | -0.06 ± 0.03 tie‡ | -0.03 ± 0.02 tie‡ | 0.06 ± 0.03 tie |
+| exp_decay/base/D3 | p_proj | -0.12 ± 0.05 ahead‡ | -0.10 ± 0.03 ahead‡ | — | -0.15 ± 0.03 ahead‡ | 0.01 ± 0.04 tie |
+| exp_decay/base/D3 | p*_N/10 | -0.99 ± 0.07 ahead | -0.64 ± 0.05 ahead | -0.90 ± 0.06 ahead | -0.69 ± 0.05 ahead | -0.52 ± 0.05 ahead |
+| exp_decay/base/D3 | p*_10N | -0.05 ± 0.05 tie‡ | -0.07 ± 0.03 ahead‡ | -0.13 ± 0.04 ahead‡ | -0.11 ± 0.03 ahead‡ | 0.03 ± 0.04 tie |
+| exp_decay/base/D3 | p_LN^* | 0.05 ± 0.05 tie‡ | 0.00 ± 0.02 tie‡ | -0.04 ± 0.03 tie‡ | — | 0.06 ± 0.04 tie |
+| exp_decay/base/D3 | nested:few_rates | -0.73 ± 0.06 ahead | -0.54 ± 0.04 ahead | -0.65 ± 0.04 ahead | -0.33 ± 0.02 ahead | -0.21 ± 0.03 ahead |
 | exp_decay/base/D3 | p_ref[slowest] | 0.05 ± 0.04 tie‡ | -0.01 ± 0.02 tie‡ | -0.05 ± 0.03 tie‡ | -0.01 ± 0.02 tie‡ | 0.16 ± 0.03 behind |
-| exp_decay/base/D3 | p_ref[fastest] | 0.18 ± 0.03 behind‡ | 0.03 ± 0.02 behind‡ | 0.05 ± 0.02 behind‡ | 0.03 ± 0.02 tie‡ | 0.18 ± 0.02 behind |
-| exp_decay/base/D4 | p* | — | -0.68 ± 0.05 ahead | -0.80 ± 0.06 ahead | -0.62 ± 0.05 ahead | — |
+| exp_decay/base/D3 | p_ref[fastest] | 0.18 ± 0.04 behind‡ | 0.03 ± 0.02 tie‡ | 0.05 ± 0.03 tie‡ | 0.03 ± 0.02 tie‡ | 0.18 ± 0.03 behind |
+| exp_decay/base/D4 | p* | — | -0.68 ± 0.06 ahead | -0.80 ± 0.07 ahead | -0.62 ± 0.06 ahead | — |
 | exp_decay/base/D4 | p_J | — | — | — | — | 0.28 ± 0.03 behind |
-| exp_decay/base/D4 | p_U | 0.02 ± 0.05 tie‡ | -0.11 ± 0.03 ahead‡ | -0.10 ± 0.04 ahead‡ | 0.00 ± 0.02 tie‡ | 0.16 ± 0.03 behind |
-| exp_decay/base/D4 | p_LN | 0.07 ± 0.05 tie‡ | -0.01 ± 0.03 tie‡ | -0.10 ± 0.04 ahead‡ | -0.03 ± 0.03 tie‡ | 0.26 ± 0.03 behind |
-| exp_decay/base/D4 | p_lat | -0.09 ± 0.05 tie‡ | — | -0.18 ± 0.04 ahead‡ | -0.11 ± 0.03 ahead‡ | 0.05 ± 0.03 tie |
-| exp_decay/base/D4 | p_proj | -0.37 ± 0.06 ahead‡ | -0.39 ± 0.05 ahead‡ | — | -0.36 ± 0.04 ahead‡ | -0.07 ± 0.04 tie |
-| exp_decay/base/D4 | p*_N/10 | -1.63 ± 0.08 ahead | -1.27 ± 0.06 ahead | -1.54 ± 0.07 ahead | -1.26 ± 0.06 ahead | -0.74 ± 0.05 ahead |
-| exp_decay/base/D4 | p*_10N | -0.25 ± 0.05 ahead‡ | -0.28 ± 0.04 ahead‡ | -0.31 ± 0.04 ahead‡ | -0.26 ± 0.03 ahead‡ | -0.09 ± 0.04 ahead |
-| exp_decay/base/D4 | p_LN^* | -0.08 ± 0.05 tie‡ | -0.16 ± 0.03 ahead‡ | -0.18 ± 0.04 ahead‡ | — | -0.02 ± 0.04 tie |
-| exp_decay/base/D4 | nested:few_rates | -1.40 ± 0.07 ahead | -1.20 ± 0.05 ahead | -1.32 ± 0.05 ahead | -0.73 ± 0.03 ahead | -0.33 ± 0.03 ahead |
-| exp_decay/base/D4 | p_ref[slowest] | 0.16 ± 0.04 behind‡ | 0.01 ± 0.02 tie‡ | -0.00 ± 0.03 tie‡ | 0.01 ± 0.02 tie‡ | 0.27 ± 0.03 behind |
-| exp_decay/base/D4 | p_ref[fastest] | 0.22 ± 0.04 behind‡ | 0.05 ± 0.02 behind‡ | 0.09 ± 0.03 behind‡ | 0.06 ± 0.02 behind‡ | 0.19 ± 0.03 behind |
-| exp_decay/twin/D1 | p* | — | -0.00 ± 0.004 tie‡ | -0.00 ± 0.003 tie‡ | 0.00 ± 0.003 tie‡ | — |
-| exp_decay/twin/D1 | p_J | — | — | — | — | 0.00 ± 0.003 tie |
-| exp_decay/twin/D1 | p_U | 0.01 ± 0.005 behind‡ | 0.01 ± 0.003 tie‡ | 0.01 ± 0.002 behind‡ | 0.00 ± 0.003 tie‡ | 0.01 ± 0.005 behind |
-| exp_decay/twin/D1 | p_LN | 0.01 ± 0.007 tie‡ | 0.01 ± 0.004 behind‡ | -0.00 ± 0.003 tie‡ | -0.00 ± 0.004 tie‡ | 0.01 ± 0.006 tie |
-| exp_decay/twin/D1 | p_lat | -0.00 ± 0.001 tie‡ | — | -0.00 ± 0.001 tie‡ | -0.00 ± 0.001 tie‡ | -0.00 ± 0.001 ahead |
-| exp_decay/twin/D1 | p_proj | -0.00 ± 0.004 tie‡ | 0.00 ± 0.003 tie‡ | — | 0.00 ± 0.002 tie‡ | -0.00 ± 0.004 tie |
-| exp_decay/twin/D1 | p*_N/10 | -0.04 ± 0.008 ahead‡ | -0.01 ± 0.004 tie‡ | -0.02 ± 0.004 ahead‡ | 0.01 ± 0.005 tie‡ | -0.04 ± 0.008 ahead |
-| exp_decay/twin/D1 | p*_10N | -0.00 ± 0.004 tie‡ | -0.00 ± 0.003 tie‡ | -0.00 ± 0.002 tie‡ | 0.00 ± 0.003 tie‡ | -0.00 ± 0.004 tie |
-| exp_decay/twin/D1 | p_LN^* | 0.00 ± 0.005 tie‡ | 0.00 ± 0.003 tie‡ | -0.00 ± 0.002 tie‡ | — | 0.00 ± 0.004 tie |
-| exp_decay/twin/D1 | nested:few_rates | -0.00 ± 0.000 tie‡ | -0.00 ± 0.001 tie‡ | -0.00 ± 0.001 tie‡ | 0.00 ± 0.000 tie‡ | -0.00 ± 0.001 tie |
-| exp_decay/twin/D2 | p* | — | 0.01 ± 0.01 tie‡ | -0.03 ± 0.010 ahead‡ | -0.03 ± 0.007 ahead‡ | — |
-| exp_decay/twin/D2 | p_J | — | — | — | — | 0.04 ± 0.010 behind |
-| exp_decay/twin/D2 | p_U | 0.02 ± 0.01 tie‡ | 0.04 ± 0.008 behind‡ | -0.00 ± 0.007 tie‡ | 0.01 ± 0.007 tie‡ | 0.02 ± 0.01 tie |
-| exp_decay/twin/D2 | p_LN | 0.01 ± 0.01 tie‡ | 0.04 ± 0.009 behind‡ | -0.00 ± 0.008 tie‡ | -0.00 ± 0.008 tie‡ | 0.02 ± 0.010 tie |
-| exp_decay/twin/D2 | p_lat | 0.04 ± 0.01 behind‡ | — | 0.01 ± 0.006 tie‡ | 0.02 ± 0.007 behind‡ | 0.04 ± 0.01 behind |
-| exp_decay/twin/D2 | p_proj | -0.02 ± 0.01 tie‡ | 0.01 ± 0.009 tie‡ | — | -0.02 ± 0.007 ahead‡ | -0.00 ± 0.01 tie |
-| exp_decay/twin/D2 | p*_N/10 | -0.14 ± 0.02 ahead‡ | -0.04 ± 0.01 ahead‡ | -0.11 ± 0.01 ahead‡ | -0.07 ± 0.010 ahead‡ | -0.09 ± 0.02 ahead |
-| exp_decay/twin/D2 | p*_10N | 0.02 ± 0.01 tie‡ | 0.04 ± 0.009 behind‡ | -0.01 ± 0.008 tie‡ | -0.01 ± 0.007 tie‡ | 0.03 ± 0.01 behind |
-| exp_decay/twin/D2 | p_LN^* | 0.01 ± 0.01 tie‡ | 0.02 ± 0.009 tie‡ | -0.00 ± 0.008 tie‡ | — | 0.01 ± 0.01 tie |
-| exp_decay/twin/D2 | nested:few_rates | -0.06 ± 0.01 ahead‡ | -0.02 ± 0.009 tie‡ | -0.04 ± 0.008 ahead‡ | -0.03 ± 0.005 ahead‡ | -0.01 ± 0.009 tie |
-| exp_decay/twin/D3 | p* | — | -0.09 ± 0.02 ahead‡ | -0.13 ± 0.02 ahead‡ | -0.10 ± 0.02 ahead‡ | — |
-| exp_decay/twin/D3 | p_J | — | — | — | — | 0.05 ± 0.01 behind |
-| exp_decay/twin/D3 | p_U | 0.04 ± 0.02 behind‡ | 0.01 ± 0.01 tie‡ | 0.00 ± 0.01 tie‡ | 0.01 ± 0.009 tie‡ | 0.03 ± 0.02 behind |
-| exp_decay/twin/D3 | p_LN | 0.01 ± 0.02 tie‡ | 0.00 ± 0.01 tie‡ | -0.02 ± 0.02 tie‡ | -0.01 ± 0.01 tie‡ | 0.04 ± 0.01 behind |
-| exp_decay/twin/D3 | p_lat | -0.01 ± 0.02 tie‡ | — | -0.02 ± 0.01 tie‡ | -0.01 ± 0.01 tie‡ | 0.00 ± 0.01 tie |
-| exp_decay/twin/D3 | p_proj | -0.06 ± 0.02 ahead‡ | -0.05 ± 0.01 ahead‡ | — | -0.05 ± 0.01 ahead‡ | -0.02 ± 0.02 tie |
-| exp_decay/twin/D3 | p*_N/10 | -0.36 ± 0.03 ahead | -0.24 ± 0.02 ahead | -0.32 ± 0.03 ahead | -0.26 ± 0.02 ahead | -0.20 ± 0.02 ahead |
-| exp_decay/twin/D3 | p*_10N | -0.03 ± 0.02 tie‡ | -0.03 ± 0.01 tie‡ | -0.06 ± 0.02 ahead‡ | -0.05 ± 0.01 ahead‡ | 0.01 ± 0.02 tie |
-| exp_decay/twin/D3 | p_LN^* | -0.03 ± 0.02 tie‡ | -0.03 ± 0.01 ahead‡ | -0.04 ± 0.01 ahead‡ | — | -0.02 ± 0.02 tie |
-| exp_decay/twin/D3 | nested:few_rates | -0.23 ± 0.02 ahead‡ | -0.17 ± 0.02 ahead‡ | -0.20 ± 0.02 ahead | -0.09 ± 0.009 ahead | -0.07 ± 0.01 ahead |
-| exp_decay/twin/D4 | p* | — | -0.19 ± 0.02 ahead‡ | -0.20 ± 0.03 ahead‡ | -0.17 ± 0.02 ahead‡ | — |
-| exp_decay/twin/D4 | p_J | — | — | — | — | 0.04 ± 0.01 behind |
+| exp_decay/base/D4 | p_U | 0.02 ± 0.06 tie‡ | -0.11 ± 0.04 ahead‡ | -0.10 ± 0.05 ahead‡ | 0.00 ± 0.03 tie‡ | 0.16 ± 0.04 behind |
+| exp_decay/base/D4 | p_LN | 0.07 ± 0.06 tie‡ | -0.01 ± 0.04 tie‡ | -0.10 ± 0.04 ahead‡ | -0.03 ± 0.03 tie‡ | 0.26 ± 0.04 behind |
+| exp_decay/base/D4 | p_lat | -0.09 ± 0.06 tie‡ | — | -0.18 ± 0.05 ahead‡ | -0.11 ± 0.03 ahead‡ | 0.05 ± 0.04 tie |
+| exp_decay/base/D4 | p_proj | -0.37 ± 0.08 ahead‡ | -0.39 ± 0.06 ahead‡ | — | -0.36 ± 0.05 ahead‡ | -0.07 ± 0.05 tie |
+| exp_decay/base/D4 | p*_N/10 | -1.63 ± 0.10 ahead | -1.27 ± 0.07 ahead | -1.54 ± 0.09 ahead | -1.26 ± 0.07 ahead | -0.74 ± 0.06 ahead |
+| exp_decay/base/D4 | p*_10N | -0.25 ± 0.06 ahead‡ | -0.28 ± 0.05 ahead‡ | -0.31 ± 0.05 ahead‡ | -0.26 ± 0.04 ahead‡ | -0.09 ± 0.04 tie |
+| exp_decay/base/D4 | p_LN^* | -0.08 ± 0.06 tie‡ | -0.16 ± 0.04 ahead‡ | -0.18 ± 0.05 ahead‡ | — | -0.02 ± 0.05 tie |
+| exp_decay/base/D4 | nested:few_rates | -1.40 ± 0.08 ahead | -1.20 ± 0.06 ahead | -1.32 ± 0.07 ahead | -0.73 ± 0.04 ahead | -0.33 ± 0.04 ahead |
+| exp_decay/base/D4 | p_ref[slowest] | 0.16 ± 0.05 behind‡ | 0.01 ± 0.03 tie‡ | -0.00 ± 0.04 tie‡ | 0.01 ± 0.03 tie‡ | 0.27 ± 0.03 behind |
+| exp_decay/base/D4 | p_ref[fastest] | 0.22 ± 0.04 behind‡ | 0.05 ± 0.03 tie‡ | 0.09 ± 0.03 behind‡ | 0.06 ± 0.03 tie‡ | 0.19 ± 0.04 behind |
+| exp_decay/twin/D1 | p* | — | -0.00 ± 0.004 tie‡ | -0.00 ± 0.004 tie‡ | 0.00 ± 0.004 tie‡ | — |
+| exp_decay/twin/D1 | p_J | — | — | — | — | 0.00 ± 0.004 tie |
+| exp_decay/twin/D1 | p_U | 0.01 ± 0.007 tie‡ | 0.01 ± 0.004 tie‡ | 0.01 ± 0.003 tie‡ | 0.00 ± 0.004 tie‡ | 0.01 ± 0.006 behind |
+| exp_decay/twin/D1 | p_LN | 0.01 ± 0.008 tie‡ | 0.01 ± 0.005 behind‡ | -0.00 ± 0.004 tie‡ | -0.00 ± 0.005 tie‡ | 0.01 ± 0.008 tie |
+| exp_decay/twin/D1 | p_lat | -0.00 ± 0.001 tie‡ | — | -0.00 ± 0.001 tie‡ | -0.00 ± 0.001 tie‡ | -0.00 ± 0.002 tie |
+| exp_decay/twin/D1 | p_proj | -0.00 ± 0.005 tie‡ | 0.00 ± 0.003 tie‡ | — | 0.00 ± 0.003 tie‡ | -0.00 ± 0.005 tie |
+| exp_decay/twin/D1 | p*_N/10 | -0.04 ± 0.01 ahead‡ | -0.01 ± 0.005 tie‡ | -0.02 ± 0.005 ahead‡ | 0.01 ± 0.006 tie‡ | -0.04 ± 0.010 ahead |
+| exp_decay/twin/D1 | p*_10N | -0.00 ± 0.005 tie‡ | -0.00 ± 0.004 tie‡ | -0.00 ± 0.003 tie‡ | 0.00 ± 0.003 tie‡ | -0.00 ± 0.005 tie |
+| exp_decay/twin/D1 | p_LN^* | 0.00 ± 0.006 tie‡ | 0.00 ± 0.004 tie‡ | -0.00 ± 0.003 tie‡ | — | 0.00 ± 0.005 tie |
+| exp_decay/twin/D1 | nested:few_rates | -0.00 ± 0.000 tie‡ | -0.00 ± 0.002 tie‡ | -0.00 ± 0.001 tie‡ | 0.00 ± 0.000 tie‡ | -0.00 ± 0.001 tie |
+| exp_decay/twin/D2 | p* | — | 0.01 ± 0.01 tie‡ | -0.03 ± 0.01 ahead‡ | -0.03 ± 0.009 ahead‡ | — |
+| exp_decay/twin/D2 | p_J | — | — | — | — | 0.04 ± 0.01 behind |
+| exp_decay/twin/D2 | p_U | 0.02 ± 0.02 tie‡ | 0.04 ± 0.01 behind‡ | -0.00 ± 0.009 tie‡ | 0.01 ± 0.009 tie‡ | 0.02 ± 0.01 tie |
+| exp_decay/twin/D2 | p_LN | 0.01 ± 0.02 tie‡ | 0.04 ± 0.01 behind‡ | -0.00 ± 0.010 tie‡ | -0.00 ± 0.01 tie‡ | 0.02 ± 0.01 tie |
+| exp_decay/twin/D2 | p_lat | 0.04 ± 0.01 behind‡ | — | 0.01 ± 0.008 tie‡ | 0.02 ± 0.009 behind‡ | 0.04 ± 0.01 behind |
+| exp_decay/twin/D2 | p_proj | -0.02 ± 0.02 tie‡ | 0.01 ± 0.01 tie‡ | — | -0.02 ± 0.009 tie‡ | -0.00 ± 0.01 tie |
+| exp_decay/twin/D2 | p*_N/10 | -0.14 ± 0.02 ahead‡ | -0.04 ± 0.01 ahead‡ | -0.11 ± 0.02 ahead‡ | -0.07 ± 0.01 ahead‡ | -0.09 ± 0.02 ahead |
+| exp_decay/twin/D2 | p*_10N | 0.02 ± 0.02 tie‡ | 0.04 ± 0.01 behind‡ | -0.01 ± 0.010 tie‡ | -0.01 ± 0.009 tie‡ | 0.03 ± 0.01 tie |
+| exp_decay/twin/D2 | p_LN^* | 0.01 ± 0.02 tie‡ | 0.02 ± 0.01 tie‡ | -0.00 ± 0.010 tie‡ | — | 0.01 ± 0.01 tie |
+| exp_decay/twin/D2 | nested:few_rates | -0.06 ± 0.02 ahead‡ | -0.02 ± 0.01 tie‡ | -0.04 ± 0.010 ahead‡ | -0.03 ± 0.007 ahead‡ | -0.01 ± 0.01 tie |
+| exp_decay/twin/D3 | p* | — | -0.09 ± 0.02 ahead‡ | -0.13 ± 0.03 ahead‡ | -0.10 ± 0.02 ahead‡ | — |
+| exp_decay/twin/D3 | p_J | — | — | — | — | 0.05 ± 0.02 behind |
+| exp_decay/twin/D3 | p_U | 0.04 ± 0.02 tie‡ | 0.01 ± 0.01 tie‡ | 0.00 ± 0.02 tie‡ | 0.01 ± 0.01 tie‡ | 0.03 ± 0.02 tie |
+| exp_decay/twin/D3 | p_LN | 0.01 ± 0.03 tie‡ | 0.00 ± 0.01 tie‡ | -0.02 ± 0.02 tie‡ | -0.01 ± 0.02 tie‡ | 0.04 ± 0.02 behind |
+| exp_decay/twin/D3 | p_lat | -0.01 ± 0.02 tie‡ | — | -0.02 ± 0.02 tie‡ | -0.01 ± 0.01 tie‡ | 0.00 ± 0.02 tie |
+| exp_decay/twin/D3 | p_proj | -0.06 ± 0.03 ahead‡ | -0.05 ± 0.02 ahead‡ | — | -0.05 ± 0.02 ahead‡ | -0.02 ± 0.02 tie |
+| exp_decay/twin/D3 | p*_N/10 | -0.36 ± 0.04 ahead‡ | -0.24 ± 0.03 ahead‡ | -0.32 ± 0.04 ahead‡ | -0.26 ± 0.03 ahead‡ | -0.20 ± 0.03 ahead |
+| exp_decay/twin/D3 | p*_10N | -0.03 ± 0.03 tie‡ | -0.03 ± 0.02 tie‡ | -0.06 ± 0.02 ahead‡ | -0.05 ± 0.02 ahead‡ | 0.01 ± 0.02 tie |
+| exp_decay/twin/D3 | p_LN^* | -0.03 ± 0.02 tie‡ | -0.03 ± 0.01 tie‡ | -0.04 ± 0.02 tie‡ | — | -0.02 ± 0.02 tie |
+| exp_decay/twin/D3 | nested:few_rates | -0.23 ± 0.03 ahead‡ | -0.17 ± 0.02 ahead‡ | -0.20 ± 0.02 ahead‡ | -0.09 ± 0.01 ahead‡ | -0.07 ± 0.02 ahead |
+| exp_decay/twin/D4 | p* | — | -0.19 ± 0.03 ahead‡ | -0.20 ± 0.03 ahead‡ | -0.17 ± 0.03 ahead‡ | — |
+| exp_decay/twin/D4 | p_J | — | — | — | — | 0.04 ± 0.02 behind |
 | exp_decay/twin/D4 | p_U | 0.02 ± 0.03 tie‡ | -0.02 ± 0.02 tie‡ | -0.02 ± 0.02 tie‡ | 0.01 ± 0.01 tie‡ | 0.06 ± 0.02 behind |
-| exp_decay/twin/D4 | p_LN | -0.02 ± 0.02 tie‡ | -0.04 ± 0.01 ahead‡ | -0.05 ± 0.02 ahead‡ | -0.02 ± 0.02 tie‡ | 0.04 ± 0.02 behind |
-| exp_decay/twin/D4 | p_lat | -0.08 ± 0.03 ahead‡ | — | -0.09 ± 0.02 ahead‡ | -0.05 ± 0.01 ahead‡ | -0.02 ± 0.02 tie |
-| exp_decay/twin/D4 | p_proj | -0.14 ± 0.03 ahead‡ | -0.13 ± 0.02 ahead‡ | — | -0.12 ± 0.02 ahead‡ | -0.03 ± 0.02 tie |
-| exp_decay/twin/D4 | p*_N/10 | -0.52 ± 0.04 ahead | -0.43 ± 0.03 ahead | -0.49 ± 0.04 ahead | -0.40 ± 0.03 ahead | -0.23 ± 0.03 ahead |
-| exp_decay/twin/D4 | p*_10N | -0.09 ± 0.03 ahead‡ | -0.09 ± 0.02 ahead‡ | -0.11 ± 0.03 ahead‡ | -0.08 ± 0.02 ahead‡ | -0.02 ± 0.02 tie |
-| exp_decay/twin/D4 | p_LN^* | -0.04 ± 0.02 tie‡ | -0.05 ± 0.02 ahead‡ | -0.06 ± 0.02 ahead‡ | — | -0.04 ± 0.02 tie |
-| exp_decay/twin/D4 | nested:few_rates | -0.41 ± 0.04 ahead | -0.37 ± 0.03 ahead | -0.39 ± 0.03 ahead | -0.19 ± 0.02 ahead | -0.09 ± 0.02 ahead |
-| hypercone/base/D1 | p* | — | -0.01 ± 0.006 tie‡ | -0.02 ± 0.006 ahead‡ | — | — |
-| hypercone/base/D1 | p_J | — | — | — | — | 0.00 ± 0.008 tie |
-| hypercone/base/D1 | p_U | 0.00 ± 0.009 tie‡ | 0.00 ± 0.005 tie‡ | -0.00 ± 0.004 tie‡ | — | — |
-| hypercone/base/D1 | p_lat | -0.00 ± 0.002 tie‡ | — | -0.00 ± 0.001 tie‡ | — | -0.00 ± 0.002 tie |
-| hypercone/base/D1 | p_proj | 0.03 ± 0.01 behind‡ | 0.01 ± 0.006 tie‡ | — | — | 0.03 ± 0.01 behind |
-| hypercone/base/D1 | p*_N/10 | -0.11 ± 0.02 ahead‡ | -0.01 ± 0.008 tie‡ | -0.08 ± 0.010 ahead‡ | — | -0.11 ± 0.02 ahead |
-| hypercone/base/D1 | p*_10N | 0.00 ± 0.009 tie‡ | 0.00 ± 0.006 tie‡ | -0.00 ± 0.004 tie‡ | — | 0.00 ± 0.009 tie |
-| hypercone/base/D1 | stress:interior | 0.00 ± 0.001 tie‡ | -0.00 ± 0.002 ahead‡ | -0.00 ± 0.001 tie‡ | — | 0.00 ± 0.001 tie |
+| exp_decay/twin/D4 | p_LN | -0.02 ± 0.03 tie‡ | -0.04 ± 0.02 ahead‡ | -0.05 ± 0.02 ahead‡ | -0.02 ± 0.02 tie‡ | 0.04 ± 0.02 tie |
+| exp_decay/twin/D4 | p_lat | -0.08 ± 0.03 ahead‡ | — | -0.09 ± 0.03 ahead‡ | -0.05 ± 0.02 ahead‡ | -0.02 ± 0.02 tie |
+| exp_decay/twin/D4 | p_proj | -0.14 ± 0.04 ahead‡ | -0.13 ± 0.03 ahead‡ | — | -0.12 ± 0.03 ahead‡ | -0.03 ± 0.03 tie |
+| exp_decay/twin/D4 | p*_N/10 | -0.52 ± 0.05 ahead‡ | -0.43 ± 0.04 ahead | -0.49 ± 0.05 ahead | -0.40 ± 0.04 ahead | -0.23 ± 0.03 ahead |
+| exp_decay/twin/D4 | p*_10N | -0.09 ± 0.04 ahead‡ | -0.09 ± 0.03 ahead‡ | -0.11 ± 0.03 ahead‡ | -0.08 ± 0.03 ahead‡ | -0.02 ± 0.03 tie |
+| exp_decay/twin/D4 | p_LN^* | -0.04 ± 0.03 tie‡ | -0.05 ± 0.02 ahead‡ | -0.06 ± 0.02 ahead‡ | — | -0.04 ± 0.02 tie |
+| exp_decay/twin/D4 | nested:few_rates | -0.41 ± 0.05 ahead‡ | -0.37 ± 0.04 ahead‡ | -0.39 ± 0.04 ahead‡ | -0.19 ± 0.02 ahead‡ | -0.09 ± 0.02 ahead |
+| hypercone/base/D1 | p* | — | -0.01 ± 0.008 tie‡ | -0.02 ± 0.007 ahead‡ | — | — |
+| hypercone/base/D1 | p_J | — | — | — | — | 0.00 ± 0.010 tie |
+| hypercone/base/D1 | p_U | 0.00 ± 0.01 tie‡ | 0.00 ± 0.007 tie‡ | -0.00 ± 0.005 tie‡ | — | — |
+| hypercone/base/D1 | p_lat | -0.00 ± 0.002 tie‡ | — | -0.00 ± 0.002 tie‡ | — | -0.00 ± 0.002 tie |
+| hypercone/base/D1 | p_proj | 0.03 ± 0.01 behind‡ | 0.01 ± 0.008 tie‡ | — | — | 0.03 ± 0.01 behind |
+| hypercone/base/D1 | p*_N/10 | -0.11 ± 0.02 ahead‡ | -0.01 ± 0.01 tie‡ | -0.08 ± 0.01 ahead‡ | — | -0.11 ± 0.02 ahead |
+| hypercone/base/D1 | p*_10N | 0.00 ± 0.01 tie‡ | 0.00 ± 0.007 tie‡ | -0.00 ± 0.005 tie‡ | — | 0.00 ± 0.01 tie |
+| hypercone/base/D1 | stress:interior | 0.00 ± 0.001 tie‡ | -0.00 ± 0.002 tie‡ | -0.00 ± 0.001 tie‡ | — | 0.00 ± 0.001 tie |
 | hypercone/base/D2 | p* | — | 0.00 ± 0.01 tie‡ | -0.05 ± 0.01 ahead‡ | — | — |
-| hypercone/base/D2 | p_J | — | — | — | — | 0.02 ± 0.009 behind |
-| hypercone/base/D2 | p_U | -0.00 ± 0.01 tie‡ | 0.02 ± 0.009 tie‡ | -0.00 ± 0.007 tie‡ | — | — |
-| hypercone/base/D2 | p_lat | 0.01 ± 0.01 tie‡ | — | -0.00 ± 0.006 tie‡ | — | 0.01 ± 0.01 tie |
-| hypercone/base/D2 | p_proj | 0.01 ± 0.01 tie‡ | 0.02 ± 0.010 behind‡ | — | — | 0.01 ± 0.01 tie |
-| hypercone/base/D2 | p*_N/10 | -0.13 ± 0.02 ahead‡ | -0.04 ± 0.01 ahead‡ | -0.12 ± 0.02 ahead‡ | — | -0.07 ± 0.02 ahead |
-| hypercone/base/D2 | p*_10N | 0.01 ± 0.01 tie‡ | 0.02 ± 0.010 behind‡ | -0.01 ± 0.007 tie‡ | — | 0.02 ± 0.010 tie |
-| hypercone/base/D2 | stress:interior | 0.01 ± 0.003 tie‡ | 0.02 ± 0.009 behind‡ | 0.00 ± 0.003 tie‡ | — | 0.00 ± 0.002 tie |
+| hypercone/base/D2 | p_J | — | — | — | — | 0.02 ± 0.01 tie |
+| hypercone/base/D2 | p_U | -0.00 ± 0.01 tie‡ | 0.02 ± 0.01 tie‡ | -0.00 ± 0.009 tie‡ | — | — |
+| hypercone/base/D2 | p_lat | 0.01 ± 0.01 tie‡ | — | -0.00 ± 0.007 tie‡ | — | 0.01 ± 0.01 tie |
+| hypercone/base/D2 | p_proj | 0.01 ± 0.01 tie‡ | 0.02 ± 0.01 tie‡ | — | — | 0.01 ± 0.01 tie |
+| hypercone/base/D2 | p*_N/10 | -0.13 ± 0.03 ahead‡ | -0.04 ± 0.02 ahead‡ | -0.12 ± 0.02 ahead‡ | — | -0.07 ± 0.02 ahead |
+| hypercone/base/D2 | p*_10N | 0.01 ± 0.01 tie‡ | 0.02 ± 0.01 behind‡ | -0.01 ± 0.009 tie‡ | — | 0.02 ± 0.01 tie |
+| hypercone/base/D2 | stress:interior | 0.01 ± 0.004 tie‡ | 0.02 ± 0.01 tie‡ | 0.00 ± 0.003 tie‡ | — | 0.00 ± 0.003 tie |
 | hypercone/base/D3 | p* | — | 0.01 ± 0.02 tie‡ | -0.07 ± 0.02 ahead‡ | — | — |
-| hypercone/base/D3 | p_J | — | — | — | — | 0.03 ± 0.01 behind |
-| hypercone/base/D3 | p_U | 0.01 ± 0.01 tie‡ | 0.06 ± 0.01 behind‡ | -0.01 ± 0.009 tie‡ | — | — |
-| hypercone/base/D3 | p_lat | -0.00 ± 0.01 tie‡ | — | -0.02 ± 0.008 ahead‡ | — | -0.01 ± 0.01 tie |
-| hypercone/base/D3 | p_proj | -0.03 ± 0.02 tie‡ | 0.02 ± 0.01 tie‡ | — | — | -0.01 ± 0.01 tie |
-| hypercone/base/D3 | p*_N/10 | -0.25 ± 0.03 ahead‡ | -0.08 ± 0.02 ahead‡ | -0.22 ± 0.02 ahead‡ | — | -0.12 ± 0.02 ahead |
-| hypercone/base/D3 | p*_10N | -0.01 ± 0.02 tie‡ | -0.00 ± 0.01 tie‡ | -0.03 ± 0.01 ahead‡ | — | 0.01 ± 0.01 tie |
-| hypercone/base/D3 | stress:interior | 0.00 ± 0.005 tie‡ | 0.09 ± 0.01 behind‡ | -0.00 ± 0.004 tie‡ | — | 0.01 ± 0.004 tie |
+| hypercone/base/D3 | p_J | — | — | — | — | 0.03 ± 0.02 tie |
+| hypercone/base/D3 | p_U | 0.01 ± 0.01 tie‡ | 0.06 ± 0.02 behind‡ | -0.01 ± 0.01 tie‡ | — | — |
+| hypercone/base/D3 | p_lat | -0.00 ± 0.02 tie‡ | — | -0.02 ± 0.010 tie‡ | — | -0.01 ± 0.02 tie |
+| hypercone/base/D3 | p_proj | -0.03 ± 0.02 tie‡ | 0.02 ± 0.02 tie‡ | — | — | -0.01 ± 0.02 tie |
+| hypercone/base/D3 | p*_N/10 | -0.25 ± 0.04 ahead‡ | -0.08 ± 0.03 ahead‡ | -0.22 ± 0.03 ahead‡ | — | -0.12 ± 0.02 ahead |
+| hypercone/base/D3 | p*_10N | -0.01 ± 0.02 tie‡ | -0.00 ± 0.02 tie‡ | -0.03 ± 0.01 ahead‡ | — | 0.01 ± 0.02 tie |
+| hypercone/base/D3 | stress:interior | 0.00 ± 0.006 tie‡ | 0.09 ± 0.02 behind‡ | -0.00 ± 0.005 tie‡ | — | 0.01 ± 0.005 tie |
 | hypercone/base/D4 | p* | — | 0.06 ± 0.02 behind‡ | -0.08 ± 0.02 ahead‡ | — | — |
 | hypercone/base/D4 | p_J | — | — | — | — | 0.05 ± 0.02 behind |
-| hypercone/base/D4 | p_U | -0.01 ± 0.02 tie‡ | 0.08 ± 0.02 behind‡ | -0.02 ± 0.01 tie‡ | — | — |
-| hypercone/base/D4 | p_lat | -0.01 ± 0.02 tie‡ | — | -0.04 ± 0.010 ahead‡ | — | -0.01 ± 0.02 tie |
-| hypercone/base/D4 | p_proj | -0.04 ± 0.02 ahead‡ | 0.04 ± 0.02 behind‡ | — | — | 0.00 ± 0.01 tie |
-| hypercone/base/D4 | p*_N/10 | -0.20 ± 0.03 ahead‡ | -0.06 ± 0.03 ahead‡ | -0.19 ± 0.03 ahead‡ | — | -0.08 ± 0.02 ahead |
-| hypercone/base/D4 | p*_10N | -0.05 ± 0.02 ahead‡ | 0.02 ± 0.02 tie‡ | -0.07 ± 0.01 ahead‡ | — | -0.02 ± 0.02 tie |
-| hypercone/base/D4 | stress:interior | 0.01 ± 0.007 tie‡ | 0.09 ± 0.02 behind‡ | 0.01 ± 0.006 tie‡ | — | 0.01 ± 0.005 tie |
-| hypercone/twin/D1 | p* | — | -0.00 ± 0.004 tie‡ | -0.01 ± 0.003 tie‡ | — | — |
-| hypercone/twin/D1 | p_J | — | — | — | — | 0.01 ± 0.005 behind |
-| hypercone/twin/D1 | p_U | 0.01 ± 0.005 behind‡ | -0.00 ± 0.003 tie‡ | 0.01 ± 0.002 behind‡ | — | — |
-| hypercone/twin/D1 | p_lat | -0.00 ± 0.001 tie‡ | — | 0.00 ± 0.001 tie‡ | — | -0.00 ± 0.001 tie |
-| hypercone/twin/D1 | p_proj | 0.00 ± 0.005 tie‡ | 0.00 ± 0.003 tie‡ | — | — | 0.00 ± 0.005 tie |
-| hypercone/twin/D1 | p*_N/10 | -0.04 ± 0.010 ahead‡ | -0.00 ± 0.005 tie‡ | -0.03 ± 0.005 ahead‡ | — | -0.04 ± 0.010 ahead |
-| hypercone/twin/D1 | p*_10N | -0.00 ± 0.003 tie‡ | 0.00 ± 0.003 tie‡ | -0.00 ± 0.002 tie‡ | — | -0.00 ± 0.003 tie |
+| hypercone/base/D4 | p_U | -0.01 ± 0.02 tie‡ | 0.08 ± 0.02 behind‡ | -0.02 ± 0.02 tie‡ | — | — |
+| hypercone/base/D4 | p_lat | -0.01 ± 0.02 tie‡ | — | -0.04 ± 0.01 ahead‡ | — | -0.01 ± 0.02 tie |
+| hypercone/base/D4 | p_proj | -0.04 ± 0.02 tie‡ | 0.04 ± 0.02 tie‡ | — | — | 0.00 ± 0.02 tie |
+| hypercone/base/D4 | p*_N/10 | -0.20 ± 0.04 ahead‡ | -0.06 ± 0.03 tie‡ | -0.19 ± 0.03 ahead‡ | — | -0.08 ± 0.02 ahead |
+| hypercone/base/D4 | p*_10N | -0.05 ± 0.02 ahead‡ | 0.02 ± 0.02 tie‡ | -0.07 ± 0.02 ahead‡ | — | -0.02 ± 0.02 tie |
+| hypercone/base/D4 | stress:interior | 0.01 ± 0.009 tie‡ | 0.09 ± 0.02 behind‡ | 0.01 ± 0.007 tie‡ | — | 0.01 ± 0.007 tie |
+| hypercone/twin/D1 | p* | — | -0.00 ± 0.005 tie‡ | -0.01 ± 0.004 tie‡ | — | — |
+| hypercone/twin/D1 | p_J | — | — | — | — | 0.01 ± 0.006 behind |
+| hypercone/twin/D1 | p_U | 0.01 ± 0.006 behind‡ | -0.00 ± 0.004 tie‡ | 0.01 ± 0.003 tie‡ | — | — |
+| hypercone/twin/D1 | p_lat | -0.00 ± 0.002 tie‡ | — | 0.00 ± 0.001 tie‡ | — | -0.00 ± 0.002 tie |
+| hypercone/twin/D1 | p_proj | 0.00 ± 0.006 tie‡ | 0.00 ± 0.004 tie‡ | — | — | 0.00 ± 0.006 tie |
+| hypercone/twin/D1 | p*_N/10 | -0.04 ± 0.01 ahead‡ | -0.00 ± 0.006 tie‡ | -0.03 ± 0.007 ahead‡ | — | -0.04 ± 0.01 ahead |
+| hypercone/twin/D1 | p*_10N | -0.00 ± 0.004 tie‡ | 0.00 ± 0.004 tie‡ | -0.00 ± 0.002 tie‡ | — | -0.00 ± 0.004 tie |
 | hypercone/twin/D1 | stress:interior | 0.00 ± 0.000 tie‡ | -0.00 ± 0.001 tie‡ | 0.00 ± 0.001 tie‡ | — | 0.00 ± 0.000 tie |
-| hypercone/twin/D2 | p* | — | 0.00 ± 0.005 tie‡ | -0.01 ± 0.004 ahead‡ | — | — |
-| hypercone/twin/D2 | p_J | — | — | — | — | 0.01 ± 0.005 behind |
-| hypercone/twin/D2 | p_U | 0.01 ± 0.006 tie‡ | 0.01 ± 0.005 tie‡ | 0.00 ± 0.004 tie‡ | — | — |
-| hypercone/twin/D2 | p_lat | 0.00 ± 0.003 tie‡ | — | 0.00 ± 0.002 tie‡ | — | 0.00 ± 0.003 tie |
-| hypercone/twin/D2 | p_proj | -0.01 ± 0.006 tie‡ | 0.01 ± 0.005 tie‡ | — | — | -0.00 ± 0.004 tie |
-| hypercone/twin/D2 | p*_N/10 | -0.04 ± 0.01 ahead‡ | -0.02 ± 0.007 ahead‡ | -0.04 ± 0.008 ahead‡ | — | -0.02 ± 0.009 ahead |
-| hypercone/twin/D2 | p*_10N | 0.00 ± 0.007 tie‡ | 0.00 ± 0.005 tie‡ | -0.00 ± 0.004 tie‡ | — | 0.00 ± 0.006 tie |
-| hypercone/twin/D2 | stress:interior | -0.00 ± 0.002 tie‡ | 0.00 ± 0.004 tie‡ | 0.00 ± 0.001 tie‡ | — | -0.00 ± 0.001 tie |
-| hypercone/twin/D3 | p* | — | 0.01 ± 0.008 tie‡ | -0.02 ± 0.007 ahead‡ | — | — |
-| hypercone/twin/D3 | p_J | — | — | — | — | 0.00 ± 0.006 tie |
-| hypercone/twin/D3 | p_U | -0.00 ± 0.008 tie‡ | 0.00 ± 0.007 tie‡ | -0.00 ± 0.007 tie‡ | — | — |
-| hypercone/twin/D3 | p_lat | 0.00 ± 0.006 tie‡ | — | 0.00 ± 0.004 tie‡ | — | 0.00 ± 0.006 tie |
-| hypercone/twin/D3 | p_proj | -0.00 ± 0.008 tie‡ | 0.02 ± 0.007 behind‡ | — | — | 0.01 ± 0.005 tie |
-| hypercone/twin/D3 | p*_N/10 | -0.06 ± 0.01 ahead‡ | -0.03 ± 0.010 ahead‡ | -0.05 ± 0.01 ahead‡ | — | -0.03 ± 0.009 ahead |
-| hypercone/twin/D3 | p*_10N | 0.00 ± 0.007 tie‡ | 0.01 ± 0.007 tie‡ | -0.01 ± 0.006 tie‡ | — | 0.01 ± 0.006 tie |
-| hypercone/twin/D3 | stress:interior | -0.00 ± 0.002 tie‡ | 0.02 ± 0.007 behind‡ | -0.00 ± 0.002 tie‡ | — | 0.00 ± 0.002 tie |
-| hypercone/twin/D4 | p* | — | 0.01 ± 0.008 tie‡ | -0.02 ± 0.009 ahead‡ | — | — |
-| hypercone/twin/D4 | p_J | — | — | — | — | -0.00 ± 0.007 tie |
-| hypercone/twin/D4 | p_U | 0.01 ± 0.01 tie‡ | 0.02 ± 0.008 behind‡ | 0.01 ± 0.009 tie‡ | — | — |
-| hypercone/twin/D4 | p_lat | 0.00 ± 0.008 tie‡ | — | -0.00 ± 0.005 tie‡ | — | 0.00 ± 0.008 tie |
-| hypercone/twin/D4 | p_proj | -0.03 ± 0.01 ahead‡ | -0.00 ± 0.009 tie‡ | — | — | -0.01 ± 0.006 ahead |
-| hypercone/twin/D4 | p*_N/10 | -0.06 ± 0.02 ahead‡ | -0.03 ± 0.01 ahead‡ | -0.06 ± 0.01 ahead‡ | — | -0.02 ± 0.008 tie |
-| hypercone/twin/D4 | p*_10N | -0.01 ± 0.009 tie‡ | 0.01 ± 0.008 tie‡ | -0.02 ± 0.007 ahead‡ | — | -0.00 ± 0.006 tie |
-| hypercone/twin/D4 | stress:interior | 0.00 ± 0.003 tie‡ | 0.03 ± 0.008 behind‡ | -0.00 ± 0.003 tie‡ | — | 0.00 ± 0.002 tie |
-| hypercone/nested/D1 | p* | — | 0.00 ± 0.006 tie‡ | -0.01 ± 0.006 tie‡ | — | — |
+| hypercone/twin/D2 | p* | — | 0.00 ± 0.006 tie‡ | -0.01 ± 0.005 ahead‡ | — | — |
+| hypercone/twin/D2 | p_J | — | — | — | — | 0.01 ± 0.006 behind |
+| hypercone/twin/D2 | p_U | 0.01 ± 0.007 tie‡ | 0.01 ± 0.006 tie‡ | 0.00 ± 0.005 tie‡ | — | — |
+| hypercone/twin/D2 | p_lat | 0.00 ± 0.004 tie‡ | — | 0.00 ± 0.003 tie‡ | — | 0.00 ± 0.004 tie |
+| hypercone/twin/D2 | p_proj | -0.01 ± 0.007 tie‡ | 0.01 ± 0.006 tie‡ | — | — | -0.00 ± 0.005 tie |
+| hypercone/twin/D2 | p*_N/10 | -0.04 ± 0.01 ahead‡ | -0.02 ± 0.009 ahead‡ | -0.04 ± 0.010 ahead‡ | — | -0.02 ± 0.01 ahead |
+| hypercone/twin/D2 | p*_10N | 0.00 ± 0.008 tie‡ | 0.00 ± 0.006 tie‡ | -0.00 ± 0.005 tie‡ | — | 0.00 ± 0.007 tie |
+| hypercone/twin/D2 | stress:interior | -0.00 ± 0.002 tie‡ | 0.00 ± 0.005 tie‡ | 0.00 ± 0.002 tie‡ | — | -0.00 ± 0.002 tie |
+| hypercone/twin/D3 | p* | — | 0.01 ± 0.009 tie‡ | -0.02 ± 0.009 tie‡ | — | — |
+| hypercone/twin/D3 | p_J | — | — | — | — | 0.00 ± 0.007 tie |
+| hypercone/twin/D3 | p_U | -0.00 ± 0.01 tie‡ | 0.00 ± 0.009 tie‡ | -0.00 ± 0.008 tie‡ | — | — |
+| hypercone/twin/D3 | p_lat | 0.00 ± 0.008 tie‡ | — | 0.00 ± 0.005 tie‡ | — | 0.00 ± 0.008 tie |
+| hypercone/twin/D3 | p_proj | -0.00 ± 0.010 tie‡ | 0.02 ± 0.009 behind‡ | — | — | 0.01 ± 0.006 tie |
+| hypercone/twin/D3 | p*_N/10 | -0.06 ± 0.02 ahead‡ | -0.03 ± 0.01 ahead‡ | -0.05 ± 0.01 ahead‡ | — | -0.03 ± 0.01 ahead |
+| hypercone/twin/D3 | p*_10N | 0.00 ± 0.009 tie‡ | 0.01 ± 0.008 tie‡ | -0.01 ± 0.007 tie‡ | — | 0.01 ± 0.007 tie |
+| hypercone/twin/D3 | stress:interior | -0.00 ± 0.003 tie‡ | 0.02 ± 0.009 behind‡ | -0.00 ± 0.003 tie‡ | — | 0.00 ± 0.002 tie |
+| hypercone/twin/D4 | p* | — | 0.01 ± 0.01 tie‡ | -0.02 ± 0.01 tie‡ | — | — |
+| hypercone/twin/D4 | p_J | — | — | — | — | -0.00 ± 0.008 tie |
+| hypercone/twin/D4 | p_U | 0.01 ± 0.01 tie‡ | 0.02 ± 0.01 behind‡ | 0.01 ± 0.01 tie‡ | — | — |
+| hypercone/twin/D4 | p_lat | 0.00 ± 0.010 tie‡ | — | -0.00 ± 0.006 tie‡ | — | 0.00 ± 0.010 tie |
+| hypercone/twin/D4 | p_proj | -0.03 ± 0.01 ahead‡ | -0.00 ± 0.01 tie‡ | — | — | -0.01 ± 0.007 tie |
+| hypercone/twin/D4 | p*_N/10 | -0.06 ± 0.02 ahead‡ | -0.03 ± 0.01 tie‡ | -0.06 ± 0.02 ahead‡ | — | -0.02 ± 0.01 tie |
+| hypercone/twin/D4 | p*_10N | -0.01 ± 0.01 tie‡ | 0.01 ± 0.01 tie‡ | -0.02 ± 0.009 tie‡ | — | -0.00 ± 0.008 tie |
+| hypercone/twin/D4 | stress:interior | 0.00 ± 0.004 tie‡ | 0.03 ± 0.01 behind‡ | -0.00 ± 0.004 tie‡ | — | 0.00 ± 0.002 tie |
+| hypercone/nested/D1 | p* | — | 0.00 ± 0.007 tie‡ | -0.01 ± 0.007 tie‡ | — | — |
 | hypercone/nested/D1 | p_J | — | — | — | — | 0.02 ± 0.01 tie |
-| hypercone/nested/D1 | p_U | 0.02 ± 0.008 behind‡ | 0.00 ± 0.005 tie‡ | 0.00 ± 0.003 tie‡ | — | — |
+| hypercone/nested/D1 | p_U | 0.02 ± 0.01 behind‡ | 0.00 ± 0.006 tie‡ | 0.00 ± 0.004 tie‡ | — | — |
 | hypercone/nested/D1 | p_lat | 0.01 ± 0.004 tie‡ | — | 0.00 ± 0.002 tie‡ | — | 0.01 ± 0.004 tie |
-| hypercone/nested/D1 | p_proj | 0.00 ± 0.007 tie‡ | -0.00 ± 0.005 tie‡ | — | — | 0.00 ± 0.007 tie |
-| hypercone/nested/D1 | p*_N/10 | -0.07 ± 0.02 ahead‡ | -0.01 ± 0.007 tie‡ | -0.06 ± 0.009 ahead‡ | — | -0.07 ± 0.02 ahead |
-| hypercone/nested/D1 | p*_10N | 0.02 ± 0.008 behind‡ | 0.01 ± 0.005 tie‡ | 0.00 ± 0.004 tie‡ | — | 0.02 ± 0.008 behind |
-| hypercone/nested/D1 | nested:thin | 0.02 ± 0.010 behind‡ | 0.00 ± 0.005 tie‡ | 0.01 ± 0.004 tie‡ | — | 0.02 ± 0.010 behind |
-| hypercone/nested/D1 | nested:thick | 0.02 ± 0.010 behind‡ | 0.01 ± 0.005 tie‡ | 0.01 ± 0.004 tie‡ | — | 0.02 ± 0.010 behind |
+| hypercone/nested/D1 | p_proj | 0.00 ± 0.009 tie‡ | -0.00 ± 0.007 tie‡ | — | — | 0.00 ± 0.009 tie |
+| hypercone/nested/D1 | p*_N/10 | -0.07 ± 0.02 ahead‡ | -0.01 ± 0.009 tie‡ | -0.06 ± 0.01 ahead‡ | — | -0.07 ± 0.02 ahead |
+| hypercone/nested/D1 | p*_10N | 0.02 ± 0.010 tie‡ | 0.01 ± 0.007 tie‡ | 0.00 ± 0.004 tie‡ | — | 0.02 ± 0.010 tie |
+| hypercone/nested/D1 | nested:thin | 0.02 ± 0.01 tie‡ | 0.00 ± 0.007 tie‡ | 0.01 ± 0.005 tie‡ | — | 0.02 ± 0.01 tie |
+| hypercone/nested/D1 | nested:thick | 0.02 ± 0.01 tie‡ | 0.01 ± 0.006 tie‡ | 0.01 ± 0.005 tie‡ | — | 0.02 ± 0.01 tie |
 | hypercone/nested/D2 | p* | — | -0.00 ± 0.01 tie‡ | -0.04 ± 0.01 ahead‡ | — | — |
-| hypercone/nested/D2 | p_J | — | — | — | — | 0.03 ± 0.01 behind |
-| hypercone/nested/D2 | p_U | 0.01 ± 0.01 tie‡ | 0.03 ± 0.010 behind‡ | 0.00 ± 0.007 tie‡ | — | — |
-| hypercone/nested/D2 | p_lat | -0.02 ± 0.01 tie‡ | — | -0.01 ± 0.007 ahead‡ | — | -0.02 ± 0.01 ahead |
-| hypercone/nested/D2 | p_proj | 0.00 ± 0.01 tie‡ | 0.02 ± 0.01 tie‡ | — | — | 0.01 ± 0.01 tie |
-| hypercone/nested/D2 | p*_N/10 | -0.18 ± 0.02 ahead‡ | -0.07 ± 0.01 ahead‡ | -0.13 ± 0.02 ahead‡ | — | -0.12 ± 0.02 ahead |
-| hypercone/nested/D2 | p*_10N | 0.00 ± 0.01 tie‡ | 0.02 ± 0.010 behind‡ | -0.01 ± 0.009 tie‡ | — | 0.02 ± 0.01 tie |
-| hypercone/nested/D2 | nested:thin | 0.02 ± 0.01 tie‡ | 0.05 ± 0.01 behind‡ | 0.00 ± 0.009 tie‡ | — | 0.03 ± 0.008 behind |
-| hypercone/nested/D2 | nested:thick | 0.03 ± 0.009 behind‡ | 0.03 ± 0.008 behind‡ | 0.01 ± 0.005 tie‡ | — | 0.03 ± 0.009 behind |
-| hypercone/nested/D3 | p* | — | -0.00 ± 0.01 tie‡ | -0.07 ± 0.01 ahead‡ | — | — |
+| hypercone/nested/D2 | p_J | — | — | — | — | 0.03 ± 0.02 behind |
+| hypercone/nested/D2 | p_U | 0.01 ± 0.01 tie‡ | 0.03 ± 0.01 behind‡ | 0.00 ± 0.009 tie‡ | — | — |
+| hypercone/nested/D2 | p_lat | -0.02 ± 0.01 tie‡ | — | -0.01 ± 0.008 tie‡ | — | -0.02 ± 0.01 tie |
+| hypercone/nested/D2 | p_proj | 0.00 ± 0.02 tie‡ | 0.02 ± 0.01 tie‡ | — | — | 0.01 ± 0.01 tie |
+| hypercone/nested/D2 | p*_N/10 | -0.18 ± 0.03 ahead‡ | -0.07 ± 0.02 ahead‡ | -0.13 ± 0.02 ahead‡ | — | -0.12 ± 0.02 ahead |
+| hypercone/nested/D2 | p*_10N | 0.00 ± 0.02 tie‡ | 0.02 ± 0.01 behind‡ | -0.01 ± 0.01 tie‡ | — | 0.02 ± 0.01 tie |
+| hypercone/nested/D2 | nested:thin | 0.02 ± 0.01 tie‡ | 0.05 ± 0.01 behind‡ | 0.00 ± 0.01 tie‡ | — | 0.03 ± 0.01 behind |
+| hypercone/nested/D2 | nested:thick | 0.03 ± 0.01 behind‡ | 0.03 ± 0.010 behind‡ | 0.01 ± 0.006 tie‡ | — | 0.03 ± 0.01 behind |
+| hypercone/nested/D3 | p* | — | -0.00 ± 0.02 tie‡ | -0.07 ± 0.02 ahead‡ | — | — |
 | hypercone/nested/D3 | p_J | — | — | — | — | 0.05 ± 0.01 behind |
-| hypercone/nested/D3 | p_U | 0.02 ± 0.01 tie‡ | 0.04 ± 0.010 behind‡ | -0.00 ± 0.009 tie‡ | — | — |
-| hypercone/nested/D3 | p_lat | -0.00 ± 0.01 tie‡ | — | -0.01 ± 0.006 tie‡ | — | -0.00 ± 0.01 tie |
+| hypercone/nested/D3 | p_U | 0.02 ± 0.01 tie‡ | 0.04 ± 0.01 behind‡ | -0.00 ± 0.01 tie‡ | — | — |
+| hypercone/nested/D3 | p_lat | -0.00 ± 0.01 tie‡ | — | -0.01 ± 0.008 tie‡ | — | -0.00 ± 0.01 tie |
 | hypercone/nested/D3 | p_proj | -0.01 ± 0.02 tie‡ | 0.02 ± 0.01 tie‡ | — | — | 0.01 ± 0.01 tie |
-| hypercone/nested/D3 | p*_N/10 | -0.20 ± 0.03 ahead‡ | -0.09 ± 0.02 ahead‡ | -0.19 ± 0.02 ahead‡ | — | -0.08 ± 0.02 ahead |
+| hypercone/nested/D3 | p*_N/10 | -0.20 ± 0.04 ahead‡ | -0.09 ± 0.02 ahead‡ | -0.19 ± 0.03 ahead‡ | — | -0.08 ± 0.02 ahead |
 | hypercone/nested/D3 | p*_10N | -0.02 ± 0.02 tie‡ | 0.02 ± 0.01 tie‡ | -0.04 ± 0.01 ahead‡ | — | 0.01 ± 0.01 tie |
-| hypercone/nested/D3 | nested:thin | -0.01 ± 0.02 tie‡ | 0.06 ± 0.01 behind‡ | -0.03 ± 0.01 ahead‡ | — | 0.03 ± 0.009 behind |
-| hypercone/nested/D3 | nested:thick | 0.03 ± 0.01 behind‡ | 0.01 ± 0.008 tie‡ | 0.01 ± 0.006 behind‡ | — | 0.03 ± 0.01 behind |
+| hypercone/nested/D3 | nested:thin | -0.01 ± 0.02 tie‡ | 0.06 ± 0.01 behind‡ | -0.03 ± 0.01 tie‡ | — | 0.03 ± 0.01 behind |
+| hypercone/nested/D3 | nested:thick | 0.03 ± 0.01 behind‡ | 0.01 ± 0.01 tie‡ | 0.01 ± 0.007 tie‡ | — | 0.03 ± 0.01 behind |
 | hypercone/nested/D4 | p* | — | -0.02 ± 0.02 tie‡ | -0.08 ± 0.02 ahead‡ | — | — |
-| hypercone/nested/D4 | p_J | — | — | — | — | 0.05 ± 0.01 behind |
-| hypercone/nested/D4 | p_U | -0.02 ± 0.02 tie‡ | 0.02 ± 0.01 tie‡ | -0.04 ± 0.02 ahead‡ | — | — |
-| hypercone/nested/D4 | p_lat | 0.01 ± 0.01 tie‡ | — | -0.00 ± 0.006 tie‡ | — | 0.01 ± 0.01 tie |
-| hypercone/nested/D4 | p_proj | -0.03 ± 0.02 tie‡ | -0.01 ± 0.01 tie‡ | — | — | 0.02 ± 0.01 tie |
-| hypercone/nested/D4 | p*_N/10 | -0.26 ± 0.04 ahead‡ | -0.16 ± 0.03 ahead‡ | -0.25 ± 0.03 ahead‡ | — | -0.08 ± 0.02 ahead |
-| hypercone/nested/D4 | p*_10N | -0.01 ± 0.02 tie‡ | -0.02 ± 0.01 tie‡ | -0.04 ± 0.02 ahead‡ | — | 0.03 ± 0.01 behind |
-| hypercone/nested/D4 | nested:thin | -0.05 ± 0.02 ahead‡ | 0.02 ± 0.01 tie‡ | -0.06 ± 0.02 ahead‡ | — | 0.01 ± 0.010 tie |
-| hypercone/nested/D4 | nested:thick | 0.02 ± 0.01 behind‡ | 0.02 ± 0.008 behind‡ | 0.01 ± 0.005 tie‡ | — | 0.02 ± 0.01 behind |
+| hypercone/nested/D4 | p_J | — | — | — | — | 0.05 ± 0.02 behind |
+| hypercone/nested/D4 | p_U | -0.02 ± 0.02 tie‡ | 0.02 ± 0.02 tie‡ | -0.04 ± 0.02 ahead‡ | — | — |
+| hypercone/nested/D4 | p_lat | 0.01 ± 0.02 tie‡ | — | -0.00 ± 0.007 tie‡ | — | 0.01 ± 0.02 tie |
+| hypercone/nested/D4 | p_proj | -0.03 ± 0.02 tie‡ | -0.01 ± 0.02 tie‡ | — | — | 0.02 ± 0.01 tie |
+| hypercone/nested/D4 | p*_N/10 | -0.26 ± 0.05 ahead‡ | -0.16 ± 0.03 ahead‡ | -0.25 ± 0.04 ahead‡ | — | -0.08 ± 0.02 ahead |
+| hypercone/nested/D4 | p*_10N | -0.01 ± 0.03 tie‡ | -0.02 ± 0.02 tie‡ | -0.04 ± 0.02 tie‡ | — | 0.03 ± 0.02 tie |
+| hypercone/nested/D4 | nested:thin | -0.05 ± 0.03 tie‡ | 0.02 ± 0.02 tie‡ | -0.06 ± 0.02 ahead‡ | — | 0.01 ± 0.01 tie |
+| hypercone/nested/D4 | nested:thick | 0.02 ± 0.01 tie‡ | 0.02 ± 0.010 tie‡ | 0.01 ± 0.007 tie‡ | — | 0.02 ± 0.01 tie |
 | hypercone/falloff0.1/D2 | p* | — | — | — | — | — |
-| hypercone/falloff0.1/D2 | p_J | — | — | — | — | 0.02 ± 0.008 behind |
+| hypercone/falloff0.1/D2 | p_J | — | — | — | — | 0.02 ± 0.01 behind |
 | hypercone/falloff0.1/D2 | p_U | -0.00 ± 0.01 tie‡ | — | — | — | — |
-| hypercone/falloff0.1/D2 | stress:interior | 0.00 ± 0.003 tie‡ | — | — | — | 0.00 ± 0.003 tie |
+| hypercone/falloff0.1/D2 | stress:interior | 0.00 ± 0.004 tie‡ | — | — | — | 0.00 ± 0.004 tie |
 | hypercone/falloff0.1/D3 | p* | — | — | — | — | — |
 | hypercone/falloff0.1/D3 | p_J | — | — | — | — | 0.02 ± 0.01 tie |
-| hypercone/falloff0.1/D3 | p_U | 0.03 ± 0.01 tie‡ | — | — | — | — |
-| hypercone/falloff0.1/D3 | stress:interior | 0.01 ± 0.005 tie‡ | — | — | — | 0.00 ± 0.003 tie |
+| hypercone/falloff0.1/D3 | p_U | 0.03 ± 0.02 tie‡ | — | — | — | — |
+| hypercone/falloff0.1/D3 | stress:interior | 0.01 ± 0.006 tie‡ | — | — | — | 0.00 ± 0.004 tie |
 | hypercone/falloff0.1/D4 | p* | — | — | — | — | — |
 | hypercone/falloff0.1/D4 | p_J | — | — | — | — | 0.04 ± 0.01 behind |
 | hypercone/falloff0.1/D4 | p_U | -0.00 ± 0.02 tie‡ | — | — | — | — |
-| hypercone/falloff0.1/D4 | stress:interior | 0.00 ± 0.005 tie‡ | — | — | — | -0.00 ± 0.003 tie |
-| hypercone/curv0.5/D2 | p* | — | -0.03 ± 0.02 tie‡ | -0.10 ± 0.01 ahead‡ | — | — |
-| hypercone/curv0.5/D2 | p_J | — | — | — | — | 0.12 ± 0.02 behind |
-| hypercone/curv0.5/D2 | p_U | 0.12 ± 0.02 behind‡ | 0.08 ± 0.02 behind‡ | 0.03 ± 0.01 behind‡ | — | 0.13 ± 0.02 behind |
-| hypercone/curv0.5/D2 | p_lat | 0.07 ± 0.02 behind‡ | — | 0.02 ± 0.009 behind‡ | — | 0.07 ± 0.02 behind |
-| hypercone/curv0.5/D2 | p_proj | 0.02 ± 0.03 tie‡ | 0.01 ± 0.01 tie‡ | — | — | 0.02 ± 0.03 tie |
-| hypercone/curv0.5/D2 | p*_N/10 | -0.36 ± 0.03 ahead | -0.06 ± 0.02 ahead‡ | -0.29 ± 0.02 ahead | — | -0.31 ± 0.03 ahead |
-| hypercone/curv0.5/D2 | p*_10N | 0.10 ± 0.02 behind‡ | 0.03 ± 0.01 behind‡ | 0.00 ± 0.01 tie‡ | — | 0.09 ± 0.02 behind |
-| hypercone/curv0.5/D2 | stress:vertex | -0.05 ± 0.03 tie‡ | 0.02 ± 0.02 tie‡ | -0.13 ± 0.02 ahead‡ | — | -0.01 ± 0.04 tie |
-| hypercone/curv0.5/D2 | p_ref | 0.14 ± 0.02 behind‡ | 0.06 ± 0.01 behind‡ | 0.02 ± 0.01 tie‡ | — | 0.15 ± 0.02 behind |
+| hypercone/falloff0.1/D4 | stress:interior | 0.00 ± 0.006 tie‡ | — | — | — | -0.00 ± 0.004 tie |
+| hypercone/curv0.5/D2 | p* | — | -0.03 ± 0.02 tie‡ | -0.10 ± 0.02 ahead‡ | — | — |
+| hypercone/curv0.5/D2 | p_J | — | — | — | — | 0.12 ± 0.03 behind |
+| hypercone/curv0.5/D2 | p_U | 0.12 ± 0.03 behind‡ | 0.08 ± 0.02 behind‡ | 0.03 ± 0.02 behind‡ | — | 0.13 ± 0.03 behind |
+| hypercone/curv0.5/D2 | p_lat | 0.07 ± 0.02 behind‡ | — | 0.02 ± 0.01 tie‡ | — | 0.07 ± 0.02 behind |
+| hypercone/curv0.5/D2 | p_proj | 0.02 ± 0.03 tie‡ | 0.01 ± 0.02 tie‡ | — | — | 0.02 ± 0.03 tie |
+| hypercone/curv0.5/D2 | p*_N/10 | -0.36 ± 0.04 ahead‡ | -0.06 ± 0.02 ahead‡ | -0.29 ± 0.02 ahead | — | -0.31 ± 0.04 ahead |
+| hypercone/curv0.5/D2 | p*_10N | 0.10 ± 0.03 behind‡ | 0.03 ± 0.02 tie‡ | 0.00 ± 0.01 tie‡ | — | 0.09 ± 0.03 behind |
+| hypercone/curv0.5/D2 | stress:vertex | -0.05 ± 0.04 tie‡ | 0.02 ± 0.02 tie‡ | -0.13 ± 0.02 ahead‡ | — | -0.01 ± 0.04 tie |
+| hypercone/curv0.5/D2 | p_ref | 0.14 ± 0.03 behind‡ | 0.06 ± 0.02 behind‡ | 0.02 ± 0.01 tie‡ | — | 0.15 ± 0.03 behind |
 | hypercone/curv0.5/D3 | p* | — | -0.04 ± 0.02 ahead‡ | -0.14 ± 0.02 ahead‡ | — | — |
 | hypercone/curv0.5/D3 | p_J | — | — | — | — | 0.16 ± 0.03 behind |
-| hypercone/curv0.5/D3 | p_U | 0.12 ± 0.02 behind‡ | 0.08 ± 0.01 behind‡ | 0.01 ± 0.01 tie‡ | — | 0.14 ± 0.02 behind |
-| hypercone/curv0.5/D3 | p_lat | 0.05 ± 0.02 behind‡ | — | 0.01 ± 0.010 tie‡ | — | 0.05 ± 0.02 behind |
-| hypercone/curv0.5/D3 | p_proj | 0.06 ± 0.03 behind‡ | 0.02 ± 0.02 tie‡ | — | — | 0.07 ± 0.03 behind |
-| hypercone/curv0.5/D3 | p*_N/10 | -0.38 ± 0.04 ahead | -0.10 ± 0.02 ahead‡ | -0.32 ± 0.02 ahead | — | -0.26 ± 0.03 ahead |
-| hypercone/curv0.5/D3 | p*_10N | 0.02 ± 0.02 tie‡ | 0.01 ± 0.01 tie‡ | -0.03 ± 0.01 ahead‡ | — | 0.03 ± 0.02 tie |
-| hypercone/curv0.5/D3 | stress:vertex | -0.06 ± 0.04 tie‡ | -0.02 ± 0.01 tie‡ | -0.14 ± 0.02 ahead‡ | — | -0.01 ± 0.04 tie |
-| hypercone/curv0.5/D3 | p_ref | 0.07 ± 0.03 behind‡ | 0.07 ± 0.01 behind‡ | -0.01 ± 0.02 tie‡ | — | 0.09 ± 0.02 behind |
+| hypercone/curv0.5/D3 | p_U | 0.12 ± 0.03 behind‡ | 0.08 ± 0.02 behind‡ | 0.01 ± 0.02 tie‡ | — | 0.14 ± 0.03 behind |
+| hypercone/curv0.5/D3 | p_lat | 0.05 ± 0.02 behind‡ | — | 0.01 ± 0.01 tie‡ | — | 0.05 ± 0.02 behind |
+| hypercone/curv0.5/D3 | p_proj | 0.06 ± 0.03 tie‡ | 0.02 ± 0.02 tie‡ | — | — | 0.07 ± 0.03 behind |
+| hypercone/curv0.5/D3 | p*_N/10 | -0.38 ± 0.04 ahead‡ | -0.10 ± 0.02 ahead‡ | -0.32 ± 0.03 ahead | — | -0.26 ± 0.04 ahead |
+| hypercone/curv0.5/D3 | p*_10N | 0.02 ± 0.03 tie‡ | 0.01 ± 0.02 tie‡ | -0.03 ± 0.02 tie‡ | — | 0.03 ± 0.03 tie |
+| hypercone/curv0.5/D3 | stress:vertex | -0.06 ± 0.05 tie‡ | -0.02 ± 0.02 tie‡ | -0.14 ± 0.02 ahead‡ | — | -0.01 ± 0.05 tie |
+| hypercone/curv0.5/D3 | p_ref | 0.07 ± 0.03 behind‡ | 0.07 ± 0.02 behind‡ | -0.01 ± 0.02 tie‡ | — | 0.09 ± 0.03 behind |
 | hypercone/curv0.5/D4 | p* | — | -0.06 ± 0.02 ahead‡ | -0.16 ± 0.02 ahead‡ | — | — |
-| hypercone/curv0.5/D4 | p_J | — | — | — | — | 0.11 ± 0.02 behind |
-| hypercone/curv0.5/D4 | p_U | 0.05 ± 0.03 tie‡ | 0.05 ± 0.01 behind‡ | -0.03 ± 0.02 tie‡ | — | 0.11 ± 0.02 behind |
-| hypercone/curv0.5/D4 | p_lat | 0.07 ± 0.02 behind‡ | — | 0.01 ± 0.01 tie‡ | — | 0.07 ± 0.02 behind |
-| hypercone/curv0.5/D4 | p_proj | -0.00 ± 0.03 tie‡ | 0.01 ± 0.01 tie‡ | — | — | 0.02 ± 0.03 tie |
-| hypercone/curv0.5/D4 | p*_N/10 | -0.40 ± 0.04 ahead | -0.14 ± 0.02 ahead‡ | -0.32 ± 0.03 ahead | — | -0.28 ± 0.03 ahead |
-| hypercone/curv0.5/D4 | p*_10N | 0.01 ± 0.03 tie‡ | -0.02 ± 0.01 tie‡ | -0.04 ± 0.01 ahead‡ | — | 0.01 ± 0.03 tie |
-| hypercone/curv0.5/D4 | stress:vertex | -0.03 ± 0.04 tie‡ | -0.04 ± 0.01 ahead‡ | -0.14 ± 0.02 ahead‡ | — | 0.04 ± 0.03 tie |
-| hypercone/curv0.5/D4 | p_ref | 0.11 ± 0.03 behind‡ | 0.08 ± 0.01 behind‡ | -0.00 ± 0.02 tie‡ | — | 0.16 ± 0.02 behind |
+| hypercone/curv0.5/D4 | p_J | — | — | — | — | 0.11 ± 0.03 behind |
+| hypercone/curv0.5/D4 | p_U | 0.05 ± 0.03 tie‡ | 0.05 ± 0.02 behind‡ | -0.03 ± 0.02 tie‡ | — | 0.11 ± 0.03 behind |
+| hypercone/curv0.5/D4 | p_lat | 0.07 ± 0.03 behind‡ | — | 0.01 ± 0.01 tie‡ | — | 0.07 ± 0.03 behind |
+| hypercone/curv0.5/D4 | p_proj | -0.00 ± 0.03 tie‡ | 0.01 ± 0.02 tie‡ | — | — | 0.02 ± 0.03 tie |
+| hypercone/curv0.5/D4 | p*_N/10 | -0.40 ± 0.04 ahead‡ | -0.14 ± 0.03 ahead‡ | -0.32 ± 0.03 ahead | — | -0.28 ± 0.03 ahead |
+| hypercone/curv0.5/D4 | p*_10N | 0.01 ± 0.03 tie‡ | -0.02 ± 0.02 tie‡ | -0.04 ± 0.02 ahead‡ | — | 0.01 ± 0.03 tie |
+| hypercone/curv0.5/D4 | stress:vertex | -0.03 ± 0.04 tie‡ | -0.04 ± 0.02 ahead‡ | -0.14 ± 0.02 ahead‡ | — | 0.04 ± 0.04 tie |
+| hypercone/curv0.5/D4 | p_ref | 0.11 ± 0.03 behind‡ | 0.08 ± 0.02 behind‡ | -0.00 ± 0.02 tie‡ | — | 0.16 ± 0.03 behind |
 | hypercone/curv0.25/D2 | p* | — | -0.03 ± 0.02 tie‡ | -0.13 ± 0.02 ahead‡ | — | — |
-| hypercone/curv0.25/D2 | p_J | — | — | — | — | 0.13 ± 0.02 behind |
-| hypercone/curv0.25/D2 | p_U | 0.06 ± 0.02 behind‡ | 0.05 ± 0.02 behind‡ | -0.00 ± 0.01 tie‡ | — | 0.07 ± 0.02 behind |
-| hypercone/curv0.25/D2 | p_lat | 0.08 ± 0.02 behind‡ | — | 0.02 ± 0.010 behind‡ | — | 0.08 ± 0.02 behind |
-| hypercone/curv0.25/D2 | p_proj | 0.02 ± 0.03 tie‡ | 0.01 ± 0.01 tie‡ | — | — | 0.03 ± 0.03 tie |
-| hypercone/curv0.25/D2 | p*_N/10 | -0.35 ± 0.03 ahead | -0.08 ± 0.02 ahead‡ | -0.27 ± 0.02 ahead | — | -0.30 ± 0.03 ahead |
-| hypercone/curv0.25/D2 | p*_10N | 0.03 ± 0.02 tie‡ | 0.01 ± 0.01 tie‡ | -0.02 ± 0.01 tie‡ | — | 0.03 ± 0.02 tie |
-| hypercone/curv0.25/D2 | stress:vertex | -0.08 ± 0.03 ahead‡ | -0.00 ± 0.01 tie‡ | -0.14 ± 0.02 ahead‡ | — | -0.02 ± 0.03 tie |
-| hypercone/curv0.25/D2 | p_ref | 0.15 ± 0.02 behind‡ | 0.11 ± 0.02 behind‡ | 0.04 ± 0.01 behind‡ | — | 0.15 ± 0.02 behind |
+| hypercone/curv0.25/D2 | p_J | — | — | — | — | 0.13 ± 0.03 behind |
+| hypercone/curv0.25/D2 | p_U | 0.06 ± 0.03 behind‡ | 0.05 ± 0.02 behind‡ | -0.00 ± 0.01 tie‡ | — | 0.07 ± 0.03 behind |
+| hypercone/curv0.25/D2 | p_lat | 0.08 ± 0.03 behind‡ | — | 0.02 ± 0.01 tie‡ | — | 0.08 ± 0.03 behind |
+| hypercone/curv0.25/D2 | p_proj | 0.02 ± 0.03 tie‡ | 0.01 ± 0.02 tie‡ | — | — | 0.03 ± 0.03 tie |
+| hypercone/curv0.25/D2 | p*_N/10 | -0.35 ± 0.04 ahead‡ | -0.08 ± 0.02 ahead‡ | -0.27 ± 0.02 ahead | — | -0.30 ± 0.04 ahead |
+| hypercone/curv0.25/D2 | p*_10N | 0.03 ± 0.03 tie‡ | 0.01 ± 0.02 tie‡ | -0.02 ± 0.02 tie‡ | — | 0.03 ± 0.03 tie |
+| hypercone/curv0.25/D2 | stress:vertex | -0.08 ± 0.04 tie‡ | -0.00 ± 0.02 tie‡ | -0.14 ± 0.03 ahead‡ | — | -0.02 ± 0.04 tie |
+| hypercone/curv0.25/D2 | p_ref | 0.15 ± 0.03 behind‡ | 0.11 ± 0.02 behind‡ | 0.04 ± 0.01 behind‡ | — | 0.15 ± 0.03 behind |
 | hypercone/curv0.25/D3 | p* | — | -0.05 ± 0.02 ahead‡ | -0.13 ± 0.02 ahead‡ | — | — |
-| hypercone/curv0.25/D3 | p_J | — | — | — | — | 0.16 ± 0.02 behind |
-| hypercone/curv0.25/D3 | p_U | 0.13 ± 0.03 behind‡ | 0.07 ± 0.02 behind‡ | 0.00 ± 0.01 tie‡ | — | 0.14 ± 0.02 behind |
-| hypercone/curv0.25/D3 | p_lat | 0.11 ± 0.02 behind‡ | — | 0.02 ± 0.01 behind‡ | — | 0.10 ± 0.02 behind |
-| hypercone/curv0.25/D3 | p_proj | 0.01 ± 0.03 tie‡ | 0.02 ± 0.01 tie‡ | — | — | 0.03 ± 0.03 tie |
-| hypercone/curv0.25/D3 | p*_N/10 | -0.43 ± 0.04 ahead | -0.13 ± 0.02 ahead‡ | -0.35 ± 0.03 ahead | — | -0.29 ± 0.03 ahead |
-| hypercone/curv0.25/D3 | p*_10N | 0.08 ± 0.03 behind‡ | 0.02 ± 0.01 tie‡ | -0.02 ± 0.01 tie‡ | — | 0.09 ± 0.03 behind |
-| hypercone/curv0.25/D3 | stress:vertex | -0.16 ± 0.04 ahead‡ | -0.06 ± 0.01 ahead‡ | -0.24 ± 0.03 ahead‡ | — | 0.02 ± 0.04 tie |
-| hypercone/curv0.25/D3 | p_ref | 0.15 ± 0.03 behind‡ | 0.08 ± 0.02 behind‡ | 0.02 ± 0.01 tie‡ | — | 0.17 ± 0.02 behind |
+| hypercone/curv0.25/D3 | p_J | — | — | — | — | 0.16 ± 0.03 behind |
+| hypercone/curv0.25/D3 | p_U | 0.13 ± 0.03 behind‡ | 0.07 ± 0.02 behind‡ | 0.00 ± 0.02 tie‡ | — | 0.14 ± 0.03 behind |
+| hypercone/curv0.25/D3 | p_lat | 0.11 ± 0.03 behind‡ | — | 0.02 ± 0.01 tie‡ | — | 0.10 ± 0.03 behind |
+| hypercone/curv0.25/D3 | p_proj | 0.01 ± 0.04 tie‡ | 0.02 ± 0.02 tie‡ | — | — | 0.03 ± 0.03 tie |
+| hypercone/curv0.25/D3 | p*_N/10 | -0.43 ± 0.05 ahead‡ | -0.13 ± 0.03 ahead‡ | -0.35 ± 0.03 ahead | — | -0.29 ± 0.04 ahead |
+| hypercone/curv0.25/D3 | p*_10N | 0.08 ± 0.03 behind‡ | 0.02 ± 0.02 tie‡ | -0.02 ± 0.02 tie‡ | — | 0.09 ± 0.03 behind |
+| hypercone/curv0.25/D3 | stress:vertex | -0.16 ± 0.05 ahead‡ | -0.06 ± 0.02 ahead‡ | -0.24 ± 0.03 ahead‡ | — | 0.02 ± 0.05 tie |
+| hypercone/curv0.25/D3 | p_ref | 0.15 ± 0.03 behind‡ | 0.08 ± 0.02 behind‡ | 0.02 ± 0.02 tie‡ | — | 0.17 ± 0.03 behind |
 | hypercone/curv0.25/D4 | p* | — | -0.05 ± 0.02 ahead‡ | -0.15 ± 0.02 ahead‡ | — | — |
-| hypercone/curv0.25/D4 | p_J | — | — | — | — | 0.15 ± 0.02 behind |
-| hypercone/curv0.25/D4 | p_U | 0.15 ± 0.03 behind‡ | 0.06 ± 0.01 behind‡ | 0.03 ± 0.02 tie‡ | — | 0.15 ± 0.02 behind |
-| hypercone/curv0.25/D4 | p_lat | 0.11 ± 0.02 behind‡ | — | 0.01 ± 0.010 tie‡ | — | 0.11 ± 0.02 behind |
-| hypercone/curv0.25/D4 | p_proj | 0.05 ± 0.03 tie‡ | 0.03 ± 0.01 behind‡ | — | — | 0.06 ± 0.03 behind |
-| hypercone/curv0.25/D4 | p*_N/10 | -0.52 ± 0.04 ahead | -0.17 ± 0.02 ahead‡ | -0.42 ± 0.03 ahead | — | -0.34 ± 0.03 ahead |
-| hypercone/curv0.25/D4 | p*_10N | 0.04 ± 0.03 tie‡ | -0.01 ± 0.01 tie‡ | -0.05 ± 0.02 ahead‡ | — | 0.07 ± 0.02 behind |
-| hypercone/curv0.25/D4 | stress:vertex | -0.20 ± 0.04 ahead‡ | -0.17 ± 0.02 ahead‡ | -0.29 ± 0.03 ahead‡ | — | 0.09 ± 0.03 behind |
-| hypercone/curv0.25/D4 | p_ref | 0.14 ± 0.02 behind‡ | 0.05 ± 0.01 behind‡ | 0.01 ± 0.01 tie‡ | — | 0.17 ± 0.02 behind |
+| hypercone/curv0.25/D4 | p_J | — | — | — | — | 0.15 ± 0.03 behind |
+| hypercone/curv0.25/D4 | p_U | 0.15 ± 0.03 behind‡ | 0.06 ± 0.02 behind‡ | 0.03 ± 0.02 tie‡ | — | 0.15 ± 0.03 behind |
+| hypercone/curv0.25/D4 | p_lat | 0.11 ± 0.03 behind‡ | — | 0.01 ± 0.01 tie‡ | — | 0.11 ± 0.03 behind |
+| hypercone/curv0.25/D4 | p_proj | 0.05 ± 0.03 tie‡ | 0.03 ± 0.02 tie‡ | — | — | 0.06 ± 0.03 behind |
+| hypercone/curv0.25/D4 | p*_N/10 | -0.52 ± 0.05 ahead | -0.17 ± 0.03 ahead‡ | -0.42 ± 0.04 ahead | — | -0.34 ± 0.04 ahead |
+| hypercone/curv0.25/D4 | p*_10N | 0.04 ± 0.03 tie‡ | -0.01 ± 0.02 tie‡ | -0.05 ± 0.02 ahead‡ | — | 0.07 ± 0.03 behind |
+| hypercone/curv0.25/D4 | stress:vertex | -0.20 ± 0.05 ahead‡ | -0.17 ± 0.02 ahead‡ | -0.29 ± 0.04 ahead‡ | — | 0.09 ± 0.04 behind |
+| hypercone/curv0.25/D4 | p_ref | 0.14 ± 0.03 behind‡ | 0.05 ± 0.02 behind‡ | 0.01 ± 0.02 tie‡ | — | 0.17 ± 0.03 behind |
 | exp_decay/sigma0.05/D1 | p* | — | — | — | — | — |
-| exp_decay/sigma0.05/D1 | p_J | — | — | — | — | 0.01 ± 0.005 tie |
-| exp_decay/sigma0.05/D1 | p_U | -0.00 ± 0.008 tie‡ | — | — | — | -0.01 ± 0.008 tie |
-| exp_decay/sigma0.05/D1 | p_LN | 0.01 ± 0.01 tie‡ | — | — | — | 0.01 ± 0.010 tie |
+| exp_decay/sigma0.05/D1 | p_J | — | — | — | — | 0.01 ± 0.006 tie |
+| exp_decay/sigma0.05/D1 | p_U | -0.00 ± 0.010 tie‡ | — | — | — | -0.01 ± 0.010 tie |
+| exp_decay/sigma0.05/D1 | p_LN | 0.01 ± 0.01 tie‡ | — | — | — | 0.01 ± 0.01 tie |
 | exp_decay/sigma0.05/D1 | nested:few_rates | -0.00 ± 0.000 tie‡ | — | — | — | -0.00 ± 0.001 tie |
 | exp_decay/sigma0.05/D2 | p* | — | — | — | — | — |
 | exp_decay/sigma0.05/D2 | p_J | — | — | — | — | 0.13 ± 0.02 behind |
-| exp_decay/sigma0.05/D2 | p_U | 0.02 ± 0.02 tie‡ | — | — | — | 0.05 ± 0.02 behind |
-| exp_decay/sigma0.05/D2 | p_LN | 0.11 ± 0.03 behind‡ | — | — | — | 0.13 ± 0.02 behind |
-| exp_decay/sigma0.05/D2 | nested:few_rates | -0.26 ± 0.02 ahead | — | — | — | -0.04 ± 0.01 ahead |
-| exp_decay/sigma0.05/D2 | p_ref[slowest] | 0.07 ± 0.02 behind‡ | — | — | — | 0.09 ± 0.02 behind |
-| exp_decay/sigma0.05/D2 | p_ref[fastest] | 0.07 ± 0.02 behind‡ | — | — | — | 0.08 ± 0.02 behind |
-| exp_decay/sigma0.05/D2 | p_ref[stiffest] | 0.04 ± 0.02 behind‡ | — | — | — | 0.04 ± 0.02 behind |
+| exp_decay/sigma0.05/D2 | p_U | 0.02 ± 0.03 tie‡ | — | — | — | 0.05 ± 0.02 behind |
+| exp_decay/sigma0.05/D2 | p_LN | 0.11 ± 0.03 behind‡ | — | — | — | 0.13 ± 0.03 behind |
+| exp_decay/sigma0.05/D2 | nested:few_rates | -0.26 ± 0.03 ahead‡ | — | — | — | -0.04 ± 0.02 ahead |
+| exp_decay/sigma0.05/D2 | p_ref[slowest] | 0.07 ± 0.03 behind‡ | — | — | — | 0.09 ± 0.02 behind |
+| exp_decay/sigma0.05/D2 | p_ref[fastest] | 0.07 ± 0.03 behind‡ | — | — | — | 0.08 ± 0.02 behind |
+| exp_decay/sigma0.05/D2 | p_ref[stiffest] | 0.04 ± 0.02 tie‡ | — | — | — | 0.04 ± 0.02 behind |
 | exp_decay/sigma0.05/D3 | p* | — | — | — | — | — |
-| exp_decay/sigma0.05/D3 | p_J | — | — | — | — | 0.13 ± 0.02 behind |
+| exp_decay/sigma0.05/D3 | p_J | — | — | — | — | 0.13 ± 0.03 behind |
 | exp_decay/sigma0.05/D3 | p_U | 0.14 ± 0.03 behind‡ | — | — | — | 0.16 ± 0.03 behind |
 | exp_decay/sigma0.05/D3 | p_LN | 0.05 ± 0.04 tie‡ | — | — | — | 0.10 ± 0.03 behind |
-| exp_decay/sigma0.05/D3 | nested:few_rates | -0.76 ± 0.05 ahead | — | — | — | -0.22 ± 0.03 ahead |
-| exp_decay/sigma0.05/D3 | p_ref[slowest] | 0.12 ± 0.03 behind‡ | — | — | — | 0.16 ± 0.02 behind |
-| exp_decay/sigma0.05/D3 | p_ref[fastest] | 0.07 ± 0.03 behind‡ | — | — | — | 0.08 ± 0.02 behind |
+| exp_decay/sigma0.05/D3 | nested:few_rates | -0.76 ± 0.06 ahead | — | — | — | -0.22 ± 0.03 ahead |
+| exp_decay/sigma0.05/D3 | p_ref[slowest] | 0.12 ± 0.04 behind‡ | — | — | — | 0.16 ± 0.03 behind |
+| exp_decay/sigma0.05/D3 | p_ref[fastest] | 0.07 ± 0.03 behind‡ | — | — | — | 0.08 ± 0.03 behind |
 | exp_decay/sigma0.05/D4 | p* | — | — | — | — | — |
 | exp_decay/sigma0.05/D4 | p_J | — | — | — | — | 0.23 ± 0.03 behind |
-| exp_decay/sigma0.05/D4 | p_U | 0.02 ± 0.04 tie‡ | — | — | — | 0.13 ± 0.03 behind |
-| exp_decay/sigma0.05/D4 | p_LN | -0.01 ± 0.04 tie‡ | — | — | — | 0.12 ± 0.03 behind |
-| exp_decay/sigma0.05/D4 | nested:few_rates | -1.59 ± 0.07 ahead | — | — | — | -0.41 ± 0.03 ahead |
-| exp_decay/sigma0.05/D4 | p_ref[slowest] | 0.09 ± 0.04 behind‡ | — | — | — | 0.18 ± 0.03 behind |
-| exp_decay/sigma0.05/D4 | p_ref[fastest] | 0.14 ± 0.03 behind‡ | — | — | — | 0.14 ± 0.03 behind |
+| exp_decay/sigma0.05/D4 | p_U | 0.02 ± 0.05 tie‡ | — | — | — | 0.13 ± 0.04 behind |
+| exp_decay/sigma0.05/D4 | p_LN | -0.01 ± 0.05 tie‡ | — | — | — | 0.12 ± 0.03 behind |
+| exp_decay/sigma0.05/D4 | nested:few_rates | -1.59 ± 0.08 ahead | — | — | — | -0.41 ± 0.04 ahead |
+| exp_decay/sigma0.05/D4 | p_ref[slowest] | 0.09 ± 0.05 tie‡ | — | — | — | 0.18 ± 0.03 behind |
+| exp_decay/sigma0.05/D4 | p_ref[fastest] | 0.14 ± 0.04 behind‡ | — | — | — | 0.14 ± 0.03 behind |
 | exp_decay/sigma0.2/D1 | p* | — | — | — | — | — |
 | exp_decay/sigma0.2/D1 | p_J | — | — | — | — | 0.03 ± 0.01 behind |
-| exp_decay/sigma0.2/D1 | p_U | 0.05 ± 0.01 behind‡ | — | — | — | 0.03 ± 0.02 tie |
+| exp_decay/sigma0.2/D1 | p_U | 0.05 ± 0.02 behind‡ | — | — | — | 0.03 ± 0.02 tie |
 | exp_decay/sigma0.2/D1 | p_LN | -0.01 ± 0.02 tie‡ | — | — | — | 0.01 ± 0.02 tie |
-| exp_decay/sigma0.2/D1 | nested:few_rates | 0.00 ± 0.002 tie‡ | — | — | — | 0.00 ± 0.006 tie |
+| exp_decay/sigma0.2/D1 | nested:few_rates | 0.00 ± 0.002 tie‡ | — | — | — | 0.00 ± 0.007 tie |
 | exp_decay/sigma0.2/D2 | p* | — | — | — | — | — |
 | exp_decay/sigma0.2/D2 | p_J | — | — | — | — | 0.15 ± 0.03 behind |
-| exp_decay/sigma0.2/D2 | p_U | 0.12 ± 0.03 behind‡ | — | — | — | 0.13 ± 0.02 behind |
-| exp_decay/sigma0.2/D2 | p_LN | 0.07 ± 0.03 behind‡ | — | — | — | 0.11 ± 0.02 behind |
-| exp_decay/sigma0.2/D2 | nested:few_rates | -0.11 ± 0.02 ahead‡ | — | — | — | 0.04 ± 0.01 behind |
-| exp_decay/sigma0.2/D2 | p_ref[slowest] | 0.05 ± 0.03 tie‡ | — | — | — | 0.08 ± 0.02 behind |
-| exp_decay/sigma0.2/D2 | p_ref[fastest] | 0.11 ± 0.03 behind‡ | — | — | — | 0.12 ± 0.02 behind |
-| exp_decay/sigma0.2/D2 | p_ref[stiffest] | -0.00 ± 0.03 tie‡ | — | — | — | 0.05 ± 0.02 behind |
+| exp_decay/sigma0.2/D2 | p_U | 0.12 ± 0.03 behind‡ | — | — | — | 0.13 ± 0.03 behind |
+| exp_decay/sigma0.2/D2 | p_LN | 0.07 ± 0.03 behind‡ | — | — | — | 0.11 ± 0.03 behind |
+| exp_decay/sigma0.2/D2 | nested:few_rates | -0.11 ± 0.03 ahead‡ | — | — | — | 0.04 ± 0.01 behind |
+| exp_decay/sigma0.2/D2 | p_ref[slowest] | 0.05 ± 0.03 tie‡ | — | — | — | 0.08 ± 0.03 behind |
+| exp_decay/sigma0.2/D2 | p_ref[fastest] | 0.11 ± 0.03 behind‡ | — | — | — | 0.12 ± 0.03 behind |
+| exp_decay/sigma0.2/D2 | p_ref[stiffest] | -0.00 ± 0.04 tie‡ | — | — | — | 0.05 ± 0.03 tie |
 | exp_decay/sigma0.2/D3 | p* | — | — | — | — | — |
-| exp_decay/sigma0.2/D3 | p_J | — | — | — | — | 0.32 ± 0.03 behind |
-| exp_decay/sigma0.2/D3 | p_U | 0.19 ± 0.04 behind‡ | — | — | — | 0.21 ± 0.03 behind |
-| exp_decay/sigma0.2/D3 | p_LN | 0.07 ± 0.04 tie‡ | — | — | — | 0.18 ± 0.03 behind |
-| exp_decay/sigma0.2/D3 | nested:few_rates | -0.45 ± 0.04 ahead | — | — | — | -0.11 ± 0.03 ahead |
-| exp_decay/sigma0.2/D3 | p_ref[slowest] | 0.16 ± 0.04 behind‡ | — | — | — | 0.23 ± 0.03 behind |
-| exp_decay/sigma0.2/D3 | p_ref[fastest] | 0.35 ± 0.04 behind‡ | — | — | — | 0.34 ± 0.03 behind |
+| exp_decay/sigma0.2/D3 | p_J | — | — | — | — | 0.32 ± 0.04 behind |
+| exp_decay/sigma0.2/D3 | p_U | 0.19 ± 0.05 behind‡ | — | — | — | 0.21 ± 0.04 behind |
+| exp_decay/sigma0.2/D3 | p_LN | 0.07 ± 0.05 tie‡ | — | — | — | 0.18 ± 0.04 behind |
+| exp_decay/sigma0.2/D3 | nested:few_rates | -0.45 ± 0.05 ahead‡ | — | — | — | -0.11 ± 0.03 ahead |
+| exp_decay/sigma0.2/D3 | p_ref[slowest] | 0.16 ± 0.05 behind‡ | — | — | — | 0.23 ± 0.04 behind |
+| exp_decay/sigma0.2/D3 | p_ref[fastest] | 0.35 ± 0.05 behind‡ | — | — | — | 0.34 ± 0.04 behind |
 | exp_decay/sigma0.2/D4 | p* | — | — | — | — | — |
-| exp_decay/sigma0.2/D4 | p_J | — | — | — | — | 0.53 ± 0.04 behind |
-| exp_decay/sigma0.2/D4 | p_U | 0.21 ± 0.05 behind‡ | — | — | — | 0.32 ± 0.04 behind |
-| exp_decay/sigma0.2/D4 | p_LN | 0.14 ± 0.05 behind‡ | — | — | — | 0.32 ± 0.04 behind |
-| exp_decay/sigma0.2/D4 | nested:few_rates | -0.70 ± 0.05 ahead | — | — | — | -0.16 ± 0.03 ahead |
-| exp_decay/sigma0.2/D4 | p_ref[slowest] | 0.23 ± 0.05 behind‡ | — | — | — | 0.35 ± 0.03 behind |
-| exp_decay/sigma0.2/D4 | p_ref[fastest] | 0.44 ± 0.04 behind‡ | — | — | — | 0.39 ± 0.04 behind |
+| exp_decay/sigma0.2/D4 | p_J | — | — | — | — | 0.53 ± 0.05 behind |
+| exp_decay/sigma0.2/D4 | p_U | 0.21 ± 0.06 behind‡ | — | — | — | 0.32 ± 0.05 behind |
+| exp_decay/sigma0.2/D4 | p_LN | 0.14 ± 0.06 behind‡ | — | — | — | 0.32 ± 0.05 behind |
+| exp_decay/sigma0.2/D4 | nested:few_rates | -0.70 ± 0.06 ahead | — | — | — | -0.16 ± 0.04 ahead |
+| exp_decay/sigma0.2/D4 | p_ref[slowest] | 0.23 ± 0.06 behind‡ | — | — | — | 0.35 ± 0.04 behind |
+| exp_decay/sigma0.2/D4 | p_ref[fastest] | 0.44 ± 0.05 behind‡ | — | — | — | 0.39 ± 0.05 behind |
 | exp_decay/sigma0.4/D1 | p* | — | — | — | — | — |
 | exp_decay/sigma0.4/D1 | p_J | — | — | — | — | 0.04 ± 0.02 behind |
-| exp_decay/sigma0.4/D1 | p_U | 0.05 ± 0.02 behind‡ | — | — | — | 0.05 ± 0.02 behind |
+| exp_decay/sigma0.4/D1 | p_U | 0.05 ± 0.02 behind‡ | — | — | — | 0.05 ± 0.02 tie |
 | exp_decay/sigma0.4/D1 | p_LN | 0.03 ± 0.02 tie‡ | — | — | — | 0.05 ± 0.02 behind |
-| exp_decay/sigma0.4/D1 | nested:few_rates | 0.04 ± 0.010 behind‡ | — | — | — | 0.01 ± 0.01 tie |
+| exp_decay/sigma0.4/D1 | nested:few_rates | 0.04 ± 0.01 behind‡ | — | — | — | 0.01 ± 0.01 tie |
 | exp_decay/sigma0.4/D2 | p* | — | — | — | — | — |
 | exp_decay/sigma0.4/D2 | p_J | — | — | — | — | 0.16 ± 0.02 behind |
-| exp_decay/sigma0.4/D2 | p_U | 0.01 ± 0.03 tie‡ | — | — | — | 0.06 ± 0.02 behind |
-| exp_decay/sigma0.4/D2 | p_LN | 0.08 ± 0.03 behind‡ | — | — | — | 0.16 ± 0.02 behind |
-| exp_decay/sigma0.4/D2 | nested:few_rates | -0.00 ± 0.02 tie‡ | — | — | — | 0.09 ± 0.01 behind |
-| exp_decay/sigma0.4/D2 | p_ref[slowest] | 0.06 ± 0.02 behind‡ | — | — | — | 0.09 ± 0.02 behind |
-| exp_decay/sigma0.4/D2 | p_ref[fastest] | 0.12 ± 0.02 behind‡ | — | — | — | 0.11 ± 0.02 behind |
-| exp_decay/sigma0.4/D2 | p_ref[stiffest] | -0.00 ± 0.03 tie‡ | — | — | — | 0.06 ± 0.03 behind |
+| exp_decay/sigma0.4/D2 | p_U | 0.01 ± 0.03 tie‡ | — | — | — | 0.06 ± 0.03 behind |
+| exp_decay/sigma0.4/D2 | p_LN | 0.08 ± 0.04 behind‡ | — | — | — | 0.16 ± 0.03 behind |
+| exp_decay/sigma0.4/D2 | nested:few_rates | -0.00 ± 0.02 tie‡ | — | — | — | 0.09 ± 0.02 behind |
+| exp_decay/sigma0.4/D2 | p_ref[slowest] | 0.06 ± 0.03 tie‡ | — | — | — | 0.09 ± 0.02 behind |
+| exp_decay/sigma0.4/D2 | p_ref[fastest] | 0.12 ± 0.03 behind‡ | — | — | — | 0.11 ± 0.02 behind |
+| exp_decay/sigma0.4/D2 | p_ref[stiffest] | -0.00 ± 0.04 tie‡ | — | — | — | 0.06 ± 0.03 tie |
 | exp_decay/sigma0.4/D3 | p* | — | — | — | — | — |
 | exp_decay/sigma0.4/D3 | p_J | — | — | — | — | 0.25 ± 0.03 behind |
-| exp_decay/sigma0.4/D3 | p_U | 0.16 ± 0.04 behind‡ | — | — | — | 0.22 ± 0.03 behind |
-| exp_decay/sigma0.4/D3 | p_LN | 0.14 ± 0.04 behind‡ | — | — | — | 0.26 ± 0.03 behind |
-| exp_decay/sigma0.4/D3 | nested:few_rates | -0.03 ± 0.03 tie‡ | — | — | — | 0.12 ± 0.02 behind |
-| exp_decay/sigma0.4/D3 | p_ref[slowest] | 0.04 ± 0.04 tie‡ | — | — | — | 0.17 ± 0.03 behind |
-| exp_decay/sigma0.4/D3 | p_ref[fastest] | 0.13 ± 0.03 behind‡ | — | — | — | 0.14 ± 0.02 behind |
+| exp_decay/sigma0.4/D3 | p_U | 0.16 ± 0.05 behind‡ | — | — | — | 0.22 ± 0.03 behind |
+| exp_decay/sigma0.4/D3 | p_LN | 0.14 ± 0.05 behind‡ | — | — | — | 0.26 ± 0.03 behind |
+| exp_decay/sigma0.4/D3 | nested:few_rates | -0.03 ± 0.04 tie‡ | — | — | — | 0.12 ± 0.03 behind |
+| exp_decay/sigma0.4/D3 | p_ref[slowest] | 0.04 ± 0.05 tie‡ | — | — | — | 0.17 ± 0.03 behind |
+| exp_decay/sigma0.4/D3 | p_ref[fastest] | 0.13 ± 0.04 behind‡ | — | — | — | 0.14 ± 0.03 behind |
 | exp_decay/sigma0.4/D4 | p* | — | — | — | — | — |
-| exp_decay/sigma0.4/D4 | p_J | — | — | — | — | 0.34 ± 0.03 behind |
-| exp_decay/sigma0.4/D4 | p_U | 0.12 ± 0.04 behind‡ | — | — | — | 0.19 ± 0.03 behind |
-| exp_decay/sigma0.4/D4 | p_LN | 0.00 ± 0.04 tie‡ | — | — | — | 0.21 ± 0.03 behind |
-| exp_decay/sigma0.4/D4 | nested:few_rates | -0.14 ± 0.04 ahead‡ | — | — | — | 0.07 ± 0.03 behind |
-| exp_decay/sigma0.4/D4 | p_ref[slowest] | 0.08 ± 0.04 tie‡ | — | — | — | 0.23 ± 0.03 behind |
-| exp_decay/sigma0.4/D4 | p_ref[fastest] | 0.28 ± 0.04 behind‡ | — | — | — | 0.26 ± 0.03 behind |
+| exp_decay/sigma0.4/D4 | p_J | — | — | — | — | 0.34 ± 0.04 behind |
+| exp_decay/sigma0.4/D4 | p_U | 0.12 ± 0.05 behind‡ | — | — | — | 0.19 ± 0.03 behind |
+| exp_decay/sigma0.4/D4 | p_LN | 0.00 ± 0.05 tie‡ | — | — | — | 0.21 ± 0.04 behind |
+| exp_decay/sigma0.4/D4 | nested:few_rates | -0.14 ± 0.05 ahead‡ | — | — | — | 0.07 ± 0.03 behind |
+| exp_decay/sigma0.4/D4 | p_ref[slowest] | 0.08 ± 0.05 tie‡ | — | — | — | 0.23 ± 0.04 behind |
+| exp_decay/sigma0.4/D4 | p_ref[fastest] | 0.28 ± 0.05 behind‡ | — | — | — | 0.26 ± 0.04 behind |
 | exp_decay/N2/D1 | p* | — | — | — | — | — |
-| exp_decay/N2/D1 | p_J | — | — | — | — | 0.01 ± 0.004 tie |
-| exp_decay/N2/D1 | p_U | 0.01 ± 0.007 tie‡ | — | — | — | 0.00 ± 0.007 tie |
-| exp_decay/N2/D1 | p_LN | -0.00 ± 0.008 tie‡ | — | — | — | -0.00 ± 0.007 tie |
-| exp_decay/N2/D1 | nested:few_rates | -0.00 ± 0.000 tie‡ | — | — | — | 0.00 ± 0.001 tie |
+| exp_decay/N2/D1 | p_J | — | — | — | — | 0.01 ± 0.005 tie |
+| exp_decay/N2/D1 | p_U | 0.01 ± 0.009 tie‡ | — | — | — | 0.00 ± 0.008 tie |
+| exp_decay/N2/D1 | p_LN | -0.00 ± 0.010 tie‡ | — | — | — | -0.00 ± 0.009 tie |
+| exp_decay/N2/D1 | nested:few_rates | -0.00 ± 0.000 tie‡ | — | — | — | 0.00 ± 0.002 tie |
 | exp_decay/N2/D2 | p* | — | — | — | — | — |
-| exp_decay/N2/D2 | p_J | — | — | — | — | 0.02 ± 0.01 tie |
-| exp_decay/N2/D2 | p_U | 0.04 ± 0.02 behind‡ | — | — | — | 0.05 ± 0.01 behind |
-| exp_decay/N2/D2 | p_LN | 0.03 ± 0.02 tie‡ | — | — | — | 0.04 ± 0.02 behind |
+| exp_decay/N2/D2 | p_J | — | — | — | — | 0.02 ± 0.02 tie |
+| exp_decay/N2/D2 | p_U | 0.04 ± 0.02 tie‡ | — | — | — | 0.05 ± 0.02 behind |
+| exp_decay/N2/D2 | p_LN | 0.03 ± 0.02 tie‡ | — | — | — | 0.04 ± 0.02 tie |
 | exp_decay/N2/D2 | nested:few_rates | -0.17 ± 0.02 ahead‡ | — | — | — | -0.03 ± 0.01 ahead |
-| exp_decay/N2/D2 | p_ref[slowest] | -0.00 ± 0.02 tie‡ | — | — | — | 0.02 ± 0.01 tie |
-| exp_decay/N2/D2 | p_ref[fastest] | 0.04 ± 0.02 behind‡ | — | — | — | 0.05 ± 0.01 behind |
-| exp_decay/N2/D2 | p_ref[stiffest] | 0.02 ± 0.02 tie‡ | — | — | — | 0.02 ± 0.01 tie |
+| exp_decay/N2/D2 | p_ref[slowest] | -0.00 ± 0.02 tie‡ | — | — | — | 0.02 ± 0.02 tie |
+| exp_decay/N2/D2 | p_ref[fastest] | 0.04 ± 0.02 behind‡ | — | — | — | 0.05 ± 0.02 behind |
+| exp_decay/N2/D2 | p_ref[stiffest] | 0.02 ± 0.02 tie‡ | — | — | — | 0.02 ± 0.02 tie |
 | exp_decay/N2/D3 | p* | — | — | — | — | — |
-| exp_decay/N2/D3 | p_J | — | — | — | — | 0.06 ± 0.01 behind |
-| exp_decay/N2/D3 | p_U | 0.07 ± 0.02 behind‡ | — | — | — | 0.08 ± 0.02 behind |
-| exp_decay/N2/D3 | p_LN | 0.02 ± 0.02 tie‡ | — | — | — | 0.07 ± 0.02 behind |
-| exp_decay/N2/D3 | nested:few_rates | -0.42 ± 0.04 ahead | — | — | — | -0.11 ± 0.02 ahead |
+| exp_decay/N2/D3 | p_J | — | — | — | — | 0.06 ± 0.02 behind |
+| exp_decay/N2/D3 | p_U | 0.07 ± 0.03 behind‡ | — | — | — | 0.08 ± 0.02 behind |
+| exp_decay/N2/D3 | p_LN | 0.02 ± 0.03 tie‡ | — | — | — | 0.07 ± 0.02 behind |
+| exp_decay/N2/D3 | nested:few_rates | -0.42 ± 0.04 ahead‡ | — | — | — | -0.11 ± 0.02 ahead |
 | exp_decay/N2/D3 | p_ref[slowest] | 0.04 ± 0.03 tie‡ | — | — | — | 0.07 ± 0.02 behind |
 | exp_decay/N2/D3 | p_ref[fastest] | 0.07 ± 0.02 behind‡ | — | — | — | 0.07 ± 0.02 behind |
 | exp_decay/N2/D4 | p* | — | — | — | — | — |
 | exp_decay/N2/D4 | p_J | — | — | — | — | 0.07 ± 0.02 behind |
-| exp_decay/N2/D4 | p_U | 0.00 ± 0.03 tie‡ | — | — | — | 0.06 ± 0.02 behind |
-| exp_decay/N2/D4 | p_LN | -0.04 ± 0.03 tie‡ | — | — | — | 0.08 ± 0.02 behind |
-| exp_decay/N2/D4 | nested:few_rates | -0.92 ± 0.05 ahead | — | — | — | -0.24 ± 0.02 ahead |
+| exp_decay/N2/D4 | p_U | 0.00 ± 0.04 tie‡ | — | — | — | 0.06 ± 0.03 behind |
+| exp_decay/N2/D4 | p_LN | -0.04 ± 0.04 tie‡ | — | — | — | 0.08 ± 0.03 behind |
+| exp_decay/N2/D4 | nested:few_rates | -0.92 ± 0.06 ahead | — | — | — | -0.24 ± 0.03 ahead |
 | exp_decay/N2/D4 | p_ref[slowest] | 0.01 ± 0.03 tie‡ | — | — | — | 0.10 ± 0.02 behind |
-| exp_decay/N2/D4 | p_ref[fastest] | 0.10 ± 0.02 behind‡ | — | — | — | 0.11 ± 0.02 behind |
+| exp_decay/N2/D4 | p_ref[fastest] | 0.10 ± 0.03 behind‡ | — | — | — | 0.11 ± 0.02 behind |
 | exp_decay/N4/D1 | p* | — | — | — | — | — |
-| exp_decay/N4/D1 | p_J | — | — | — | — | -0.00 ± 0.002 tie |
-| exp_decay/N4/D1 | p_U | 0.00 ± 0.004 tie‡ | — | — | — | 0.00 ± 0.005 tie |
-| exp_decay/N4/D1 | p_LN | 0.01 ± 0.006 tie‡ | — | — | — | 0.01 ± 0.006 tie |
+| exp_decay/N4/D1 | p_J | — | — | — | — | -0.00 ± 0.003 tie |
+| exp_decay/N4/D1 | p_U | 0.00 ± 0.005 tie‡ | — | — | — | 0.00 ± 0.007 tie |
+| exp_decay/N4/D1 | p_LN | 0.01 ± 0.007 tie‡ | — | — | — | 0.01 ± 0.007 tie |
 | exp_decay/N4/D1 | nested:few_rates | 0.00 ± 0.000 tie‡ | — | — | — | -0.00 ± 0.001 tie |
 | exp_decay/N4/D2 | p* | — | — | — | — | — |
-| exp_decay/N4/D2 | p_J | — | — | — | — | 0.03 ± 0.009 behind |
-| exp_decay/N4/D2 | p_U | 0.02 ± 0.01 tie‡ | — | — | — | 0.02 ± 0.009 behind |
+| exp_decay/N4/D2 | p_J | — | — | — | — | 0.03 ± 0.01 behind |
+| exp_decay/N4/D2 | p_U | 0.02 ± 0.01 tie‡ | — | — | — | 0.02 ± 0.01 tie |
 | exp_decay/N4/D2 | p_LN | 0.04 ± 0.01 behind‡ | — | — | — | 0.04 ± 0.01 behind |
-| exp_decay/N4/D2 | nested:few_rates | -0.06 ± 0.01 ahead‡ | — | — | — | -0.00 ± 0.008 tie |
+| exp_decay/N4/D2 | nested:few_rates | -0.06 ± 0.02 ahead‡ | — | — | — | -0.00 ± 0.010 tie |
 | exp_decay/N4/D2 | p_ref[slowest] | 0.02 ± 0.01 tie‡ | — | — | — | 0.05 ± 0.01 behind |
-| exp_decay/N4/D2 | p_ref[fastest] | 0.01 ± 0.009 tie‡ | — | — | — | 0.02 ± 0.009 behind |
-| exp_decay/N4/D2 | p_ref[stiffest] | 0.03 ± 0.01 behind‡ | — | — | — | 0.02 ± 0.009 tie |
+| exp_decay/N4/D2 | p_ref[fastest] | 0.01 ± 0.01 tie‡ | — | — | — | 0.02 ± 0.01 tie |
+| exp_decay/N4/D2 | p_ref[stiffest] | 0.03 ± 0.01 behind‡ | — | — | — | 0.02 ± 0.01 tie |
 | exp_decay/N4/D3 | p* | — | — | — | — | — |
 | exp_decay/N4/D3 | p_J | — | — | — | — | 0.03 ± 0.01 behind |
-| exp_decay/N4/D3 | p_U | 0.04 ± 0.02 behind‡ | — | — | — | 0.05 ± 0.01 behind |
+| exp_decay/N4/D3 | p_U | 0.04 ± 0.02 behind‡ | — | — | — | 0.05 ± 0.02 behind |
 | exp_decay/N4/D3 | p_LN | 0.03 ± 0.02 tie‡ | — | — | — | 0.04 ± 0.01 behind |
-| exp_decay/N4/D3 | nested:few_rates | -0.25 ± 0.03 ahead‡ | — | — | — | -0.08 ± 0.01 ahead |
+| exp_decay/N4/D3 | nested:few_rates | -0.25 ± 0.03 ahead‡ | — | — | — | -0.08 ± 0.02 ahead |
 | exp_decay/N4/D3 | p_ref[slowest] | 0.03 ± 0.02 tie‡ | — | — | — | 0.04 ± 0.01 behind |
-| exp_decay/N4/D3 | p_ref[fastest] | 0.03 ± 0.01 behind‡ | — | — | — | 0.03 ± 0.010 behind |
+| exp_decay/N4/D3 | p_ref[fastest] | 0.03 ± 0.02 tie‡ | — | — | — | 0.03 ± 0.01 behind |
 | exp_decay/N4/D4 | p* | — | — | — | — | — |
-| exp_decay/N4/D4 | p_J | — | — | — | — | 0.03 ± 0.01 behind |
-| exp_decay/N4/D4 | p_U | 0.05 ± 0.02 behind‡ | — | — | — | 0.07 ± 0.02 behind |
-| exp_decay/N4/D4 | p_LN | 0.00 ± 0.02 tie‡ | — | — | — | 0.03 ± 0.02 tie |
-| exp_decay/N4/D4 | nested:few_rates | -0.50 ± 0.04 ahead | — | — | — | -0.12 ± 0.02 ahead |
-| exp_decay/N4/D4 | p_ref[slowest] | 0.05 ± 0.02 behind‡ | — | — | — | 0.06 ± 0.01 behind |
-| exp_decay/N4/D4 | p_ref[fastest] | 0.05 ± 0.02 behind‡ | — | — | — | 0.03 ± 0.01 behind |
+| exp_decay/N4/D4 | p_J | — | — | — | — | 0.03 ± 0.02 tie |
+| exp_decay/N4/D4 | p_U | 0.05 ± 0.03 tie‡ | — | — | — | 0.07 ± 0.02 behind |
+| exp_decay/N4/D4 | p_LN | 0.00 ± 0.03 tie‡ | — | — | — | 0.03 ± 0.02 tie |
+| exp_decay/N4/D4 | nested:few_rates | -0.50 ± 0.05 ahead | — | — | — | -0.12 ± 0.02 ahead |
+| exp_decay/N4/D4 | p_ref[slowest] | 0.05 ± 0.03 tie‡ | — | — | — | 0.06 ± 0.02 behind |
+| exp_decay/N4/D4 | p_ref[fastest] | 0.05 ± 0.02 behind‡ | — | — | — | 0.03 ± 0.02 tie |
 | exp_decay/N8/D1 | p* | — | — | — | — | — |
-| exp_decay/N8/D1 | p_J | — | — | — | — | -0.00 ± 0.001 tie |
-| exp_decay/N8/D1 | p_U | 0.00 ± 0.003 tie‡ | — | — | — | 0.00 ± 0.003 tie |
-| exp_decay/N8/D1 | p_LN | 0.01 ± 0.004 tie‡ | — | — | — | 0.01 ± 0.003 tie |
+| exp_decay/N8/D1 | p_J | — | — | — | — | -0.00 ± 0.002 tie |
+| exp_decay/N8/D1 | p_U | 0.00 ± 0.004 tie‡ | — | — | — | 0.00 ± 0.004 tie |
+| exp_decay/N8/D1 | p_LN | 0.01 ± 0.004 tie‡ | — | — | — | 0.01 ± 0.004 tie |
 | exp_decay/N8/D1 | nested:few_rates | -0.00 ± 0.000 tie‡ | — | — | — | 0.00 ± 0.000 tie |
 | exp_decay/N8/D2 | p* | — | — | — | — | — |
-| exp_decay/N8/D2 | p_J | — | — | — | — | 0.01 ± 0.005 tie |
-| exp_decay/N8/D2 | p_U | 0.02 ± 0.008 behind‡ | — | — | — | 0.01 ± 0.008 tie |
-| exp_decay/N8/D2 | p_LN | -0.01 ± 0.009 tie‡ | — | — | — | -0.00 ± 0.008 tie |
-| exp_decay/N8/D2 | nested:few_rates | -0.03 ± 0.010 ahead‡ | — | — | — | -0.00 ± 0.005 tie |
-| exp_decay/N8/D2 | p_ref[slowest] | -0.01 ± 0.008 tie‡ | — | — | — | -0.00 ± 0.006 tie |
-| exp_decay/N8/D2 | p_ref[fastest] | 0.01 ± 0.007 behind‡ | — | — | — | 0.02 ± 0.007 behind |
-| exp_decay/N8/D2 | p_ref[stiffest] | 0.01 ± 0.006 tie‡ | — | — | — | 0.01 ± 0.006 behind |
+| exp_decay/N8/D2 | p_J | — | — | — | — | 0.01 ± 0.006 tie |
+| exp_decay/N8/D2 | p_U | 0.02 ± 0.009 tie‡ | — | — | — | 0.01 ± 0.009 tie |
+| exp_decay/N8/D2 | p_LN | -0.01 ± 0.01 tie‡ | — | — | — | -0.00 ± 0.010 tie |
+| exp_decay/N8/D2 | nested:few_rates | -0.03 ± 0.01 ahead‡ | — | — | — | -0.00 ± 0.006 tie |
+| exp_decay/N8/D2 | p_ref[slowest] | -0.01 ± 0.010 tie‡ | — | — | — | -0.00 ± 0.007 tie |
+| exp_decay/N8/D2 | p_ref[fastest] | 0.01 ± 0.009 tie‡ | — | — | — | 0.02 ± 0.008 tie |
+| exp_decay/N8/D2 | p_ref[stiffest] | 0.01 ± 0.008 tie‡ | — | — | — | 0.01 ± 0.007 tie |
 | exp_decay/N8/D3 | p* | — | — | — | — | — |
-| exp_decay/N8/D3 | p_J | — | — | — | — | 0.02 ± 0.01 behind |
-| exp_decay/N8/D3 | p_U | 0.01 ± 0.01 tie‡ | — | — | — | 0.02 ± 0.009 tie |
-| exp_decay/N8/D3 | p_LN | -0.00 ± 0.01 tie‡ | — | — | — | 0.01 ± 0.009 tie |
+| exp_decay/N8/D3 | p_J | — | — | — | — | 0.02 ± 0.01 tie |
+| exp_decay/N8/D3 | p_U | 0.01 ± 0.01 tie‡ | — | — | — | 0.02 ± 0.01 tie |
+| exp_decay/N8/D3 | p_LN | -0.00 ± 0.02 tie‡ | — | — | — | 0.01 ± 0.01 tie |
 | exp_decay/N8/D3 | nested:few_rates | -0.13 ± 0.02 ahead‡ | — | — | — | -0.03 ± 0.01 ahead |
-| exp_decay/N8/D3 | p_ref[slowest] | 0.02 ± 0.010 tie‡ | — | — | — | 0.02 ± 0.006 behind |
-| exp_decay/N8/D3 | p_ref[fastest] | 0.01 ± 0.009 tie‡ | — | — | — | 0.01 ± 0.007 behind |
+| exp_decay/N8/D3 | p_ref[slowest] | 0.02 ± 0.01 tie‡ | — | — | — | 0.02 ± 0.008 behind |
+| exp_decay/N8/D3 | p_ref[fastest] | 0.01 ± 0.01 tie‡ | — | — | — | 0.01 ± 0.008 tie |
 | exp_decay/N8/D4 | p* | — | — | — | — | — |
-| exp_decay/N8/D4 | p_J | — | — | — | — | 0.02 ± 0.01 behind |
-| exp_decay/N8/D4 | p_U | 0.01 ± 0.01 tie‡ | — | — | — | 0.02 ± 0.01 tie |
-| exp_decay/N8/D4 | p_LN | -0.01 ± 0.01 tie‡ | — | — | — | 0.01 ± 0.010 tie |
-| exp_decay/N8/D4 | nested:few_rates | -0.23 ± 0.03 ahead‡ | — | — | — | -0.05 ± 0.01 ahead |
-| exp_decay/N8/D4 | p_ref[slowest] | 0.02 ± 0.02 tie‡ | — | — | — | 0.04 ± 0.01 behind |
-| exp_decay/N8/D4 | p_ref[fastest] | 0.04 ± 0.01 behind‡ | — | — | — | 0.04 ± 0.01 behind |
+| exp_decay/N8/D4 | p_J | — | — | — | — | 0.02 ± 0.01 tie |
+| exp_decay/N8/D4 | p_U | 0.01 ± 0.02 tie‡ | — | — | — | 0.02 ± 0.01 tie |
+| exp_decay/N8/D4 | p_LN | -0.01 ± 0.02 tie‡ | — | — | — | 0.01 ± 0.01 tie |
+| exp_decay/N8/D4 | nested:few_rates | -0.23 ± 0.03 ahead‡ | — | — | — | -0.05 ± 0.02 ahead |
+| exp_decay/N8/D4 | p_ref[slowest] | 0.02 ± 0.02 tie‡ | — | — | — | 0.04 ± 0.02 behind |
+| exp_decay/N8/D4 | p_ref[fastest] | 0.04 ± 0.02 behind‡ | — | — | — | 0.04 ± 0.01 behind |
 | exp_decay/matched/D1 | p* | — | — | — | — | — |
 | exp_decay/matched/D1 | p_J | — | — | — | — | 0.02 ± 0.01 tie |
-| exp_decay/matched/D1 | p_U | 0.05 ± 0.01 behind‡ | — | — | — | 0.05 ± 0.01 behind |
-| exp_decay/matched/D1 | p_LN | 0.03 ± 0.01 behind‡ | — | — | — | 0.03 ± 0.01 behind |
-| exp_decay/matched/D1 | nested:few_rates | 0.05 ± 0.01 behind‡ | — | — | — | 0.05 ± 0.01 behind |
+| exp_decay/matched/D1 | p_U | 0.05 ± 0.02 behind‡ | — | — | — | 0.05 ± 0.02 behind |
+| exp_decay/matched/D1 | p_LN | 0.03 ± 0.02 tie‡ | — | — | — | 0.03 ± 0.02 tie |
+| exp_decay/matched/D1 | nested:few_rates | 0.05 ± 0.01 behind‡ | — | — | — | 0.05 ± 0.02 behind |
 | exp_decay/matched/D2 | p* | — | — | — | — | — |
-| exp_decay/matched/D2 | p_J | — | — | — | — | 0.04 ± 0.02 behind |
+| exp_decay/matched/D2 | p_J | — | — | — | — | 0.04 ± 0.02 tie |
 | exp_decay/matched/D2 | p_U | 0.02 ± 0.02 tie‡ | — | — | — | 0.04 ± 0.02 behind |
-| exp_decay/matched/D2 | p_LN | 0.05 ± 0.02 behind‡ | — | — | — | 0.06 ± 0.01 behind |
+| exp_decay/matched/D2 | p_LN | 0.05 ± 0.02 behind‡ | — | — | — | 0.06 ± 0.02 behind |
 | exp_decay/matched/D2 | nested:few_rates | -0.05 ± 0.03 tie‡ | — | — | — | 0.06 ± 0.02 behind |
-| exp_decay/matched/D2 | p_ref[slowest] | 0.03 ± 0.02 tie‡ | — | — | — | 0.06 ± 0.01 behind |
-| exp_decay/matched/D2 | p_ref[fastest] | 0.05 ± 0.02 behind‡ | — | — | — | 0.06 ± 0.01 behind |
-| exp_decay/matched/D2 | p_ref[stiffest] | 0.04 ± 0.02 tie‡ | — | — | — | 0.06 ± 0.02 behind |
+| exp_decay/matched/D2 | p_ref[slowest] | 0.03 ± 0.02 tie‡ | — | — | — | 0.06 ± 0.02 behind |
+| exp_decay/matched/D2 | p_ref[fastest] | 0.05 ± 0.02 behind‡ | — | — | — | 0.06 ± 0.02 behind |
+| exp_decay/matched/D2 | p_ref[stiffest] | 0.04 ± 0.03 tie‡ | — | — | — | 0.06 ± 0.02 behind |
 | exp_decay/matched/D3 | p* | — | — | — | — | — |
-| exp_decay/matched/D3 | p_J | — | — | — | — | 0.10 ± 0.02 behind |
-| exp_decay/matched/D3 | p_U | 0.08 ± 0.03 behind‡ | — | — | — | 0.10 ± 0.02 behind |
-| exp_decay/matched/D3 | p_LN | 0.04 ± 0.03 tie‡ | — | — | — | 0.10 ± 0.02 behind |
-| exp_decay/matched/D3 | nested:few_rates | -0.30 ± 0.05 ahead‡ | — | — | — | -0.02 ± 0.03 tie |
-| exp_decay/matched/D3 | p_ref[slowest] | 0.05 ± 0.02 behind‡ | — | — | — | 0.09 ± 0.02 behind |
+| exp_decay/matched/D3 | p_J | — | — | — | — | 0.10 ± 0.03 behind |
+| exp_decay/matched/D3 | p_U | 0.08 ± 0.03 behind‡ | — | — | — | 0.10 ± 0.03 behind |
+| exp_decay/matched/D3 | p_LN | 0.04 ± 0.03 tie‡ | — | — | — | 0.10 ± 0.03 behind |
+| exp_decay/matched/D3 | nested:few_rates | -0.30 ± 0.06 ahead‡ | — | — | — | -0.02 ± 0.03 tie |
+| exp_decay/matched/D3 | p_ref[slowest] | 0.05 ± 0.03 tie‡ | — | — | — | 0.09 ± 0.02 behind |
 | exp_decay/matched/D3 | p_ref[fastest] | 0.10 ± 0.03 behind‡ | — | — | — | 0.12 ± 0.02 behind |
 | exp_decay/matched/D4 | p* | — | — | — | — | — |
-| exp_decay/matched/D4 | p_J | — | — | — | — | 0.27 ± 0.02 behind |
-| exp_decay/matched/D4 | p_U | 0.01 ± 0.04 tie‡ | — | — | — | 0.10 ± 0.02 behind |
-| exp_decay/matched/D4 | p_LN | 0.09 ± 0.03 behind‡ | — | — | — | 0.17 ± 0.02 behind |
-| exp_decay/matched/D4 | nested:few_rates | -0.73 ± 0.07 ahead | — | — | — | -0.09 ± 0.03 ahead |
-| exp_decay/matched/D4 | p_ref[slowest] | 0.12 ± 0.03 behind‡ | — | — | — | 0.16 ± 0.02 behind |
-| exp_decay/matched/D4 | p_ref[fastest] | 0.14 ± 0.03 behind‡ | — | — | — | 0.14 ± 0.03 behind |
+| exp_decay/matched/D4 | p_J | — | — | — | — | 0.27 ± 0.03 behind |
+| exp_decay/matched/D4 | p_U | 0.01 ± 0.05 tie‡ | — | — | — | 0.10 ± 0.03 behind |
+| exp_decay/matched/D4 | p_LN | 0.09 ± 0.04 behind‡ | — | — | — | 0.17 ± 0.03 behind |
+| exp_decay/matched/D4 | nested:few_rates | -0.73 ± 0.08 ahead‡ | — | — | — | -0.09 ± 0.04 ahead |
+| exp_decay/matched/D4 | p_ref[slowest] | 0.12 ± 0.04 behind‡ | — | — | — | 0.16 ± 0.03 behind |
+| exp_decay/matched/D4 | p_ref[fastest] | 0.14 ± 0.04 behind‡ | — | — | — | 0.14 ± 0.03 behind |
 | hypercone/sigma0.5/D1 | p* | — | — | — | — | — |
-| hypercone/sigma0.5/D1 | p_J | — | — | — | — | 0.01 ± 0.005 tie |
-| hypercone/sigma0.5/D1 | p_U | 0.01 ± 0.006 tie‡ | — | — | — | — |
+| hypercone/sigma0.5/D1 | p_J | — | — | — | — | 0.01 ± 0.006 tie |
+| hypercone/sigma0.5/D1 | p_U | 0.01 ± 0.008 tie‡ | — | — | — | — |
 | hypercone/sigma0.5/D1 | stress:interior | -0.00 ± 0.000 tie‡ | — | — | — | -0.00 ± 0.000 tie |
 | hypercone/sigma0.5/D2 | p* | — | — | — | — | — |
-| hypercone/sigma0.5/D2 | p_J | — | — | — | — | 0.05 ± 0.01 behind |
+| hypercone/sigma0.5/D2 | p_J | — | — | — | — | 0.05 ± 0.02 behind |
 | hypercone/sigma0.5/D2 | p_U | 0.03 ± 0.01 behind‡ | — | — | — | — |
-| hypercone/sigma0.5/D2 | stress:interior | 0.00 ± 0.007 tie‡ | — | — | — | -0.00 ± 0.007 tie |
+| hypercone/sigma0.5/D2 | stress:interior | 0.00 ± 0.008 tie‡ | — | — | — | -0.00 ± 0.008 tie |
 | hypercone/sigma0.5/D3 | p* | — | — | — | — | — |
-| hypercone/sigma0.5/D3 | p_J | — | — | — | — | 0.10 ± 0.02 behind |
+| hypercone/sigma0.5/D3 | p_J | — | — | — | — | 0.10 ± 0.03 behind |
 | hypercone/sigma0.5/D3 | p_U | 0.03 ± 0.02 tie‡ | — | — | — | — |
-| hypercone/sigma0.5/D3 | stress:interior | 0.04 ± 0.010 behind‡ | — | — | — | 0.04 ± 0.009 behind |
+| hypercone/sigma0.5/D3 | stress:interior | 0.04 ± 0.01 behind‡ | — | — | — | 0.04 ± 0.01 behind |
 | hypercone/sigma0.5/D4 | p* | — | — | — | — | — |
 | hypercone/sigma0.5/D4 | p_J | — | — | — | — | 0.21 ± 0.03 behind |
 | hypercone/sigma0.5/D4 | p_U | 0.06 ± 0.02 behind‡ | — | — | — | — |
 | hypercone/sigma0.5/D4 | stress:interior | 0.04 ± 0.01 behind‡ | — | — | — | 0.04 ± 0.01 behind |
 | hypercone/sigma2/D1 | p* | — | — | — | — | — |
-| hypercone/sigma2/D1 | p_J | — | — | — | — | 0.03 ± 0.01 behind |
-| hypercone/sigma2/D1 | p_U | 0.03 ± 0.01 behind‡ | — | — | — | — |
-| hypercone/sigma2/D1 | stress:interior | 0.02 ± 0.009 tie‡ | — | — | — | 0.02 ± 0.009 tie |
+| hypercone/sigma2/D1 | p_J | — | — | — | — | 0.03 ± 0.02 tie |
+| hypercone/sigma2/D1 | p_U | 0.03 ± 0.02 behind‡ | — | — | — | — |
+| hypercone/sigma2/D1 | stress:interior | 0.02 ± 0.01 tie‡ | — | — | — | 0.02 ± 0.01 tie |
 | hypercone/sigma2/D2 | p* | — | — | — | — | — |
 | hypercone/sigma2/D2 | p_J | — | — | — | — | 0.03 ± 0.01 behind |
 | hypercone/sigma2/D2 | p_U | 0.03 ± 0.02 tie‡ | — | — | — | — |
-| hypercone/sigma2/D2 | stress:interior | 0.03 ± 0.010 behind‡ | — | — | — | 0.02 ± 0.008 behind |
+| hypercone/sigma2/D2 | stress:interior | 0.03 ± 0.01 behind‡ | — | — | — | 0.02 ± 0.010 behind |
 | hypercone/sigma2/D3 | p* | — | — | — | — | — |
-| hypercone/sigma2/D3 | p_J | — | — | — | — | 0.07 ± 0.01 behind |
+| hypercone/sigma2/D3 | p_J | — | — | — | — | 0.07 ± 0.02 behind |
 | hypercone/sigma2/D3 | p_U | -0.03 ± 0.02 tie‡ | — | — | — | — |
-| hypercone/sigma2/D3 | stress:interior | -0.01 ± 0.01 tie‡ | — | — | — | 0.02 ± 0.008 behind |
+| hypercone/sigma2/D3 | stress:interior | -0.01 ± 0.02 tie‡ | — | — | — | 0.02 ± 0.010 tie |
 | hypercone/sigma2/D4 | p* | — | — | — | — | — |
 | hypercone/sigma2/D4 | p_J | — | — | — | — | 0.04 ± 0.02 behind |
-| hypercone/sigma2/D4 | p_U | -0.05 ± 0.02 ahead‡ | — | — | — | — |
-| hypercone/sigma2/D4 | stress:interior | -0.05 ± 0.02 ahead‡ | — | — | — | 0.01 ± 0.008 tie |
+| hypercone/sigma2/D4 | p_U | -0.05 ± 0.03 tie‡ | — | — | — | — |
+| hypercone/sigma2/D4 | stress:interior | -0.05 ± 0.02 ahead‡ | — | — | — | 0.01 ± 0.009 tie |
 | hypercone/sigma4/D1 | p* | — | — | — | — | — |
 | hypercone/sigma4/D1 | p_J | — | — | — | — | 0.07 ± 0.02 behind |
 | hypercone/sigma4/D1 | p_U | 0.04 ± 0.02 behind‡ | — | — | — | — |
 | hypercone/sigma4/D1 | stress:interior | 0.07 ± 0.02 behind‡ | — | — | — | 0.07 ± 0.02 behind |
 | hypercone/sigma4/D2 | p* | — | — | — | — | — |
 | hypercone/sigma4/D2 | p_J | — | — | — | — | 0.08 ± 0.02 behind |
-| hypercone/sigma4/D2 | p_U | 0.05 ± 0.02 behind‡ | — | — | — | — |
+| hypercone/sigma4/D2 | p_U | 0.05 ± 0.03 tie‡ | — | — | — | — |
 | hypercone/sigma4/D2 | stress:interior | 0.06 ± 0.02 behind‡ | — | — | — | 0.07 ± 0.02 behind |
 | hypercone/sigma4/D3 | p* | — | — | — | — | — |
 | hypercone/sigma4/D3 | p_J | — | — | — | — | 0.05 ± 0.02 behind |
 | hypercone/sigma4/D3 | p_U | 0.01 ± 0.03 tie‡ | — | — | — | — |
-| hypercone/sigma4/D3 | stress:interior | -0.00 ± 0.02 tie‡ | — | — | — | 0.06 ± 0.02 behind |
+| hypercone/sigma4/D3 | stress:interior | -0.00 ± 0.03 tie‡ | — | — | — | 0.06 ± 0.02 behind |
 | hypercone/sigma4/D4 | p* | — | — | — | — | — |
-| hypercone/sigma4/D4 | p_J | — | — | — | — | 0.09 ± 0.02 behind |
-| hypercone/sigma4/D4 | p_U | -0.08 ± 0.03 ahead‡ | — | — | — | — |
-| hypercone/sigma4/D4 | stress:interior | -0.10 ± 0.03 ahead‡ | — | — | — | 0.04 ± 0.02 behind |
+| hypercone/sigma4/D4 | p_J | — | — | — | — | 0.09 ± 0.03 behind |
+| hypercone/sigma4/D4 | p_U | -0.08 ± 0.04 ahead‡ | — | — | — | — |
+| hypercone/sigma4/D4 | stress:interior | -0.10 ± 0.04 ahead‡ | — | — | — | 0.04 ± 0.02 tie |
 | hypercone/N2/D1 | p* | — | — | — | — | — |
-| hypercone/N2/D1 | p_J | — | — | — | — | 0.00 ± 0.005 tie |
+| hypercone/N2/D1 | p_J | — | — | — | — | 0.00 ± 0.006 tie |
 | hypercone/N2/D1 | p_U | -0.00 ± 0.004 tie‡ | — | — | — | — |
 | hypercone/N2/D1 | stress:interior | 0.00 ± 0.000 tie‡ | — | — | — | 0.00 ± 0.000 tie |
 | hypercone/N2/D2 | p* | — | — | — | — | — |
-| hypercone/N2/D2 | p_J | — | — | — | — | 0.01 ± 0.005 tie |
-| hypercone/N2/D2 | p_U | 0.01 ± 0.008 tie‡ | — | — | — | — |
-| hypercone/N2/D2 | stress:interior | -0.00 ± 0.003 tie‡ | — | — | — | -0.00 ± 0.003 tie |
+| hypercone/N2/D2 | p_J | — | — | — | — | 0.01 ± 0.007 tie |
+| hypercone/N2/D2 | p_U | 0.01 ± 0.010 tie‡ | — | — | — | — |
+| hypercone/N2/D2 | stress:interior | -0.00 ± 0.004 tie‡ | — | — | — | -0.00 ± 0.003 tie |
 | hypercone/N2/D3 | p* | — | — | — | — | — |
-| hypercone/N2/D3 | p_J | — | — | — | — | 0.03 ± 0.010 behind |
-| hypercone/N2/D3 | p_U | -0.02 ± 0.01 tie‡ | — | — | — | — |
-| hypercone/N2/D3 | stress:interior | 0.00 ± 0.004 tie‡ | — | — | — | 0.00 ± 0.004 tie |
+| hypercone/N2/D3 | p_J | — | — | — | — | 0.03 ± 0.01 behind |
+| hypercone/N2/D3 | p_U | -0.02 ± 0.02 tie‡ | — | — | — | — |
+| hypercone/N2/D3 | stress:interior | 0.00 ± 0.005 tie‡ | — | — | — | 0.00 ± 0.005 tie |
 | hypercone/N2/D4 | p* | — | — | — | — | — |
 | hypercone/N2/D4 | p_J | — | — | — | — | 0.03 ± 0.01 behind |
-| hypercone/N2/D4 | p_U | 0.01 ± 0.01 tie‡ | — | — | — | — |
-| hypercone/N2/D4 | stress:interior | 0.01 ± 0.005 tie‡ | — | — | — | 0.01 ± 0.005 tie |
+| hypercone/N2/D4 | p_U | 0.01 ± 0.02 tie‡ | — | — | — | — |
+| hypercone/N2/D4 | stress:interior | 0.01 ± 0.007 tie‡ | — | — | — | 0.01 ± 0.006 tie |
 | hypercone/N4/D1 | p* | — | — | — | — | — |
-| hypercone/N4/D1 | p_J | — | — | — | — | 0.00 ± 0.002 tie |
-| hypercone/N4/D1 | p_U | 0.00 ± 0.002 tie‡ | — | — | — | — |
+| hypercone/N4/D1 | p_J | — | — | — | — | 0.00 ± 0.003 tie |
+| hypercone/N4/D1 | p_U | 0.00 ± 0.003 tie‡ | — | — | — | — |
 | hypercone/N4/D1 | stress:interior | -0.00 ± 0.000 ahead‡ | — | — | — | -0.00 ± 0.000 ahead |
 | hypercone/N4/D2 | p* | — | — | — | — | — |
-| hypercone/N4/D2 | p_J | — | — | — | — | 0.01 ± 0.006 tie |
-| hypercone/N4/D2 | p_U | 0.00 ± 0.006 tie‡ | — | — | — | — |
-| hypercone/N4/D2 | stress:interior | 0.00 ± 0.003 tie‡ | — | — | — | 0.00 ± 0.003 tie |
+| hypercone/N4/D2 | p_J | — | — | — | — | 0.01 ± 0.007 tie |
+| hypercone/N4/D2 | p_U | 0.00 ± 0.007 tie‡ | — | — | — | — |
+| hypercone/N4/D2 | stress:interior | 0.00 ± 0.004 tie‡ | — | — | — | 0.00 ± 0.004 tie |
 | hypercone/N4/D3 | p* | — | — | — | — | — |
-| hypercone/N4/D3 | p_J | — | — | — | — | 0.01 ± 0.009 tie |
-| hypercone/N4/D3 | p_U | 0.01 ± 0.007 tie‡ | — | — | — | — |
-| hypercone/N4/D3 | stress:interior | 0.00 ± 0.005 tie‡ | — | — | — | 0.00 ± 0.005 tie |
+| hypercone/N4/D3 | p_J | — | — | — | — | 0.01 ± 0.01 tie |
+| hypercone/N4/D3 | p_U | 0.01 ± 0.009 tie‡ | — | — | — | — |
+| hypercone/N4/D3 | stress:interior | 0.00 ± 0.006 tie‡ | — | — | — | 0.00 ± 0.006 tie |
 | hypercone/N4/D4 | p* | — | — | — | — | — |
-| hypercone/N4/D4 | p_J | — | — | — | — | 0.03 ± 0.01 behind |
-| hypercone/N4/D4 | p_U | 0.01 ± 0.009 tie‡ | — | — | — | — |
-| hypercone/N4/D4 | stress:interior | 0.00 ± 0.005 tie‡ | — | — | — | -0.00 ± 0.005 tie |
+| hypercone/N4/D4 | p_J | — | — | — | — | 0.03 ± 0.01 tie |
+| hypercone/N4/D4 | p_U | 0.01 ± 0.01 tie‡ | — | — | — | — |
+| hypercone/N4/D4 | stress:interior | 0.00 ± 0.007 tie‡ | — | — | — | -0.00 ± 0.007 tie |
 | hypercone/N8/D1 | p* | — | — | — | — | — |
-| hypercone/N8/D1 | p_J | — | — | — | — | 0.00 ± 0.002 behind |
+| hypercone/N8/D1 | p_J | — | — | — | — | 0.00 ± 0.002 tie |
 | hypercone/N8/D1 | p_U | 0.00 ± 0.002 tie‡ | — | — | — | — |
 | hypercone/N8/D1 | stress:interior | 0.00 ± 0.000 tie‡ | — | — | — | 0.00 ± 0.000 tie |
 | hypercone/N8/D2 | p* | — | — | — | — | — |
-| hypercone/N8/D2 | p_J | — | — | — | — | 0.02 ± 0.007 behind |
-| hypercone/N8/D2 | p_U | 0.01 ± 0.005 tie‡ | — | — | — | — |
-| hypercone/N8/D2 | stress:interior | 0.01 ± 0.004 tie‡ | — | — | — | 0.01 ± 0.004 tie |
+| hypercone/N8/D2 | p_J | — | — | — | — | 0.02 ± 0.009 behind |
+| hypercone/N8/D2 | p_U | 0.01 ± 0.007 tie‡ | — | — | — | — |
+| hypercone/N8/D2 | stress:interior | 0.01 ± 0.005 tie‡ | — | — | — | 0.01 ± 0.005 tie |
 | hypercone/N8/D3 | p* | — | — | — | — | — |
-| hypercone/N8/D3 | p_J | — | — | — | — | 0.02 ± 0.01 behind |
-| hypercone/N8/D3 | p_U | 0.00 ± 0.008 tie‡ | — | — | — | — |
-| hypercone/N8/D3 | stress:interior | 0.00 ± 0.005 tie‡ | — | — | — | 0.00 ± 0.005 tie |
+| hypercone/N8/D3 | p_J | — | — | — | — | 0.02 ± 0.01 tie |
+| hypercone/N8/D3 | p_U | 0.00 ± 0.009 tie‡ | — | — | — | — |
+| hypercone/N8/D3 | stress:interior | 0.00 ± 0.007 tie‡ | — | — | — | 0.00 ± 0.007 tie |
 | hypercone/N8/D4 | p* | — | — | — | — | — |
-| hypercone/N8/D4 | p_J | — | — | — | — | 0.03 ± 0.01 behind |
-| hypercone/N8/D4 | p_U | 0.04 ± 0.009 behind‡ | — | — | — | — |
-| hypercone/N8/D4 | stress:interior | 0.02 ± 0.007 behind‡ | — | — | — | 0.02 ± 0.007 behind |
+| hypercone/N8/D4 | p_J | — | — | — | — | 0.03 ± 0.02 tie |
+| hypercone/N8/D4 | p_U | 0.04 ± 0.01 behind‡ | — | — | — | — |
+| hypercone/N8/D4 | stress:interior | 0.02 ± 0.008 behind‡ | — | — | — | 0.02 ± 0.008 behind |
 | hypercone/taper0.5/D2 | p* | — | — | — | — | — |
-| hypercone/taper0.5/D2 | p_J | — | — | — | — | 0.03 ± 0.010 behind |
-| hypercone/taper0.5/D2 | p_U | 0.03 ± 0.009 behind‡ | — | — | — | — |
-| hypercone/taper0.5/D2 | stress:interior | 0.01 ± 0.005 behind‡ | — | — | — | 0.01 ± 0.005 tie |
+| hypercone/taper0.5/D2 | p_J | — | — | — | — | 0.03 ± 0.01 behind |
+| hypercone/taper0.5/D2 | p_U | 0.03 ± 0.01 behind‡ | — | — | — | — |
+| hypercone/taper0.5/D2 | stress:interior | 0.01 ± 0.006 tie‡ | — | — | — | 0.01 ± 0.006 tie |
 | hypercone/taper0.5/D3 | p* | — | — | — | — | — |
 | hypercone/taper0.5/D3 | p_J | — | — | — | — | 0.03 ± 0.01 behind |
 | hypercone/taper0.5/D3 | p_U | 0.03 ± 0.01 behind‡ | — | — | — | — |
-| hypercone/taper0.5/D3 | stress:interior | 0.02 ± 0.006 behind‡ | — | — | — | 0.02 ± 0.006 behind |
+| hypercone/taper0.5/D3 | stress:interior | 0.02 ± 0.008 behind‡ | — | — | — | 0.02 ± 0.008 behind |
 | hypercone/taper0.5/D4 | p* | — | — | — | — | — |
-| hypercone/taper0.5/D4 | p_J | — | — | — | — | 0.04 ± 0.01 behind |
+| hypercone/taper0.5/D4 | p_J | — | — | — | — | 0.04 ± 0.02 behind |
 | hypercone/taper0.5/D4 | p_U | 0.03 ± 0.01 behind‡ | — | — | — | — |
-| hypercone/taper0.5/D4 | stress:interior | 0.01 ± 0.008 tie‡ | — | — | — | 0.01 ± 0.008 tie |
+| hypercone/taper0.5/D4 | stress:interior | 0.01 ± 0.01 tie‡ | — | — | — | 0.01 ± 0.01 tie |
 | hypercone/taper0/D2 | p* | — | — | — | — | — |
-| hypercone/taper0/D2 | p_J | — | — | — | — | 0.02 ± 0.010 tie |
-| hypercone/taper0/D2 | p_U | 0.05 ± 0.009 behind‡ | — | — | — | — |
-| hypercone/taper0/D2 | stress:interior | 0.02 ± 0.006 behind‡ | — | — | — | 0.02 ± 0.006 behind |
+| hypercone/taper0/D2 | p_J | — | — | — | — | 0.02 ± 0.01 tie |
+| hypercone/taper0/D2 | p_U | 0.05 ± 0.01 behind‡ | — | — | — | — |
+| hypercone/taper0/D2 | stress:interior | 0.02 ± 0.008 behind‡ | — | — | — | 0.02 ± 0.008 behind |
 | hypercone/taper0/D3 | p* | — | — | — | — | — |
-| hypercone/taper0/D3 | p_J | — | — | — | — | 0.05 ± 0.01 behind |
-| hypercone/taper0/D3 | p_U | 0.04 ± 0.01 behind‡ | — | — | — | — |
-| hypercone/taper0/D3 | stress:interior | 0.02 ± 0.010 behind‡ | — | — | — | 0.02 ± 0.010 behind |
+| hypercone/taper0/D3 | p_J | — | — | — | — | 0.05 ± 0.02 behind |
+| hypercone/taper0/D3 | p_U | 0.04 ± 0.02 behind‡ | — | — | — | — |
+| hypercone/taper0/D3 | stress:interior | 0.02 ± 0.01 behind‡ | — | — | — | 0.02 ± 0.01 behind |
 | hypercone/taper0/D4 | p* | — | — | — | — | — |
-| hypercone/taper0/D4 | p_J | — | — | — | — | 0.08 ± 0.01 behind |
+| hypercone/taper0/D4 | p_J | — | — | — | — | 0.08 ± 0.02 behind |
 | hypercone/taper0/D4 | p_U | 0.06 ± 0.02 behind‡ | — | — | — | — |
 | hypercone/taper0/D4 | stress:interior | 0.05 ± 0.01 behind‡ | — | — | — | 0.05 ± 0.01 behind |
 | hypercone/falloff0.5/D2 | p* | — | — | — | — | — |
-| hypercone/falloff0.5/D2 | p_J | — | — | — | — | 0.02 ± 0.01 behind |
+| hypercone/falloff0.5/D2 | p_J | — | — | — | — | 0.02 ± 0.01 tie |
 | hypercone/falloff0.5/D2 | p_U | 0.01 ± 0.01 tie‡ | — | — | — | — |
-| hypercone/falloff0.5/D2 | stress:interior | -0.00 ± 0.003 tie‡ | — | — | — | -0.00 ± 0.003 tie |
+| hypercone/falloff0.5/D2 | stress:interior | -0.00 ± 0.004 tie‡ | — | — | — | -0.00 ± 0.004 tie |
 | hypercone/falloff0.5/D3 | p* | — | — | — | — | — |
-| hypercone/falloff0.5/D3 | p_J | — | — | — | — | 0.03 ± 0.01 behind |
+| hypercone/falloff0.5/D3 | p_J | — | — | — | — | 0.03 ± 0.01 tie |
 | hypercone/falloff0.5/D3 | p_U | 0.00 ± 0.02 tie‡ | — | — | — | — |
-| hypercone/falloff0.5/D3 | stress:interior | -0.00 ± 0.005 tie‡ | — | — | — | 0.00 ± 0.004 tie |
+| hypercone/falloff0.5/D3 | stress:interior | -0.00 ± 0.006 tie‡ | — | — | — | 0.00 ± 0.004 tie |
 | hypercone/falloff0.5/D4 | p* | — | — | — | — | — |
-| hypercone/falloff0.5/D4 | p_J | — | — | — | — | 0.03 ± 0.01 behind |
+| hypercone/falloff0.5/D4 | p_J | — | — | — | — | 0.03 ± 0.02 tie |
 | hypercone/falloff0.5/D4 | p_U | -0.07 ± 0.02 ahead‡ | — | — | — | — |
-| hypercone/falloff0.5/D4 | stress:interior | 0.01 ± 0.007 tie‡ | — | — | — | 0.01 ± 0.005 behind |
+| hypercone/falloff0.5/D4 | stress:interior | 0.01 ± 0.009 tie‡ | — | — | — | 0.01 ± 0.006 behind |
 | hypercone/nested_falloff0.1/D1 | p* | — | — | — | — | — |
 | hypercone/nested_falloff0.1/D1 | p_J | — | — | — | — | 0.03 ± 0.01 behind |
-| hypercone/nested_falloff0.1/D1 | p_U | 0.04 ± 0.009 behind‡ | — | — | — | — |
-| hypercone/nested_falloff0.1/D1 | nested:thin | 0.01 ± 0.008 tie‡ | — | — | — | 0.01 ± 0.008 tie |
-| hypercone/nested_falloff0.1/D1 | nested:thick | 0.01 ± 0.008 tie‡ | — | — | — | 0.01 ± 0.008 tie |
+| hypercone/nested_falloff0.1/D1 | p_U | 0.04 ± 0.01 behind‡ | — | — | — | — |
+| hypercone/nested_falloff0.1/D1 | nested:thin | 0.01 ± 0.010 tie‡ | — | — | — | 0.01 ± 0.010 tie |
+| hypercone/nested_falloff0.1/D1 | nested:thick | 0.01 ± 0.01 tie‡ | — | — | — | 0.01 ± 0.01 tie |
 | hypercone/nested_falloff0.1/D2 | p* | — | — | — | — | — |
-| hypercone/nested_falloff0.1/D2 | p_J | — | — | — | — | 0.01 ± 0.009 tie |
+| hypercone/nested_falloff0.1/D2 | p_J | — | — | — | — | 0.01 ± 0.01 tie |
 | hypercone/nested_falloff0.1/D2 | p_U | 0.03 ± 0.01 behind‡ | — | — | — | — |
-| hypercone/nested_falloff0.1/D2 | nested:thin | 0.02 ± 0.01 behind‡ | — | — | — | 0.02 ± 0.008 behind |
+| hypercone/nested_falloff0.1/D2 | nested:thin | 0.02 ± 0.01 tie‡ | — | — | — | 0.02 ± 0.009 behind |
 | hypercone/nested_falloff0.1/D2 | nested:thick | 0.01 ± 0.01 tie‡ | — | — | — | 0.01 ± 0.01 tie |
 | hypercone/nested_falloff0.1/D3 | p* | — | — | — | — | — |
 | hypercone/nested_falloff0.1/D3 | p_J | — | — | — | — | 0.03 ± 0.01 behind |
-| hypercone/nested_falloff0.1/D3 | p_U | 0.01 ± 0.01 tie‡ | — | — | — | — |
-| hypercone/nested_falloff0.1/D3 | nested:thin | -0.03 ± 0.02 tie‡ | — | — | — | 0.01 ± 0.009 tie |
+| hypercone/nested_falloff0.1/D3 | p_U | 0.01 ± 0.02 tie‡ | — | — | — | — |
+| hypercone/nested_falloff0.1/D3 | nested:thin | -0.03 ± 0.02 tie‡ | — | — | — | 0.01 ± 0.01 tie |
 | hypercone/nested_falloff0.1/D3 | nested:thick | 0.02 ± 0.01 tie‡ | — | — | — | 0.02 ± 0.01 tie |
 | hypercone/nested_falloff0.1/D4 | p* | — | — | — | — | — |
-| hypercone/nested_falloff0.1/D4 | p_J | — | — | — | — | 0.05 ± 0.01 behind |
+| hypercone/nested_falloff0.1/D4 | p_J | — | — | — | — | 0.05 ± 0.02 behind |
 | hypercone/nested_falloff0.1/D4 | p_U | -0.01 ± 0.02 tie‡ | — | — | — | — |
-| hypercone/nested_falloff0.1/D4 | nested:thin | -0.05 ± 0.02 ahead‡ | — | — | — | 0.00 ± 0.008 tie |
-| hypercone/nested_falloff0.1/D4 | nested:thick | 0.02 ± 0.010 tie‡ | — | — | — | 0.02 ± 0.009 tie |
+| hypercone/nested_falloff0.1/D4 | nested:thin | -0.05 ± 0.02 ahead‡ | — | — | — | 0.00 ± 0.009 tie |
+| hypercone/nested_falloff0.1/D4 | nested:thick | 0.02 ± 0.01 tie‡ | — | — | — | 0.02 ± 0.01 tie |
 
 </details>
 
@@ -3309,19 +3309,19 @@ Each prior's mismatch on a nature fixed once, as the agent frees more directions
 
 | track | prior | `R_N` | `r_N` |
 |---|---|---|---|
-| exp-decay, few rates | `p*` | -2.44 ± 0.09 supported | -1.40 ± 0.07 supported |
-| exp-decay, few rates | `p_lat` | not read | -1.19 ± 0.08 supported |
-| exp-decay, few rates | `p_proj` | -2.26 ± 0.09 supported | -1.32 ± 0.08 supported |
-| exp-decay, few rates | `p_LN^*` | -0.11 ± 0.11 tie | -0.73 ± 0.09 supported |
-| exp-decay, window's box, few rates | `p*` | -4.09 ± 0.23 supported | -0.78 ± 0.07 supported |
-| cone, thin half | `p*` | -3.27 ± 0.11 supported | -0.08 ± 0.03 supported |
-| cone, thin half | `p_lat` | not read | 0.02 ± 0.03 tie |
-| cone, thin half | `p_proj` | -3.12 ± 0.11 supported | -0.07 ± 0.02 supported |
-| cone, thick half | `p*` | 0.46 ± 0.04 refuted | 0.00 ± 0.02 tie |
+| exp-decay, few rates | `p*` | -2.44 ± 0.11 supported | -1.40 ± 0.09 supported |
+| exp-decay, few rates | `p_lat` | not read | -1.19 ± 0.10 supported |
+| exp-decay, few rates | `p_proj` | -2.26 ± 0.11 supported | -1.32 ± 0.09 supported |
+| exp-decay, few rates | `p_LN^*` | -0.11 ± 0.14 tie | -0.73 ± 0.11 supported |
+| exp-decay, window's box, few rates | `p*` | -4.09 ± 0.28 supported | -0.78 ± 0.08 supported |
+| cone, thin half | `p*` | -3.27 ± 0.13 supported | -0.08 ± 0.03 supported |
+| cone, thin half | `p_lat` | not read | 0.02 ± 0.04 tie |
+| cone, thin half | `p_proj` | -3.12 ± 0.13 supported | -0.07 ± 0.03 supported |
+| cone, thick half | `p*` | 0.46 ± 0.04 refuted | 0.00 ± 0.03 tie |
 | cone, thick half | `p_lat` | not read | 0.01 ± 0.02 tie |
-| cone, thick half | `p_proj` | 0.32 ± 0.03 refuted | 0.00 ± 0.02 tie |
-| cone at φ = 0.1, thin half | `p*` | -3.36 ± 0.11 supported | -0.06 ± 0.02 supported |
-| cone at φ = 0.1, thick half | `p*` | 0.46 ± 0.03 refuted | 0.01 ± 0.02 tie |
+| cone, thick half | `p_proj` | 0.32 ± 0.04 refuted | 0.00 ± 0.02 tie |
+| cone at φ = 0.1, thin half | `p*` | -3.36 ± 0.14 supported | -0.06 ± 0.03 supported |
+| cone at φ = 0.1, thick half | `p*` | 0.46 ± 0.04 refuted | 0.01 ± 0.02 tie |
 
 <details><summary>The nested natures' mismatches</summary>
 
@@ -3329,109 +3329,109 @@ Each prior's mismatch on a nature fixed once, as the agent frees more directions
 
 | `D` | `p*` | `p_proj` | `p_LN^*` | `p_J` | `p_U` | `p_LN` | `floor_sub` |
 |---|---|---|---|---|---|---|---|
-| 1 | 0.80 ± 0.01 | 0.79 ± 0.01 | 0.88 ± 0.01 | 0.73 ± 0.01 | 0.75 ± 0.02 | 0.81 ± 0.02 | — |
-| 2 | 1.27 ± 0.02 | 1.31 ± 0.03 | 1.73 ± 0.04 | 1.38 ± 0.04 | 1.01 ± 0.04 | 1.18 ± 0.04 | — |
-| 3 | 1.35 ± 0.02 | 1.41 ± 0.03 | 2.68 ± 0.06 | 2.35 ± 0.07 | 1.26 ± 0.05 | 1.63 ± 0.06 | — |
-| 4 | 1.46 ± 0.02 | 1.63 ± 0.03 | 3.87 ± 0.07 | 3.83 ± 0.09 | 1.65 ± 0.05 | 2.24 ± 0.08 | — |
+| 1 | 0.80 ± 0.01 | 0.79 ± 0.01 | 0.88 ± 0.02 | 0.73 ± 0.01 | 0.75 ± 0.02 | 0.81 ± 0.03 | — |
+| 2 | 1.27 ± 0.03 | 1.31 ± 0.04 | 1.73 ± 0.04 | 1.38 ± 0.05 | 1.01 ± 0.04 | 1.18 ± 0.05 | — |
+| 3 | 1.35 ± 0.03 | 1.41 ± 0.04 | 2.68 ± 0.07 | 2.35 ± 0.08 | 1.26 ± 0.06 | 1.63 ± 0.08 | — |
+| 4 | 1.46 ± 0.02 | 1.63 ± 0.03 | 3.87 ± 0.08 | 3.83 ± 0.11 | 1.65 ± 0.06 | 2.24 ± 0.10 | — |
 
 **exp-decay, few rates, `r_N`.**
 
 | `D` | `p*` | `p_lat` | `p_proj` | `p_LN^*` | `p_J` | `p_U` | `p_LN` | `floor_sub` |
 |---|---|---|---|---|---|---|---|---|
-| 1 | 0.02 ± 0.009 | 0.01 ± 0.008 | 0.02 ± 0.009 | 0.02 ± 0.009 | 0.02 ± 0.009 | 0.02 ± 0.010 | 0.02 ± 0.010 | — |
-| 2 | 0.13 ± 0.02 | 0.31 ± 0.03 | 0.22 ± 0.02 | 0.29 ± 0.03 | 0.40 ± 0.03 | 0.25 ± 0.02 | 0.23 ± 0.02 | — |
-| 3 | 0.14 ± 0.02 | 0.33 ± 0.03 | 0.22 ± 0.02 | 0.54 ± 0.04 | 0.87 ± 0.05 | 0.41 ± 0.04 | 0.35 ± 0.03 | — |
-| 4 | 0.09 ± 0.02 | 0.30 ± 0.03 | 0.18 ± 0.02 | 0.76 ± 0.05 | 1.49 ± 0.07 | 0.49 ± 0.04 | 0.42 ± 0.04 | — |
+| 1 | 0.02 ± 0.01 | 0.01 ± 0.01 | 0.02 ± 0.01 | 0.02 ± 0.01 | 0.02 ± 0.01 | 0.02 ± 0.01 | 0.02 ± 0.01 | — |
+| 2 | 0.13 ± 0.02 | 0.31 ± 0.03 | 0.22 ± 0.03 | 0.29 ± 0.03 | 0.40 ± 0.04 | 0.25 ± 0.03 | 0.23 ± 0.03 | — |
+| 3 | 0.14 ± 0.02 | 0.33 ± 0.04 | 0.22 ± 0.03 | 0.54 ± 0.05 | 0.87 ± 0.07 | 0.41 ± 0.04 | 0.35 ± 0.04 | — |
+| 4 | 0.09 ± 0.02 | 0.30 ± 0.04 | 0.18 ± 0.03 | 0.76 ± 0.06 | 1.49 ± 0.09 | 0.49 ± 0.05 | 0.42 ± 0.05 | — |
 
 **exp-decay, window's box, few rates, `R_N`.**
 
 | `D` | `p*` | `p_J` | `p_U` | `p_LN` | `floor_sub` |
 |---|---|---|---|---|---|
-| 1 | 0.06 ± 0.01 | 0.01 ± 0.006 | 0.02 ± 0.01 | 0.06 ± 0.02 | — |
-| 2 | 0.15 ± 0.02 | 0.91 ± 0.07 | 0.40 ± 0.04 | 0.50 ± 0.05 | — |
-| 3 | 0.23 ± 0.02 | 2.19 ± 0.14 | 0.73 ± 0.07 | 0.86 ± 0.08 | — |
-| 4 | 0.24 ± 0.02 | 4.27 ± 0.23 | 1.34 ± 0.10 | 1.56 ± 0.11 | — |
+| 1 | 0.06 ± 0.02 | 0.01 ± 0.007 | 0.02 ± 0.01 | 0.06 ± 0.02 | — |
+| 2 | 0.15 ± 0.03 | 0.91 ± 0.08 | 0.40 ± 0.05 | 0.50 ± 0.06 | — |
+| 3 | 0.23 ± 0.02 | 2.19 ± 0.17 | 0.73 ± 0.08 | 0.86 ± 0.10 | — |
+| 4 | 0.24 ± 0.03 | 4.27 ± 0.28 | 1.34 ± 0.12 | 1.56 ± 0.14 | — |
 
 **exp-decay, window's box, few rates, `r_N`.**
 
 | `D` | `p*` | `p_J` | `p_U` | `p_LN` | `floor_sub` |
 |---|---|---|---|---|---|
 | 1 | 0.05 ± 0.01 | 0.00 ± 0.001 | -0.00 ± 0.001 | -0.00 ± 0.002 | — |
-| 2 | 0.13 ± 0.02 | 0.18 ± 0.02 | 0.09 ± 0.01 | 0.09 ± 0.01 | — |
-| 3 | 0.11 ± 0.02 | 0.41 ± 0.04 | 0.13 ± 0.02 | 0.14 ± 0.02 | — |
-| 4 | 0.13 ± 0.02 | 0.85 ± 0.06 | 0.22 ± 0.03 | 0.23 ± 0.03 | — |
+| 2 | 0.13 ± 0.02 | 0.18 ± 0.03 | 0.09 ± 0.02 | 0.09 ± 0.02 | — |
+| 3 | 0.11 ± 0.02 | 0.41 ± 0.05 | 0.13 ± 0.03 | 0.14 ± 0.03 | — |
+| 4 | 0.13 ± 0.02 | 0.85 ± 0.08 | 0.22 ± 0.03 | 0.23 ± 0.04 | — |
 
 **cone, thin half, `R_N`.**
 
 | `D` | `p*` | `p_proj` | `p_J` | `p_U` | `p_J`, θ1 alone | `floor_sub` |
 |---|---|---|---|---|---|---|
-| 1 | 0.70 ± 0.01 | 0.67 ± 0.01 | 0.66 ± 0.009 | 0.66 ± 0.009 | 0.69 | 0.0048 |
-| 2 | 0.72 ± 0.01 | 0.76 ± 0.01 | 1.56 ± 0.04 | 0.65 ± 0.009 | 1.69 | 0.0013 |
-| 3 | 0.73 ± 0.01 | 0.83 ± 0.01 | 2.74 ± 0.08 | 0.66 ± 0.007 | 2.98 | 0.0003 |
-| 4 | 0.73 ± 0.02 | 0.84 ± 0.01 | 3.96 ± 0.11 | 0.64 ± 0.01 | 4.39 | 0.0001 |
+| 1 | 0.70 ± 0.01 | 0.67 ± 0.01 | 0.66 ± 0.01 | 0.66 ± 0.01 | 0.69 | 0.0048 |
+| 2 | 0.72 ± 0.02 | 0.76 ± 0.01 | 1.56 ± 0.05 | 0.65 ± 0.01 | 1.69 | 0.0013 |
+| 3 | 0.73 ± 0.01 | 0.83 ± 0.01 | 2.74 ± 0.09 | 0.66 ± 0.008 | 2.98 | 0.0003 |
+| 4 | 0.73 ± 0.02 | 0.84 ± 0.02 | 3.96 ± 0.13 | 0.64 ± 0.01 | 4.39 | 0.0001 |
 
 **cone, thin half, `r_N`.**
 
 | `D` | `p*` | `p_lat` | `p_proj` | `p_J` | `p_U` | `floor_sub` |
 |---|---|---|---|---|---|---|
-| 1 | 0.03 ± 0.01 | 0.01 ± 0.008 | 0.01 ± 0.007 | 0.01 ± 0.006 | 0.01 ± 0.006 | 0.0048 |
-| 2 | 0.04 ± 0.01 | 0.08 ± 0.02 | 0.02 ± 0.009 | 0.02 ± 0.010 | 0.01 ± 0.008 | 0.0013 |
-| 3 | 0.03 ± 0.010 | 0.09 ± 0.02 | 0.01 ± 0.006 | 0.04 ± 0.01 | 0.00 ± 0.004 | 0.0003 |
-| 4 | 0.02 ± 0.01 | 0.10 ± 0.02 | 0.02 ± 0.01 | 0.08 ± 0.02 | 0.02 ± 0.010 | 0.0001 |
+| 1 | 0.03 ± 0.01 | 0.01 ± 0.010 | 0.01 ± 0.009 | 0.01 ± 0.007 | 0.01 ± 0.007 | 0.0048 |
+| 2 | 0.04 ± 0.01 | 0.08 ± 0.02 | 0.02 ± 0.01 | 0.02 ± 0.01 | 0.01 ± 0.009 | 0.0013 |
+| 3 | 0.03 ± 0.01 | 0.09 ± 0.02 | 0.01 ± 0.007 | 0.04 ± 0.01 | 0.00 ± 0.005 | 0.0003 |
+| 4 | 0.02 ± 0.02 | 0.10 ± 0.03 | 0.02 ± 0.01 | 0.08 ± 0.02 | 0.02 ± 0.01 | 0.0001 |
 
 **cone, thick half, `R_N`.**
 
 | `D` | `p*` | `p_proj` | `p_J` | `p_U` | `p_J`, θ1 alone | `floor_sub` |
 |---|---|---|---|---|---|---|
-| 1 | 0.68 ± 0.02 | 0.68 ± 0.01 | 0.65 ± 0.01 | 0.65 ± 0.01 | 0.69 | 0.0315 |
-| 2 | 0.67 ± 0.01 | 0.60 ± 0.01 | 0.28 ± 0.01 | 0.65 ± 0.01 | 0.31 | 0.0079 |
-| 3 | 0.66 ± 0.02 | 0.54 ± 0.01 | 0.18 ± 0.02 | 0.65 ± 0.01 | 0.21 | 0.0020 |
-| 4 | 0.63 ± 0.02 | 0.50 ± 0.02 | 0.15 ± 0.03 | 0.64 ± 0.01 | 0.23 | 0.0005 |
+| 1 | 0.68 ± 0.02 | 0.68 ± 0.02 | 0.65 ± 0.01 | 0.65 ± 0.01 | 0.69 | 0.0315 |
+| 2 | 0.67 ± 0.02 | 0.60 ± 0.02 | 0.28 ± 0.01 | 0.65 ± 0.01 | 0.31 | 0.0079 |
+| 3 | 0.66 ± 0.02 | 0.54 ± 0.02 | 0.18 ± 0.02 | 0.65 ± 0.02 | 0.21 | 0.0020 |
+| 4 | 0.63 ± 0.02 | 0.50 ± 0.02 | 0.15 ± 0.03 | 0.64 ± 0.02 | 0.23 | 0.0005 |
 
 **cone, thick half, `r_N`.**
 
 | `D` | `p*` | `p_lat` | `p_proj` | `p_J` | `p_U` | `floor_sub` |
 |---|---|---|---|---|---|---|
-| 1 | 0.03 ± 0.01 | 0.01 ± 0.007 | 0.01 ± 0.007 | 0.01 ± 0.005 | 0.01 ± 0.005 | 0.0315 |
-| 2 | 0.03 ± 0.01 | 0.04 ± 0.009 | 0.01 ± 0.008 | 0.00 ± 0.007 | 0.00 ± 0.007 | 0.0079 |
-| 3 | 0.05 ± 0.01 | 0.03 ± 0.009 | 0.03 ± 0.008 | 0.02 ± 0.005 | 0.02 ± 0.005 | 0.0020 |
-| 4 | 0.04 ± 0.01 | 0.04 ± 0.01 | 0.03 ± 0.01 | 0.02 ± 0.010 | 0.02 ± 0.01 | 0.0005 |
+| 1 | 0.03 ± 0.01 | 0.01 ± 0.009 | 0.01 ± 0.008 | 0.01 ± 0.006 | 0.01 ± 0.006 | 0.0315 |
+| 2 | 0.03 ± 0.01 | 0.04 ± 0.01 | 0.01 ± 0.01 | 0.00 ± 0.008 | 0.00 ± 0.009 | 0.0079 |
+| 3 | 0.05 ± 0.01 | 0.03 ± 0.01 | 0.03 ± 0.010 | 0.02 ± 0.006 | 0.02 ± 0.007 | 0.0020 |
+| 4 | 0.04 ± 0.02 | 0.04 ± 0.01 | 0.03 ± 0.01 | 0.02 ± 0.01 | 0.02 ± 0.01 | 0.0005 |
 
 **cone at φ = 0.1, thin half, `R_N`.**
 
 | `D` | `p*` | `p_J` | `p_U` | `p_J`, θ1 alone | `floor_sub` |
 |---|---|---|---|---|---|
-| 1 | 0.69 ± 0.02 | 0.65 ± 0.01 | 0.65 ± 0.01 | 0.69 | 0.0038 |
-| 2 | 0.74 ± 0.01 | 1.57 ± 0.04 | 0.65 ± 0.010 | 1.69 | 0.0000 |
-| 3 | 0.74 ± 0.01 | 2.87 ± 0.07 | 0.66 ± 0.008 | 2.98 | 0.0000 |
-| 4 | 0.72 ± 0.01 | 4.05 ± 0.11 | 0.65 ± 0.01 | 4.39 | 0.0000 |
+| 1 | 0.69 ± 0.02 | 0.65 ± 0.02 | 0.65 ± 0.02 | 0.69 | 0.0038 |
+| 2 | 0.74 ± 0.01 | 1.57 ± 0.05 | 0.65 ± 0.01 | 1.69 | 0.0000 |
+| 3 | 0.74 ± 0.01 | 2.87 ± 0.09 | 0.66 ± 0.01 | 2.98 | 0.0000 |
+| 4 | 0.72 ± 0.02 | 4.05 ± 0.14 | 0.65 ± 0.01 | 4.39 | 0.0000 |
 
 **cone at φ = 0.1, thin half, `r_N`.**
 
 | `D` | `p*` | `p_J` | `p_U` | `floor_sub` |
 |---|---|---|---|---|
-| 1 | 0.02 ± 0.009 | 0.01 ± 0.004 | 0.01 ± 0.004 | 0.0038 |
-| 2 | 0.03 ± 0.01 | 0.00 ± 0.01 | 0.00 ± 0.008 | 0.0000 |
-| 3 | 0.02 ± 0.01 | 0.05 ± 0.01 | 0.00 ± 0.005 | 0.0000 |
-| 4 | 0.01 ± 0.01 | 0.06 ± 0.02 | 0.01 ± 0.007 | 0.0000 |
+| 1 | 0.02 ± 0.01 | 0.01 ± 0.005 | 0.01 ± 0.005 | 0.0038 |
+| 2 | 0.03 ± 0.01 | 0.00 ± 0.01 | 0.00 ± 0.009 | 0.0000 |
+| 3 | 0.02 ± 0.01 | 0.05 ± 0.02 | 0.00 ± 0.006 | 0.0000 |
+| 4 | 0.01 ± 0.01 | 0.06 ± 0.02 | 0.01 ± 0.008 | 0.0000 |
 
 **cone at φ = 0.1, thick half, `R_N`.**
 
 | `D` | `p*` | `p_J` | `p_U` | `p_J`, θ1 alone | `floor_sub` |
 |---|---|---|---|---|---|
-| 1 | 0.71 ± 0.01 | 0.67 ± 0.007 | 0.67 ± 0.007 | 0.69 | 0.0247 |
+| 1 | 0.71 ± 0.01 | 0.67 ± 0.008 | 0.67 ± 0.008 | 0.69 | 0.0247 |
 | 2 | 0.65 ± 0.02 | 0.27 ± 0.01 | 0.65 ± 0.01 | 0.31 | 0.0002 |
-| 3 | 0.66 ± 0.01 | 0.16 ± 0.02 | 0.65 ± 0.01 | 0.21 | 0.0000 |
-| 4 | 0.68 ± 0.01 | 0.18 ± 0.03 | 0.66 ± 0.01 | 0.23 | 0.0000 |
+| 3 | 0.66 ± 0.02 | 0.16 ± 0.02 | 0.65 ± 0.01 | 0.21 | 0.0000 |
+| 4 | 0.68 ± 0.02 | 0.18 ± 0.03 | 0.66 ± 0.01 | 0.23 | 0.0000 |
 
 **cone at φ = 0.1, thick half, `r_N`.**
 
 | `D` | `p*` | `p_J` | `p_U` | `floor_sub` |
 |---|---|---|---|---|
-| 1 | 0.01 ± 0.01 | 0.00 ± 0.005 | 0.00 ± 0.005 | 0.0247 |
-| 2 | 0.03 ± 0.01 | 0.02 ± 0.007 | 0.02 ± 0.008 | 0.0002 |
-| 3 | 0.03 ± 0.01 | 0.01 ± 0.006 | 0.02 ± 0.006 | 0.0000 |
-| 4 | 0.03 ± 0.01 | 0.02 ± 0.004 | 0.01 ± 0.004 | 0.0000 |
+| 1 | 0.01 ± 0.01 | 0.00 ± 0.007 | 0.00 ± 0.007 | 0.0247 |
+| 2 | 0.03 ± 0.02 | 0.02 ± 0.009 | 0.02 ± 0.009 | 0.0002 |
+| 3 | 0.03 ± 0.01 | 0.01 ± 0.007 | 0.02 ± 0.008 | 0.0000 |
+| 4 | 0.03 ± 0.01 | 0.02 ± 0.005 | 0.01 ± 0.005 | 0.0000 |
 
 </details>
 
@@ -3455,10 +3455,10 @@ How much a prior loses where it loses, on `R_N`, and how fast that grows with `D
 
 | `D` | rows | `p*` ahead: rows, median lead, largest | `p*` behind: rows, each deficit |
 |---|---|---|---|
-| 1 | 49 | 8, 0.08, 0.11 | 30: 0.02, 0.02, 0.02, 0.02, 0.03, 0.03, 0.03, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.05, 0.05, 0.05, 0.05, 0.06, 0.06, 0.07, 0.07, 0.07, 0.08, 0.08, 0.11, 0.12, 0.12, 0.13, 0.23 |
-| 2 | 87 | 45, 0.33, 0.95 | 26: 0.03, 0.04, 0.04, 0.04, 0.05, 0.05, 0.06, 0.07, 0.08, 0.08, 0.09, 0.10, 0.11, 0.12, 0.16, 0.16, 0.19, 0.22, 0.25, 0.26, 0.29, 0.32, 0.35, 0.38, 0.39, 0.51 |
-| 3 | 79 | 50, 0.60, 2.87 | 22: 0.03, 0.04, 0.09, 0.12, 0.14, 0.18, 0.19, 0.21, 0.27, 0.28, 0.35, 0.45, 0.47, 0.48, 0.49, 0.50, 0.51, 0.56, 0.64, 0.68, 0.69, 0.74 |
-| 4 | 79 | 53, 0.98, 6.33 | 19: 0.06, 0.09, 0.19, 0.26, 0.27, 0.28, 0.32, 0.41, 0.48, 0.48, 0.50, 0.78, 0.87, 0.90, 0.94, 0.95, 0.96, 1.02, 1.09 |
+| 1 | 49 | 8, 0.08, 0.11 | 28: 0.02, 0.02, 0.03, 0.03, 0.03, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.05, 0.05, 0.05, 0.05, 0.06, 0.06, 0.07, 0.07, 0.07, 0.08, 0.08, 0.11, 0.12, 0.12, 0.13, 0.23 |
+| 2 | 87 | 44, 0.33, 0.95 | 23: 0.04, 0.04, 0.04, 0.05, 0.05, 0.06, 0.07, 0.08, 0.09, 0.11, 0.12, 0.16, 0.16, 0.19, 0.22, 0.25, 0.26, 0.29, 0.32, 0.35, 0.38, 0.39, 0.51 |
+| 3 | 79 | 50, 0.60, 2.87 | 21: 0.03, 0.04, 0.09, 0.12, 0.18, 0.19, 0.21, 0.27, 0.28, 0.35, 0.45, 0.47, 0.48, 0.49, 0.50, 0.51, 0.56, 0.64, 0.68, 0.69, 0.74 |
+| 4 | 79 | 50, 1.05, 6.33 | 18: 0.06, 0.09, 0.26, 0.27, 0.28, 0.32, 0.41, 0.48, 0.48, 0.50, 0.78, 0.87, 0.90, 0.94, 0.95, 0.96, 1.02, 1.09 |
 
 The insurance figure and the mass bound are pending: `covered_J` and `mass_bound_gap` are not computed by the runner yet.
 
@@ -3471,8 +3471,8 @@ The insurance figure and the mass bound are pending: `covered_J` and `mass_bound
 | gap | `R_N`: `D ≥ 2` | `r_N`: `D ≥ 2` | `R_N`: `D = 1` | `r_N`: `D = 1` |
 |---|---|---|---|---|
 | `p*` − `p*_{N/10}` | 132 / 1 / 0 | 130 / 3 / 0 | 30 / 0 / 0 | 30 / 0 / 0 |
-| `p*` − `p*_{10N}` | 19 / 34 / 80 | 6 / 38 / 89 | 2 / 6 / 22 | 0 / 20 / 10 |
-| `p_LN^*` − `p_LN` (exp-decay) | 41 / 3 / 11 | 34 / 11 / 10 | — | — |
+| `p*` − `p*_{10N}` | 18 / 40 / 75 | 6 / 45 / 82 | 2 / 7 / 21 | 0 / 23 / 7 |
+| `p_LN^*` − `p_LN` (exp-decay) | 41 / 4 / 10 | 31 / 14 / 10 | — | — |
 
 Per cell kind and group:
 
@@ -3483,22 +3483,22 @@ Per cell kind and group:
 | exp-decay | worlds of p* and its relatives | 9 / 0 / 0 | 0 / 3 / 6 |
 | exp-decay twin | few rates (nested) | 3 / 0 / 0 | 2 / 1 / 0 |
 | exp-decay twin | round robin | 9 / 0 / 0 | 1 / 0 / 8 |
-| exp-decay twin | worlds of p* and its relatives | 9 / 0 / 0 | 0 / 2 / 7 |
+| exp-decay twin | worlds of p* and its relatives | 9 / 0 / 0 | 0 / 3 / 6 |
 | square cone | interior (stress) | 3 / 0 / 0 | 1 / 1 / 1 |
-| square cone | round robin | 6 / 0 / 0 | 2 / 0 / 4 |
+| square cone | round robin | 6 / 0 / 0 | 1 / 2 / 3 |
 | square cone | worlds of p* and its relatives | 6 / 0 / 0 | 0 / 3 / 3 |
 | curvature ¼ | round robin | 9 / 0 / 0 | 0 / 3 / 6 |
 | curvature ¼ | vertex (stress) | 3 / 0 / 0 | 3 / 0 / 0 |
 | curvature ¼ | worlds of p* and its relatives | 6 / 0 / 0 | 0 / 3 / 3 |
-| curvature ½ | round robin | 9 / 0 / 0 | 0 / 3 / 6 |
+| curvature ½ | round robin | 9 / 0 / 0 | 0 / 4 / 5 |
 | curvature ½ | vertex (stress) | 3 / 0 / 0 | 3 / 0 / 0 |
 | curvature ½ | worlds of p* and its relatives | 6 / 0 / 0 | 0 / 3 / 3 |
-| fall-off cone | round robin | 6 / 0 / 0 | 0 / 2 / 4 |
+| fall-off cone | round robin | 6 / 0 / 0 | 0 / 3 / 3 |
 | fall-off cone | thick (nested) | 3 / 0 / 0 | 0 / 0 / 3 |
 | fall-off cone | thin (nested) | 3 / 0 / 0 | 3 / 0 / 0 |
 | fall-off cone | worlds of p* and its relatives | 6 / 0 / 0 | 0 / 2 / 4 |
 | square-cone twin | interior (stress) | 3 / 0 / 0 | 1 / 1 / 1 |
-| square-cone twin | round robin | 6 / 0 / 0 | 1 / 1 / 4 |
+| square-cone twin | round robin | 6 / 0 / 0 | 1 / 2 / 3 |
 | square-cone twin | worlds of p* and its relatives | 6 / 0 / 0 | 0 / 3 / 3 |
 
 (On `R_N`, `D ≥ 2`.)
@@ -3509,27 +3509,27 @@ Per cell kind and group:
 
 | cell kind | `p_ref` | `D = 1` | `D = 2` | `D = 3` | `D = 4` | median `δR`, `D ≥ 2` |
 |---|---|---|---|---|---|---|
-| exp-decay | slowest first | — | 6 / 1 / 4 | 4 / 1 / 5 | 5 / 0 / 5 | -0.02 |
-| exp-decay | fastest first | — | 4 / 2 / 5 | 5 / 0 / 5 | 5 / 2 / 3 | -0.06 |
+| exp-decay | slowest first | — | 6 / 1 / 4 | 4 / 1 / 5 | 5 / 1 / 4 | -0.02 |
+| exp-decay | fastest first | — | 3 / 3 / 5 | 5 / 1 / 4 | 5 / 2 / 3 | -0.06 |
 | exp-decay | stiffest first | — | 8 / 2 / 1 | — | — | -0.09 |
-| square cone | `= p_U` (φ = 1) | 1 / 2 / 3 | 1 / 4 / 1 | 3 / 2 / 1 | 5 / 0 / 1 | -0.03 |
-| square-cone twin | `= p_U` (φ = 1) | 1 / 1 / 4 | 1 / 3 / 2 | 2 / 3 / 1 | 4 / 1 / 1 | -0.02 |
-| fall-off cone | `= p_U` (φ = 0.5) | 1 / 3 / 3 | 1 / 5 / 1 | 2 / 4 / 1 | 3 / 3 / 1 | -0.00 |
-| fall-off 0.1 cone | `= p_U` (φ = 0.1) | — | 0 / 0 / 2 | 0 / 1 / 1 | 1 / 0 / 1 | +0.06 |
+| square cone | `= p_U` (φ = 1) | 1 / 2 / 3 | 1 / 4 / 1 | 2 / 3 / 1 | 5 / 0 / 1 | -0.03 |
+| square-cone twin | `= p_U` (φ = 1) | 1 / 1 / 4 | 1 / 4 / 1 | 2 / 3 / 1 | 4 / 1 / 1 | -0.02 |
+| fall-off cone | `= p_U` (φ = 0.5) | 1 / 4 / 2 | 1 / 5 / 1 | 2 / 4 / 1 | 2 / 4 / 1 | -0.00 |
+| fall-off 0.1 cone | `= p_U` (φ = 0.1) | — | 0 / 0 / 2 | 0 / 1 / 1 | 0 / 1 / 1 | +0.06 |
 | curvature ½ | built | — | 5 / 1 / 1 | 4 / 2 / 1 | 6 / 0 / 1 | -0.13 |
-| curvature ¼ | built | — | 5 / 1 / 1 | 6 / 0 / 1 | 6 / 0 / 1 | -0.13 |
+| curvature ¼ | built | — | 4 / 2 / 1 | 5 / 1 / 1 | 6 / 0 / 1 | -0.13 |
 | exp-decay σ = 0.05 | slowest first | — | 2 / 1 / 3 | 1 / 2 / 2 | 1 / 2 / 2 | +0.04 |
 | exp-decay σ = 0.05 | fastest first | — | 1 / 1 / 4 | 1 / 2 / 2 | 2 / 1 / 2 | +0.10 |
-| exp-decay σ = 0.05 | stiffest first | — | 4 / 1 / 1 | — | — | -0.13 |
+| exp-decay σ = 0.05 | stiffest first | — | 4 / 2 / 0 | — | — | -0.13 |
 | exp-decay σ = 0.2 | slowest first | — | 1 / 0 / 5 | 0 / 0 / 5 | 0 / 0 / 5 | +0.57 |
 | exp-decay σ = 0.2 | fastest first | — | 1 / 1 / 4 | 0 / 1 / 4 | 1 / 0 / 4 | +0.27 |
-| exp-decay σ = 0.2 | stiffest first | — | 1 / 0 / 5 | — | — | +0.06 |
+| exp-decay σ = 0.2 | stiffest first | — | 1 / 1 / 4 | — | — | +0.06 |
 | exp-decay σ = 0.4 | slowest first | — | 1 / 0 / 5 | 0 / 0 / 5 | 0 / 0 / 5 | +0.59 |
-| exp-decay σ = 0.4 | fastest first | — | 1 / 1 / 4 | 0 / 0 / 5 | 0 / 0 / 5 | +0.39 |
+| exp-decay σ = 0.4 | fastest first | — | 1 / 1 / 4 | 0 / 1 / 4 | 0 / 0 / 5 | +0.39 |
 | exp-decay σ = 0.4 | stiffest first | — | 0 / 0 / 6 | — | — | +0.17 |
-| exp-decay N = 2 | slowest first | — | 1 / 1 / 4 | 0 / 1 / 4 | 1 / 0 / 4 | +0.23 |
+| exp-decay N = 2 | slowest first | — | 1 / 2 / 3 | 0 / 1 / 4 | 1 / 0 / 4 | +0.23 |
 | exp-decay N = 2 | fastest first | — | 2 / 0 / 4 | 1 / 1 / 3 | 1 / 2 / 2 | +0.11 |
-| exp-decay N = 2 | stiffest first | — | 5 / 0 / 1 | — | — | -0.08 |
+| exp-decay N = 2 | stiffest first | — | 4 / 1 / 1 | — | — | -0.08 |
 | exp-decay N = 4 | slowest first | — | 2 / 1 / 3 | 1 / 2 / 2 | 1 / 1 / 3 | +0.16 |
 | exp-decay N = 4 | fastest first | — | 1 / 1 / 4 | 1 / 2 / 2 | 2 / 1 / 2 | +0.09 |
 | exp-decay N = 4 | stiffest first | — | 4 / 2 / 0 | — | — | -0.14 |
@@ -3541,16 +3541,16 @@ Per cell kind and group:
 | exp-decay, window's box | stiffest first | — | 0 / 0 / 6 | — | — | +0.10 |
 | square cone σ = 0.5 | `= p_U` (φ = 1) | 0 / 1 / 1 | 0 / 1 / 1 | 1 / 0 / 1 | 1 / 0 / 1 | +0.03 |
 | square cone σ = 2 | `= p_U` (φ = 1) | 0 / 0 / 2 | 0 / 0 / 2 | 0 / 1 / 1 | 0 / 1 / 1 | +0.08 |
-| square cone σ = 4 | `= p_U` (φ = 1) | 0 / 0 / 2 | 0 / 0 / 2 | 0 / 0 / 2 | 0 / 0 / 2 | +0.12 |
+| square cone σ = 4 | `= p_U` (φ = 1) | 0 / 0 / 2 | 0 / 0 / 2 | 0 / 0 / 2 | 0 / 1 / 1 | +0.12 |
 | square cone N = 2 | `= p_U` (φ = 1) | 0 / 0 / 2 | 0 / 1 / 1 | 1 / 0 / 1 | 1 / 0 / 1 | +0.05 |
-| square cone N = 4 | `= p_U` (φ = 1) | 0 / 0 / 2 | 1 / 0 / 1 | 1 / 0 / 1 | 1 / 0 / 1 | +0.02 |
-| square cone N = 8 | `= p_U` (φ = 1) | 0 / 0 / 2 | 0 / 1 / 1 | 1 / 0 / 1 | 1 / 0 / 1 | +0.04 |
-| square cone taper ½ | `= p_U` (φ = 1) | — | 0 / 0 / 2 | 0 / 1 / 1 | 0 / 0 / 2 | +0.06 |
+| square cone N = 4 | `= p_U` (φ = 1) | 0 / 1 / 1 | 1 / 0 / 1 | 1 / 0 / 1 | 1 / 0 / 1 | +0.02 |
+| square cone N = 8 | `= p_U` (φ = 1) | 0 / 1 / 1 | 0 / 1 / 1 | 1 / 0 / 1 | 1 / 0 / 1 | +0.04 |
+| square cone taper ½ | `= p_U` (φ = 1) | — | 0 / 1 / 1 | 0 / 1 / 1 | 0 / 0 / 2 | +0.06 |
 | square cone taper 0 | `= p_U` (φ = 1) | — | 0 / 0 / 2 | 0 / 0 / 2 | 0 / 0 / 2 | +0.06 |
 | fall-off 0.5 cone | `= p_U` (φ = 0.5) | — | 0 / 1 / 1 | 0 / 1 / 1 | 1 / 0 / 1 | +0.05 |
-| fall-off cone at 0.1 | `= p_U` (φ = 0.1) | 0 / 0 / 3 | 0 / 1 / 2 | 0 / 2 / 1 | 0 / 1 / 2 | +0.02 |
+| fall-off cone at 0.1 | `= p_U` (φ = 0.1) | 0 / 1 / 2 | 0 / 2 / 1 | 0 / 2 / 1 | 0 / 1 / 2 | +0.02 |
 
-In exp-decay, over the rows outside every compared prior's world, `p*` leads `p_ref` under every ranking in 12, under some in 5 and under none in 10 (§3.7: a lead under only some rankings is reported as such).
+In exp-decay, over the rows outside every compared prior's world, `p*` leads `p_ref` under every ranking in 11, under some in 6 and under none in 10 (§3.7: a lead under only some rankings is reported as such).
 
 In exp-decay N = 2, over the rows outside every compared prior's world, `p*` leads `p_ref` under every ranking in 1, under some in 5 and under none in 6 (§3.7: a lead under only some rankings is reported as such).
 
@@ -3612,7 +3612,7 @@ Test status per test, with the commit it last passed at: [`CODEGEN_LOG.md`](CODE
 | `p_proj` | thick (nested) | — | — | — | — | 0 / 0 / 3 | — | — | — |
 | `p_proj` | thin (nested) | — | — | — | — | 3 / 0 / 0 | — | — | — |
 | `p_proj` | vertex (stress) | — | — | — | — | — | — | 3 / 0 / 0 | 3 / 0 / 0 |
-| `p_LN^*` | round robin | 2 / 4 / 7 | 2 / 2 / 2 | — | — | — | — | — | — |
+| `p_LN^*` | round robin | 2 / 5 / 6 | 2 / 2 / 2 | — | — | — | — | — | — |
 | `p_LN^*` | worlds of p* and its relatives | 11 / 1 / 3 | 11 / 1 / 3 | — | — | — | — | — | — |
 | `p_LN^*` | few rates (nested) | 0 / 1 / 2 | 0 / 0 / 3 | — | — | — | — | — | — |
 
@@ -3620,29 +3620,29 @@ Test status per test, with the commit it last passed at: [`CODEGEN_LOG.md`](CODE
 
 | prior | group | exp-decay | exp-decay twin | square cone | square-cone twin | fall-off cone | fall-off 0.1 cone | curvature ½ | curvature ¼ |
 |---|---|---|---|---|---|---|---|---|---|
-| `p*` | round robin | 0 / 4 / 9 | 0 / 5 / 1 | 0 / 3 / 0 | 0 / 3 / 0 | 0 / 3 / 0 | 0 / 3 / 0 | 0 / 1 / 5 | 0 / 0 / 6 |
-| `p*` | worlds of p* and its relatives | 6 / 7 / 2 | 7 / 7 / 1 | 5 / 7 / 0 | 4 / 8 / 0 | 3 / 9 / 0 | — | 3 / 4 / 5 | 3 / 5 / 4 |
+| `p*` | round robin | 0 / 5 / 8 | 0 / 6 / 0 | 0 / 3 / 0 | 0 / 3 / 0 | 0 / 3 / 0 | 0 / 3 / 0 | 0 / 1 / 5 | 0 / 0 / 6 |
+| `p*` | worlds of p* and its relatives | 6 / 7 / 2 | 7 / 7 / 1 | 4 / 8 / 0 | 4 / 8 / 0 | 3 / 9 / 0 | — | 3 / 5 / 4 | 3 / 5 / 4 |
 | `p*` | few rates (nested) | 3 / 0 / 0 | 3 / 0 / 0 | — | — | — | — | — | — |
 | `p*` | interior (stress) | — | — | 0 / 3 / 0 | 0 / 3 / 0 | — | 0 / 3 / 0 | — | — |
-| `p*` | thick (nested) | — | — | — | — | 0 / 0 / 3 | — | — | — |
-| `p*` | thin (nested) | — | — | — | — | 1 / 2 / 0 | — | — | — |
-| `p*` | vertex (stress) | — | — | — | — | — | — | 0 / 3 / 0 | 3 / 0 / 0 |
-| `p_lat` | round robin | 1 / 4 / 8 | 1 / 3 / 2 | 0 / 1 / 2 | 0 / 2 / 1 | 0 / 1 / 2 | — | 0 / 0 / 6 | 0 / 0 / 6 |
-| `p_lat` | worlds of p* and its relatives | 11 / 2 / 2 | 10 / 4 / 1 | 3 / 5 / 4 | 3 / 8 / 1 | 3 / 8 / 1 | — | 5 / 6 / 1 | 5 / 6 / 1 |
+| `p*` | thick (nested) | — | — | — | — | 0 / 1 / 2 | — | — | — |
+| `p*` | thin (nested) | — | — | — | — | 0 / 3 / 0 | — | — | — |
+| `p*` | vertex (stress) | — | — | — | — | — | — | 0 / 3 / 0 | 2 / 1 / 0 |
+| `p_lat` | round robin | 1 / 6 / 6 | 1 / 3 / 2 | 0 / 1 / 2 | 0 / 2 / 1 | 0 / 1 / 2 | — | 0 / 0 / 6 | 0 / 0 / 6 |
+| `p_lat` | worlds of p* and its relatives | 11 / 2 / 2 | 9 / 5 / 1 | 2 / 8 / 2 | 2 / 9 / 1 | 3 / 8 / 1 | — | 5 / 7 / 0 | 5 / 7 / 0 |
 | `p_lat` | few rates (nested) | 3 / 0 / 0 | 2 / 1 / 0 | — | — | — | — | — | — |
-| `p_lat` | interior (stress) | — | — | 0 / 0 / 3 | 0 / 1 / 2 | — | — | — | — |
-| `p_lat` | thick (nested) | — | — | — | — | 0 / 1 / 2 | — | — | — |
+| `p_lat` | interior (stress) | — | — | 0 / 1 / 2 | 0 / 1 / 2 | — | — | — | — |
+| `p_lat` | thick (nested) | — | — | — | — | 0 / 2 / 1 | — | — | — |
 | `p_lat` | thin (nested) | — | — | — | — | 0 / 1 / 2 | — | — | — |
 | `p_lat` | vertex (stress) | — | — | — | — | — | — | 1 / 2 / 0 | 2 / 1 / 0 |
-| `p_proj` | round robin | 2 / 9 / 2 | 1 / 5 / 0 | 0 / 3 / 0 | 0 / 3 / 0 | 1 / 2 / 0 | — | 0 / 5 / 1 | 0 / 5 / 1 |
-| `p_proj` | worlds of p* and its relatives | 11 / 4 / 0 | 11 / 4 / 0 | 10 / 2 / 0 | 7 / 5 / 0 | 9 / 3 / 0 | — | 8 / 3 / 1 | 7 / 3 / 2 |
+| `p_proj` | round robin | 2 / 10 / 1 | 1 / 5 / 0 | 0 / 3 / 0 | 0 / 3 / 0 | 1 / 2 / 0 | — | 0 / 5 / 1 | 0 / 5 / 1 |
+| `p_proj` | worlds of p* and its relatives | 10 / 5 / 0 | 10 / 5 / 0 | 9 / 3 / 0 | 4 / 8 / 0 | 7 / 5 / 0 | — | 7 / 5 / 0 | 7 / 5 / 0 |
 | `p_proj` | few rates (nested) | 3 / 0 / 0 | 3 / 0 / 0 | — | — | — | — | — | — |
 | `p_proj` | interior (stress) | — | — | 0 / 3 / 0 | 0 / 3 / 0 | — | — | — | — |
-| `p_proj` | thick (nested) | — | — | — | — | 0 / 2 / 1 | — | — | — |
-| `p_proj` | thin (nested) | — | — | — | — | 2 / 1 / 0 | — | — | — |
+| `p_proj` | thick (nested) | — | — | — | — | 0 / 3 / 0 | — | — | — |
+| `p_proj` | thin (nested) | — | — | — | — | 1 / 2 / 0 | — | — | — |
 | `p_proj` | vertex (stress) | — | — | — | — | — | — | 3 / 0 / 0 | 3 / 0 / 0 |
-| `p_LN^*` | round robin | 1 / 11 / 1 | 0 / 6 / 0 | — | — | — | — | — | — |
-| `p_LN^*` | worlds of p* and its relatives | 12 / 2 / 1 | 12 / 2 / 1 | — | — | — | — | — | — |
+| `p_LN^*` | round robin | 0 / 13 / 0 | 0 / 6 / 0 | — | — | — | — | — | — |
+| `p_LN^*` | worlds of p* and its relatives | 11 / 3 / 1 | 11 / 3 / 1 | — | — | — | — | — | — |
 | `p_LN^*` | few rates (nested) | 3 / 0 / 0 | 3 / 0 / 0 | — | — | — | — | — | — |
 
 </details>
@@ -3659,7 +3659,7 @@ Test status per test, with the commit it last passed at: [`CODEGEN_LOG.md`](CODE
 
 | group | N = 8 (0.0354) | N = 4 (0.05) | σ = 0.05 (0.05) | N = 2 (0.0707) | base (0.1) | σ = 0.2 (0.2) | σ = 0.4 (0.4) |
 |---|---|---|---|---|---|---|---|
-| round robin | 10 / 1 / 2 | 8 / 2 / 3 | 6 / 4 / 3 | 8 / 1 / 4 | 5 / 4 / 4 | 3 / 4 / 6 | 3 / 1 / 9 |
+| round robin | 10 / 1 / 2 | 7 / 4 / 2 | 6 / 4 / 3 | 6 / 4 / 3 | 5 / 4 / 4 | 3 / 5 / 5 | 3 / 1 / 9 |
 | few rates (nested) | 3 / 0 / 0 | 3 / 0 / 0 | 3 / 0 / 0 | 3 / 0 / 0 | 3 / 0 / 0 | 1 / 0 / 2 | 0 / 0 / 3 |
 
 **square cone, by `σ/√N`.**
@@ -3673,7 +3673,7 @@ Test status per test, with the commit it last passed at: [`CODEGEN_LOG.md`](CODE
 
 | group | whole manifold (base) | window's range |
 |---|---|---|
-| round robin | 5 / 4 / 4 | 1 / 2 / 10 |
+| round robin | 5 / 4 / 4 | 1 / 3 / 9 |
 | few rates (nested) | 3 / 0 / 0 | 3 / 0 / 0 |
 
 **square cone, by taper.**
@@ -3681,14 +3681,14 @@ Test status per test, with the commit it last passed at: [`CODEGEN_LOG.md`](CODE
 | group | 1 (base) | ½ | 0 |
 |---|---|---|---|
 | round robin | 3 / 0 / 0 | 1 / 2 / 0 | 0 / 0 / 3 |
-| interior (stress) | 2 / 1 / 0 | 1 / 0 / 2 | 0 / 0 / 3 |
+| interior (stress) | 2 / 1 / 0 | 0 / 1 / 2 | 0 / 0 / 3 |
 
 **square cone, by fall-off.**
 
 | group | 1 (base) | ½ | 0.1 |
 |---|---|---|---|
 | round robin | 3 / 0 / 0 | 3 / 0 / 0 | 3 / 0 / 0 |
-| interior (stress) | 2 / 1 / 0 | 2 / 0 / 1 | 2 / 0 / 1 |
+| interior (stress) | 2 / 1 / 0 | 2 / 1 / 0 | 2 / 0 / 1 |
 
 **The nested natures' cone, by fall-off (item 4).**
 
@@ -3704,18 +3704,18 @@ Test status per test, with the commit it last passed at: [`CODEGEN_LOG.md`](CODE
 
 | prior | group | exp-decay σ = 0.05 | exp-decay σ = 0.2 | exp-decay σ = 0.4 | exp-decay N = 2 | exp-decay N = 4 | exp-decay N = 8 | exp-decay, window's box | square cone σ = 0.5 | square cone σ = 2 | square cone σ = 4 | square cone N = 2 | square cone N = 4 | square cone N = 8 | square cone taper ½ | square cone taper 0 | fall-off 0.5 cone | fall-off cone at 0.1 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `p*` | round robin | 0 / 4 / 9 | 0 / 3 / 10 | 0 / 5 / 8 | 0 / 8 / 5 | 0 / 6 / 7 | 0 / 10 / 3 | 0 / 5 / 8 | 0 / 1 / 2 | 1 / 2 / 0 | 1 / 1 / 1 | 0 / 3 / 0 | 0 / 3 / 0 | 0 / 2 / 1 | 0 / 0 / 3 | 0 / 0 / 3 | 1 / 2 / 0 | 0 / 2 / 1 |
+| `p*` | round robin | 0 / 6 / 7 | 0 / 3 / 10 | 0 / 6 / 7 | 0 / 9 / 4 | 0 / 9 / 4 | 0 / 12 / 1 | 0 / 6 / 7 | 0 / 1 / 2 | 0 / 3 / 0 | 1 / 2 / 0 | 0 / 3 / 0 | 0 / 3 / 0 | 0 / 2 / 1 | 0 / 0 / 3 | 0 / 0 / 3 | 1 / 2 / 0 | 0 / 2 / 1 |
 | `p*` | few rates (nested) | 3 / 0 / 0 | 3 / 0 / 0 | 1 / 2 / 0 | 3 / 0 / 0 | 3 / 0 / 0 | 3 / 0 / 0 | 2 / 1 / 0 | — | — | — | — | — | — | — | — | — | — |
-| `p*` | interior (stress) | — | — | — | — | — | — | — | 0 / 1 / 2 | 1 / 1 / 1 | 1 / 1 / 1 | 0 / 3 / 0 | 0 / 3 / 0 | 0 / 2 / 1 | 0 / 1 / 2 | 0 / 0 / 3 | 0 / 3 / 0 | — |
+| `p*` | interior (stress) | — | — | — | — | — | — | — | 0 / 1 / 2 | 1 / 1 / 1 | 1 / 1 / 1 | 0 / 3 / 0 | 0 / 3 / 0 | 0 / 2 / 1 | 0 / 2 / 1 | 0 / 0 / 3 | 0 / 3 / 0 | — |
 | `p*` | thick (nested) | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | 0 / 3 / 0 |
-| `p*` | thin (nested) | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | 1 / 1 / 1 |
+| `p*` | thin (nested) | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | 1 / 2 / 0 |
 
 </details>
 
-- **The cap** (spec (3.1.1)). On every row inside the agent's `Θ`, `R_N(p*) − C_N` is at most +3.6 errors (hypercone/sigma0.5/D1, p*).
+- **The cap** (spec (3.1.1)). On every row inside the agent's `Θ`, `R_N(p*) − C_N` is at most +2.9 errors (hypercone/sigma0.5/D1, p*).
 - **Solver.** 172 solver builds, 13 stopped unconverged: `p*` in exp_decay/N8/D4 (0.0016); `p*_10N` in exp_decay/base/D3 (0.0019); `p*_10N` in exp_decay/base/D4 (0.0077); `p*_10N` in exp_decay/twin/D3 (0.0019); `p*_10N` in exp_decay/twin/D4 (0.0077); `p_lat` in hypercone/base/D1 (0.0001); `p_lat` in hypercone/base/D4 (0.0011); `p*_10N` in hypercone/curv0.25/D3 (0.0104); `p*_10N` in hypercone/curv0.25/D4 (0.0097); `p*_10N` in hypercone/curv0.5/D3 (0.0093); `p*_10N` in hypercone/curv0.5/D4 (0.0117); `p*` in hypercone/nested/D4 (0.0012); `p_lat` in hypercone/twin/D1 (0.0000). Their gaps are read with the violation added (above).
 - **Certificates** (spec §6.5). 172 of 172 solver builds carry one, all passed; the worst excess is +0.39 ± 0.13 nats (`p*_10N` in hypercone/nested/D4).
 - **The cone's thick half, where Jeffreys wins.** Jeffreys' θ1-marginal `∝ θ1^{D−1}` puts its mass on the thick half, inside Jeffreys' covered set (spec (3.2.3)). θ1 alone reproduces Jeffreys' `R_N` losses on both halves within 0.43 nats, and crosses `p*`'s mean loss on the thick half (0.66 nats) at `D = 8` [estimate: θ1 alone, and `p*`'s loss taken as flat].
 - **The uniform in exp-decay** has a lower `R_N` mismatch than `p*` in 13 and than Jeffreys in 19 of the 28 rows at `D ≥ 2` where none of the three is at home (point estimates), against spec §3.1's assumption that `p_U` degrades like Jeffreys there [guess, footnote `[^1-uniform]`]; under study in a maths note on concentration of measure (MB, 2026-11-28).
-- **Against `tier0` (tier 0, 500 draws).** Rows with the same cell, nature and draws: `R` identical on every common prior in 40 of 56. The others are the nested and stress rows, whose seed stream moved when the later tier put its priors' own worlds before them. Where both resolve `Δ^J(p*)` on `R_N`, the readings agree in 28 of 28 rows.
-- **Against `tier1` (tier 1, 500 draws).** Rows with the same cell, nature and draws: `R` identical on every common prior in 228 of 228. Where both resolve `Δ^J(p*)` on `R_N`, the readings agree in 150 of 150 rows.
+- **Against `tier0` (tier 0, 500 draws).** Rows with the same cell, nature and draws: `R` identical on every common prior in 40 of 56. The others are the nested and stress rows, whose seed stream moved when the later tier put its priors' own worlds before them. Where both resolve `Δ^J(p*)` on `R_N`, the readings agree in 27 of 27 rows.
+- **Against `tier1` (tier 1, 500 draws).** Rows with the same cell, nature and draws: `R` identical on every common prior in 228 of 228. Where both resolve `Δ^J(p*)` on `R_N`, the readings agree in 149 of 149 rows.
