@@ -1031,6 +1031,28 @@ errors plus any unconverged build's violation, a fifth of the larger of the two 
 of a nat ties. On `r_N` the floor, not the fraction, makes the ties: in 208 of its 245 readings
 against Jeffreys both losses are under 0.25 nats, where a fifth of the larger is below the floor
 (result red team F5). Both values are Claude's, confirmed by MB (2026-12-06)."""
+READING_GUIDE: str = (
+    "> [!warning] New: result red team m2, marked for review.\n>\n> **Reading guide** (details in spec 002).\n>\n"
+    "> - *Models.* Exp-decay predicts data as a sum of `D` decaying exponentials, one rate per parameter; the cone is a "
+    "synthetic model whose cross-section narrows toward a tip, its directions falling off in width "
+    "([§4.1](../../specs/002-foreign-q-prediction.md#41-model-families)).\n"
+    "> - *Cells.* A cell is one model at one `D` with its knobs set: the noise `σ` and the number of observations `N`, "
+    "the window's box in exp-decay, and the fall-off, taper and curvature of the cone; a cell kind is one setting of "
+    "the knobs across `D` ([§5.4](../../specs/002-foreign-q-prediction.md#54-sweep-design)).\n"
+    "> - *Natures.* A nature is the law that draws the true parameters: each candidate prior's own world (the round "
+    "robin), with the worlds of `p*` and its relatives, built from its construction, read apart; the nested natures, "
+    "which leave some of the agent's directions unused (few rates in exp-decay, the cone's thin or thick half); and the "
+    "stress natures ([§2.3](../../specs/002-foreign-q-prediction.md#23-the-natures)).\n"
+    "> - *Scores.* `R_N` is the log loss of predicting all `N` observations, `p*`'s home score, and `r_N` that of "
+    "predicting one more after `N`; a mismatch is a prior's loss in excess of nature's own prior's "
+    "([§2.1](../../specs/002-foreign-q-prediction.md#21-the-scores-cumulative-and-one-step-held-out-log-loss)).\n"
+    "> - *Rows.* A row is one nature in one cell, and counts are over rows: a setting repeated by a twin cell, or by "
+    "another cell at the same `σ/√N`, counts once per repeat.\n"
+    "> - *Readings.* A gap between two priors counts beyond its widened Monte-Carlo errors, a fifth of the larger loss "
+    "and 0.05 nats, and is a tie otherwise; *beyond the cap* marks a loss above `C_N`, the most `p*` can lose "
+    "([§3.7](../../specs/002-foreign-q-prediction.md#37-falsification)).\n"
+)
+"""The report's objects, one sentence each, for a reader who has not read the spec (red team m2)."""
 SUMMARY_MD: str = "SUMMARY.md"
 """The summary's prose, beside the report: Claude's reading of one table, stamped with it."""
 SUMMARY_SETTINGS: tuple[tuple[str, tuple[str, ...]], ...] = (
@@ -1722,6 +1744,7 @@ def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | No
       f"source hash `{prov['src_hash'][:12]}`, seed {prov['seed']}; its cells took "
       f"{sum(c['seconds'] for c in prov['cells'].values()) / 3600:.1f} h of compute); the tables are gitignored, "
       "and the run regenerates them." + _cells_provenance(prov) + pending_markdown(prov) + "\n")
+    w(READING_GUIDE)
     summary = HERE / SUMMARY_MD
     if summary.exists():  # the summary replaces the scan of claims (MB, 2026-12-06)
         w(summary_markdown(rows, prov, viol, summary.read_text(), face_dims))
