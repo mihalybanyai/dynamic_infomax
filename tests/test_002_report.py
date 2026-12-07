@@ -54,6 +54,35 @@ def test_errors_are_widened_once_at_load(rep):
     assert w["beyond_cap"] == {"p*": False, "p_J": True, "p_U": False}  # 0.45 > 0.4, < 4 × 0.1 k
 
 
+def _slope_row(cell, nature, mm, se=0.1):
+    return {"nature": nature, "D": int(cell.rsplit("D", 1)[1]), "seed_stream": {"cell": cell, "row": 0},
+            "mismatch_R": dict(mm), "mismatch_R_mcse": {p: se for p in mm}}
+
+
+def test_tail_slopes_per_group_over_natures_present_at_every_D(rep):
+    """F4 (result red team): per cell kind and group of natures, each prior's largest `R_N`
+    mismatch at `D` = 2, 3, 4 over the natures present at all three, away from its own world;
+    its slope in `D` is the least-squares one, `(y4 − y2)/2`, with the error of the two end
+    values. A nature present at `D = 2` only (here `p_ref[stiffest]`'s world) does not enter."""
+    rows = []
+    for D, (a, b, few) in {2: (0.4, 0.3, 1.0), 3: (0.6, 0.2, 1.1), 4: (0.8, 0.5, 1.2)}.items():
+        cell = f"exp_decay/base/D{D}"
+        rows += [_slope_row(cell, "p_J", {"p*": a, "p_J": 0.0, "p_U": 0.2}),
+                 _slope_row(cell, "p_U", {"p*": b, "p_J": 0.9, "p_U": 0.0}),
+                 _slope_row(cell, "nested:few_rates", {"p*": few, "p_J": 3.0 * D, "p_U": 2.0}),
+                 _slope_row(cell, "p_proj", {"p*": 9.0, "p_J": 9.0, "p_U": 9.0})]  # a relative's world
+    rows.append(_slope_row("exp_decay/base/D2", "p_ref[stiffest]", {"p*": 5.0, "p_J": 5.0, "p_U": 5.0}))
+    t = rep.tail_slopes(rows)
+    (k, slope, err, top), = t[("exp_decay/base", "round robin")]["p*"]
+    assert k == "exp_decay/base" and slope == pytest.approx((0.8 - 0.4) / 2) and top == pytest.approx(0.8)
+    assert err == pytest.approx(0.1 * 2 ** 0.5 / 2)
+    (_, slope_J, _, _), = t[("exp_decay/base", "round robin")]["p_J"]
+    assert slope_J == pytest.approx(0.0)  # p_U's world only: its own is excluded
+    (_, slope_few, _, _), = t[("exp_decay/base", "nested")]["p_J"]
+    assert slope_few == pytest.approx(3.0)
+    assert ("exp_decay/base", "stress") not in t
+
+
 def test_verdict_reads_two_errors(rep):
     """A gap is read as a lead only beyond `Z_READ` errors; exactly at it, a tie."""
     assert rep.Z_READ == 2.0

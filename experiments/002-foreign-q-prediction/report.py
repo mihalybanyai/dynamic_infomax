@@ -376,6 +376,62 @@ def tails(rows: list[dict]) -> dict:
     return {k: dict(v) for k, v in out.items()}
 
 
+TAIL_GROUPS: tuple[str, ...] = ("round robin", "nested", "stress")
+"""§3.7's groups of rows, as `tail_slopes` reads them: the relatives' worlds are left out."""
+
+
+def tail_group(r: dict) -> str | None:
+    """The row's group for `tail_slopes`: `None` in the worlds of `p*` and its relatives."""
+    n = r["nature"]
+    if n.startswith("nested:"):
+        return "nested"
+    if n.startswith("stress:"):
+        return "stress"
+    return "round robin" if _outside_relatives(r) else None
+
+
+def tail_slopes(rows: list[dict], priors: tuple[str, ...] = ("p*", "p_J", "p_U"),
+                Ds: tuple[int, ...] = (2, 3, 4)) -> dict:
+    """`(cell kind, group) -> prior -> [(kind, slope, error, largest at the last D)]` (result
+    red team F4). Per cell kind and group of natures, each prior's largest `R_N` mismatch at each
+    of `Ds`, over the group's natures present at all of them (spec §2.4's fixed cast) and away
+    from the prior's own world; its least-squares slope in `D`, which for three equally spaced
+    `D` is `(y_last − y_first)/(D_last − D_first)`, in nats per added direction, with the error
+    of those two values."""
+    by: dict = defaultdict(dict)
+    for r in rows:
+        g = tail_group(r)
+        if g is None or r["D"] not in Ds:
+            continue
+        ms, se = r.get("mismatch_R") or {}, r.get("mismatch_R_mcse") or {}
+        for p in priors:
+            if ms.get(p) is not None and r["nature"] != p:
+                by[(kind_of(r), g, p)].setdefault(r["D"], {})[r["nature"]] = (float(ms[p]), float(se.get(p) or 0.0))
+    out: dict = defaultdict(dict)
+    for (kind, g, p), per_D in by.items():
+        if set(per_D) != set(Ds):
+            continue
+        common = set.intersection(*(set(v) for v in per_D.values()))
+        if not common:
+            continue
+        first, last = (max((per_D[D][n] for n in common), key=lambda x: x[0]) for D in (Ds[0], Ds[-1]))
+        span = Ds[-1] - Ds[0]
+        out[(kind, g)][p] = [(kind, (last[0] - first[0]) / span, sqrt(first[1] ** 2 + last[1] ** 2) / span, last[0])]
+    return dict(out)
+
+
+def _slope_cell(xs: list[tuple]) -> str:
+    """`tail_slopes`' entries for one prior over a setting's cells: one cell's slope with its
+    error and its largest mismatch at the last `D`, or the ranges over several cells."""
+    if not xs:
+        return "—"
+    if len(xs) == 1:
+        _, slope, err, top = xs[0]
+        return f"{slope:+.2f} ± {err:.2f} ({top:.2f})"
+    sl, tops = [x[1] for x in xs], [x[3] for x in xs]
+    return f"{min(sl):+.2f} to {max(sl):+.2f} ({min(tops):.2f}–{max(tops):.2f})"
+
+
 def jeffreys_minus_pstar(rows: list[dict], viol: dict | None = None) -> list[tuple]:
     """`(kind, D, nature, R_N(p_J) − R_N(p*), error, read)` in the rows where neither is at home,
     outside the worlds of `p*` and its relatives: positive where `p*` does better; `read` true
@@ -1920,6 +1976,19 @@ def build_report(rows: list[dict], prov: dict, table_dir: str, checks: dict | No
             a, b = v[min(v)], v[max(v)]
             out.append(f"{a[0]:.2f} → {b[0]:.2f} ({_nature_title(b[2])})")
         w(f"| {SHORT[kind]}, `D` = {Ds[0]}–{Ds[-1]} | " + " | ".join(out) + " |")
+    w("")
+    ts = tail_slopes(rows)
+    w("<span style=\"color: red\">**Each prior's largest mismatch by group of natures, and how fast it grows** (result "
+      "red team F4): the slope from `D = 2` to 4 in nats per added direction, and in brackets the largest mismatch at "
+      "`D = 4`. Over the natures present at every `D` in a cell, away from the prior's own world and outside the worlds "
+      "of `p*` and its relatives; a range where a setting pools several cells.</span>\n")
+    w("| setting | group | `p*` | Jeffreys | the uniform |")
+    w("|---|---|---|---|---|")
+    for label, kinds in SUMMARY_SETTINGS:
+        for g in TAIL_GROUPS:
+            cells = {p: [x for k in kinds for x in ts.get((k, g), {}).get(p, [])] for p in ("p*", "p_J", "p_U")}
+            if any(cells.values()):
+                w(f"| {label} | {g} | " + " | ".join(_slope_cell(cells[p]) for p in ("p*", "p_J", "p_U")) + " |")
     w("")
     jp = jeffreys_minus_pstar(rows, viol)
     w("**Jeffreys against `p*` in those rows**, read beyond two errors, every cell kind:\n")

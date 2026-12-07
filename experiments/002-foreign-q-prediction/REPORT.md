@@ -43,7 +43,7 @@ Each holds at `D ≤ 4` under the condition stated; the numbers are in the table
 1. **Does mass on the faces need the budget?** The cast's only prior with neither a budget nor a frame is Jeffreys, whose density vanishes on the faces. So the table shows that `p*` puts mass there and Jeffreys does not, not that only the budget can. *Settled by* a Jeffreys with fixed-weight spikes on the faces, scored on these natures (`notes/parked_ideas.md`, 2026-12-06).
 2. **Why the uniform does so well in exp-decay.** Unlike Jeffreys it keeps positive density near every face. Unlike `p*` it is no equalizer, so it pays no premium on smooth natures. Does that need its particular frame, A&M's compact coordinate `ξ`, in which the model's limits are the box's faces? The log-normal, smooth but at another scale, does worse. But no other compact frame was tried, and every round-robin nature is a smooth density on the same box. *Settled by* a uniform in another compact coordinate of the same model, and by natures chosen outside the project (*Benchmark natures*, `notes/parked_ideas.md`).
 3. **How much weight the face natures deserve.** The insurance pays only where nature sits on a face. The panel has one such nature per exp-decay cell and two in the cones, and a count over rows is not a prevalence: no hyperprior over natures is natural (spec §0.1). *Settled* only empirically: where the natures an agent meets actually sit.
-4. **Beyond `D = 4`.** Every trend rests on three values of `D`. Point 2's heuristic predicts that the uniform's penalty on few rates grows linearly in `D`, and Jeffreys' quadratically. Meanwhile `p*`'s premium on smooth natures grows as their information falls below capacity: its worst round-robin loss rises from 0.84 to 1.09 to 1.25 nats at base. Which outgrows which is open. *Settled by* tier 2c (`D ≥ 5`), with the heuristic's slopes as the prediction to test.
+4. **Beyond `D = 4`.** Every trend rests on three values of `D`. Point 2's heuristic predicts that the uniform's penalty on few rates grows linearly in `D`, and Jeffreys' quadratically. Meanwhile `p*`'s premium on smooth natures grows as their information falls below capacity: its worst round-robin loss rises from 0.84 to 1.09 to 1.25 nats at base. <span style="color: red">Its worst case is not flat in `D` (§5, by group). On the round robin it grows by 0.08–0.30 nats per added direction in exp-decay and in the fully tapered cones (less at taper ½ and 0). In exp-decay that is slower than Jeffreys' at finer resolution than base (0.21–0.27 against 0.34–0.42), about as fast at base (0.21–0.24 against 0.27), and faster at coarser resolution and in the window's box (0.08–0.30 against −0.04 to +0.13); the uniform's grows by 0.03–0.16. On few rates `p*`'s grows by 0.0–0.2, and Jeffreys' by 1.2–3.1 at base and finer; in the cones, on the round robin, by 0.1–0.2 against 0.5–0.7.</span> Which outgrows which is open. *Settled by* tier 2c (`D ≥ 5`), with the heuristic's slopes as the prediction to test.
 5. **Precision.** <span style="color: red">Monte-Carlo errors ran about 20% small (the replicates' spread is 1.23 errors), so every error in this report is widened by that factor: against the unwidened errors, up to 3 readings per cell of the count tables below become ties, up to 6 rows per prior lose the beyond-the-cap label, and no reading reverses.</span> Build noise is measured only for `p_proj`. Jeffreys' per-point estimates are thin at the finest cells. None of this moves a reading here, whose gaps under about 0.2 nats are ties anyway. *Settled by* rebuilding Jeffreys' `D = 4` cloud at another seed, and by an independent estimate at exp-decay `N = 8`, `D = 4`.
 6. **The tie rule** was set after the table was seen. Under spec §3.7's strict two-error rule three readings change. At `D = 1` in the cones `p*` trails in <span style="color: red">18 of 22 rows (by 0.02–0.12 nats)</span>, and at taper 0 in all 6 (0.04–0.09). On `r_N` Jeffreys leads in <span style="color: red">80 of 245</span> readings and `p*` in <span style="color: red">31</span>. Each is point 1's premium, too small to matter in practice.
 
@@ -3451,6 +3451,30 @@ How much a prior loses where it loses, on `R_N`, and how fast that grows with `D
 | curvature ¼, `D` = 2–4 | 2.36 → 2.40 (vertex (stress)) | 2.46 → 2.56 (vertex (stress)) | — | 3.32 → 3.76 (vertex (stress)) | 3.21 → 3.16 (vertex (stress)) | — |
 | curvature ½, `D` = 2–4 | 2.34 → 2.28 (vertex (stress)) | 2.39 → 2.36 (vertex (stress)) | — | 2.91 → 2.69 (vertex (stress)) | 3.17 → 3.06 (vertex (stress)) | — |
 
+<span style="color: red">**Each prior's largest mismatch by group of natures, and how fast it grows** (result red team F4): the slope from `D = 2` to 4 in nats per added direction, and in brackets the largest mismatch at `D = 4`. Over the natures present at every `D` in a cell, away from the prior's own world and outside the worlds of `p*` and its relatives; a range where a setting pools several cells.</span>
+
+| setting | group | `p*` | Jeffreys | the uniform |
+|---|---|---|---|---|
+| Exp-decay, finer than base (`σ/√N` = 0.035–0.07) | round robin | +0.21 to +0.27 (1.31–1.41) | +0.34 to +0.42 (1.96–2.11) | +0.08 to +0.16 (0.53–0.63) |
+| Exp-decay, finer than base (`σ/√N` = 0.035–0.07) | nested | +0.15 to +0.20 (1.72–2.23) | +1.86 to +3.06 (5.36–8.55) | +0.49 to +0.79 (2.17–3.21) |
+| Exp-decay, base (`σ/√N` = 0.1) | round robin | +0.21 to +0.24 (1.25–1.40) | +0.27 to +0.27 (1.69–1.82) | +0.06 to +0.09 (0.43–0.45) |
+| Exp-decay, base (`σ/√N` = 0.1) | nested | +0.10 to +0.10 (1.41–1.46) | +1.23 to +1.25 (3.76–3.83) | +0.30 to +0.32 (1.58–1.65) |
+| Exp-decay, coarser (`σ/√N` = 0.2, 0.4) | round robin | +0.08 to +0.22 (0.94–1.26) | -0.04 to +0.07 (0.84–1.13) | +0.03 to +0.03 (0.26–0.32) |
+| Exp-decay, coarser (`σ/√N` = 0.2, 0.4) | nested | +0.01 to +0.05 (0.84–1.10) | +0.05 to +0.39 (0.42–1.53) | -0.04 to +0.04 (0.18–0.67) |
+| Exp-decay, the window's box | round robin | +0.30 ± 0.03 (1.07) | +0.13 ± 0.04 (0.50) | +0.06 ± 0.02 (0.23) |
+| Exp-decay, the window's box | nested | +0.05 ± 0.02 (0.24) | +1.68 ± 0.15 (4.27) | +0.47 ± 0.07 (1.34) |
+| Square cone, every `σ/√N` (0.35–4) | round robin | +0.09 to +0.19 (0.36–0.57) | +0.49 to +0.71 (1.19–1.74) | +0.15 to +0.27 (0.50–0.71) |
+| Square cone, every `σ/√N` (0.35–4) | stress | -0.00 to +0.06 (0.16–1.75) | +0.30 to +0.48 (1.10–2.19) | -0.04 to +0.03 (0.01–1.50) |
+| Fall-off cones (`φ` = ½, 0.1) | round robin | +0.18 to +0.22 (0.56–0.65) | +0.61 to +0.69 (1.51–1.66) | +0.21 to +0.23 (0.59–0.68) |
+| Fall-off cones (`φ` = ½, 0.1) | nested | -0.01 to +0.01 (0.72–0.73) | +1.20 to +1.24 (3.96–4.05) | -0.00 to +0.00 (0.64–0.66) |
+| Fall-off cones (`φ` = ½, 0.1) | stress | -0.01 to +0.00 (0.52–0.59) | +0.40 to +0.41 (1.33–1.35) | -0.01 to +0.00 (0.44–0.51) |
+| Square cone, taper ½ | round robin | +0.04 ± 0.02 (0.13) | +0.06 ± 0.02 (0.14) | +0.03 ± 0.02 (0.10) |
+| Square cone, taper ½ | stress | +0.01 ± 0.03 (0.55) | +0.06 ± 0.03 (0.58) | -0.00 ± 0.03 (0.45) |
+| Square cone, taper 0 (Jeffreys is the uniform) | round robin | +0.01 ± 0.01 (0.06) | +0.00 ± 0.00 (0.00) | +0.00 ± 0.00 (0.00) |
+| Square cone, taper 0 (Jeffreys is the uniform) | stress | +0.04 ± 0.03 (0.59) | +0.04 ± 0.03 (0.49) | +0.04 ± 0.03 (0.49) |
+| Curvature cells (`κ` = ½, ¼) | round robin | +0.12 to +0.15 (0.51–0.53) | +0.59 to +0.64 (1.55–1.60) | +0.24 to +0.25 (0.64–0.65) |
+| Curvature cells (`κ` = ½, ¼) | stress | -0.03 to +0.02 (2.28–2.40) | -0.11 to +0.22 (2.69–3.76) | -0.06 to -0.02 (3.06–3.16) |
+
 **Jeffreys against `p*` in those rows**, read beyond two errors, every cell kind:
 
 | `D` | rows | `p*` ahead: rows, median lead, largest | `p*` behind: rows, each deficit |
@@ -3566,26 +3590,12 @@ In exp-decay σ = 0.2, over the rows outside every compared prior's world, `p*` 
 
 In exp-decay σ = 0.4, over the rows outside every compared prior's world, `p*` leads `p_ref` under every ranking in 0, under some in 0 and under none in 12 (§3.7: a lead under only some rankings is reported as such).
 
-Across tier 2b's knobs, `δR(p*, p_ref)` is drawn per nature in item 10's knob figures, below the gap to Jeffreys.
-
 ## 8. The two terms of §3.3 and the calibration histogram
 
 §3.3's split of the one-step mismatch into the mean shift (where the predictive is centred) and the spread mismatch (how wide it is), each prior's terms averaged over the cell's rows where it is away. §3.3's `[guess]` is that the mean shift dominates Jeffreys' mismatch at large `D`. The calibration histogram is not computed yet.
 
 | cell | `p*`: shift / spread | `p_J`: shift / spread | `p_proj`: shift / spread | `p_lat`: shift / spread |
 |---|---|---|---|---|
-| exp_decay/base/D1 | 0.046 / 0.016 | 0.058 / 0.014 | 0.041 / 0.014 | 0.067 / 0.016 |
-| exp_decay/base/D2 | 0.145 / 0.041 | 0.213 / 0.021 | 0.097 / 0.023 | 0.258 / 0.033 |
-| exp_decay/base/D3 | 0.217 / 0.056 | 0.601 / 0.029 | 0.151 / 0.032 | 0.273 / 0.041 |
-| exp_decay/base/D4 | 0.262 / 0.068 | 1.217 / 0.040 | 0.189 / 0.040 | 0.292 / 0.049 |
-| hypercone/base/D1 | 0.052 / 0.019 | 0.078 / 0.016 | 0.054 / 0.017 | 0.082 / 0.020 |
-| hypercone/base/D2 | 0.059 / 0.019 | 0.108 / 0.017 | 0.057 / 0.016 | 0.117 / 0.019 |
-| hypercone/base/D3 | 0.055 / 0.022 | 0.138 / 0.019 | 0.052 / 0.017 | 0.174 / 0.020 |
-| hypercone/base/D4 | 0.062 / 0.025 | 0.163 / 0.023 | 0.057 / 0.019 | 0.234 / 0.023 |
-| hypercone/nested/D1 | 0.051 / 0.019 | 0.066 / 0.016 | 0.048 / 0.016 | 0.072 / 0.019 |
-| hypercone/nested/D2 | 0.057 / 0.018 | 0.100 / 0.015 | 0.055 / 0.015 | 0.114 / 0.018 |
-| hypercone/nested/D3 | 0.061 / 0.020 | 0.130 / 0.017 | 0.056 / 0.016 | 0.130 / 0.019 |
-| hypercone/nested/D4 | 0.064 / 0.020 | 0.177 / 0.016 | 0.057 / 0.015 | 0.137 / 0.018 |
 
 
 ## 9. Test results
@@ -3596,119 +3606,28 @@ Test status per test, with the commit it last passed at: [`CODEGEN_LOG.md`](CODE
 
 **§3.7's verdict, per budget-conscious prior and group of rows**: the gap to Jeffreys on `R_N`, the verdict's score, counted by reading over the rows at `D ≥ 2` (`D = 1` is the control): ahead / tie / behind, one column per cell kind. On the nested natures §3.7 also reads the trend (item 4).
 
-| prior | group | exp-decay | exp-decay twin | square cone | square-cone twin | fall-off cone | fall-off 0.1 cone | curvature ½ | curvature ¼ |
-|---|---|---|---|---|---|---|---|---|---|
-| `p*` | round robin | 5 / 4 / 4 | 3 / 2 / 1 | 3 / 0 / 0 | 3 / 0 / 0 | 3 / 0 / 0 | 3 / 0 / 0 | 5 / 1 / 0 | 4 / 2 / 0 |
-| `p*` | worlds of p* and its relatives | 11 / 1 / 3 | 11 / 1 / 3 | 9 / 0 / 3 | 9 / 0 / 3 | 9 / 0 / 3 | — | 7 / 2 / 3 | 8 / 1 / 3 |
-| `p*` | few rates (nested) | 3 / 0 / 0 | 2 / 1 / 0 | — | — | — | — | — | — |
-| `p*` | interior (stress) | — | — | 2 / 1 / 0 | 2 / 1 / 0 | — | 2 / 0 / 1 | — | — |
-| `p*` | thick (nested) | — | — | — | — | 0 / 0 / 3 | — | — | — |
-| `p*` | thin (nested) | — | — | — | — | 3 / 0 / 0 | — | — | — |
-| `p*` | vertex (stress) | — | — | — | — | — | — | 3 / 0 / 0 | 3 / 0 / 0 |
-| `p_proj` | round robin | 8 / 2 / 3 | 4 / 2 / 0 | 3 / 0 / 0 | 3 / 0 / 0 | 3 / 0 / 0 | — | 6 / 0 / 0 | 6 / 0 / 0 |
-| `p_proj` | worlds of p* and its relatives | 12 / 0 / 3 | 11 / 2 / 2 | 9 / 0 / 3 | 9 / 0 / 3 | 9 / 0 / 3 | — | 8 / 1 / 3 | 8 / 1 / 3 |
-| `p_proj` | few rates (nested) | 3 / 0 / 0 | 2 / 1 / 0 | — | — | — | — | — | — |
-| `p_proj` | interior (stress) | — | — | 2 / 1 / 0 | 2 / 1 / 0 | — | — | — | — |
-| `p_proj` | thick (nested) | — | — | — | — | 0 / 0 / 3 | — | — | — |
-| `p_proj` | thin (nested) | — | — | — | — | 3 / 0 / 0 | — | — | — |
-| `p_proj` | vertex (stress) | — | — | — | — | — | — | 3 / 0 / 0 | 3 / 0 / 0 |
-| `p_LN^*` | round robin | 2 / 5 / 6 | 2 / 2 / 2 | — | — | — | — | — | — |
-| `p_LN^*` | worlds of p* and its relatives | 11 / 1 / 3 | 11 / 1 / 3 | — | — | — | — | — | — |
-| `p_LN^*` | few rates (nested) | 0 / 1 / 2 | 0 / 0 / 3 | — | — | — | — | — | — |
+| prior | group | curvature ½ | curvature ¼ |
+|---|---|---|---|
+| `p*` | round robin | 5 / 1 / 0 | 4 / 2 / 0 |
+| `p*` | worlds of p* and its relatives | 7 / 2 / 3 | 8 / 1 / 3 |
+| `p*` | vertex (stress) | 3 / 0 / 0 | 3 / 0 / 0 |
+| `p_proj` | round robin | 6 / 0 / 0 | 6 / 0 / 0 |
+| `p_proj` | worlds of p* and its relatives | 8 / 1 / 3 | 8 / 1 / 3 |
+| `p_proj` | vertex (stress) | 3 / 0 / 0 | 3 / 0 / 0 |
 
 <details><summary>The same on `r_N`</summary>
 
-| prior | group | exp-decay | exp-decay twin | square cone | square-cone twin | fall-off cone | fall-off 0.1 cone | curvature ½ | curvature ¼ |
-|---|---|---|---|---|---|---|---|---|---|
-| `p*` | round robin | 0 / 5 / 8 | 0 / 6 / 0 | 0 / 3 / 0 | 0 / 3 / 0 | 0 / 3 / 0 | 0 / 3 / 0 | 0 / 1 / 5 | 0 / 0 / 6 |
-| `p*` | worlds of p* and its relatives | 6 / 7 / 2 | 7 / 7 / 1 | 4 / 8 / 0 | 4 / 8 / 0 | 3 / 9 / 0 | — | 3 / 5 / 4 | 3 / 5 / 4 |
-| `p*` | few rates (nested) | 3 / 0 / 0 | 3 / 0 / 0 | — | — | — | — | — | — |
-| `p*` | interior (stress) | — | — | 0 / 3 / 0 | 0 / 3 / 0 | — | 0 / 3 / 0 | — | — |
-| `p*` | thick (nested) | — | — | — | — | 0 / 1 / 2 | — | — | — |
-| `p*` | thin (nested) | — | — | — | — | 0 / 3 / 0 | — | — | — |
-| `p*` | vertex (stress) | — | — | — | — | — | — | 0 / 3 / 0 | 2 / 1 / 0 |
-| `p_lat` | round robin | 1 / 6 / 6 | 1 / 3 / 2 | 0 / 1 / 2 | 0 / 2 / 1 | 0 / 1 / 2 | — | 0 / 0 / 6 | 0 / 0 / 6 |
-| `p_lat` | worlds of p* and its relatives | 11 / 2 / 2 | 9 / 5 / 1 | 2 / 8 / 2 | 2 / 9 / 1 | 3 / 8 / 1 | — | 5 / 7 / 0 | 5 / 7 / 0 |
-| `p_lat` | few rates (nested) | 3 / 0 / 0 | 2 / 1 / 0 | — | — | — | — | — | — |
-| `p_lat` | interior (stress) | — | — | 0 / 1 / 2 | 0 / 1 / 2 | — | — | — | — |
-| `p_lat` | thick (nested) | — | — | — | — | 0 / 2 / 1 | — | — | — |
-| `p_lat` | thin (nested) | — | — | — | — | 0 / 1 / 2 | — | — | — |
-| `p_lat` | vertex (stress) | — | — | — | — | — | — | 1 / 2 / 0 | 2 / 1 / 0 |
-| `p_proj` | round robin | 2 / 10 / 1 | 1 / 5 / 0 | 0 / 3 / 0 | 0 / 3 / 0 | 1 / 2 / 0 | — | 0 / 5 / 1 | 0 / 5 / 1 |
-| `p_proj` | worlds of p* and its relatives | 10 / 5 / 0 | 10 / 5 / 0 | 9 / 3 / 0 | 4 / 8 / 0 | 7 / 5 / 0 | — | 7 / 5 / 0 | 7 / 5 / 0 |
-| `p_proj` | few rates (nested) | 3 / 0 / 0 | 3 / 0 / 0 | — | — | — | — | — | — |
-| `p_proj` | interior (stress) | — | — | 0 / 3 / 0 | 0 / 3 / 0 | — | — | — | — |
-| `p_proj` | thick (nested) | — | — | — | — | 0 / 3 / 0 | — | — | — |
-| `p_proj` | thin (nested) | — | — | — | — | 1 / 2 / 0 | — | — | — |
-| `p_proj` | vertex (stress) | — | — | — | — | — | — | 3 / 0 / 0 | 3 / 0 / 0 |
-| `p_LN^*` | round robin | 0 / 13 / 0 | 0 / 6 / 0 | — | — | — | — | — | — |
-| `p_LN^*` | worlds of p* and its relatives | 11 / 3 / 1 | 11 / 3 / 1 | — | — | — | — | — | — |
-| `p_LN^*` | few rates (nested) | 3 / 0 / 0 | 3 / 0 / 0 | — | — | — | — | — | — |
-
-</details>
-
-**Tier 2b across its knobs** (§2.4 reads the table per model, `σ` and `N`; §5.4's knobs). `p*` against Jeffreys (§3.7's verdict) and against `p_ref` (item 7) on `R_N`, as one knob moves from the base cell, at `D = 2` and 4: one line per nature present in every cell of the knob, where neither compared prior is at home; below zero `p*` does better; two errors as bars. The `σ` cells (filled) and the `N` cells (open) share the axis `σ/√N`, on which `R_N` depends alone (§2.1), so they replicate each other where they meet; the dotted line is the base cell. 2b's cast holds `p*` and none of the other protagonists; `r_N`, on which `σ` and `N` part ways, is not drawn.
-
-![p* against Jeffreys and p_ref across resolution](figures/knobs_resolution.png)
-
-![p* against Jeffreys and p_ref across the box, the taper and the fall-off](figures/knobs_shape.png)
-
-<details><summary>The verdict counts per knob value: `p*` against Jeffreys on `R_N`, `D ≥ 2`, ahead / tie / behind</summary>
-
-**exp-decay, by `σ/√N`.**
-
-| group | N = 8 (0.0354) | N = 4 (0.05) | σ = 0.05 (0.05) | N = 2 (0.0707) | base (0.1) | σ = 0.2 (0.2) | σ = 0.4 (0.4) |
-|---|---|---|---|---|---|---|---|
-| round robin | 10 / 1 / 2 | 7 / 4 / 2 | 6 / 4 / 3 | 6 / 4 / 3 | 5 / 4 / 4 | 3 / 5 / 5 | 3 / 1 / 9 |
-| few rates (nested) | 3 / 0 / 0 | 3 / 0 / 0 | 3 / 0 / 0 | 3 / 0 / 0 | 3 / 0 / 0 | 1 / 0 / 2 | 0 / 0 / 3 |
-
-**square cone, by `σ/√N`.**
-
-| group | N = 8 (0.354) | N = 4 (0.5) | σ = 0.5 (0.5) | N = 2 (0.707) | base (1) | σ = 2 (2) | σ = 4 (4) |
-|---|---|---|---|---|---|---|---|
-| round robin | 3 / 0 / 0 | 3 / 0 / 0 | 3 / 0 / 0 | 3 / 0 / 0 | 3 / 0 / 0 | 3 / 0 / 0 | 3 / 0 / 0 |
-| interior (stress) | 2 / 0 / 1 | 2 / 0 / 1 | 2 / 0 / 1 | 2 / 0 / 1 | 2 / 1 / 0 | 2 / 1 / 0 | 3 / 0 / 0 |
-
-**exp-decay, by box.**
-
-| group | whole manifold (base) | window's range |
-|---|---|---|
-| round robin | 5 / 4 / 4 | 1 / 3 / 9 |
-| few rates (nested) | 3 / 0 / 0 | 3 / 0 / 0 |
-
-**square cone, by taper.**
-
-| group | 1 (base) | ½ | 0 |
+| prior | group | curvature ½ | curvature ¼ |
 |---|---|---|---|
-| round robin | 3 / 0 / 0 | 1 / 2 / 0 | 0 / 0 / 3 |
-| interior (stress) | 2 / 1 / 0 | 0 / 1 / 2 | 0 / 0 / 3 |
-
-**square cone, by fall-off.**
-
-| group | 1 (base) | ½ | 0.1 |
-|---|---|---|---|
-| round robin | 3 / 0 / 0 | 3 / 0 / 0 | 3 / 0 / 0 |
-| interior (stress) | 2 / 1 / 0 | 2 / 1 / 0 | 2 / 0 / 1 |
-
-**The nested natures' cone, by fall-off (item 4).**
-
-| group | ½ (tier 2a) | 0.1 |
-|---|---|---|
-| round robin | 3 / 0 / 0 | 3 / 0 / 0 |
-| thick (nested) | 0 / 0 / 3 | 0 / 0 / 3 |
-| thin (nested) | 3 / 0 / 0 | 3 / 0 / 0 |
-
-</details>
-
-<details><summary>Tier 2b's verdicts on `r_N`, per cell kind (17 kinds)</summary>
-
-| prior | group | exp-decay σ = 0.05 | exp-decay σ = 0.2 | exp-decay σ = 0.4 | exp-decay N = 2 | exp-decay N = 4 | exp-decay N = 8 | exp-decay, window's box | square cone σ = 0.5 | square cone σ = 2 | square cone σ = 4 | square cone N = 2 | square cone N = 4 | square cone N = 8 | square cone taper ½ | square cone taper 0 | fall-off 0.5 cone | fall-off cone at 0.1 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `p*` | round robin | 0 / 6 / 7 | 0 / 3 / 10 | 0 / 6 / 7 | 0 / 9 / 4 | 0 / 9 / 4 | 0 / 12 / 1 | 0 / 6 / 7 | 0 / 1 / 2 | 0 / 3 / 0 | 1 / 2 / 0 | 0 / 3 / 0 | 0 / 3 / 0 | 0 / 2 / 1 | 0 / 0 / 3 | 0 / 0 / 3 | 1 / 2 / 0 | 0 / 2 / 1 |
-| `p*` | few rates (nested) | 3 / 0 / 0 | 3 / 0 / 0 | 1 / 2 / 0 | 3 / 0 / 0 | 3 / 0 / 0 | 3 / 0 / 0 | 2 / 1 / 0 | — | — | — | — | — | — | — | — | — | — |
-| `p*` | interior (stress) | — | — | — | — | — | — | — | 0 / 1 / 2 | 1 / 1 / 1 | 1 / 1 / 1 | 0 / 3 / 0 | 0 / 3 / 0 | 0 / 2 / 1 | 0 / 2 / 1 | 0 / 0 / 3 | 0 / 3 / 0 | — |
-| `p*` | thick (nested) | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | 0 / 3 / 0 |
-| `p*` | thin (nested) | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | 1 / 2 / 0 |
+| `p*` | round robin | 0 / 1 / 5 | 0 / 0 / 6 |
+| `p*` | worlds of p* and its relatives | 3 / 5 / 4 | 3 / 5 / 4 |
+| `p*` | vertex (stress) | 0 / 3 / 0 | 2 / 1 / 0 |
+| `p_lat` | round robin | 0 / 0 / 6 | 0 / 0 / 6 |
+| `p_lat` | worlds of p* and its relatives | 5 / 7 / 0 | 5 / 7 / 0 |
+| `p_lat` | vertex (stress) | 1 / 2 / 0 | 2 / 1 / 0 |
+| `p_proj` | round robin | 0 / 5 / 1 | 0 / 5 / 1 |
+| `p_proj` | worlds of p* and its relatives | 7 / 5 / 0 | 7 / 5 / 0 |
+| `p_proj` | vertex (stress) | 3 / 0 / 0 | 3 / 0 / 0 |
 
 </details>
 
