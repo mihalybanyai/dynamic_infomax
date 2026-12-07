@@ -14,11 +14,30 @@ TEXT_WIDTH = 147 * MM  # A4, KOMA DIV=10: 7/10 of 210 mm
 
 # Okabe-Ito blue and vermillion, a pair that stays apart under the common colour
 # deficiencies [recalled]; the uniform is a reference, so it gets grey.
-COLOR = {"p*": "#D55E00", "p_J": "#0072B2", "p_U": "#8C8C8C"}
+# Warm colours for priors built from the budget, cool ones and grey for those without it.
+COLOR = {
+    "p*": "#D55E00",
+    "p*_N/10": "#8A3300",
+    "p*_10N": "#F0A070",
+    "p_proj": "#E69F00",
+    "p_LN^*": "#CC79A7",
+    "p_J": "#0072B2",
+    "p_LN": "#009E73",
+    "p_U": "#8C8C8C",
+}
 # \ast comes from matplotlib's bundled cmsy10, whose odd timestamps make fontTools log two
 # harmless notices when a PDF embeds it; left visible rather than filtered. Palatino's own
 # asterisk is smaller and higher than the essay's math asterisk.
-LABEL = {"p*": r"$p^{\ast}$", "p_J": "Jeffreys", "p_U": "uniform"}
+LABEL = {
+    "p*": r"$p^{\ast}$",
+    "p*_N/10": r"$p^{\ast}$, budget ÷ 10",
+    "p*_10N": r"$p^{\ast}$, budget × 10",
+    "p_proj": "MDL prior",
+    "p_LN^*": "log-normal, budget-tuned",
+    "p_J": "Jeffreys",
+    "p_LN": "log-normal",
+    "p_U": "uniform",
+}
 INK = "#222222"
 MUTED = "#6B6B6B"
 FAINT = "#BBBBBB"

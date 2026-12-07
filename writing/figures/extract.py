@@ -8,7 +8,9 @@ instead, stamped with the run it came from. Rerun this after a new tier-2 run:
 fig1: the cone (fall-off 1/2, sigma/sqrt(N) = 1) with nature on its thin or thick half,
       scored by agents that model D = 1..4 of nature's 26 directions.
 fig2: exp-decay at D = 2, 3, 4 and seven resolutions; per prior, the mean loss on the
-      other priors' worlds (the round robin) and the loss on the few-rates nature.
+      other priors' worlds (the round robin) and the loss on the few-rates nature; and,
+      at the base resolution only, where the budget-conscious relatives were built, the
+      same two numbers for the wider cast.
 fig3: the same cone's priors as built: p*'s atoms, a sample of Jeffreys' draws, and each
       prior's mass on the thin half of the long axis.
 """
@@ -26,6 +28,9 @@ PRIORS = ("p*", "p_J", "p_U")
 # The round robin's worlds present in every exp-decay cell at D = 2..4 (p_ref[stiffest]
 # exists at D = 2 only, the budget-conscious relatives in the base cell only).
 WORLDS = ("p*", "p_J", "p_U", "p_LN", "p_ref[slowest]", "p_ref[fastest]")
+TRACKED = ("p*", "p_J", "p_U", "p_LN")
+# Built only in the base cell. p_lat is left out: built for r_N, it is not read on R_N.
+SNAPSHOT = ("p*_N/10", "p*", "p*_10N", "p_proj", "p_LN^*", "p_U", "p_J", "p_LN")
 # Coarse to fine; the two cells at sigma/sqrt(N) = 0.05 repeat a setting and are averaged.
 EXP_DECAY_KINDS = ("sigma0.4", "sigma0.2", "base", "N2", "N4", "sigma0.05", "N8")
 
@@ -78,7 +83,7 @@ def fig2(rows: list[dict]) -> dict:
         for k in EXP_DECAY_KINDS:
             few = by[(f"exp_decay/{k}", D, "nested:few_rates")]
             res = round(few["sigma"] / few["N"] ** 0.5, 4)
-            for p in PRIORS:
+            for p in TRACKED:
                 worlds = [by[(f"exp_decay/{k}", D, w)] for w in WORLDS if w != p]
                 rr = np.mean([w["mismatch_R"][p] for w in worlds])
                 rr_se = np.sqrt(sum(w["mismatch_R_mcse"][p] ** 2 for w in worlds)) / len(worlds)
@@ -87,7 +92,7 @@ def fig2(rows: list[dict]) -> dict:
                 )
         resolutions = sorted({res for res, _ in points}, reverse=True)
         out["D"][str(D)] = {"sigma_over_sqrtN": resolutions}
-        for p in PRIORS:
+        for p in TRACKED:
             series = {"round_robin": [], "round_robin_se": [], "few_rates": [], "few_rates_se": []}
             for res in resolutions:
                 reps = np.array(points[(res, p)])  # replicate cells at one resolution
@@ -99,6 +104,21 @@ def fig2(rows: list[dict]) -> dict:
                 series["few_rates_se"].append(finite(se[1]))
             out["D"][str(D)][p] = series
     out["worlds"] = list(WORLDS)
+    out["snapshot"] = {}
+    for D in (2, 3, 4):
+        few = by[("exp_decay/base", D, "nested:few_rates")]
+        snap = {"sigma_over_sqrtN": round(few["sigma"] / few["N"] ** 0.5, 4)}
+        for p in SNAPSHOT:
+            worlds = [by[("exp_decay/base", D, w)] for w in WORLDS if w != p]
+            snap[p] = {
+                "round_robin": finite(np.mean([w["mismatch_R"][p] for w in worlds])),
+                "round_robin_se": finite(
+                    np.sqrt(sum(w["mismatch_R_mcse"][p] ** 2 for w in worlds)) / len(worlds)
+                ),
+                "few_rates": finite(few["mismatch_R"][p]),
+                "few_rates_se": finite(few["mismatch_R_mcse"][p]),
+            }
+        out["snapshot"][str(D)] = snap
     return out
 
 
@@ -122,7 +142,7 @@ def fig3() -> dict:
                 keep = w > 1e-4
                 entry["pstar_states"] = np.round(s[keep], 4).tolist()
                 entry["pstar_weights"] = np.round(w[keep] / w[keep].sum(), 6).tolist()
-            if p == "p_J" and D <= 3:
+            if p == "p_J":
                 pick = rng.choice(len(w), size=1200, replace=False, p=w)
                 entry["jeffreys_draws"] = np.round(s[pick], 4).tolist()
         out["D"][str(D)] = entry
