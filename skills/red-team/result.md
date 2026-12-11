@@ -1,9 +1,10 @@
-# Skill: red-team-result
+# Red-team stage: result
 
-> Use after an experiment in `experiments/NNN-*/` has been run and written up in
-> `REPORT.md`, with its spec, tests and implementation all at their post-red-team
-> states. The goal is to find alternative explanations for the result before claiming
-> it supports the hypothesis. Shared rules are in `skills/red-team.md`; this file holds
+> Use when an experiment in `experiments/NNN-*/` has run and its figures and `REPORT.md`
+> are written, with its spec, tests and implementation all at their post-red-team states:
+> the gate between "ran cleanly and produced a report" and "established, citable by
+> downstream work". The goal is to find alternative explanations for the result before
+> claiming it supports the hypothesis. Shared rules are in `README.md`; this file holds
 > only what is specific to results.
 
 ## Why this stage
@@ -15,19 +16,31 @@ configuration, or a figure that says less than the report claims. A sub-agent re
 only the spec, plan, code, figures and report, without the development context, is well
 placed to ask what else could explain the result.
 
-This is the last red-team in the pipeline, so a finding can send the workflow back to
-any earlier stage; the routing tags name where.
+This is the last red-team in the pipeline, so a finding can send the pass back to any
+earlier stage; the routing tags name where.
+
+## Prerequisites
+
+Run it only against a fully stabilised upstream chain. Findings against a still-moving
+spec or implementation conflate "the result is wrong" with "what it was produced against
+has since changed".
+
+- The spec is `reviewed` in all relevant sections and has been through a spec pass
+  (`spec.md`).
+- The test suite, the implementation and its docs (`docs/<spec-id>/`) are at their
+  post-red-team states, and the implementation passes the full suite at HEAD.
+- `output/provenance.json` records the commits, seed and package versions of the run.
 
 ## Prompt template
 
-Run the spawn-configuration gate and spawn as in `skills/red-team.md` §1–§2, with:
+Run the gate and spawn as in `README.md` §1–§2, with:
 
 ```
 You are reviewing the experimental result documented in <EXPERIMENT_DIR>/REPORT.md.
-Before anything else, read `skills/red-team.md` §3 (sub-agent rules) and the "Sub-agent
-brief" section of `skills/red-team-result.md`, and follow both throughout, with
-<EXPERIMENT_DIR> as the experiment directory. Approved red-teamers: <APPROVED_ROSTER>.
-Effort tier: <EFFORT_TIER>. Roster verified: <ROSTER_VERIFIED_DATE>.
+Before anything else, read `skills/red-team/README.md` §3 (sub-agent rules) and the
+"Sub-agent brief" section of `skills/red-team/result.md`, and follow both throughout,
+with <EXPERIMENT_DIR> as the experiment directory. Approved red-teamers:
+<APPROVED_ROSTER>. Effort tier: <EFFORT_TIER>. Roster verified: <ROSTER_VERIFIED_DATE>.
 ```
 
 ## Sub-agent brief
@@ -76,7 +89,7 @@ For each result claim, ask:
    improves over Y" within noise, "robust" from two conditions, "scales" from two points.
 9. **Sanity checks not run**: e.g. overfitting a small dataset, loss going down,
    behaviour on a held-out example you understand by hand.
-10. **Document checks** (`skills/red-team.md` §3, rule 6), applied to the report.
+10. **Document checks** (`skills/red-team/README.md` §3, rule 6), applied to the report.
 
 ### Findings
 
@@ -105,21 +118,44 @@ current result should not count as evidence for it, say that.
 
 ## After the report
 
-Processing follows `workflows/invoke-red-team-on-result.md`. It begins with one global
-question: does any finding, alone or with others, force a return to an earlier stage?
-If so, raise it in chat before processing findings one by one, and pause in-experiment
-edits until the upstream artefact is stable again. Each `> C:` lists every artefact it
-touched (report, experiment code, regenerated figures, an upstream artefact via a
-routing tag), or none if dismissed or accepted as a limitation.
-
-The result counts as established once no high-severity finding is unresolved, meaning
-each is applied or explicitly accepted with a justification in the report. The report
-states how each high-severity finding was resolved and links any follow-up experiments.
-
 **Caveat.** This is the red-team most prone to speculative concerns: the broader the
 question, the more room for hypothetical alternatives. Treat findings as questions to
-investigate, not verdicts, and push back on a confident `> M:` apply when a finding is a
-wishlist item dressed as a concern.
+investigate, not verdicts, and push back on a confident `> M:` apply that the human has
+not waived pushback for when a finding is a wishlist item dressed as a concern.
+
+**Stage 2 — annotate**, as in `README.md` §4. Routing tags here can point at any
+earlier stage, so check each.
+
+**Stage 3a — decide**, as in `README.md` §4, upstream check first: does any finding,
+alone or with others, force a return to an earlier stage? If so, raise it in chat before
+processing findings one by one, and pause in-experiment edits until the upstream
+artefact is stable again. Each `> C:` names what it touches: the report, the experiment
+code, a figure (regenerated), an upstream artefact via a routing tag, or nothing
+(dismissed, or accepted as a limitation).
+
+**Stage 3b — return upstream**, if 3a found that the pass must return to an earlier
+stage, or accepted a routed finding: run the upstream passes now (`README.md` §8) and
+come back once upstream is stable again; the remaining stages run against the new
+upstream state. Otherwise skip to 3c.
+
+**Stage 3c — apply.** Make the edits the `> C:` annotations call for. Re-run the
+experiment if code or seed changed, regenerate the affected figures and edit
+`REPORT.md`, marking each change red (`README.md` §6). Update `output/provenance.json`
+with the new commit and package versions. Commit each finding's edits separately, with
+messages naming the finding ("F3: add constant-predictor baseline"), so each `> C:`
+points at exactly one change. Leave the red marking in place.
+
+**Stage 3d — re-read and finalise.** The human re-reads the report with the red marking
+in place. This is the gate: if a marked change does not say what the human wanted,
+return to 3c with specific edits. Once the human approves, remove the red marking from
+the report and commit the cleanup. Record in `REPORT.md` how each high-severity finding
+was resolved, or that it is outstanding, with a pointer to the follow-up.
+
+A finding accepted as a limitation is stated as one in the report, with its
+justification: the record that it was considered, not missed. The result counts as
+established once no high-severity finding is unresolved, meaning each is applied or
+explicitly accepted with a justification in the report. The report links any follow-up
+experiments.
 
 Extracted from the first result red-team (experiment `000-static-fig1`); the original
 reasoning is in `transcripts/` in git history (removed from the tree on 2026-12-11).

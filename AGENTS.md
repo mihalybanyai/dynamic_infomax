@@ -38,7 +38,7 @@ reviewer, or a future collaborator can audit. Hence:
 
 Every session starts with one main intention, either **science** (specs,
 notes, code, tests, experiments) or **meta-science** (`AGENTS.md`, `skills/`,
-`workflows/`, `meta/`: how we work and communicate). Declare it in the first
+`meta/`: how we work and communicate). Declare it in the first
 message and in the handoff, and carry it forward. Branching into the other
 territory is fine when the work calls for it: keep those changes in their own
 commits and name them in the handoff. An item from the other territory left
@@ -106,7 +106,7 @@ change its mind about a load-bearing claim. Existing documents get tags when
 next revised.
 
 The human's mirror is `> M?:` ("I can't evaluate this") in any review of
-LLM-generated content (see `workflows/`). Claude then writes an explainer
+LLM-generated content (see `skills/red-team/README.md` §7). Claude then writes an explainer
 calibrated to what the evaluation needs: in chat, or in `tutorials/` if the
 concept recurs.
 
@@ -255,7 +255,6 @@ symptom; the infinities were the bug, and they went on to break the next consume
 - `docs/` — user-facing documentation of each spec's artefacts.
 - `diagrams/` — Mermaid, TikZ, SVG.
 - `skills/` — procedures for Claude (see `skills/README.md`).
-- `workflows/` — reusable prompts that orchestrate skills.
 - `tutorials/` — explainers for tools and mathematics.
 - `meta/` — notes about the workflow itself; material for the eventual guide.
 
@@ -289,8 +288,7 @@ From spec design to verified implementation, in order:
 The eye-test gate exists because quantitative tests can all pass while the
 implementation is qualitatively wrong (e.g. optimising the right objective
 along the wrong dimension); a glance at a figure is the cheapest catch. The
-orchestrating workflows are in `workflows/` (a forthcoming
-`invoke-test-suite.md` will cover steps 5–6).
+procedures are in `skills/`: `implement-spec.md` covers steps 4–6.
 
 ### Certificates
 
@@ -331,7 +329,9 @@ The environment is managed by [uv](https://docs.astral.sh/uv/).
 One logical change per commit: imperative mood, first line under 72
 characters, optional body with the *why*. Never commit secrets or
 session transcripts (see `.gitignore`). `meta/` is committed: it is the record of
-how we worked.
+how we worked. All work is done on the main branch: no other branch or worktree is
+created without the human's explicit instruction, and a worktree the harness creates at
+session start is torn down first, after switching back to main.
 
 ### Spec status changes
 
@@ -364,11 +364,11 @@ strongest available configuration, not the session default:
 
 - **Model.** The two latest models intended for *conceptual* work: the
   newest is the primary/default, the second the independent diversity pass
-  (`skills/red-team.md` §1).
+  (`skills/red-team/README.md` §1).
 - **Effort.** Always the highest available tier.
 
 Neither fact is machine-discoverable; this table is the single source of
-truth. The main agent sets effort at spawn from it (`skills/red-team.md` §2);
+truth. The main agent sets effort at spawn from it (`skills/red-team/README.md` §2);
 the model is inherited from the session and checked by the human at the
 spawn-configuration gate (§1).
 

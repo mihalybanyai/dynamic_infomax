@@ -1,9 +1,11 @@
-# Skill: red-team (shared core)
+# Skill: red-team
 
-> The core shared by every red-team skill. A stage skill says *what* to attack in its
-> artefact; this file says how every red-team is configured, spawned, reported and
-> resolved. Change a rule here once; change a stage skill only for what is specific to
-> its stage.
+> Use to red-team a spec, a test suite, an implementation or an experimental result, and to
+> process the annotated report afterwards. This file holds what every pass shares: the
+> gate, spawning, the sub-agent's rules and report shape, annotation, deciding, spec edits,
+> red marking and routing. A stage file (`spec.md`, `tests.md`, `implementation.md`,
+> `result.md`) holds what is specific to its artefact: when to run it, the sub-agent's
+> prompt and brief, and the stages that apply the decisions. Change a shared rule here once.
 
 ## Why red-team
 
@@ -13,19 +15,21 @@ A red-team breaks the anchor with a fresh sub-agent under adversarial framing.
 
 ## The stages
 
-| Stage | Skill | Runs after | Report |
-|---|---|---|---|
-| Spec | `red-team-spec.md` | a spec is written or substantially revised | `specs/NNN-*-redteam.md` |
-| Spec, conceptual | `red-team-spec-conceptual.md` | a spec's conceptual and maths sections are written, before its algorithm and tests | `specs/NNN-*-redteam-conc.md` |
-| Tests | `red-team-tests.md` | a test suite is derived from a spec | `tests/test_NNN_*-redteam.md` |
-| Implementation | `red-team-implementation.md` | the implementation passes the red-teamed tests and its docs exist | `<doc dir>/redteam-impl.md` |
-| Result | `red-team-result.md` | an experiment has run and been written up | `experiments/NNN-*/redteam-result.md` |
+| Stage | File | Runs after | Report | A `> C:` may touch | Later stages |
+|---|---|---|---|---|---|
+| Spec | `spec.md` | a spec is written or substantially revised, and every section is `reviewed` | `specs/NNN-*-redteam.md` | the spec | 3b spec edits |
+| Spec, conceptual | `spec.md`, *Conceptual variant* | a spec's conceptual and maths sections are `reviewed`, before its algorithm and tests | `specs/NNN-*-redteam-conc.md` | the spec | 3b spec edits |
+| Tests | `tests.md` | a test suite is derived from a spec | `tests/test_NNN_*-redteam.md` | spec, tests | 3b spec edits; 3c regenerate tests |
+| Implementation | `implementation.md` | the implementation passes the red-teamed tests and its docs exist | `<doc dir>/redteam-impl.md` | spec, code, docs, doc helper scripts; or routed | 3b spec edits; 3c regenerate code and docs; 3d re-run tests |
+| Result | `result.md` | an experiment has run and been written up | `experiments/NNN-*/redteam-result.md` | report, experiment code, figures; or routed | 3b return upstream; 3c apply; 3d re-read |
 
-Each stage skill has the same parts: when to use it; a short prompt template; a
-**sub-agent brief** (reading order and scope, checklist, stage-specific finding rules,
-report details); and stage-specific notes on resolving. A whole pass is orchestrated
-by `workflows/invoke-red-team.md` (shared stages) and `invoke-red-team-on-*.md` (per
-stage).
+Every pass runs Stages 1, 2 and 3a (§4), then its stage file's later stages. Common
+prerequisites: the session is oriented (`skills/start-session.md`) and the artefact is
+stable (§10); stage files add their own.
+
+Each stage file has the same parts: when to use it; prerequisites; a short prompt
+template; a **sub-agent brief** (reading order and scope, checklist, stage-specific
+finding rules, report details); and the stages after the report.
 
 ## 1. The spawn-configuration gate (main agent, before spawning)
 
@@ -67,7 +71,7 @@ Call the `Agent` tool with:
 - **`effort`**: the roster's "Highest effort tier", lower-cased (`max`). This skill is
   the explicit instruction the tool requires before `effort` is set.
 - **`model`**: unset, so the sub-agent inherits the model ratified at the gate.
-- **`prompt`**: the stage skill's prompt template. Substitute the stage's placeholders
+- **`prompt`**: the stage file's prompt template. Substitute the stage's placeholders
   and these: the **approved roster** (`<APPROVED_ROSTER>`), the **effort** you passed
   (`<EFFORT_TIER>`) and the roster's **Last verified** date (`<ROSTER_VERIFIED_DATE>`).
   Every template tells the sub-agent to read §3 below and the stage's sub-agent brief;
@@ -156,7 +160,21 @@ Call the `Agent` tool with:
     <One short paragraph, not flattery: what the author must not break while fixing.>
     ```
 
-## 4. Annotating the report (human and main agent)
+## 4. The pass: invoke, annotate, decide
+
+### Stage 1 — Invoke (main agent)
+
+The human names the stage and the artefact (e.g. "red-team `specs/003-….md`"). The main
+agent then:
+
+1. Runs the gate (§1). At the gate the human checks the model and that the roster is
+   current, then replies "go". Effort needs no check: the main agent sets it at spawn.
+2. Spawns (§2).
+3. Does not read or pre-filter the findings, and commits the report when the sub-agent
+   is done. If the main agent dropped findings it judged spurious, the fresh-context
+   value of the red-team would be lost: findings land raw, and the human triages.
+
+### Stage 2 — Annotate (human only)
 
 The report is a living document. Annotated in place, it becomes the audit trail of what
 was flagged, what the human decided and what was done. Annotations go two newlines below
@@ -164,14 +182,16 @@ what they answer.
 
 - **`> M:`** (the human's initial): *apply* (with any wording specifics), *dismiss*
   (with the reason) or *uncertain* (with the question). One `> M:` may answer the whole
-  Minor list, e.g. "apply all except m3".
+  Minor list, e.g. "apply all except m3". A confident `> M:` is open to pushback in
+  Stage 3a; write "no pushback" to waive that for a finding. For a finding with a
+  routing tag, say in the `> M:` if you think the routing is wrong ("this is a
+  `[spec-implication]`, not a `[test-gap]`, because …").
 - **`> M?:`**: the human cannot evaluate the finding yet; the question itself needs
-  unpacking, not just its answer. It is discussed in chat before any `> C:`: Claude gives
-  an explainer calibrated to what the evaluation needs, and the human upgrades to `> M:`
-  once able to judge. Recurring concepts are promoted to `tutorials/`
-  (`workflows/invoke-red-team.md`, *`> M?:` explanations*).
-- **`> C:`**: what was actually done: the commit, the artefacts touched, status flips and
-  revision-log entries, or that the finding was dismissed or routed upstream.
+  unpacking, not just its answer. It is discussed in chat before any `> C:` (§7), and
+  the human upgrades to `> M:` once able to judge.
+- **`> C:`** (the main agent, Stage 3a onward): what was or will be done: the commit, the
+  artefacts touched, status flips and revision-log entries, or that the finding was
+  dismissed or routed upstream.
 
 ```markdown
 ### F3: Differentiability assumption unstated [severity: medium]
@@ -191,24 +211,97 @@ version.
 > to draft; revision-log entry added as Clarification.
 ```
 
-## 5. Resolving (main agent)
+### Stage 3a — Decide (main agent)
+
+When the human asks for the annotated report to be processed. Edit no artefact yet.
+
+1. **Check upstream first** (implementation and result only, whose findings can carry
+   routing tags): does any finding, alone or with others, force a return to an earlier
+   stage, such as redrafting the spec or regenerating tests, code or docs? If so, raise
+   it in chat before walking the findings.
+2. **Walk the findings.** For each:
+   - a confident `> M:` you agree with: a `> C:` under it (two newlines before), saying
+     what will change and in which artefacts (the table in *The stages* lists each
+     stage's);
+   - a confident `> M:` you disagree with: push back in chat, and no `> C:` until
+     resolved. A fresh sub-agent over-suggests and a human apply can be wrong;
+     recording a decision you think is wrong would be waving it through;
+   - an uncertain `> M:`: your opinion in chat, numbered by finding ID so the human can
+     answer by ID;
+   - a `> M?:`: no proposed action. Explain in chat what the human needs to evaluate
+     *this* finding, not a generic tutorial, so the human can write a `> M:` in good
+     conscience; the decision stays the human's (§7);
+   - an accepted finding with a routing tag: a `> C:` recording the routing, not an
+     in-place edit (§8). The tag decides the routing, not your judgement.
+3. **Write chat resolutions back** as `> C:`, so the report is a complete record
+   without the chat.
 
 Each finding ends in one of three ways, recorded in its `> C:`:
 
 - **Fix** it in the right artefact, citing the commit and any status changes.
 - **Dismiss** it, with the human's justification in the `> M:`.
 - **Route** it upstream (findings with a routing tag): the `> C:` records the routing;
-  the workflow handles re-running or scheduling the upstream red-team.
+  §8 says where it goes.
 
-Status flips follow the project's direction asymmetry: Claude flips backwards on
-revision, the human flips forwards on review. The report is committed together with the
-changes it caused. Stage-by-stage processing is in `workflows/invoke-red-team.md` and
-`invoke-red-team-on-*.md`.
+Once every finding has a `> C:`, the stage file's later stages apply them. Status flips
+follow the project's direction asymmetry: Claude flips backwards on revision, the human
+flips forwards on review (`AGENTS.md`, *Spec status changes*). The report is committed
+together with the changes it caused.
 
-## 6. When to skip
+## 5. Spec edits (stage 3b of the spec, tests and implementation passes)
+
+When the human asks for the spec edits the `> C:` annotations call for: mark each edit
+red (§6), flip each affected section's status to `draft`, add a revision-log entry per
+`skills/write-math-spec.md`, add the commit to each `> C:` and commit. Touch nothing
+downstream of the spec: the human re-reviews the affected sections first and flips them
+`draft → reviewed`. The red marking is removed after that re-review.
+
+## 6. Red marking
+
+Revised text in a spec or report is marked so the human sees each change on re-read:
+`<span style="color: red">…</span>` inline by default (renders in most markdown viewers
+and diffs cleanly), a `> [!warning]` callout for a large revision, a caption note or red
+border on a regenerated figure. The marking is removed once the human approves; the
+revision log and the `> C:` annotations keep the audit trail.
+
+## 7. `> M?:` explanations
+
+The first explanation of a concept lives in chat; the human's `> M:` can cite it
+("after the chat explanation of Lagrangian duality, apply"), so the decision stays on
+record. The second time the same concept comes up, across findings or passes, the main
+agent says so and the explanation is promoted to `tutorials/<concept>.md`: one page,
+calibrated to this project's derivations, naming at the top the findings that prompted
+it. The trigger is "came up twice", which is data, not "seems important", which is
+forecasting.
+
+## 8. Routing upstream
+
+| Tag | Goes to |
+|---|---|
+| `[spec-implication]` | the spec: §5 for a contained change; a full spec pass (`spec.md`) for a substantial one, with downstream regeneration per `skills/write-math-spec.md` |
+| `[test-gap]` | a tests pass (`tests.md`) |
+| `[code-implication]` | an implementation pass (`implementation.md`), or a failing-test-first fix for a small, scoped bug |
+
+Routing schedules the upstream work; only the result pass waits for it (its stage 3b).
+Upstream work not done in this session goes in a GitHub issue or the handoff
+(`AGENTS.md`, *Session types*).
+
+## 9. Re-runs
+
+One red-team per artefact per pipeline pass, run once the artefact is stable. A second
+pass after a substantial revision is a judgement call; this skill does not prescribe
+one.
+
+## 10. When to skip
 
 - A trivial revision (typo, notation, rename, behaviour-preserving refactor) of an
   artefact that has already been red-teamed: note the prior report's commit and move on.
 - An artefact explicitly marked as a working draft: red-team only stabilised artefacts.
 
-Stage skills may add prerequisites.
+Stage files may add prerequisites.
+
+## Related
+
+- `skills/write-math-spec.md`: the status table, revision log and downstream-approval
+  rules.
+- `AGENTS.md`: the reviewer roster; spec status changes.

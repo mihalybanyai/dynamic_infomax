@@ -293,7 +293,7 @@ def test_t4_sampled_jeffreys_normaliser_on_the_matched_box(D):
 
 
 def test_t4_sampled_jeffreys_refuses_a_start_outside_theta(monkeypatch):
-    """T4 (F3; `skills/write-implementation.md`, Rule 1): a Jeffreys build whose first round
+    """T4 (F3; `skills/implement-spec.md`, Rule 1): a Jeffreys build whose first round
     puts too few draws inside `Theta` raises instead of returning a cloud of a few points.
     With the threshold raised above the cloud's size, every build must refuse, which checks
     that the guard is wired in."""

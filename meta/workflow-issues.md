@@ -143,28 +143,6 @@ a map of the field organised by cluster (MB's request). PDFs stay in
 `resources/`. `resources/references.md` is absorbed cluster by cluster;
 until its five entries have a home, both exist.
 
-### Skills vs. workflows: maintain the boundary [conventions]
-
-*Opened 2026-05-18*
-
-`skills/` contains procedures (what to do for a task). `workflows/`
-contains reusable prompts that orchestrate skills and conventions
-(how to trigger a session of work). Boundary signal: if a prompt to
-Claude Code or chat-Claude contains substantive content beyond "follow
-skill X on artifact Y", that content is either (a) a candidate for
-absorption into the relevant skill (preferred when the content is
-about *how* to do the procedure) or (b) a candidate for a workflow file
-(when the content is about *when* and *in what context* to invoke the
-procedure).
-
-When drafting new prompts, ask: is this prompt's content really
-something the skill should specify? If yes, fix the skill. Only after
-that, add a workflow file if the orchestration itself is reusable.
-
-Review the boundary after 5+ workflow files exist, or if any workflow
-file grows beyond ~50 lines of prompt content (suggesting it's
-absorbing what should be in skills).
-
 ### Naming convention is inconsistent across the repo [conventions]
 
 *Opened 2026-05-20*
@@ -221,14 +199,14 @@ trigger named the model and effort inline, the session was flagged
 "user not watching; do not block on questions", and the main agent
 treated the named configuration as pre-ratification — printed the
 roster but spawned without pausing. The human did not intend that.
-Needed: an explicit reconciliation in `skills/red-team.md` §1 (the gate's home since 2026-10-01) and the
-Stage-1 template of `workflows/invoke-red-team-on-spec.md` — e.g. a
+Needed: an explicit reconciliation in `skills/red-team/README.md` §1 (the gate's home since 2026-10-01) and the
+prompt template of `skills/red-team/spec.md` — e.g. a
 literal pre-ratification token ("gate: go") that a trigger must contain
 for the pause to be skipped, with the default remaining halt-at-gate
 even in autonomous sessions (the gate is the only effort-tier check;
 halting and resuming on the human's reply is the acceptable cost).
 
-*2026-10-17:* effort is now set at spawn (`skills/red-team.md` §2), so
+*2026-10-17:* effort is now set at spawn (`skills/red-team/README.md` §2), so
 the gate is no longer the effort check. It still guards the model
 version and the roster, so the reconciliation is still needed, at lower
 stakes.
@@ -311,6 +289,16 @@ range is written into the log's status; the implementation red-team greps `src/`
 ## Resolved / dismissed
 
 <!-- Entries move here when closed, with a one-line resolution note. -->
+
+### Skills vs. workflows: maintain the boundary [conventions]
+
+*Opened 2026-05-18, resolved 2026-12-11*
+
+The boundary had eroded: annotation, resolution and the result stage's upstream check
+were written in both a skill and a workflow, and the paste-in prompts went unused.
+`workflows/` was merged into `skills/` (red-team stages into `skills/red-team/`,
+`implement-spec` with `write-implementation`, the wake-up prompt into
+`skills/start-session.md`).
 
 ### Settle on transcript-capture conventions [conventions]
 

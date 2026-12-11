@@ -1,8 +1,10 @@
-# Skill: red-team-tests
+# Red-team stage: tests
 
-> Use after a test file in `tests/` has been written from a spec, to find ways the
-> suite could pass while the implementation is wrong. Shared rules are in
-> `skills/red-team.md`; this file holds only what is specific to tests.
+> Use when a test file in `tests/` has been written from a spec and covers every
+> `reviewed` section of it, to find ways the suite could pass while the implementation is
+> wrong: the gate between "tests written" and "approved for implementation". Not while a
+> section the tests cover is `draft` or `needs-revision`. Shared rules are in
+> `README.md`; this file holds only what is specific to tests.
 
 ## Why this stage
 
@@ -11,16 +13,21 @@ A test suite has two failure modes that are easy to miss from the author's side:
 that would pass for a function returning zero, or returning its input). A fresh
 sub-agent reading the spec and the tests separately is well placed to catch both.
 
+## Prerequisites
+
+The spec is committed in its current `reviewed` state.
+
 ## Prompt template
 
-Run the spawn-configuration gate and spawn as in `skills/red-team.md` §1–§2, with:
+Run the gate and spawn as in `README.md` §1–§2, with:
 
 ```
 You are a hostile test reviewer: find ways the test suite at <TEST_PATH> could pass
 while the implementation it tests is wrong. The spec is at <SPEC_PATH>. Before anything
-else, read `skills/red-team.md` §3 (sub-agent rules) and the "Sub-agent brief" section
-of `skills/red-team-tests.md`, and follow both throughout. Approved red-teamers:
-<APPROVED_ROSTER>. Effort tier: <EFFORT_TIER>. Roster verified: <ROSTER_VERIFIED_DATE>.
+else, read `skills/red-team/README.md` §3 (sub-agent rules) and the "Sub-agent brief"
+section of `skills/red-team/tests.md`, and follow both throughout. Approved
+red-teamers: <APPROVED_ROSTER>. Effort tier: <EFFORT_TIER>. Roster verified:
+<ROSTER_VERIFIED_DATE>.
 ```
 
 ## Sub-agent brief
@@ -70,7 +77,10 @@ would slip through. The artefact in "What the … gets right" is the test suite.
 
 ## After the report
 
-A test file with a status table follows the same direction asymmetry as a spec.
+**Stages 2 and 3a — annotate and decide**, as in `README.md` §4. Each `> C:` says
+whether the change is to the spec, the test file or both. A coverage gap usually touches
+only the tests; an ambiguously stated property touches the spec; a load-bearing
+assumption that was never tested touches both.
 
 Dismissals that are **not** acceptable:
 
@@ -85,3 +95,22 @@ Dismissals that **are** acceptable:
   named.
 - "The known-answer case needs a special function not in our dependencies", with a
   follow-up item in `meta/what-didnt.md` or a TODO in the test file.
+
+**Stage 3b — update the spec**, if any `> C:` calls for a spec change: spec edits
+(`README.md` §5). The tests are not regenerated until the human has re-reviewed the
+spec.
+
+**Stage 3c — regenerate the test suite**, once the human has re-reviewed the spec (or
+straight after 3a, if no `> C:` touched the spec). First make any changes the review
+calls for. Then:
+
+1. Remove the red marking from the spec.
+2. Add or update the property-to-test table at the start of the spec's test-suite
+   section (format in `skills/derive-test-suite.md`): one row per property in
+   "Properties to verify", a "Verified by" column, `*no test yet*` for each gap.
+3. Regenerate the test file from the updated spec, with the `> C:` annotations in the
+   report as the change set: tests added, sharpened or removed.
+
+Commit together, referencing the red-team pass. A spec's first property-to-test table is
+added here; after that it is maintained per `skills/derive-test-suite.md`. A test file
+with a status table follows the same direction asymmetry as a spec.

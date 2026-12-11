@@ -195,7 +195,7 @@ unexamined foundations:
 - **Algorithm `reviewed`** → Claude may write the implementation in
   `src/`.
 - **All sections `reviewed`** → the spec is approved for red-team review
-  (see `skills/red-team-spec.md`) and then for the experiment phase.
+  (see `skills/red-team/spec.md`) and then for the experiment phase.
 
 Downstream work is permitted but not automatic. Always confirm with the
 human before starting the next stage.

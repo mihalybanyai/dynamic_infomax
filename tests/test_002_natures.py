@@ -284,7 +284,7 @@ def test_t14f_qbar_nested_rows_live_on_the_nature_model():
 
 
 def test_t14j_nested_nature_refuses_the_agent_submodel():
-    """T14 (red team m1, m2; `skills/write-implementation.md`, Rule 1): a nested hypercone
+    """T14 (red team m1, m2; `skills/implement-spec.md`, Rule 1): a nested hypercone
     nature lives on the `D_max` cone. Built on the agent's submodel it would silently pin the
     ignored coordinates at 1/2, as `q̄`, `covered_fraction` and `mass_near` did, so it
     raises instead. On the `D_max` model it builds."""
