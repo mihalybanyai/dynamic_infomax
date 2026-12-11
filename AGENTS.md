@@ -344,7 +344,8 @@ The rules that keep the repo's parts in step (skill links, paths that resolve, s
 structure, one test suite per module, …) are listed in
 `skills/check-consistency/SKILL.md`, each with the convention or the drift behind it, and
 checked by its script. It runs weekly, as a report-only scheduled task in the Claude app
-(Mondays), and at each spec's close and after moving or renaming files. A rule is added
+(Mondays), and after moving or renaming files. At each spec's close it also brings
+`meta/workflow-overview.md` and `bootstrap.py` up to date. A rule is added
 when drift turns up that a check would have caught.
 
 ### Spec status changes

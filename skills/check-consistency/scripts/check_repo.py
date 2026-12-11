@@ -1,7 +1,8 @@
 """Check the repo against the consistency rules in ../SKILL.md.
 
 Run from the repo root:  uv run python skills/check-consistency/scripts/check_repo.py
-Prints one line per rule (PASS / FAIL, with the offending items) and exits 1 on any FAIL.
+Add --spec-close at a spec's close to run the S rules as well. Prints one line per rule
+(PASS / FAIL, with the offending items) and exits 1 on any FAIL.
 Items matching EXCEPTIONS are listed with their reason but do not fail. Standard library
 only; a run takes about a second. Rule IDs match SKILL.md; a rule marked manual there
 has no check here.
@@ -267,7 +268,7 @@ def c12_suppressions() -> list[str]:
     return bad
 
 
-def c13_bootstrap_pack() -> list[str]:
+def s1_bootstrap_pack() -> list[str]:
     if not (ROOT / "bootstrap.py").exists():  # a project set up by it has none
         return []
     out = subprocess.run([sys.executable, "bootstrap.py", "--check"], cwd=ROOT,
@@ -275,7 +276,7 @@ def c13_bootstrap_pack() -> list[str]:
     return [] if out.returncode == 0 else [out.stdout.strip() or out.stderr.strip()]
 
 
-def c14_overview_names_skills() -> list[str]:
+def s2_overview_names_skills() -> list[str]:
     overview = ROOT / "meta" / "workflow-overview.md"
     if not overview.exists():
         return ["meta/workflow-overview.md: missing"]
@@ -298,14 +299,16 @@ RULES = [
     ("C10", "uv only: no pip install", c10_uv_only),
     ("C11", "nothing on the never-commit list is tracked", c11_never_committed),
     ("C12", "every warning suppression carries a comment (IR-3)", c12_suppressions),
-    ("C13", "bootstrap.py packs the current workflow files", c13_bootstrap_pack),
-    ("C14", "the workflow overview names every skill", c14_overview_names_skills),
+    ("S1", "bootstrap.py packs the current workflow files", s1_bootstrap_pack),
+    ("S2", "the workflow overview names every skill", s2_overview_names_skills),
 ]
 
 
 def main() -> int:
+    spec_close = "--spec-close" in sys.argv[1:]
+    rules = [r for r in RULES if spec_close or not r[0].startswith("S")]
     failed = 0
-    for rid, what, check in RULES:
+    for rid, what, check in rules:
         bad, excepted = [], []
         for item in check():
             why = next((r for p, r in EXCEPTIONS.get(rid, []) if re.search(p, item)), None)
@@ -319,7 +322,8 @@ def main() -> int:
         for item, why in excepted:
             print(f"      ~ {item}  ({why})")
         failed += bool(bad)
-    print(f"\n{len(RULES) - failed}/{len(RULES)} rules pass. Manual rules (M1, …): see SKILL.md.")
+    more = "" if spec_close else " Spec-close rules (S…) run with --spec-close."
+    print(f"\n{len(rules) - failed}/{len(rules)} rules pass. Manual rules: see SKILL.md.{more}")
     return 1 if failed else 0
 
 

@@ -2,8 +2,8 @@
 
 > The map of the workflow: the stages a piece of research passes through, the skill that
 > runs each, the record each leaves, and where the human decides. The skills hold the
-> procedures; this file shows how they fit. Kept current by the weekly consistency check
-> (`skills/check-consistency/SKILL.md`, C14 and M4).
+> procedures; this file shows how they fit. Updated at each spec's close
+> (`skills/check-consistency/SKILL.md`, *At a spec's close*).
 
 ## 1. The pipeline
 
@@ -168,7 +168,7 @@ What keeps sessions, findings and the workflow itself in step.
 |---|---|---|
 | `meta/handoff.md` | at a session's end | by `start-session`, with the artefact named and its §0.1 checked |
 | `specs/known-issues.md` | when any later check finds a problem in a closed spec | before building on that spec, or reopening it (`write-math-spec`, step 2) |
-| the consistency check | weekly (scheduled, report only), at a spec's close, after moving files | by the human, who approves the proposed fixes |
+| the consistency check | weekly (scheduled, report only), after moving files, and at a spec's close with the overview and `bootstrap.py` | by the human, who approves the proposed fixes |
 | `meta/workflow-issues.md` | when the workflow itself needs a change | at the start of substantial sessions |
 | `meta/what-worked.md`, `meta/what-didnt.md` | after a pattern proves itself, or fails | when revising a skill |
 | `README.md`, *TODO* | by MB, as reminders | pruned of done items by the consistency check (M3) |
@@ -176,8 +176,8 @@ What keeps sessions, findings and the workflow itself in step.
 
 `bootstrap.py` packs the workflow's files (AGENTS.md, the skills, the tool tutorials,
 templates for the rest) into one script that sets up a new project in this shape. It is
-regenerated from the repo with `uv run python bootstrap.py --refresh`, and the
-consistency check fails when it is out of date (C13).
+regenerated from the repo with `uv run python bootstrap.py --refresh` at each spec's
+close, when the consistency check runs with `--spec-close` (S1).
 
 ## Related
 

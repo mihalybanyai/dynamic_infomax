@@ -13,7 +13,8 @@ description: >-
 
 Each rule below keeps two parts of the repo in step that drift apart when one is changed
 without the other. Rules `C…` are checked by
-[scripts/check_repo.py](scripts/check_repo.py) in a few seconds; rules `M…` need a reader.
+[scripts/check_repo.py](scripts/check_repo.py) in a few seconds; rules `M…` need a reader;
+rules `S…` run only at a spec's close.
 
 ## Procedure
 
@@ -77,13 +78,6 @@ report-only mode: it changes nothing and lists every fix or removal as a proposa
   warnings filter, and bare or blanket `except` in `src/`, `tests/` and `experiments/`
   has a comment at the site. *Why:* IR-3. The check sees only that a comment is there;
   whether it justifies the suppression is for the reader.
-- **C13. `bootstrap.py` is current.** Its pack holds the repo's current workflow files;
-  the fix is `uv run python bootstrap.py --refresh`. *Why:* the old bootstrap shipped
-  copies of skills that had diverged for six months (`meta/audit-2026-12.md`); MB chose
-  to keep it updated rather than retire it (2026-12-11).
-- **C14. The workflow overview names every skill.** `meta/workflow-overview.md`
-  mentions each skill folder by name. *Why:* the overview had gone unchanged since
-  2026-05-19, through every restructuring since; MB chose to keep it updated (2026-12-11).
 - **M1. The red-team roster is current.** Compare the newest Claude models with the
   roster in `AGENTS.md`; a mismatch goes to the human, who edits the table. *Why:* the
   roster is not machine-discoverable, and Fable 5.2 had shipped unlisted by 2026-12-11
@@ -97,16 +91,30 @@ report-only mode: it changes nothing and lists every fix or removal as a proposa
   log, the artefact's status, `notes/README.md`); remove those, and list the removals in
   the report. Add nothing: the lists are MB's reminders to self, so work need not appear
   there to be done. *Why:* on 2026-12-11 three of their thirteen items were already done.
-- **M4. The workflow overview matches the skills.** Read `meta/workflow-overview.md`
-  against the skills and `AGENTS.md`'s *Test gates*: each step, artefact path and human
-  decision it shows should still be what the skills prescribe. *Why:* C14 sees only
-  names; a renamed stage or a moved artefact needs a reader.
+## At a spec's close
+
+`bootstrap.py` and the workflow overview are updated once per spec, not weekly (MB,
+2026-12-11). When a spec closes, run the script with `--spec-close`, bring
+`meta/workflow-overview.md` in line with what the spec changed in the workflow, then run
+`uv run python bootstrap.py --refresh` so the pack carries the updated files.
+
+- **S1. `bootstrap.py` is current.** Its pack holds the repo's current workflow files.
+  *Why:* the old bootstrap shipped copies of skills that had diverged for six months
+  (`meta/audit-2026-12.md`); MB chose to keep it updated rather than retire it.
+- **S2. The workflow overview names every skill.** `meta/workflow-overview.md`
+  mentions each skill folder by name. *Why:* the overview went unchanged from
+  2026-05-19 through every restructuring after it; MB chose to keep it updated.
+- **S3 (manual). The workflow overview matches the skills.** Read it against the skills
+  and `AGENTS.md`'s *Test gates*: each step, artefact path and human decision it shows
+  should still be what the skills prescribe. *Why:* S2 sees only names; a renamed stage
+  or a moved artefact needs a reader.
 
 ## Adding or changing a rule
 
 A rule is added when drift turns up that a check would have caught, and it cites that
 drift or the convention it enforces. Its check goes into `scripts/check_repo.py` under the
-same ID, or it is a manual `M…` rule when it cannot be mechanised. Rules change like any
+same ID, or it is a manual `M…` rule when it cannot be mechanised; a rule that only needs
+checking once per spec is an `S…` rule. Rules change like any
 convention: by the human.
 
 ## Exceptions
