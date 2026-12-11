@@ -41,12 +41,12 @@ labmate (or future you) can:
    ├── run.py            # or run.sh — the entry point
    ├── config.yaml       # or .toml — the configuration
    ├── output/           # gitignored
-   └── README.md         # written after the experiment, see below
+   └── REPORT.md         # written after the experiment, see below
    ```
 
 ## Procedure for completing an experiment
 
-After the experiment is run, write a `README.md` in the experiment directory:
+After the experiment is run, write a `REPORT.md` in the experiment directory:
 
 - **Result** — one paragraph. What happened.
 - **Figures** — embed or link the key plots.
@@ -57,4 +57,4 @@ After the experiment is run, write a `README.md` in the experiment directory:
 ## Output
 
 A new `experiments/NNN-short-name/` directory with `PLAN.md` initially, then
-`README.md` and results after the run.
+`REPORT.md` and results after the run.
