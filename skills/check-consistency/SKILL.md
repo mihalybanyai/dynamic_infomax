@@ -5,8 +5,8 @@ description: >-
   format, paths in live documents resolving, spec structure, a test suite per
   module, experiment plans, diagram pairs, the notes map, uv only, nothing
   committed that should not be, and a comment on every warning suppression. Use
-  at each spec's close, after moving or renaming files, or when asked to check
-  the repo's consistency.
+  weekly, at each spec's close, after moving or renaming files, or when asked to
+  check the repo's consistency.
 ---
 
 # Check repo consistency
@@ -16,6 +16,9 @@ without the other. Rules `C…` are checked by
 [scripts/check_repo.py](scripts/check_repo.py) in a few seconds; rules `M…` need a reader.
 
 ## Procedure
+
+A weekly scheduled task in the Claude app (Mondays, 09:00) runs this procedure in
+report-only mode: it changes nothing and lists every fix or removal as a proposal.
 
 1. Run `uv run python skills/check-consistency/scripts/check_repo.py`. It prints PASS or
    FAIL per rule, with the offending items, and exits 1 on any FAIL.
