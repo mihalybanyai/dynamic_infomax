@@ -31,9 +31,19 @@ EXCEPTIONS: dict[str, list[tuple[str, str]]] = {
     "C5": [
         (r"^00[01]-", "specs 000 and 001 predate the linked status table and §0.1; not backfilled"),
     ],
+    "C3": [
+        (r"^skills/manage-randomness/SKILL\.md:\d+: path src/infomax/provenance\.py ", "KI-002-1"),
+    ],
+    "C6": [
+        (r"^src/infomax/prior\.py:", "KI-000-1"),
+        (r"^src/infomax/quadrature\.py:", "KI-002-2"),
+    ],
     "C7": [
         (r"^experiments/000-static-fig1/",
          "early experiment (2026-05-19), run three days after the PLAN.md rule; not backfilled"),
+    ],
+    "C12": [
+        (r'^tests/spec002_common\.py:\d+: with np\.errstate\(divide="ignore"\):', "KI-002-3"),
     ],
 }
 # Marks of a template or pattern rather than a real path.

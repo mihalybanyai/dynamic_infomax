@@ -248,6 +248,7 @@ symptom; the infinities were the bug, and they went on to break the next consume
 - `literature/` — map of the field: clusters of prior work, what our claims take from
   each, and what the human should read.
 - `specs/` — math and algorithm specifications: what we will do, before code.
+  `specs/known-issues.md` lists problems found in closed specs since they closed.
 - `src/` — implementation code. `tests/` — one test suite per `src/` module.
 - `experiments/` — one subdirectory per experiment, each with its own `PLAN.md`.
 - `empirics/` — behavioural evidence on which priors humans and animals use; same line
@@ -365,6 +366,15 @@ need not carry technical detail.
   Which side changes is the human's decision; work whose content depends on that
   decision waits for it. A mismatch still open at the end of a session goes in the
   handoff.
+
+### Known issues of closed specs
+
+Closed specs are not reworked when a later check finds a problem in them, their tests,
+code or experiment: the finding goes into `specs/known-issues.md`, under its spec, and
+waits there. Work that builds on a closed spec (its definitions, code or results), or
+reopens it, reads that spec's entries first and puts any that could bear on the work in
+front of the human before relying on it: in a new spec, in §0
+(`skills/write-math-spec/SKILL.md`); in a session, at the top of the opening summary.
 
 ### Red-team reviewer roster
 

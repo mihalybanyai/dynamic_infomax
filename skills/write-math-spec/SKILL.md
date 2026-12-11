@@ -29,15 +29,22 @@ to any particular tensor shape convention. It describes the math.
    `resources/`. If the idea exists only in conversation, write a one-page
    note in `notes/` first and link to it.
 
-2. **Name the spec.** `specs/NNN-short-name.md`, where NNN is a zero-padded
+2. **Read the known issues of what it builds on.** For every closed spec whose
+   definitions, code or results this one uses, read its entries in
+   `specs/known-issues.md` (`AGENTS.md`, *Known issues of closed specs*). Put each that
+   could bear on this spec in front of the human before writing the sections it
+   affects, and list it in §0 (step 5): its ID, why it matters here, and how this spec
+   handles it (fixes it, works around it, or does not depend on it).
+
+3. **Name the spec.** `specs/NNN-short-name.md`, where NNN is a zero-padded
    sequence number. Look at the existing files to pick the next number.
 
-3. **Open with a status table.** Every spec begins with a status table
+4. **Open with a status table.** Every spec begins with a status table
    immediately after the title. The table is the single source of truth
    for which sections have been reviewed and what downstream work is
    permitted. See "Status table" below.
 
-4. **Structure the spec with these sections, in order.** Number the
+5. **Structure the spec with these sections, in order.** Number the
    top-level content sections from `0` (`## 0. Context`, `## 1. Setup`,
    …); subsections are `### X.Y` and subsubsections `#### X.Y.Z` (see
    "Numbering and links"). A spec needs at least:
@@ -47,7 +54,8 @@ to any particular tensor shape convention. It describes the math.
      leave the heading with a one-line placeholder, and check the body
      against it whenever you edit the spec. Then the introduction: at most
      three lines on what the spec establishes or tests; then what problem
-     this solves, what came before.
+     this solves, what came before, and the known issues it inherits from the
+     specs it builds on (step 2).
    - **Setup** — definitions of all symbols. Use a notation table if there are
      more than 5 symbols.
    - **Generative model** (if applicable) — a plate-notation diagram for any
@@ -90,7 +98,7 @@ to any particular tensor shape convention. It describes the math.
    - **Revision log** — appended below as the spec is revised. See
      "Revision log" below.
 
-5. **Ask before guessing.** If the source is ambiguous on a definition or
+6. **Ask before guessing.** If the source is ambiguous on a definition or
    choice, ask the human collaborator. Do not silently pick a convention.
 
 ## Brevity and provenance

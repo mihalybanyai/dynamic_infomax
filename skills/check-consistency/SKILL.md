@@ -24,6 +24,8 @@ without the other. Rules `C…` are checked by
    you propose. Never edit a record to make a rule pass: specs, red-team reports,
    handoffs, codegen logs and resolved workflow issues keep the paths they were written
    with. Spec edits follow `skills/write-math-spec/SKILL.md`; §0.1 is never edited.
+   A finding in a closed spec, its tests, code or experiment is not fixed in place: once
+   the human agrees, it goes into `specs/known-issues.md` and becomes an exception.
 3. Do the manual rules.
 4. Report one line per failing rule: what you fixed, and what waits for the human.
 
@@ -94,3 +96,6 @@ reason; the run still lists it, marked `~`. There are two kinds:
 
 - **Older than the convention.** Artefacts made before a convention existed, or in its
   first days, are not backfilled (MB, 2026-12-11).
+- **Known issues.** A finding recorded in `specs/known-issues.md` waits there until a
+  spec builds on it; its reason is the entry's ID. When the entry is addressed, its
+  exception is deleted.
