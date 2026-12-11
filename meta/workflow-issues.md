@@ -23,22 +23,6 @@ address what's cheap, file what's not.
 
 ## Open
 
-### Wire experiment commit hashes through to the report automatically [conventions]
-
-*Opened 2026-05-20*
-
-The result red-team (F14 in `experiments/000-static-fig1/redteam-result.md`)
-flagged that REPORT.md's commit-hash claim drifts: the hash named in the
-header (`1f8339e`) identified the test-suite-passing implementation, but
-the report itself was regenerated at a later HEAD. We resolved the
-specific instance by relabelling the header to distinguish "code under
-test" (`src/infomax` hash) from "report regenerated at" (current HEAD).
-The general fix is to have `run.py` record both `git rev-parse HEAD` and
-`git rev-parse HEAD:src/infomax` into `results_table.json` metadata at
-run time, and have REPORT.md cite the JSON-recorded values rather than a
-hand-edited hash. Worth applying to spec 002's experiment driver from
-the start rather than retrofitting.
-
 ### Revise write-math-spec skill after first 3 specs [skills]
 
 *Opened 2026-05-17*
@@ -71,26 +55,6 @@ guesses. After three specs reach implementation, evaluate whether the
 gates were appropriate, too strict (causing workarounds), or too loose
 (letting unreviewed math drive code). Revise the skill accordingly.
 
-### Test traceability to spec sections [conventions]
-
-*Opened 2026-05-17*
-
-When a spec revision is a Correction, the affected tests need to be
-identified and marked stale. Right now this is manual. Candidate
-conventions: test docstrings that name the spec section they verify,
-or a separate `tests/SPEC_MAPPING.md`. Decide based on what actually
-hurts during the first Correction cycle, not in advance.
-
-### Experiment-to-spec-commit traceability [conventions]
-
-*Opened 2026-05-17*
-
-When a spec is revised after experiments have been run against it,
-identifying affected experiments is currently manual. Candidate
-convention: experiment READMEs record the git commit hash of each spec
-they depend on. Add this to `skills/document-experiment/SKILL.md` if needed,
-based on first-cycle experience.
-
 ### Codify session-end routine after a few cycles [skills]
 
 *Opened 2026-05-17*
@@ -101,19 +65,9 @@ workflow-issues for open items. After this routine has been used
 several times, consider codifying as `skills/close-session.md`. Hold
 off on writing the skill until the routine has stabilized.
 
-### Handle parallel work tracks via separate handoffs [conventions]
-
-*Opened 2026-05-18*
-
-The project will have at least two concurrent threads: (a) the
-implementation track (currently spec 000), and (b) a more
-mathematical/conceptual sub-project (TBD which spec or note files).
-Convention: one handoff file per active track (`meta/handoff-<track>.md`),
-updated only by sessions working on that track. Start of a session
-loads the relevant handoff. Don't mix tracks within a single
-conversation — switch tracks by closing the session and opening a new
-one with the other handoff. Revisit if a third track appears or if
-this becomes cumbersome.
+*2026-12-11:* the transcript step is gone (transcripts are no longer captured). What
+remains in practice: update `meta/handoff.md`, commit; `skills/start-session/` is the
+other bookend.
 
 ### Randomness/reproducibility conventions [conventions]
 
@@ -174,22 +128,6 @@ revision is in flight (chance to land the section in the same edit),
 or when a cross-reference breakage is found that basename uniqueness
 would have caught.
 
-### AGENTS.md should mention red teaming in a dedicated section [conventions]
-
-*Opened 2026-05-20*
-
-Claude thought this before running out of tokens:
-
-Now let me think about what the red-teaming section should say. It should:
-
-Name the four red-team stages and what each is for
-Point at the four skills and four workflows
-State the rule that each red-team runs once per pipeline pass and is required before downstream work proceeds
-Mention the annotation conventions (> M:, > M?:, > C:) by reference, not in detail
-Be short — same level of compression as the Reproducibility section (under 30 lines)
-
-The updated AGENTS.md should go into the bootstrap.py as well.
-
 ### Spawn-configuration gate vs autonomous invocation [skills]
 
 *Opened 2026-06-11*
@@ -226,20 +164,6 @@ into appendices or footnotes, and does the red-team catch it? Do Minor
 lists cut review time? Baseline to compare against: red-team files so far
 carry 106 `> M:` and 5 `> M?:` annotations; whether that ratio reflects
 real understanding or waving-through is the human's call.
-
-### Apply symbol-choice rules to older documents [conventions]
-
-*Opened 2026-10-04*
-
-*Symbol choice* in `skills/write-math-spec/SKILL.md` (dimension `D`, `d` only for
-differentials, `𝟙` for the identity, one meaning per bare letter and per
-decoration, no lookalikes) was adopted on 2026-10-04 and applied to spec 002 and
-`GLOSSARY.md`. Specs 000 and 001, `notes/` and `tutorials/` predate it. Open:
-whether they are renamed or kept as records.
-
-*2026-12-11:* specs 000 and 001 are kept as records, since older artefacts are not
-backfilled (MB); their notation is KI-000-3 and KI-001-1 in `specs/known-issues.md`.
-Still open for `notes/` and `tutorials/`.
 
 ### Visibility levels: private source repo, generated public repo [meta]
 
@@ -294,6 +218,51 @@ range is written into the log's status; the implementation red-team greps `src/`
 ## Resolved / dismissed
 
 <!-- Entries move here when closed, with a one-line resolution note. -->
+
+### Wire experiment commit hashes through to the report automatically [conventions]
+
+*Opened 2026-05-20, resolved 2026-12-11*
+
+Experiment 002's `run.py` records the commit and the `src/infomax` tree hash in
+`provenance.json`, and its `REPORT.md` quotes the recorded hashes rather than
+hand-edited ones.
+
+### Test traceability to spec sections [conventions]
+
+*Opened 2026-05-17, resolved 2026-12-11*
+
+Spec 002's property-to-tests table (§5.1, per `skills/derive-test-suite/`) maps each
+property to its tests, and its test docstrings name the sections they verify.
+
+### Experiment-to-spec-commit traceability [conventions]
+
+*Opened 2026-05-17, resolved 2026-12-11*
+
+Experiment 002's `provenance.json` records the spec's last commit (`spec_commit`), and
+its `REPORT.md` names it.
+
+### Handle parallel work tracks via separate handoffs [conventions]
+
+*Opened 2026-05-18, dismissed 2026-12-11*
+
+Never applied. Parallel tracks now run as separate sessions in the Claude app, each with
+its own context.
+
+### AGENTS.md should mention red teaming in a dedicated section [conventions]
+
+*Opened 2026-05-20, dismissed 2026-12-11*
+
+Superseded: `skills/red-team/SKILL.md` opens with a table of the stages, AGENTS.md's
+*Test gates* and roster name them, and `meta/workflow-overview.md` shows where each
+runs.
+
+### Apply symbol-choice rules to older documents [conventions]
+
+*Opened 2026-10-04, dismissed 2026-12-11*
+
+Older documents stay as they are, since artefacts older than a convention are not
+backfilled (MB, 2026-12-11). The notation of specs 000 and 001 is recorded as KI-000-3
+and KI-001-1 in `specs/known-issues.md`, for whoever builds on them.
 
 ### Skills vs. workflows: maintain the boundary [conventions]
 
