@@ -15,10 +15,20 @@ and what to do when building on it.
 - **KI-000-1. `src/infomax/prior.py` has no test file of its own.** It is imported only by
   `atoms.py` and `ba.py`, so tests reach it only through them. Found 2026-12-11 by the
   consistency check (C6). *If building on it:* write its tests first.
+- **KI-000-2. §6 (Layout) names a test file that does not exist.** It lists
+  `tests/test_static_infomax.py`; the suite is `tests/test_000_static_infomax_fig1.py`,
+  as §4 names it. Found 2026-05-20 (workflow issue "Naming convention is inconsistent
+  across the repo"). *If building on it:* take file names from the tree, not from §6.
+- **KI-000-3. The notation predates the symbol-choice rules.** *Symbol choice*
+  (`skills/write-math-spec/references/math-typesetting.md`) was adopted on 2026-10-04,
+  after this spec, which was not renamed. Found 2026-10-04 (workflow issue "Apply
+  symbol-choice rules to older documents"). *If building on it:* translate its symbols
+  into the current rules, recording the old symbol in the new spec's notation table.
 
 ## Spec 001 — infomax betting
 
-None recorded.
+- **KI-001-1. The notation predates the symbol-choice rules,** as in KI-000-3. Found
+  2026-10-04 (same workflow issue). *If building on it:* as for KI-000-3.
 
 ## Spec 002 — foreign-q prediction
 

@@ -152,7 +152,8 @@ path elements with no apparent rule, and the same basename appears
 under different paths in some cases (e.g. `experiments/000-static-fig1/run.py`
 will collide once a second experiment lands). Cross-references already
 drift — spec 000 §6 Layout lists `tests/test_static_infomax.py` while
-the actual file is `tests/test_000_static_infomax_fig1.py`. The cost
+the actual file is `tests/test_000_static_infomax_fig1.py` (now KI-000-2 in
+`specs/known-issues.md`). The cost
 is that filename references in specs, codegen logs, and revision logs
 are not stable permalinks and have to be checked by humans.
 
@@ -235,6 +236,10 @@ differentials, `𝟙` for the identity, one meaning per bare letter and per
 decoration, no lookalikes) was adopted on 2026-10-04 and applied to spec 002 and
 `GLOSSARY.md`. Specs 000 and 001, `notes/` and `tutorials/` predate it. Open:
 whether they are renamed or kept as records.
+
+*2026-12-11:* specs 000 and 001 are kept as records, since older artefacts are not
+backfilled (MB); their notation is KI-000-3 and KI-001-1 in `specs/known-issues.md`.
+Still open for `notes/` and `tutorials/`.
 
 ### Visibility levels: private source repo, generated public repo [meta]
 
