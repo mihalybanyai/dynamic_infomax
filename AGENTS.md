@@ -393,14 +393,15 @@ spawn-configuration gate (§1).
 
 | Approved red-teamer (declared identity) | Role | Highest effort tier | Availability |
 |---|---|---|---|
-| Claude Fable 5.1 | conceptual — experimental | Max | not included in Pro tier without usage credits |
+| Claude Fable 5.2 | conceptual — experimental | Max | not included in Pro tier without usage credits |
 | Claude Opus 5.5 | conceptual — primary | Max | all paid tiers (not free) |
 | Claude Opus 4.8 | conceptual — diversity | Max | all paid tiers (not free) |
 
 Mechanical sibling red-teams (tests, implementation) may use a cheaper model
 (the latest Sonnet); the conceptual spec red-team does not.
 
-**Last verified:** 2026-12-06 (human). The spawn-configuration gate prints
+**Last verified:** 2026-12-11 (human), except Fable 5.2's tier and availability,
+carried over from Fable 5.1. The spawn-configuration gate prints
 this table at every invocation and refreshes this date on "go", so a stale
 roster (a model shipped, a tier changed) is caught by the human noticing it,
 not by an automated check. Update the cells by direct edit.
