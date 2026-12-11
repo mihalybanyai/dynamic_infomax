@@ -106,7 +106,7 @@ change its mind about a load-bearing claim. Existing documents get tags when
 next revised.
 
 The human's mirror is `> M?:` ("I can't evaluate this") in any review of
-LLM-generated content (see `skills/red-team/README.md` §7). Claude then writes an explainer
+LLM-generated content (see `skills/red-team/SKILL.md` §7). Claude then writes an explainer
 calibrated to what the evaluation needs: in chat, or in `tutorials/` if the
 concept recurs.
 
@@ -254,7 +254,8 @@ symptom; the infinities were the bug, and they went on to break the next consume
   of thinking as the specs, but no spec depends on it.
 - `docs/` — user-facing documentation of each spec's artefacts.
 - `diagrams/` — Mermaid, TikZ, SVG.
-- `skills/` — procedures for Claude (see `skills/README.md`).
+- `skills/` — procedures for Claude, one folder per skill, each linked from
+  `.claude/skills/` so Claude Code loads it (see `skills/README.md`).
 - `tutorials/` — explainers for tools and mathematics.
 - `meta/` — notes about the workflow itself; material for the eventual guide.
 
@@ -275,9 +276,9 @@ symptom; the infinities were the bug, and they went on to break the next consume
 From spec design to verified implementation, in order:
 
 1. **Spec written**, including its **eye test**: a figure a human inspects
-   for qualitative correctness (`skills/write-math-spec.md`).
+   for qualitative correctness (`skills/write-math-spec/SKILL.md`).
 2. **Test suite derived** from the spec, with a property-to-test table and a
-   standalone eye-test file (`skills/derive-test-suite.md`).
+   standalone eye-test file (`skills/derive-test-suite/SKILL.md`).
 3. **Test suite red-teamed** before any implementation is written.
 4. **Implementation written** against the red-teamed tests.
 5. **Eye test run and human-approved** before the quantitative suite. If it
@@ -288,7 +289,7 @@ From spec design to verified implementation, in order:
 The eye-test gate exists because quantitative tests can all pass while the
 implementation is qualitatively wrong (e.g. optimising the right objective
 along the wrong dimension); a glance at a figure is the cheapest catch. The
-procedures are in `skills/`: `implement-spec.md` covers steps 4–6.
+procedures are in `skills/`: `implement-spec` covers steps 4–6.
 
 ### Certificates
 
@@ -333,6 +334,14 @@ how we worked. All work is done on the main branch: no other branch or worktree 
 created without the human's explicit instruction, and a worktree the harness creates at
 session start is torn down first, after switching back to main.
 
+### Repo consistency
+
+The rules that keep the repo's parts in step (skill links, paths that resolve, spec
+structure, one test suite per module, …) are listed in
+`skills/check-consistency/SKILL.md`, each with the convention or the drift behind it, and
+checked by its script. Run it at each spec's close and after moving or renaming files. A
+rule is added when drift turns up that a check would have caught.
+
 ### Spec status changes
 
 `draft → reviewed`: the human only, by direct edit. `reviewed → draft` or
@@ -364,11 +373,11 @@ strongest available configuration, not the session default:
 
 - **Model.** The two latest models intended for *conceptual* work: the
   newest is the primary/default, the second the independent diversity pass
-  (`skills/red-team/README.md` §1).
+  (`skills/red-team/SKILL.md` §1).
 - **Effort.** Always the highest available tier.
 
 Neither fact is machine-discoverable; this table is the single source of
-truth. The main agent sets effort at spawn from it (`skills/red-team/README.md` §2);
+truth. The main agent sets effort at spawn from it (`skills/red-team/SKILL.md` §2);
 the model is inherited from the session and checked by the human at the
 spawn-configuration gate (§1).
 
@@ -396,4 +405,4 @@ Strict from the first line of code, never retrofitted:
 2. **No global random state; every result provenance-recorded.** All
    randomness flows through explicitly passed generators; every experiment
    has a recorded seed; every run writes `provenance.json` (git hash, package
-   versions, spec commit hashes). Details in `skills/manage-randomness.md`.
+   versions, spec commit hashes). Details in `skills/manage-randomness/SKILL.md`.

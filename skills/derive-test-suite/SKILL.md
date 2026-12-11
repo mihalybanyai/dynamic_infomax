@@ -1,7 +1,14 @@
-# Skill: derive-test-suite
+---
+name: derive-test-suite
+description: >-
+  Derive a test suite in tests/ from a spec's Properties to verify: a
+  properties-to-tests table, the test functions, and a standalone eye-test
+  script. Use when going from a spec in specs/ to a test suite, before the
+  implementation is written.
+argument-hint: "[spec path]"
+---
 
-> Use this skill when going from a spec in `specs/` to a test suite in
-> `tests/`, before the implementation is written.
+# Derive a test suite
 
 ## Goal
 
@@ -36,7 +43,7 @@ tests is very likely correct.
    setup. Use `pytest.mark.parametrize` for varying inputs.
 
 5. **Follow the project's randomness conventions.** See
-   `skills/manage-randomness.md`. In particular: tests that use randomness
+   `skills/manage-randomness/SKILL.md`. In particular: tests that use randomness
    construct their own generator with a literal hardcoded seed at the top
    of the test. No global RNG state.
 
@@ -104,7 +111,7 @@ Three reasons:
 
 3. **Survives revision.** When a spec is revised (per the
    Correction/Clarification/Refinement categories in
-   `skills/write-math-spec.md`), the table makes it immediately
+   `skills/write-math-spec/SKILL.md`), the table makes it immediately
    apparent which tests are downstream of the revised property.
 
 ### Maintenance

@@ -3,9 +3,9 @@
 > Use when an implementation in `src/`, written from a `reviewed` spec, passes the
 > red-teamed test suite and has its documentation in place: the gate between "works and
 > is documented" and "approved for experimental use". It follows
-> `skills/implement-spec.md`. The goal is what "passes the tests" misses: uncaught bugs,
+> `skills/implement-spec/SKILL.md`. The goal is what "passes the tests" misses: uncaught bugs,
 > latent correctness risks, load-bearing inefficiencies, and inaccurate or missing
-> documentation. Shared rules are in `README.md`; this file holds only what is specific
+> documentation. Shared rules are in `SKILL.md`; this file holds only what is specific
 > to implementations.
 
 ## Why this stage
@@ -18,7 +18,7 @@ code).
 
 ## Prerequisites
 
-Beyond `README.md` §10:
+Beyond `SKILL.md` §10:
 
 - The spec is `reviewed` in every section the implementation covers.
 - The test suite has been through a tests pass (`tests.md`), and the implementation
@@ -28,13 +28,13 @@ Beyond `README.md` §10:
 
 ## Prompt template
 
-Run the gate and spawn as in `README.md` §1–§2, with:
+Run the gate and spawn as in `SKILL.md` §1–§2, with:
 
 ```
 You are a hostile reviewer of an implementation: find the gap between "passes the
 tests" and "a good, well-documented implementation of the reviewed spec". Spec:
 <SPEC_PATH>. Code: <CODE_DIR>. Documentation: <DOC_PATH>. Before anything else, read
-`skills/red-team/README.md` §3 (sub-agent rules) and the "Sub-agent brief" section of
+`skills/red-team/SKILL.md` §3 (sub-agent rules) and the "Sub-agent brief" section of
 `skills/red-team/implementation.md`, and follow both throughout. Approved red-teamers:
 <APPROVED_ROSTER>. Effort tier: <EFFORT_TIER>. Roster verified: <ROSTER_VERIFIED_DATE>.
 ```
@@ -103,14 +103,14 @@ code. The artefact in "What the … gets right" is the implementation.
 Findings here can touch up to three artefacts, and regenerated code must be verified
 against the suite before the pass closes, hence four stages.
 
-**Stages 2 and 3a — annotate and decide**, as in `README.md` §4, upstream check first.
+**Stages 2 and 3a — annotate and decide**, as in `SKILL.md` §4, upstream check first.
 Each `> C:` names its targets: spec, code, docs, a doc helper script, or a routing. A
 helper script is a target of its own, because editing it means re-running it. Findings
 tagged `[test-gap]` are routed and the test file is not edited here. A
 `[spec-implication]` is routed too, unless the human and the main agent agree the code
 is right and the spec must catch up; then its `> C:` is a spec edit for 3b.
 
-**Stage 3b — update the spec**, if any `> C:` touches it: spec edits (`README.md` §5).
+**Stage 3b — update the spec**, if any `> C:` touches it: spec edits (`SKILL.md` §5).
 Code and docs wait for the human's re-review. If no `> C:` touches the spec, skip to 3c.
 
 **Stage 3c — regenerate code, docs and helper-script artefacts**, once the human has
@@ -152,7 +152,7 @@ does not presume one:
   `> M:` and `> C:`;
 - the red-team missed something: add it to the report as the next F-number and triage
   it like the others;
-- the test is wrong: tag it `[test-gap]` and route it (`README.md` §8).
+- the test is wrong: tag it `[test-gap]` and route it (`SKILL.md` §8).
 
 The resolution is recorded in the report, and the re-run restarts from the eye test if
 that failed, otherwise from the failed test.

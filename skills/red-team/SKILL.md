@@ -1,11 +1,22 @@
-# Skill: red-team
+---
+name: red-team
+description: >-
+  Red-team a spec, a test suite, an implementation or an experimental result
+  with an independent sub-agent, and process the annotated report afterwards:
+  the spawn gate, the sub-agent's rules, annotation, deciding, spec edits, red
+  marking and routing. Use at each red-team gate of AGENTS.md's test gates, or
+  when an annotated red-team report comes back.
+argument-hint: "[spec|tests|implementation|result] [artefact path]"
+---
 
-> Use to red-team a spec, a test suite, an implementation or an experimental result, and to
-> process the annotated report afterwards. This file holds what every pass shares: the
-> gate, spawning, the sub-agent's rules and report shape, annotation, deciding, spec edits,
-> red marking and routing. A stage file (`spec.md`, `tests.md`, `implementation.md`,
-> `result.md`) holds what is specific to its artefact: when to run it, the sub-agent's
-> prompt and brief, and the stages that apply the decisions. Change a shared rule here once.
+# Red-team
+
+This file holds what every pass shares: the gate, spawning, the sub-agent's
+rules and report shape, annotation, deciding, spec edits, red marking and routing.
+A stage file ([spec.md](spec.md), [tests.md](tests.md),
+[implementation.md](implementation.md), [result.md](result.md)) holds what is
+specific to its artefact: when to run it, the sub-agent's prompt and brief, and the
+stages that apply the decisions. Change a shared rule here once.
 
 ## Why red-team
 
@@ -24,7 +35,7 @@ A red-team breaks the anchor with a fresh sub-agent under adversarial framing.
 | Result | `result.md` | an experiment has run and been written up | `experiments/NNN-*/redteam-result.md` | report, experiment code, figures; or routed | 3b return upstream; 3c apply; 3d re-read |
 
 Every pass runs Stages 1, 2 and 3a (§4), then its stage file's later stages. Common
-prerequisites: the session is oriented (`skills/start-session.md`) and the artefact is
+prerequisites: the session is oriented (`skills/start-session/SKILL.md`) and the artefact is
 stable (§10); stage files add their own.
 
 Each stage file has the same parts: when to use it; prerequisites; a short prompt
@@ -252,7 +263,7 @@ together with the changes it caused.
 
 When the human asks for the spec edits the `> C:` annotations call for: mark each edit
 red (§6), flip each affected section's status to `draft`, add a revision-log entry per
-`skills/write-math-spec.md`, add the commit to each `> C:` and commit. Touch nothing
+`skills/write-math-spec/SKILL.md`, add the commit to each `> C:` and commit. Touch nothing
 downstream of the spec: the human re-reviews the affected sections first and flips them
 `draft → reviewed`. The red marking is removed after that re-review.
 
@@ -278,7 +289,7 @@ forecasting.
 
 | Tag | Goes to |
 |---|---|
-| `[spec-implication]` | the spec: §5 for a contained change; a full spec pass (`spec.md`) for a substantial one, with downstream regeneration per `skills/write-math-spec.md` |
+| `[spec-implication]` | the spec: §5 for a contained change; a full spec pass (`spec.md`) for a substantial one, with downstream regeneration per `skills/write-math-spec/SKILL.md` |
 | `[test-gap]` | a tests pass (`tests.md`) |
 | `[code-implication]` | an implementation pass (`implementation.md`), or a failing-test-first fix for a small, scoped bug |
 
@@ -302,6 +313,6 @@ Stage files may add prerequisites.
 
 ## Related
 
-- `skills/write-math-spec.md`: the status table, revision log and downstream-approval
+- `skills/write-math-spec/SKILL.md`: the status table, revision log and downstream-approval
   rules.
 - `AGENTS.md`: the reviewer roster; spec status changes.

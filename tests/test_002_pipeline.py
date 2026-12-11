@@ -33,7 +33,7 @@ def test_t2_pipeline_pJ_equals_pU(D):
 
 
 def test_t10_seed_determinism():
-    """T10: two runs with the same seed give bit-identical results (`skills/manage-randomness.md`),
+    """T10: two runs with the same seed give bit-identical results (`skills/manage-randomness/SKILL.md`),
     the cast's builders included (F13): the cast is built twice from one seed, so a builder
     that draws from global state (`p_proj`'s chain, `p_LN^*`'s search) fails, and score
     arrays, floors and mismatches are compared. A different seed must change the draws, so a

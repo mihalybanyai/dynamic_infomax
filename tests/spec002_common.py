@@ -2,7 +2,7 @@
 
 Not collected by pytest (no `test_` prefix). It holds the cells and tolerances several
 test files share, and a builder for the cast present in a cell. Seeds stay literal in
-each test (`skills/manage-randomness.md`, rule 3).
+each test (`skills/manage-randomness/SKILL.md`, rule 3).
 """
 from __future__ import annotations
 

@@ -21,7 +21,7 @@ Each tutorial is one markdown file. Three patterns:
 - **Math explainers** (`math/` subfolder): just-in-time explanations
   of mathematical concepts, calibrated to the project's specific use
   rather than the concept in general. Triggered by `> M?:`
-  annotations in red-team reports (see `skills/red-team/README.md` §7
+  annotations in red-team reports (see `skills/red-team/SKILL.md` §7
   and `AGENTS.md`), promoted from chat to file the second time the same
   concept comes up. Each math explainer scopes itself explicitly in
   its opening paragraph — what it covers, what it doesn't, and

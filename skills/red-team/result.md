@@ -4,7 +4,7 @@
 > are written, with its spec, tests and implementation all at their post-red-team states:
 > the gate between "ran cleanly and produced a report" and "established, citable by
 > downstream work". The goal is to find alternative explanations for the result before
-> claiming it supports the hypothesis. Shared rules are in `README.md`; this file holds
+> claiming it supports the hypothesis. Shared rules are in `SKILL.md`; this file holds
 > only what is specific to results.
 
 ## Why this stage
@@ -33,11 +33,11 @@ has since changed".
 
 ## Prompt template
 
-Run the gate and spawn as in `README.md` §1–§2, with:
+Run the gate and spawn as in `SKILL.md` §1–§2, with:
 
 ```
 You are reviewing the experimental result documented in <EXPERIMENT_DIR>/REPORT.md.
-Before anything else, read `skills/red-team/README.md` §3 (sub-agent rules) and the
+Before anything else, read `skills/red-team/SKILL.md` §3 (sub-agent rules) and the
 "Sub-agent brief" section of `skills/red-team/result.md`, and follow both throughout,
 with <EXPERIMENT_DIR> as the experiment directory. Approved red-teamers:
 <APPROVED_ROSTER>. Effort tier: <EFFORT_TIER>. Roster verified: <ROSTER_VERIFIED_DATE>.
@@ -89,7 +89,7 @@ For each result claim, ask:
    improves over Y" within noise, "robust" from two conditions, "scales" from two points.
 9. **Sanity checks not run**: e.g. overfitting a small dataset, loss going down,
    behaviour on a held-out example you understand by hand.
-10. **Document checks** (`skills/red-team/README.md` §3, rule 6), applied to the report.
+10. **Document checks** (`skills/red-team/SKILL.md` §3, rule 6), applied to the report.
 
 ### Findings
 
@@ -123,10 +123,10 @@ question, the more room for hypothetical alternatives. Treat findings as questio
 investigate, not verdicts, and push back on a confident `> M:` apply that the human has
 not waived pushback for when a finding is a wishlist item dressed as a concern.
 
-**Stage 2 — annotate**, as in `README.md` §4. Routing tags here can point at any
+**Stage 2 — annotate**, as in `SKILL.md` §4. Routing tags here can point at any
 earlier stage, so check each.
 
-**Stage 3a — decide**, as in `README.md` §4, upstream check first: does any finding,
+**Stage 3a — decide**, as in `SKILL.md` §4, upstream check first: does any finding,
 alone or with others, force a return to an earlier stage? If so, raise it in chat before
 processing findings one by one, and pause in-experiment edits until the upstream
 artefact is stable again. Each `> C:` names what it touches: the report, the experiment
@@ -134,13 +134,13 @@ code, a figure (regenerated), an upstream artefact via a routing tag, or nothing
 (dismissed, or accepted as a limitation).
 
 **Stage 3b — return upstream**, if 3a found that the pass must return to an earlier
-stage, or accepted a routed finding: run the upstream passes now (`README.md` §8) and
+stage, or accepted a routed finding: run the upstream passes now (`SKILL.md` §8) and
 come back once upstream is stable again; the remaining stages run against the new
 upstream state. Otherwise skip to 3c.
 
 **Stage 3c — apply.** Make the edits the `> C:` annotations call for. Re-run the
 experiment if code or seed changed, regenerate the affected figures and edit
-`REPORT.md`, marking each change red (`README.md` §6). Update `output/provenance.json`
+`REPORT.md`, marking each change red (`SKILL.md` §6). Update `output/provenance.json`
 with the new commit and package versions. Commit each finding's edits separately, with
 messages naming the finding ("F3: add constant-predictor baseline"), so each `> C:`
 points at exactly one change. Leave the red marking in place.

@@ -1,9 +1,16 @@
-# Skill: start-session
+---
+name: start-session
+description: >-
+  Restore context at the start of a session: read the handoff, skim the open
+  workflow issues, read the named artefact, check a spec's §0.1 against its
+  body, summarise, declare the session type, and wait for the human. Use when
+  the human opens a new session, or resumes one after long enough that context
+  may have slipped, by naming the artefact to work on (e.g. "Continuing work on
+  dynamic_infomax: specs/003-….md").
+argument-hint: "[artefact to work on]"
+---
 
-> Use at the start of a session (a new one, or one resumed after long enough that
-> context may have slipped), when the human opens with the artefact to work on, e.g.
-> "Continuing work on dynamic_infomax: `specs/003-….md`". It restores context and
-> surfaces misalignments before any action.
+# Start a session
 
 ## Procedure
 

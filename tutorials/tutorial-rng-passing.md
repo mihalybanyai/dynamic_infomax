@@ -161,7 +161,7 @@ even in notebooks. The cost of typing `rng.` is trivial.
 
 If a notebook produces a result that gets reported anywhere (a figure
 in the report, a table in the spec), the same provenance treatment as
-experiments applies — see `skills/manage-randomness.md`.
+experiments applies — see `skills/manage-randomness/SKILL.md`.
 
 ## PyTorch (for when we get there)
 
@@ -181,7 +181,7 @@ of an experiment script, never in library code. And even there, we
 prefer the explicit `torch.Generator()` pattern for consistency.
 
 CUDA non-determinism is a separate beast not covered by this
-convention; see `skills/manage-randomness.md` for what's known and
+convention; see `skills/manage-randomness/SKILL.md` for what's known and
 what's still v1-pending.
 
 ## Why we're strict about this

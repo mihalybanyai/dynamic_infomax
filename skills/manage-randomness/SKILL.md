@@ -1,9 +1,14 @@
-# Skill: manage-randomness
+---
+name: manage-randomness
+description: >-
+  Keep every result reproducible from its code and seed: no global random
+  state, one recorded seed per experiment, visible hardcoded seeds in tests,
+  and provenance recorded for every run. Use whenever writing code that
+  involves randomness, or setting up an experiment that will be reported as a
+  result.
+---
 
-> Use this skill whenever writing code that involves randomness, or
-> setting up an experiment that will be reported as a result. The goal
-> is that any result in this repo can be reproduced exactly, given the
-> same code and the same seed.
+# Manage randomness
 
 > **Status**: v1, written before first use. Expect revisions after the
 > first one or two experiments actually run. See workflow-issues entry

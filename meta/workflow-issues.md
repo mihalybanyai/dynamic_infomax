@@ -43,7 +43,7 @@ the start rather than retrofitting.
 
 *Opened 2026-05-17*
 
-The current `skills/write-math-spec.md` is a reasonable first guess at
+The current `skills/write-math-spec/SKILL.md` is a reasonable first guess at
 spec structure but is not yet informed by use. After three specs have
 been written and used (tested against, red-teamed, possibly implemented),
 review observations tagged `[spec-format]` in `meta/what-worked.md` and
@@ -54,7 +54,7 @@ in the meantime.
 
 *Opened 2026-05-17*
 
-The status table in `skills/write-math-spec.md` requires the human to
+The status table in `skills/write-math-spec/SKILL.md` requires the human to
 flip per-section status by direct table edit. After three specs have
 been reviewed under this convention, evaluate: does it actually slow
 down rubber-stamping? Or has it become an empty ritual? If the former,
@@ -64,7 +64,7 @@ keep. If the latter, redesign.
 
 *Opened 2026-05-17*
 
-The rules in `skills/write-math-spec.md` gate test scaffolding behind
+The rules in `skills/write-math-spec/SKILL.md` gate test scaffolding behind
 Setup+Objective approval, property tests behind Derivation approval, and
 implementation behind Algorithm approval. These are conservative
 guesses. After three specs reach implementation, evaluate whether the
@@ -88,7 +88,7 @@ hurts during the first Correction cycle, not in advance.
 When a spec is revised after experiments have been run against it,
 identifying affected experiments is currently manual. Candidate
 convention: experiment READMEs record the git commit hash of each spec
-they depend on. Add this to `skills/document-experiment.md` if needed,
+they depend on. Add this to `skills/document-experiment/SKILL.md` if needed,
 based on first-cycle experience.
 
 ### Codify session-end routine after a few cycles [skills]
@@ -119,7 +119,7 @@ this becomes cumbersome.
 
 *Opened 2026-05-18, in-progress*
 
-Skill `skills/manage-randomness.md` written in v1 form before first use,
+Skill `skills/manage-randomness/SKILL.md` written in v1 form before first use,
 because the conventions govern every code-touching action and
 retrofitting would be expensive. Pending: revise after first experiment
 actually runs against the conventions. Known v1 gaps documented at the
@@ -199,14 +199,14 @@ trigger named the model and effort inline, the session was flagged
 "user not watching; do not block on questions", and the main agent
 treated the named configuration as pre-ratification — printed the
 roster but spawned without pausing. The human did not intend that.
-Needed: an explicit reconciliation in `skills/red-team/README.md` §1 (the gate's home since 2026-10-01) and the
+Needed: an explicit reconciliation in `skills/red-team/SKILL.md` §1 (the gate's home since 2026-10-01) and the
 prompt template of `skills/red-team/spec.md` — e.g. a
 literal pre-ratification token ("gate: go") that a trigger must contain
 for the pause to be skipped, with the default remaining halt-at-gate
 even in autonomous sessions (the gate is the only effort-tier check;
 halting and resuming on the human's reply is the acceptable cost).
 
-*2026-10-17:* effort is now set at spawn (`skills/red-team/README.md` §2), so
+*2026-10-17:* effort is now set at spawn (`skills/red-team/SKILL.md` §2), so
 the gate is no longer the effort check. It still guards the model
 version and the roster, so the reconciliation is still needed, at lower
 stakes.
@@ -230,7 +230,7 @@ real understanding or waving-through is the human's call.
 
 *Opened 2026-10-04*
 
-*Symbol choice* in `skills/write-math-spec.md` (dimension `D`, `d` only for
+*Symbol choice* in `skills/write-math-spec/SKILL.md` (dimension `D`, `d` only for
 differentials, `𝟙` for the identity, one meaning per bare letter and per
 decoration, no lookalikes) was adopted on 2026-10-04 and applied to spec 002 and
 `GLOSSARY.md`. Specs 000 and 001, `notes/` and `tutorials/` predate it. Open:

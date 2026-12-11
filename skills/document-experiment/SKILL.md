@@ -1,6 +1,14 @@
-# Skill: document-experiment
+---
+name: document-experiment
+description: >-
+  Set up and write up an experiment directory in experiments/: a PLAN.md before
+  the run (question, hypothesis, method, success criteria, failure modes) and a
+  write-up of the results after it. Use when starting or completing an
+  experiment.
+argument-hint: "[experiment directory]"
+---
 
-> Use this skill when starting or completing an experiment in `experiments/`.
+# Document an experiment
 
 ## Goal
 

@@ -407,4 +407,4 @@ needs the full NML model-selection apparatus or the rate–distortion encoder du
 expand into siblings rather than growing this file past its budget-dependence scope.
 The Rissanen reference here is grounded in `resources/rissanen.pdf`; the Shtarkov
 pagination remains unverified (so flagged), and the same caveat applies to the
-Shtarkov entry in `specs/002` §8.
+Shtarkov entry in `specs/002-foreign-q-prediction.md` §8.

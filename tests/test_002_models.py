@@ -2,7 +2,7 @@
 
 specs/002-foreign-q-prediction.md §4.1 and §5.2 (T13). Stubs in `src/infomax/models.py`
 raise `NotImplementedError`, so every test fails until the implementation exists
-(`skills/derive-test-suite.md`, step 6). Regenerated after the test red-team
+(`skills/derive-test-suite/SKILL.md`, step 6). Regenerated after the test red-team
 (`tests/test_002_foreign_q_prediction-redteam.md`: F1, F7, F9, m3).
 """
 from __future__ import annotations
@@ -269,7 +269,7 @@ def test_t13d_curvature_off_is_identity():
 
 @pytest.mark.parametrize("D", [1, 5])
 def test_t13e_curvature_cells_refuse_d_outside_2_to_4(D):
-    """T13(e) (red team F7; `skills/implement-spec.md`, Rule 1): the curvature cells run
+    """T13(e) (red team F7; `skills/implement-spec/SKILL.md`, Rule 1): the curvature cells run
     at `2 <= D <= 4` only (§4.2, §5.4). Outside that range each of their builders refuses
     with a clear error: the vertex nature, which at `D = 5` would put `80^(D-1)` nodes on each
     face (about 5 GB) and run the machine out of memory; Jeffreys with curvature on, a box

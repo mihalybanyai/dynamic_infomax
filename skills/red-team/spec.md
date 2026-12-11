@@ -3,7 +3,7 @@
 > Use when a spec in `specs/` has been written or substantially revised and every section
 > is `reviewed`: the gate between "human-reviewed" and "approved for downstream work that
 > depends on the whole spec". Not while any section is `draft` or `needs-revision`. The
-> conceptual variant runs earlier (below). Shared rules are in `README.md`; this file
+> conceptual variant runs earlier (below). Shared rules are in `SKILL.md`; this file
 > holds only what is specific to specs.
 
 ## Prerequisites
@@ -13,11 +13,11 @@ in `literature/`. How the sub-agent uses them is in the brief.
 
 ## Prompt template
 
-Run the gate and spawn as in `README.md` §1–§2, with:
+Run the gate and spawn as in `SKILL.md` §1–§2, with:
 
 ```
 You are a hostile reviewer of the specification at <SPEC_PATH>. Before anything else,
-read `skills/red-team/README.md` §3 (sub-agent rules) and the "Sub-agent brief" section
+read `skills/red-team/SKILL.md` §3 (sub-agent rules) and the "Sub-agent brief" section
 of `skills/red-team/spec.md`, and follow both throughout. Approved red-teamers:
 <APPROVED_ROSTER>. Effort tier: <EFFORT_TIER>. Roster verified: <ROSTER_VERIFIED_DATE>.
 ```
@@ -56,13 +56,13 @@ Failure modes, roughly in order of value:
    verify do not all follow from the math as written.
 7. **Notation drift or clash**: a symbol changes meaning between sections; a vector
    silently becomes a scalar; an expectation switches distribution implicitly; a symbol
-   breaks *Symbol choice* in `skills/write-math-spec.md`.
+   breaks *Symbol choice* in `skills/write-math-spec/SKILL.md`.
 8. **Edge cases the spec ignores**: empty, degenerate, zero-variance, infinite-support or
    single-sample inputs.
 9. **Vague claims**: any sentence using "natural", "obvious", "clearly", "well-known" or
    "standard". These words usually hide a step the author did not want to write out.
 10. **Test coverage**: a capability the proposed test suite leaves uncertain.
-11. **Document checks** (`skills/red-team/README.md` §3, rule 6).
+11. **Document checks** (`skills/red-team/SKILL.md` §3, rule 6).
 12. **Human-summary mismatch**: the body and `### 0.1 Human summary` disagree. A main
     point of the body is missing from the summary, or the body contradicts or does not
     support a statement of the summary. Describe the mismatch and where each side
@@ -93,7 +93,7 @@ conceptual content:
 ```
 You are a hostile reviewer of Sections <FIRST_SEC>–<LAST_SEC> of the conceptual and
 mathematical specification at <SPEC_PATH>. Before anything else, read
-`skills/red-team/README.md` §3 (sub-agent rules) and the "Sub-agent brief" and
+`skills/red-team/SKILL.md` §3 (sub-agent rules) and the "Sub-agent brief" and
 "Conceptual variant" sections of `skills/red-team/spec.md`, and follow them throughout.
 Approved red-teamers: <APPROVED_ROSTER>. Effort tier: <EFFORT_TIER>. Roster verified:
 <ROSTER_VERIFIED_DATE>.
@@ -113,10 +113,10 @@ Follow the sub-agent brief above, with these changes:
 
 ## After the report
 
-**Stages 2 and 3a — annotate and decide**, as in `README.md` §4. Every `> C:` touches
+**Stages 2 and 3a — annotate and decide**, as in `SKILL.md` §4. Every `> C:` touches
 the spec; nothing is upstream of a spec, so nothing is routed.
 
-**Stage 3b — apply**: spec edits (`README.md` §5). The human then re-reviews the
+**Stage 3b — apply**: spec edits (`SKILL.md` §5). The human then re-reviews the
 affected sections; when a section flips back to `reviewed`, its red marking is removed
 in the same edit. Downstream work resumes against the revised sections per the
-downstream-approval rules in `skills/write-math-spec.md`.
+downstream-approval rules in `skills/write-math-spec/SKILL.md`.

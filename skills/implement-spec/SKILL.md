@@ -1,11 +1,20 @@
-# Skill: implement-spec
+---
+name: implement-spec
+description: >-
+  Implement a reviewed spec against its red-teamed test suite in five stages:
+  code generation, eye test, full test suite, documentation, and handoff to the
+  implementation red-team. Use when going from a reviewed spec with a
+  red-teamed test suite to a passing, documented implementation; and, for its
+  conventions (fail loudly outside the expected regime, peak memory is part of
+  the cost, no silent non-finite values), whenever writing or revising code in
+  src/ that implements a spec.
+argument-hint: "[spec path]"
+---
 
-> Use when going from a reviewed spec with a red-teamed test suite to a passing,
-> documented implementation, ready for the implementation red-team; and, for its
-> conventions, whenever writing or revising code in `src/` that implements a spec. Five
-> stages: code generation, eye test, full test suite, documentation, handoff to the
-> red-team. The goal is code whose every result is either right for the regime it was
-> built for or says that it is not.
+# Implement a spec
+
+The goal is code whose every result is either right for the regime it was
+built for or says that it is not.
 
 ## When to use
 
@@ -18,17 +27,17 @@ documentation in place: ready for the implementation red-team". Post-red-team re
 handled by `skills/red-team/implementation.md` (stages 3c and 3d).
 
 The conventions apply to every code change in `src/`, including those revisions.
-Randomness is in `skills/manage-randomness.md`.
+Randomness is in `skills/manage-randomness/SKILL.md`.
 
 ## Prerequisites
 
 - All relevant sections of the spec are at status `reviewed`.
 - The test suite in `tests/` has been red-teamed and is at its post-red-team state.
-- The spec's "Eye test" section (`skills/write-math-spec.md`) names a concrete eye test
+- The spec's "Eye test" section (`skills/write-math-spec/SKILL.md`) names a concrete eye test
   for this implementation. Older specs may not yet have one: see the fallback in stage 2.
 - An experiment directory exists at `experiments/<EXPERIMENT_ID>/` for the codegen log
   to live in. If not, create it before starting.
-- The session is oriented (`skills/start-session.md`).
+- The session is oriented (`skills/start-session/SKILL.md`).
 
 ## Conventions
 
@@ -104,7 +113,7 @@ everything; do not batch an array that cannot grow.
 ## Stage 1 — Code generation
 
 Generate the implementation from the relevant section of the spec, following the
-conventions above and `skills/manage-randomness.md`. The generated code should pass the
+conventions above and `skills/manage-randomness/SKILL.md`. The generated code should pass the
 test suite perfectly.
 
 - Keep a very compact codegen log at `experiments/<EXPERIMENT_ID>/CODEGEN_LOG.md` that
@@ -198,7 +207,7 @@ the human where the figure went. The human replies:
 test inline at this stage. Insert it at the beginning of the spec's test-suite section
 (a direct edit, no status flips; the human revises on review), then proceed as above.
 This branch exists only for migration: the convention going forward is that eye tests
-are decided during spec writing (`skills/write-math-spec.md`), not during
+are decided during spec writing (`skills/write-math-spec/SKILL.md`), not during
 implementation.
 
 ### Eye-test rejection: debugging branch
@@ -242,7 +251,7 @@ For each failure, the resolution is decided jointly. Possible actions, with no d
 - **Edit the test** if the test is wrong (rare at this stage, since the suite has been
   red-teamed, but possible).
 - **Edit the spec** if the failure reveals a spec ambiguity or error. Spec edits at this
-  stage follow the red-team convention (`skills/red-team/README.md` §5): red text,
+  stage follow the red-team convention (`skills/red-team/SKILL.md` §5): red text,
   revision-log entry, affected sections flipped to `draft`, and the human re-reviews
   before the work continues.
 - **Edit the eye-test definition** if the failure reveals that the eye test was checking
