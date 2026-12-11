@@ -259,6 +259,9 @@ symptom; the infinities were the bug, and they went on to break the next consume
   `.claude/skills/` so Claude Code loads it (see `skills/README.md`).
 - `tutorials/` — explainers for tools and mathematics.
 - `meta/` — notes about the workflow itself; material for the eventual guide.
+  `meta/workflow-overview.md` maps how the stages and skills fit together.
+- `bootstrap.py` — the workflow (AGENTS.md, skills, tool tutorials, templates) packed
+  into one script that sets up a new project in this shape; `--refresh` repacks it.
 
 ## Conventions
 

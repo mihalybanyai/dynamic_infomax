@@ -89,7 +89,7 @@ def live_documents() -> list[tuple[Path, str]]:
     keep the paths they were written with.
     """
     files = [ROOT / "AGENTS.md", ROOT / "README.md", ROOT / "GLOSSARY.md",
-             ROOT / "notes" / "README.md"]
+             ROOT / "notes" / "README.md", ROOT / "meta" / "workflow-overview.md"]
     files += sorted(SKILLS.rglob("*.md")) + sorted((ROOT / "tutorials").rglob("*.md"))
     files += sorted((ROOT / "docs").glob("*/README.md"))
     docs = [(f, f.read_text()) for f in files if f.exists()]
@@ -267,6 +267,24 @@ def c12_suppressions() -> list[str]:
     return bad
 
 
+def c13_bootstrap_pack() -> list[str]:
+    if not (ROOT / "bootstrap.py").exists():  # a project set up by it has none
+        return []
+    out = subprocess.run([sys.executable, "bootstrap.py", "--check"], cwd=ROOT,
+                         capture_output=True, text=True)
+    return [] if out.returncode == 0 else [out.stdout.strip() or out.stderr.strip()]
+
+
+def c14_overview_names_skills() -> list[str]:
+    overview = ROOT / "meta" / "workflow-overview.md"
+    if not overview.exists():
+        return ["meta/workflow-overview.md: missing"]
+    text = overview.read_text()
+    return [f"meta/workflow-overview.md: does not name {d.name}"
+            for d in sorted(p for p in SKILLS.iterdir() if (p / "SKILL.md").exists())
+            if d.name not in text]
+
+
 RULES = [
     ("C1", "every skill is linked from .claude/skills/", c1_skill_links),
     ("C2", "skills follow the Agent Skills format and are indexed", c2_skill_format),
@@ -280,6 +298,8 @@ RULES = [
     ("C10", "uv only: no pip install", c10_uv_only),
     ("C11", "nothing on the never-commit list is tracked", c11_never_committed),
     ("C12", "every warning suppression carries a comment (IR-3)", c12_suppressions),
+    ("C13", "bootstrap.py packs the current workflow files", c13_bootstrap_pack),
+    ("C14", "the workflow overview names every skill", c14_overview_names_skills),
 ]
 
 

@@ -121,6 +121,9 @@ in `AGENTS.md`. The skills that Claude follows are in `skills/`.
 If you are new here, read in this order:
 
 1. `AGENTS.md` — what we're doing and how
-2. `skills/README.md` — the procedural conventions Claude follows
-3. `meta/what-worked.md` — patterns that have proven useful
-4. `meta/what-didnt.md` — anti-patterns to avoid
+2. `meta/workflow-overview.md` — how the stages and skills fit together
+3. `skills/README.md` — the procedural conventions Claude follows
+4. `meta/what-worked.md` — patterns that have proven useful
+5. `meta/what-didnt.md` — anti-patterns to avoid
+
+To start a project of your own in this shape: `python bootstrap.py --path ../my_project`.

@@ -77,6 +77,13 @@ report-only mode: it changes nothing and lists every fix or removal as a proposa
   warnings filter, and bare or blanket `except` in `src/`, `tests/` and `experiments/`
   has a comment at the site. *Why:* IR-3. The check sees only that a comment is there;
   whether it justifies the suppression is for the reader.
+- **C13. `bootstrap.py` is current.** Its pack holds the repo's current workflow files;
+  the fix is `uv run python bootstrap.py --refresh`. *Why:* the old bootstrap shipped
+  copies of skills that had diverged for six months (`meta/audit-2026-12.md`); MB chose
+  to keep it updated rather than retire it (2026-12-11).
+- **C14. The workflow overview names every skill.** `meta/workflow-overview.md`
+  mentions each skill folder by name. *Why:* the overview had gone unchanged since
+  2026-05-19, through every restructuring since; MB chose to keep it updated (2026-12-11).
 - **M1. The red-team roster is current.** Compare the newest Claude models with the
   roster in `AGENTS.md`; a mismatch goes to the human, who edits the table. *Why:* the
   roster is not machine-discoverable, and Fable 5.2 had shipped unlisted by 2026-12-11
@@ -90,6 +97,10 @@ report-only mode: it changes nothing and lists every fix or removal as a proposa
   log, the artefact's status, `notes/README.md`); remove those, and list the removals in
   the report. Add nothing: the lists are MB's reminders to self, so work need not appear
   there to be done. *Why:* on 2026-12-11 three of their thirteen items were already done.
+- **M4. The workflow overview matches the skills.** Read `meta/workflow-overview.md`
+  against the skills and `AGENTS.md`'s *Test gates*: each step, artefact path and human
+  decision it shows should still be what the skills prescribe. *Why:* C14 sees only
+  names; a renamed stage or a moved artefact needs a reader.
 
 ## Adding or changing a rule
 
