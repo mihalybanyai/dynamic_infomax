@@ -1,114 +1,72 @@
-# Workflow structure
+# How work flows through this repo
 
-> Abstract diagrams of the project's workflow patterns. Companion to
-> `meta/workflow-overview.md`, which shows the concrete impl phase in
-> full detail. This file answers the prior question — "what *kind* of
-> process is this?" — at the level that generalises across all four
-> phases.
+> The map of the workflow: the stages a piece of research passes through, the skill that
+> runs each, the record each leaves, and where the human decides. The skills hold the
+> procedures; this file shows how they fit. Kept current by the weekly consistency check
+> (`skills/check-consistency/SKILL.md`, C14 and M4).
 
-The project's work happens in four phases (spec, tests,
-implementation, result). Each phase runs a variant of a single
-cycle: **inputs → generate → review → resolve**, repeated until no
-further changes are needed. The red-team is a structurally similar
-cycle that enters at *review* rather than *generate*. The four
-diagrams below show, in order: the phases, the cycle, the red-team
-variant, and the table that maps the abstract cycle onto each
-phase's concrete artifacts.
+## 1. The pipeline
 
-## 1. The four phases
-
-The project as a whole is a pipeline from notes to results, with
-each phase consuming the previous phase's stable output and
-producing its own.
+An idea becomes a spec, the spec becomes tests, the tests constrain the code, and the
+code runs the experiment. Each stage ends at a red team, and nothing downstream starts
+until the human has reviewed what it builds on (`AGENTS.md`, *Test gates*).
 
 ```mermaid
-flowchart LR
-    classDef phase fill:#f8f8f8,stroke:#333,color:#000
-    classDef future fill:#f8f8f8,stroke:#999,color:#666,stroke-dasharray: 4 2
-    classDef artifact fill:none,stroke:none,color:#555,font-style:italic
+flowchart TD
+    classDef artefact fill:#f8f8f8,stroke:#333,color:#000
+    classDef skill fill:#e8eef8,stroke:#1f4e79,color:#000
+    classDef human fill:#fff4cc,stroke:#b8860b,color:#000
+    classDef redteam fill:#e8d5e8,stroke:#7d3c98,color:#000
+    classDef record fill:#d5e8d4,stroke:#1f4e79,color:#000
 
-    P1[Spec phase]
-    P2[Tests phase]
-    P3[Impl phase]
-    P4[Result phase]
+    IDEA[/"idea · notes/"/]
+    KI[("specs/known-issues.md<br/>of the specs it builds on")]
+    WS{{"write-math-spec"}}
+    SPEC[/"spec · specs/NNN-*.md<br/>status table, revision log"/]
+    H1(["human: each section<br/>draft → reviewed"])
+    RTC{{"red-team · spec, conceptual<br/>(optional, before the algorithm)"}}
+    RTS{{"red-team · spec"}}
+    DT{{"derive-test-suite"}}
+    TESTS[/"tests · tests/test_NNN_*.py<br/>+ standalone eye-test script"/]
+    RTT{{"red-team · tests"}}
+    IS{{"implement-spec<br/>codegen → eye test → suite → docs"}}
+    H2(["human: approves<br/>the eye-test figure"])
+    CODE[/"code · src/ · docs/NNN/<br/>CODEGEN_LOG.md"/]
+    RTI{{"red-team · implementation"}}
+    DE{{"document-experiment<br/>+ manage-randomness"}}
+    RES[/"experiment · experiments/NNN/<br/>PLAN.md, run.py, REPORT.md"/]
+    RTR{{"red-team · result"}}
+    DONE(["established result"])
 
-    A1[/spec/]
-    A2[/spec + tests/]
-    A3[/spec + tests + code + docs/]
-    A4[/spec + tests + code + docs + result/]
+    IDEA --> WS
+    KI -.-> WS
+    WS --> SPEC --> H1
+    H1 --> RTC -.-> SPEC
+    H1 --> RTS --> DT --> TESTS --> RTT --> IS --> H2 --> CODE --> RTI --> DE --> RES --> RTR --> DONE
+    H2 -. rejected .-> IS
 
-    P1 --> A1 --> P2 --> A2 --> P3 --> A3 --> P4 --> A4
+    RTT -. route upstream .-> SPEC
+    RTI -. route upstream .-> TESTS
+    RTR -. route upstream .-> CODE
 
-    class P1,P2,P3 phase
-    class P4 future
-    class A1,A2,A3,A4 artifact
+    class IDEA,SPEC,TESTS,CODE,RES artefact
+    class WS,DT,IS,DE skill
+    class H1,H2,DONE human
+    class RTC,RTS,RTT,RTI,RTR redteam
+    class KI record
 ```
 
-Each phase's output is the *cumulative* state of the repository
-after that phase, not just the new artifact. This is the
-accumulation property that `workflow-overview.md` makes concrete
-for the impl phase: nothing is intermediate, every phase adds to
-the durable record. The result phase is dashed because it doesn't
-yet have a workflow file — its design space is anchored by
-diagram 4 below.
+Hexagons are skill runs, slanted boxes the artefacts they leave, rounded yellow boxes the
+human's decisions. Every red team adds one more: the human annotates each finding
+(`> M:`, or `> M?:` for "I can't evaluate this") before anything is applied. A finding
+that belongs to an earlier stage is routed back there (dashed arrows) rather than fixed in
+place; any red team can route to any earlier stage, and the diagram shows only the
+nearest.
 
-## 2. The generic cycle
+## 2. One cycle, two entries
 
-Every phase instantiates this cycle. The verbs are deliberately
-abstract; diagram 4 shows what each one becomes in each phase.
-
-```mermaid
-flowchart LR
-    classDef step fill:#f8f8f8,stroke:#333,color:#000
-    classDef decision fill:#fff4cc,stroke:#b8860b,color:#000
-    classDef terminal fill:#d5e8d4,stroke:#1f4e79,color:#000
-    classDef upstream fill:#fadbd8,stroke:#922b21,color:#000
-
-    IN([inputs])
-    G[generate]
-    R[review]
-    D{resolve<br/>each finding}
-    A[apply]
-    DI[dismiss]
-    UP[(route<br/>upstream)]
-    DONE([done])
-
-    IN --> G --> R --> D
-    D -- apply --> A --> G
-    D -- dismiss --> DI --> R2{any<br/>findings<br/>left?}
-    D -- route --> UP
-    R2 -- yes --> D
-    R2 -- no, all clear --> DONE
-    R -. no findings .-> DONE
-
-    class IN,DONE terminal
-    class G,R,A,DI step
-    class D,R2 decision
-    class UP upstream
-```
-
-The three structural features worth seeing here:
-
-- **The loop.** `apply → generate` is the cycle's heartbeat. The
-  cycle ends when a review pass surfaces no findings.
-- **Three resolutions per finding.** Apply (re-enter the cycle),
-  dismiss (record reason, finding closed), or route upstream
-  (this phase can't fix it; the relevant earlier-phase workflow
-  picks it up). The routing arrow is what keeps the cycle
-  honest — without it, a finding that doesn't belong here would
-  either be force-fixed (wrong) or silently dropped (worse).
-- **No "always proceed" arrow.** The cycle continues until no
-  findings remain. Exiting the cycle prematurely is not a
-  shortcut available in the abstract pattern, even though
-  individual phases may have additional gates (eye-test approval,
-  human re-review) layered on top.
-
-## 3. The red-team cycle
-
-A red-team is the same cycle with a different entry point: an
-artifact already exists, and a fresh-context reviewer enters
-the cycle directly at *review*. The first generate step is
-skipped; everything downstream is identical.
+Every stage runs the same cycle. The author enters at *generate*; a red team enters at
+*review*, with a fresh sub-agent whose context holds none of the author's reasoning.
 
 ```mermaid
 flowchart LR
@@ -118,120 +76,48 @@ flowchart LR
     classDef upstream fill:#fadbd8,stroke:#922b21,color:#000
     classDef entry fill:#e8d5e8,stroke:#7d3c98,color:#000
 
-    EXISTING([existing artifact])
-    SUB[red-team<br/>sub-agent]
-    R[review]
-    D{resolve<br/>each finding}
-    REGEN[regenerate]
-    DI[dismiss]
-    UP[(route<br/>upstream)]
-    DONE([done])
-
-    EXISTING --> SUB --> R --> D
-    D -- apply --> REGEN --> R
-    D -- dismiss --> DI --> R2{any<br/>findings<br/>left?}
-    D -- route --> UP
-    R2 -- yes --> D
-    R2 -- no, all clear --> DONE
+    IN([inputs]) --> G[generate] --> R[review]
+    EX([finished artefact]) --> SUB[fresh sub-agent] --> R
+    R --> D{resolve<br/>each finding}
+    D -- apply --> A[edit, mark red,<br/>log the revision] --> R
+    D -- dismiss --> DI[record why]
+    D -- route --> UP[(earlier stage)]
+    DI --> DONE([no findings left])
     R -. no findings .-> DONE
 
-    class EXISTING,DONE terminal
-    class R,REGEN,DI step
+    class IN,EX,DONE terminal
+    class G,R,A,DI step
     class SUB entry
-    class D,R2 decision
+    class D decision
     class UP upstream
 ```
 
-The differences from the generic cycle:
+- **Three resolutions per finding.** Apply, dismiss with a reason, or route to the stage
+  that owns it. Routing keeps a finding from being force-fixed in the wrong artefact.
+- **No exit while findings remain**, though stages add gates of their own (status flips,
+  the eye test).
+- **Every resolution leaves a trace in two places**: the edit, and a log, status row,
+  revision entry or annotation that says why. Changed text stays red until the human
+  approves it (`skills/red-team/SKILL.md` §6).
 
-- **Entry at review, not generate.** The red-team is invoked
-  *because* an artifact is finished; its job is to find what's
-  wrong with it. There is no initial generate step.
-- **The reviewer is a sub-agent**, not the human. This is the
-  load-bearing design feature: a fresh-context reviewer breaks
-  the anchoring bias the author's context carries. The human's
-  role moves to triage — annotating findings, deciding apply /
-  dismiss / route. Diagram 2's "review" step is human-led;
-  diagram 3's is sub-agent-led.
-- **Routing upstream is more common.** A red-team finding can
-  reveal that the *previous* phase's artifact was wrong, not
-  this one's. The impl red-team can route findings to the test
-  or spec red-team queue; the test red-team can route findings
-  to the spec red-team. The generic cycle has the routing arrow
-  too, but in the red-team it carries more traffic.
+## 3. What each stage leaves
 
-## 4. How each phase specialises the cycle
-
-The table below maps the abstract verbs onto each phase's
-concrete artifacts and actions. Reading across a row gives the
-phase's full cycle; reading down a column shows what each
-abstract step looks like across phases.
-
-| Phase | Inputs | Generate | Review | Resolve |
+| Stage | Skill | Leaves | The human decides | Red-team report |
 |---|---|---|---|---|
-| **Spec** | Project notes, references, prior specs | Write spec section-by-section, status `draft` | Human reads each section, flips status to `reviewed` or `needs-revision` | Revise section, re-flip to `draft`, log revision; or accept |
-| **Tests** | Reviewed spec | Write test file covering each "Properties to verify" entry | Human reviews tests against spec; property-to-test table is the checklist | Add / sharpen / drop tests; update property-to-test table |
-| **Impl** | Reviewed spec, red-teamed tests | Codegen file-by-file → eye-test figure → full suite → docs | Human approves eye-test figure; walks per-test results; reads docs | Edit code / spec / tests / eye-test definition / docs case by case; flip codegen log statuses; record decisions in testing notes |
-| **Result** | Reviewed spec + tests + code + docs (post-red-team) | *(forthcoming — likely: run experiment, produce figures, write result notes)* | *(likely: human inspects figures and conclusions against spec's claimed properties)* | *(likely: edit experiment config / re-run / revise result notes / route upstream if a claim doesn't hold)* |
-| **Spec red-team** | Reviewed spec | *(entry at review — no initial generate)* | Sub-agent reviews spec; produces redteam file | Annotate `> M:` / decide `> C:` / edit spec with red text + revision log + status flip back to draft |
-| **Tests red-team** | Reviewed spec + complete test file | *(entry at review)* | Sub-agent reviews tests against spec; produces redteam file | Annotate / decide; edit spec or tests or both; regenerate test file |
-| **Impl red-team** | Reviewed spec + passing tests + code + docs | *(entry at review)* | Sub-agent reviews code + docs against spec; produces redteam file | Annotate / decide; edit spec or code or docs or helper scripts; flip codegen-log files to pending-tests; re-run eye test + full suite; flip back to done |
+| Spec | `write-math-spec` | `specs/NNN-*.md` (status table, §0.1 in the human's words, revision log), `diagrams/NNN-*` | each section's status; §0.1 | `specs/NNN-*-redteam.md`; conceptual: `-redteam-conc*.md` |
+| Tests | `derive-test-suite` | `tests/test_NNN_*.py`, an eye-test script, the spec's property-to-test table | whether the tests say what the spec says | `tests/test_NNN_*-redteam.md` |
+| Implementation | `implement-spec` | `src/infomax/`, `docs/NNN-*/README.md` (design decisions, testing notes, call graph), `experiments/NNN-*/CODEGEN_LOG.md` | the eye-test figure; how each test failure is resolved | `docs/NNN-*/redteam-impl.md` |
+| Experiment | `document-experiment`, `manage-randomness` | `experiments/NNN-*/PLAN.md`, `run.py`, `output/provenance.json`, figures, `REPORT.md` | what the result means | `experiments/NNN-*/redteam-result.md` |
 
-Three things this table makes visible that the diagrams alone
-don't:
+All four red teams run through `skills/red-team/`: its `SKILL.md` holds what they share
+(the spawn gate, the sub-agent's rules, annotation, deciding, spec edits, red marking,
+routing), and one stage file each holds what is specific.
 
-- **The result phase's missing rows are a design surface, not a
-  gap.** The italicised entries are best guesses; the actual
-  result workflow will refine them. Anchoring them here means
-  the design conversation has a starting point ("does 'review'
-  in the result phase really mean inspecting figures, or
-  something else?").
-- **Resolution always touches at least two artifacts.** The
-  resolve column never lists a single edit — it's always
-  "edit X and update Y," where Y is typically a log or status
-  table or revision entry. This is the accumulation property
-  showing up at the per-cycle level: every change leaves a
-  trace.
-- **Red-team phases are not extra phases; they're variants of
-  their parent phase's cycle.** The bottom three rows are
-  indented under their parents conceptually — the spec red-team
-  is the spec phase's cycle re-entered at review with a
-  sub-agent reviewer. Treating red-teams as separate phases
-  would suggest the project has seven phases, which is the
-  wrong mental model. It has four phases and three red-team
-  cycles, all instantiating the same abstract pattern.
+## 4. The implementation stage in detail
 
-## Related
-
-- `meta/workflow-overview.md` — concrete detail diagram for the
-  impl phase. Where this file is a Rosetta stone, that one is a
-  reference manual for a single phase.
-- `workflows/implement-spec.md`,
-  `workflows/invoke-red-team-on-spec.md`,
-  `workflows/invoke-red-team-on-tests.md`,
-  `workflows/invoke-red-team-on-impl.md` — the concrete
-  workflows that instantiate the abstract cycles above.
-- `AGENTS.md` — the section that names the four phases and the
-  red-teaming convention this file abstracts.
-
-# The implementation and documentation phase
-
-> Visual summary of how the implementation and documentation
-> workflows fit together, from a spec at `reviewed` through to an
-> approved, red-teamed implementation. Two workflows are involved:
-> `workflows/implement-spec.md` and
-> `workflows/invoke-red-team-on-impl.md`. The diagram shows the
-> artifacts that exist at each point in the pipeline;
-> transformations are labelled with the workflow stage that
-> performs them.
-
-The structural logic of this pipeline is *accumulation*: every
-stage adds artifacts to the project's durable record without
-throwing earlier ones away. The codegen log, the design
-decisions, the testing notes, the red-team file — none of these
-are intermediate. They are the audit trail, and they survive the
-workflow. The diagram is organised to make this visible at a
-glance.
+The stage with the most steps. Boxes are the states of the repo, diamonds the steps that
+change them; italics mark the human's decisions. Nothing is intermediate: the codegen log,
+the design decisions, the testing notes and the red-team report are all kept.
 
 ```mermaid
 flowchart TD
@@ -240,35 +126,28 @@ flowchart TD
     classDef terminal fill:#d5e8d4,stroke:#1f4e79,color:#000
     classDef offramp fill:#fadbd8,stroke:#922b21,color:#000
 
-    S0["<b>Entry</b><br/>━━━━━━━━━<br/>spec ✓<br/>tests ✓"]
-    S1["<b>After codegen</b><br/>━━━━━━━━━<br/>spec ✓<br/>tests ✓<br/>code (new)<br/>CODEGEN_LOG (new)<br/>doc · design decisions (new)"]
-    S2["<b>After eye test</b><br/>━━━━━━━━━<br/>spec ✓<br/>tests ✓<br/>code<br/>CODEGEN_LOG · eye row ✓<br/>doc · design decisions<br/>eye-test file (new)<br/>eye-test figure (new)"]
-    S3["<b>After full suite</b><br/>━━━━━━━━━<br/>spec ✓<br/>tests ✓<br/>code · all files done<br/>CODEGEN_LOG · per-test hashes<br/>doc · design decisions<br/>doc · testing notes (if any)<br/>eye-test file, figure"]
-    S4["<b>After doc finalisation</b><br/>━━━━━━━━━<br/>everything above<br/>doc · call graph (new)<br/>doc · data flow (new)<br/>pyproject.toml, uv.lock updated"]
-    S5["<b>After red-team review</b><br/>━━━━━━━━━<br/>everything above<br/>redteam-impl.md (new)"]
-    S6["<b>After triage</b><br/>━━━━━━━━━<br/>spec (possibly revised)<br/>code (revised)<br/>doc (revised)<br/>CODEGEN_LOG · files pending-tests<br/>redteam-impl.md · M:/C: annotations"]
-    S7["<b>Approved</b><br/>━━━━━━━━━<br/>everything stable<br/>all files done<br/>per-test hashes refreshed<br/>redteam-impl.md committed"]
+    S0["<b>Entry</b><br/>spec ✓ · tests ✓ (red-teamed)"]
+    S1["<b>After codegen</b><br/>+ code · CODEGEN_LOG<br/>+ design decisions"]
+    S2["<b>After eye test</b><br/>+ eye-test figure"]
+    S3["<b>After full suite</b><br/>all files done · per-test hashes<br/>+ testing notes"]
+    S4["<b>After docs</b><br/>+ call graph · data flow"]
+    S5["<b>After red-team report</b><br/>+ redteam-impl.md"]
+    S6["<b>After triage</b><br/>spec, code, docs revised<br/>files back to pending-tests"]
+    S7["<b>Approved</b><br/>everything stable"]
 
-    T1{{"<b>implement-spec</b> · stage 1<br/>code generation,<br/>file-by-file commits"}}
-    T2{{"<b>implement-spec</b> · stage 2<br/>eye test<br/><i>human approves figure</i>"}}
-    T3{{"<b>implement-spec</b> · stage 3<br/>full suite, one-by-one<br/><i>human triages failures</i>"}}
-    T4{{"<b>implement-spec</b> · stage 4<br/>generate call graph,<br/>data flow diagram"}}
-    T5{{"<b>red-team-impl</b> · stage 1<br/>sub-agent reviews<br/>spec → docs → code"}}
-    T6{{"<b>red-team-impl</b> · stages 2 to 3c<br/>annotate M:, decide C:,<br/>edit spec/code/docs"}}
-    T7{{"<b>red-team-impl</b> · stage 3d<br/>re-run eye test + suite<br/><i>human approves figure</i>"}}
+    T1{{"implement-spec 1<br/>code generation, file by file"}}
+    T2{{"implement-spec 2<br/>eye test<br/><i>human approves the figure</i>"}}
+    T3{{"implement-spec 3<br/>full suite<br/><i>human triages failures</i>"}}
+    T4{{"implement-spec 4–5<br/>documentation, handoff"}}
+    T5{{"red-team 1<br/>sub-agent: spec → docs → code"}}
+    T6{{"red-team 2–3c<br/><i>human annotates, decides</i><br/>spec, code, docs edited"}}
+    T7{{"red-team 3d<br/>re-run eye test and suite"}}
+    UP[("earlier stage")]
 
-    UP[("upstream<br/>red-team queue")]
-
-    S0 --> T1 --> S1
-    S1 --> T2 --> S2
-    S2 --> T3 --> S3
-    S3 --> T4 --> S4
-    S4 --> T5 --> S5
-    S5 --> T6 --> S6
-    S6 --> T7 --> S7
-
+    S0 --> T1 --> S1 --> T2 --> S2 --> T3 --> S3 --> T4 --> S4
+    S4 --> T5 --> S5 --> T6 --> S6 --> T7 --> S7
     S2 -. eye test rejected .-> T1
-    S6 -. test-gap / spec-implication .-> UP
+    S6 -. test gap or spec implication .-> UP
 
     class S0,S1,S2,S3,S4,S5,S6 stage
     class S7 terminal
@@ -276,72 +155,32 @@ flowchart TD
     class UP offramp
 ```
 
-## Reading the diagram
+Collapsed here, in full in the skills: the test-failure branch inside T3
+(`skills/implement-spec/SKILL.md`, stage 3), the annotation cycle inside T6
+(`skills/red-team/SKILL.md` §4), and the per-file and per-test commits that make T1 and
+T3 many commits rather than one.
 
-**Boxes are states, not events.** Each rectangle describes the
-set of artifacts that exist and are current at that point in the
-pipeline. New artifacts (relative to the previous state) are
-marked `(new)`. Modified or progressed artifacts are noted with
-their new condition (e.g. "code · all files done"). This is the
-load-bearing structural feature: the pipeline produces a *growing*
-record, and the diagram lets you read off, at any stage, what the
-project repository contains.
+## 5. Around the pipeline
 
-**Diamonds are transformations, labelled with the workflow stage
-that performs them.** Italicised lines inside a diamond mark where
-the human has a substantive decision to make (approving an
-eye-test figure, triaging test failures, approving a re-run
-figure). All other transformations are mechanical from the
-human's perspective — they're invoked, but the human isn't the
-bottleneck.
+What keeps sessions, findings and the workflow itself in step.
 
-**The one looping back-edge.** Eye-test rejection (`S2 → T1`)
-sends the workflow back to codegen. In practice the rejection
-might touch just the code, or it might touch the spec or the
-eye-test definition — but from the diagram's perspective those
-are all "edit something and re-run from codegen," so they
-collapse into a single dashed back-arrow.
-`implement-spec.md` describes the branching options in prose.
+| Record | Written | Read |
+|---|---|---|
+| `meta/handoff.md` | at a session's end | by `start-session`, with the artefact named and its §0.1 checked |
+| `specs/known-issues.md` | when any later check finds a problem in a closed spec | before building on that spec, or reopening it (`write-math-spec`, step 2) |
+| the consistency check | weekly (scheduled, report only), at a spec's close, after moving files | by the human, who approves the proposed fixes |
+| `meta/workflow-issues.md` | when the workflow itself needs a change | at the start of substantial sessions |
+| `meta/what-worked.md`, `meta/what-didnt.md` | after a pattern proves itself, or fails | when revising a skill |
+| `README.md`, *TODO* | by MB, as reminders | pruned of done items by the consistency check (M3) |
+| `meta/audit-*.md` | at an infrastructure audit | when its proposals are taken up |
 
-**The one off-ramp.** Findings tagged `[test-gap]` or
-`[spec-implication]` during triage route to the corresponding
-upstream red-team queue rather than being acted on in place.
-This is the structural feature that distinguishes the
-implementation red-team from a linear pipeline — some of its
-output goes sideways, not forward. `invoke-red-team-on-impl.md`
-describes the routing mechanics.
-
-## What the diagram hides
-
-A few things are deliberately collapsed into single
-transformations to keep the overview readable. They live in the
-workflow files at full detail:
-
-- **Test-failure debugging inside `T3`.** Decisions to edit the
-  code, edit the test, edit the spec, or edit the eye-test
-  definition happen here, case by case. See `implement-spec.md`
-  stage 3 ("test-failure branch").
-- **Red-team triage inside `T6`.** The full
-  `> M:` / `> M?:` / `> C:` annotation cycle, the chat-discussion
-  resolution of uncertain findings, the
-  spec-edit-and-re-review sub-step. See
-  `invoke-red-team-on-impl.md` stages 2 through 3c.
-- **Per-file and per-test commit cadence.** The codegen log
-  accumulates row by row; `T1` and `T3` are not single commits
-  but many. See `implement-spec.md` stage 1 ("Codegen log
-  structure") and stage 3.
-
-If the diagram were to expand these, it would lose the property
-that makes it useful — a labmate reading it cold can see the
-shape of the whole process in one screen.
+`bootstrap.py` packs the workflow's files (AGENTS.md, the skills, the tool tutorials,
+templates for the rest) into one script that sets up a new project in this shape. It is
+regenerated from the repo with `uv run python bootstrap.py --refresh`, and the
+consistency check fails when it is out of date (C13).
 
 ## Related
 
-- `workflows/implement-spec.md` — transformations `T1` through
-  `T4` and states `S0` through `S4`.
-- `workflows/invoke-red-team-on-impl.md` — transformations `T5`
-  through `T7` and states `S4` through `S7`.
-- `workflows/invoke-red-team-on-spec.md` and
-  `workflows/invoke-red-team-on-tests.md` — the workflows the
-  `UP` node routes to.
-- `AGENTS.md` — the section that names this pipeline.
+- `AGENTS.md`: the conventions this file maps (*Test gates*, *Known issues of closed
+  specs*, *Repo consistency*, the iron rules).
+- `skills/README.md`: every skill, one line each.
