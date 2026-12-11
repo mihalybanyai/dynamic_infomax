@@ -84,6 +84,13 @@ without the other. Rules `C…` are checked by
 
 A rule is added when drift turns up that a check would have caught, and it cites that
 drift or the convention it enforces. Its check goes into `scripts/check_repo.py` under the
-same ID, or it is a manual `M…` rule when it cannot be mechanised. An exception is
-written into the check with its reason, never applied silently. Rules change like any
+same ID, or it is a manual `M…` rule when it cannot be mechanised. Rules change like any
 convention: by the human.
+
+## Exceptions
+
+An item that should not fail its rule goes into `EXCEPTIONS` in the script, with its
+reason; the run still lists it, marked `~`. There are two kinds:
+
+- **Older than the convention.** Artefacts made before a convention existed, or in its
+  first days, are not backfilled (MB, 2026-12-11).
