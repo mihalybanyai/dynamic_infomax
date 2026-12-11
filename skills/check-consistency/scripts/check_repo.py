@@ -162,7 +162,10 @@ def c3_live_paths() -> list[str]:
                     bad.append(f"{rel}:{n}: link to missing {target}")
                 elif anchor and dest.suffix == ".md" and anchor not in slugs(dest):
                     bad.append(f"{rel}:{n}: no heading #{anchor} in {dest.relative_to(ROOT)}")
-            for p in re.findall(r"`([^`\s]+)`", ln) if paths_too else []:
+            # Backticked paths, and bare ones with a file extension (README's to-do lists).
+            bare = re.findall(r"(?<![\w`(/.\[])((?:[\w.-]+/)+[\w.-]+\.[a-z]{1,4})\b",
+                              re.sub(r"`[^`]*`|\]\([^)]*\)", "", ln))
+            for p in (re.findall(r"`([^`\s]+)`", ln) + bare) if paths_too else []:
                 p = p.split("::")[0].rstrip(".,;:")
                 if not p.startswith(tuple(TOP)) or TEMPLATE.search(p):
                     continue

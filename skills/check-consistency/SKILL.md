@@ -40,8 +40,9 @@ without the other. Rules `C…` are checked by
   at most 1024 characters; it stays under 500 lines; `skills/README.md` lists it.
   *Why:* the Agent Skills format [read: agentskills.io/specification], so the skills work
   in other tools and repos.
-- **C3. Live paths resolve.** Every repo path and relative link in a live document
-  points at something that exists, heading anchors included. Live: `AGENTS.md`,
+- **C3. Live paths resolve.** Every repo path (backticked, or bare with a file
+  extension) and relative link in a live document points at something that exists,
+  heading anchors included. Live: `AGENTS.md`,
   `README.md`, `GLOSSARY.md`, `notes/README.md`, `skills/`, `tutorials/`,
   `docs/*/README.md`, and the links (not the bare paths, which may name files proposed or
   gone) in the Open section of `meta/workflow-issues.md`. *Why:* moving the skills on
@@ -81,6 +82,11 @@ without the other. Rules `C…` are checked by
   latest spec and experiment actually produced. *Why:* on 2026-12-11
   `document-experiment` still prescribed a `README.md` after each run, while experiments
   write a `REPORT.md`.
+- **M3. The README to-do lists hold nothing stale.** For each item under *TODO* and
+  *Artifacts in need of action* in `README.md`, check whether it is done or moot (the git
+  log, the artefact's status, `notes/README.md`); remove those, and list the removals in
+  the report. Add nothing: the lists are MB's reminders to self, so work need not appear
+  there to be done. *Why:* on 2026-12-11 three of their thirteen items were already done.
 
 ## Adding or changing a rule
 

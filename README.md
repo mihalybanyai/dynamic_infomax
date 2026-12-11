@@ -5,25 +5,21 @@ Research project on [one-line description here].
 ## TODO
 
 - Theory
-  - process annotated red team report on spec 002
   - discuss idea about Battaglia/Tenenbaum shedding light on how true and perceptual parameter geometries might differ
 - Experiment
   - create the folder structure
   - process handwritten notes
 - Meta-science
   - create the landing page
-- Technical
-  - red tem skills are very redundant
 
 ## Artifacts in need of action
 
-- specs/001-infomax-betting.md: review from 1.2 onward
 - notes/infomax_aprv_seed.md: review and generate spec
 - empirics/real_world_analogues.md: review and decide if implies action
 - notes/daisy_chain_derivation.md: review and resolve
 - notes/daisy_chain_causal_discovery.md: read and reconsider
 - notes/block-towers.md: develop after spec 002 is finished (candidate spec 003)
-- meta/plumbing_spec.md: read and review, the publication setup
+- meta/plumbing-spec.md: read and review, the publication setup
 
 ## Quick start
 
