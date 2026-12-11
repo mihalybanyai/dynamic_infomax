@@ -82,8 +82,7 @@ Text too long to review does not get reviewed; it gets waved through. So:
   own core objects. Glossary entries link to each other the same way.
 - **Deletion is cheap.** Git is the archive. Cut freely; the human sees the
   cuts in `git diff`.
-- **Archives are not reading obligations.** `transcripts/` and resolved
-  red-team files are records.
+- **Archives are not reading obligations.** Resolved red-team files are records.
 
 ### Epistemic tags
 
@@ -258,7 +257,6 @@ symptom; the infinities were the bug, and they went on to break the next consume
 - `skills/` — procedures for Claude (see `skills/README.md`).
 - `workflows/` — reusable prompts that orchestrate skills.
 - `tutorials/` — explainers for tools and mathematics.
-- `transcripts/` — raw conversation logs; the audit trail.
 - `meta/` — notes about the workflow itself; material for the eventual guide.
 
 ## Conventions
@@ -331,8 +329,8 @@ The environment is managed by [uv](https://docs.astral.sh/uv/).
 ### Git
 
 One logical change per commit: imperative mood, first line under 72
-characters, optional body with the *why*. Never commit secrets in
-`transcripts/` (see `.gitignore`). `meta/` is committed: it is the record of
+characters, optional body with the *why*. Never commit secrets or
+session transcripts (see `.gitignore`). `meta/` is committed: it is the record of
 how we worked.
 
 ### Spec status changes

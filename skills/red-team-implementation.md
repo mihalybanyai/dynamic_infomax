@@ -97,4 +97,4 @@ regenerated code must be verified against the suite before the pass closes.
 in every section the implementation covers, and the test suite is complete and passing.
 
 Extracted from the first implementation red-team (spec 000); the original reasoning is
-in `transcripts/`.
+in `transcripts/` in git history (removed from the tree on 2026-12-11).

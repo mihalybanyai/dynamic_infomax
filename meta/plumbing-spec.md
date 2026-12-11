@@ -147,7 +147,8 @@ render that may carry an MB preamble; if absent, the render shows a
 The Colophon is not decoration. The workflow is half the project, and it is
 the half labmates are most likely to want. Its prose slot is the descendant
 of MB's original statement of intent in
-`transcripts/000-initial-planning-chat.md`.
+`transcripts/000-initial-planning-chat.md` (in git history; removed from the tree on
+2026-12-11).
 
 ---
 

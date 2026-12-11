@@ -91,17 +91,6 @@ convention: experiment READMEs record the git commit hash of each spec
 they depend on. Add this to `skills/document-experiment.md` if needed,
 based on first-cycle experience.
 
-### Settle on transcript-capture conventions [conventions]
-
-*Opened 2026-05-17*
-
-Today's sessions need to be captured to `transcripts/` but the right
-mechanism hasn't been chosen. Candidates: (a) browser extension export
-to Markdown for chat.claude.ai sessions, (b) raw JSONL from
-~/.claude/projects/ for Claude Code, (c) Claude Code self-summarizing
-the previous session at the start of the next. Pick after a few
-sessions of seeing which captures actually get read back.
-
 ### Codify session-end routine after a few cycles [skills]
 
 *Opened 2026-05-17*
@@ -322,6 +311,15 @@ range is written into the log's status; the implementation red-team greps `src/`
 ## Resolved / dismissed
 
 <!-- Entries move here when closed, with a one-line resolution note. -->
+
+### Settle on transcript-capture conventions [conventions]
+
+*Opened 2026-05-17, dismissed 2026-12-11*
+
+Transcripts stopped being captured after 2026-05-19, and nobody read them back. Claude Code
+keeps its own session logs locally. `transcripts/` was removed from the tree and is now
+gitignored, since the repo is public (infrastructure audit, 2026-12-11); git history still
+holds it.
 
 ### Default to lightweight PDF tools in skills [skills]
 

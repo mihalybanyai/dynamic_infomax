@@ -120,8 +120,7 @@ the venv with `source .venv/bin/activate`.
 
 This project uses an LLM-assisted workflow designed for transparency between
 supervisors, students, and AI collaborators. The conventions are documented
-in `AGENTS.md`. The skills that Claude follows are in `skills/`. The audit
-trail of past sessions is in `transcripts/`.
+in `AGENTS.md`. The skills that Claude follows are in `skills/`.
 
 If you are new here, read in this order:
 

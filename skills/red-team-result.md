@@ -122,4 +122,4 @@ investigate, not verdicts, and push back on a confident `> M:` apply when a find
 wishlist item dressed as a concern.
 
 Extracted from the first result red-team (experiment `000-static-fig1`); the original
-reasoning is in `transcripts/`.
+reasoning is in `transcripts/` in git history (removed from the tree on 2026-12-11).
