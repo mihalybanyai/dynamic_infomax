@@ -8,7 +8,8 @@ use GitHub Issues on the repo.
 
 - Every entry has: a short title, status, date opened, category, and a
   paragraph of context.
-- Status: `open` / `in-progress` / `resolved` / `dismissed`.
+- Status: `open` / `in-progress` / `parked` / `resolved` / `dismissed`. Parked entries are
+  known and left alone on purpose, until the human takes them up.
 - Categories: `bootstrap`, `skills`, `conventions`, `tooling`, `meta`.
 - Resolved and dismissed entries stay in the file with a resolution
   note — they are the project's institutional memory.
@@ -23,61 +24,9 @@ address what's cheap, file what's not.
 
 ## Open
 
-### Revise write-math-spec skill after first 3 specs [skills]
+## Parked
 
-*Opened 2026-05-17*
-
-The current `skills/write-math-spec/SKILL.md` is a reasonable first guess at
-spec structure but is not yet informed by use. After three specs have
-been written and used (tested against, red-teamed, possibly implemented),
-review observations tagged `[spec-format]` in `meta/what-worked.md` and
-`meta/what-didnt.md`, then decide what to revise. Do not revise piecemeal
-in the meantime.
-
-### Evaluate status-table convention after a few specs [conventions]
-
-*Opened 2026-05-17*
-
-The status table in `skills/write-math-spec/SKILL.md` requires the human to
-flip per-section status by direct table edit. After three specs have
-been reviewed under this convention, evaluate: does it actually slow
-down rubber-stamping? Or has it become an empty ritual? If the former,
-keep. If the latter, redesign.
-
-### Evaluate downstream-approval gating after a few specs [conventions]
-
-*Opened 2026-05-17*
-
-The rules in `skills/write-math-spec/SKILL.md` gate test scaffolding behind
-Setup+Objective approval, property tests behind Derivation approval, and
-implementation behind Algorithm approval. These are conservative
-guesses. After three specs reach implementation, evaluate whether the
-gates were appropriate, too strict (causing workarounds), or too loose
-(letting unreviewed math drive code). Revise the skill accordingly.
-
-### Codify session-end routine after a few cycles [skills]
-
-*Opened 2026-05-17*
-
-Today established a rough session-end routine: dump transcript to
-`transcripts/`, write `meta/handoff.md`, commit and push, skim
-workflow-issues for open items. After this routine has been used
-several times, consider codifying as `skills/close-session.md`. Hold
-off on writing the skill until the routine has stabilized.
-
-*2026-12-11:* the transcript step is gone (transcripts are no longer captured). What
-remains in practice: update `meta/handoff.md`, commit; `skills/start-session/` is the
-other bookend.
-
-### Randomness/reproducibility conventions [conventions]
-
-*Opened 2026-05-18, in-progress*
-
-Skill `skills/manage-randomness/SKILL.md` written in v1 form before first use,
-because the conventions govern every code-touching action and
-retrofitting would be expensive. Pending: revise after first experiment
-actually runs against the conventions. Known v1 gaps documented at the
-bottom of the skill (CUDA non-determinism, parallelism, caching).
+*Parked by MB, 2026-12-12.*
 
 ### Reference handling: PDFs vs annotated bibliography [conventions]
 
@@ -128,43 +77,6 @@ revision is in flight (chance to land the section in the same edit),
 or when a cross-reference breakage is found that basename uniqueness
 would have caught.
 
-### Spawn-configuration gate vs autonomous invocation [skills]
-
-*Opened 2026-06-11*
-
-The red-team-spec spawn gate (print roster, wait for explicit "go")
-collided with an autonomous fire-and-forget trigger on 2026-06-10: the
-trigger named the model and effort inline, the session was flagged
-"user not watching; do not block on questions", and the main agent
-treated the named configuration as pre-ratification — printed the
-roster but spawned without pausing. The human did not intend that.
-Needed: an explicit reconciliation in `skills/red-team/SKILL.md` §1 (the gate's home since 2026-10-01) and the
-prompt template of `skills/red-team/spec.md` — e.g. a
-literal pre-ratification token ("gate: go") that a trigger must contain
-for the pause to be skipped, with the default remaining halt-at-gate
-even in autonomous sessions (the gate is the only effort-tier check;
-halting and resuming on the human's reply is the acceptable cost).
-
-*2026-10-17:* effort is now set at spawn (`skills/red-team/SKILL.md` §2), so
-the gate is no longer the effort check. It still guards the model
-version and the roster, so the reconciliation is still needed, at lower
-stakes.
-
-### Review brevity and epistemic-tag conventions after 3 sessions [conventions]
-
-*Opened 2026-10-01*
-
-Adopted in a meta-science session on 2026-10-01: session types, the
-necessity test with core/apparatus split, provenance tags (`[read: …]`,
-`[recalled]`, `[guess]`), and `## Minor` one-line lists in red-team
-reports (`AGENTS.md` *Brevity*, *Epistemic tags*; red-team skills). There
-are deliberately no word budgets. After three science sessions, check:
-are the tags used, and are they annoying? Is load-bearing content drifting
-into appendices or footnotes, and does the red-team catch it? Do Minor
-lists cut review time? Baseline to compare against: red-team files so far
-carry 106 `> M:` and 5 `> M?:` annotations; whether that ratio reflects
-real understanding or waving-through is the human's call.
-
 ### Visibility levels: private source repo, generated public repo [meta]
 
 *Opened 2026-10-01*
@@ -181,43 +93,75 @@ private, and generate the public publication repo from it, copying files
 across by an explicit allowlist. Until then, assume anything committed
 here is public, history included.
 
----
-
-### Specs outgrow what a reviewer can hold at once [conventions]
-
-*Opened 2026-11-21*
-
-While triaging the full red-team of spec 002, MB noted that the spec is now larger than
-can be held in memory at once. Its body runs to about 2,500 lines, and the revision log
-adds more than 1,100. Every finding therefore sends MB back to sections that are no
-longer remembered in enough detail. MB's suggested direction is modularity, for example
-a conceptual core in one file with the algorithm, the tests and the report in sibling
-files, or the revision log moved out of the spec. To be considered later, together with
-"Revise write-math-spec skill after first 3 specs", since it changes the spec format.
-
-*2026-11-21.* After re-reviewing the spec post red-team, MB sharpened the point: the
-problem is less the length of the text than the number of concepts and technical details,
-which is too large for a review to be useful. Splitting the text alone would not fix that;
-a spec may need to carry fewer concepts, or be split by concern.
-
-### A coverage promise without a test can be stubbed and still read "done" [conventions]
-
-*Opened 2026-12-03*
-
-Spec 002's coverage table (§4.2) promises exp-decay `p_ref` by quadrature at `D ≤ 4`, but
-its test subset (§5.4) runs T15(d) at `D = 2` only. The first implementation (`f8290d7`,
-2026-11-25) raised `NotImplementedError` at `D ≥ 3`, the tests passed, and `CODEGEN_LOG.md`
-marked `pref.py` "done" without the range. The gap was written down the same day, as DD-A2 in
-`docs/002-foreign-q-prediction/README.md` ("Not implemented yet"), but in no open list a
-later session reads. No tier's cast called `p_ref`, so the stub surfaced only when tier 2 was
-planned (2026-12-03). Candidate fixes: when a suite is derived,
-every coverage-table cell gets at least a smoke test at its largest promised `D`; a stub's
-range is written into the log's status; the implementation red-team greps `src/` for
-`NotImplementedError` outside abstract methods.
-
 ## Resolved / dismissed
 
 <!-- Entries move here when closed, with a one-line resolution note. -->
+
+### A coverage promise without a test can be stubbed and still read "done" [conventions]
+
+*Opened 2026-12-03, resolved 2026-12-13*
+
+Spec 002 promised exp-decay `p_ref` at `D ≤ 4` (§4.2) and tested it at `D = 2` only (§5.4),
+so a first implementation that raised `NotImplementedError` at `D ≥ 3` passed and was logged
+as done. `skills/derive-test-suite/` now asks for a test at the far end of every promised
+range, or a "no test yet" entry in the properties-to-tests table (MB).
+
+### Revise write-math-spec skill after first 3 specs [skills]
+
+*Opened 2026-05-17, resolved 2026-12-12*
+
+The skill has been revised throughout since this was opened: the eye test, sweep and
+report contracts (May 2026), the brevity, provenance and symbol rules (October), §0.1
+(November), the known issues of what a spec builds on and the split into `references/`
+(December). MB: thoroughly revised; close.
+
+### Evaluate status-table convention after a few specs [conventions]
+
+*Opened 2026-05-17, resolved 2026-12-12*
+
+Kept as it is: the status table works fine (MB).
+
+### Evaluate downstream-approval gating after a few specs [conventions]
+
+*Opened 2026-05-17, resolved 2026-12-12*
+
+Kept as they are: the gates work fine (MB).
+
+### Specs outgrow what a reviewer can hold at once [conventions]
+
+*Opened 2026-11-21, resolved 2026-12-12*
+
+MB's answer is an iron rule, IR-4 in `AGENTS.md`: a spec answers one question with the
+fewest concepts, and anything non-essential is weighed against the reader's mental
+capacity. `skills/write-math-spec/` step 3 scopes a spec by it before writing.
+
+### Codify session-end routine after a few cycles [skills]
+
+*Opened 2026-05-17, resolved 2026-12-12*
+
+`skills/start-session/`, *Ending*: file what is open, rewrite the handoff, commit.
+
+### Randomness/reproducibility conventions [conventions]
+
+*Opened 2026-05-18, resolved 2026-12-12*
+
+Randomness has caused no issue so far, and the rules stay (MB). What a new spec must do is
+say what issues its randomness can cause and how each is handled
+(`skills/write-math-spec/`, *Algorithm*). The known gaps are listed at the end of
+`skills/manage-randomness/`, each to be settled by the work that first meets it.
+
+### Spawn-configuration gate vs autonomous invocation [skills]
+
+*Opened 2026-06-11, dismissed 2026-12-12*
+
+The gate works fine as it is (MB). `skills/red-team/SKILL.md` §1 already makes the wait
+for an explicit "go" unconditional; the skip of 2026-06-10 is the only one recorded.
+
+### Review brevity and epistemic-tag conventions after 3 sessions [conventions]
+
+*Opened 2026-10-01, resolved 2026-12-12*
+
+Both conventions are kept: they work well enough for now (MB).
 
 ### Wire experiment commit hashes through to the report automatically [conventions]
 

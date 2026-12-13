@@ -49,7 +49,7 @@ report-only mode: it changes nothing and lists every fix or removal as a proposa
   heading anchors included. Live: `AGENTS.md`,
   `README.md`, `GLOSSARY.md`, `notes/README.md`, `skills/`, `tutorials/`,
   `docs/*/README.md`, and the links (not the bare paths, which may name files proposed or
-  gone) in the Open section of `meta/workflow-issues.md`. *Why:* moving the skills on
+  gone) in the Open and Parked sections of `meta/workflow-issues.md`. *Why:* moving the skills on
   2026-12-11 left about 70 stale paths, found by hand.
 - **C4. The lockfile is in sync.** `uv.lock` matches `pyproject.toml`. *Why:*
   `AGENTS.md`, *Dependencies*; the Stop hook meant to enforce it never blocks
