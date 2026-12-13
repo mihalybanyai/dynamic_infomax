@@ -51,3 +51,8 @@ and what to do when building on it.
   giving `θ = −∞` and `+∞` there, so `H = 0` and `1`: true values, but the site does not
   say so. Found 2026-12-11 by the consistency check (C12). *If building on it:* add the
   justification at the site, or handle the endpoints explicitly.
+- **KI-002-4. "Beyond Monte-Carlo error" was never given a number in the spec.** §3.7 reads
+  a gap "beyond Monte-Carlo error"; `report.py` takes that as two errors (`Z_READ = 2.0`),
+  and the closed `REPORT.md` still prints the choice as "To decide (MB)". Found 2026-12-13
+  when the November handoff's open threads were checked. *If building on it:* state the
+  number of errors a lead needs in the new spec, before any run.

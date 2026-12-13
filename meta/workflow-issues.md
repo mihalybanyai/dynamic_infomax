@@ -24,6 +24,18 @@ address what's cheap, file what's not.
 
 ## Open
 
+### The audit's proposals not yet decided [tooling]
+
+*Opened 2026-12-13*
+
+Most of `meta/audit-2026-12.md` has been carried out or ruled on. Not yet: the checks of
+its change 3, namely the Stop hook on the lockfile, which can never block a turn
+(`uv lock --check` exits 1, and only 2 blocks), a hook that refuses edits to a spec's §0.1,
+and a test that a fully reviewed spec holds no red marking; moving the code-only rules
+(IR-2, IR-3, code style, randomness) out of AGENTS.md into a rule file loaded only with
+code; and one agent definition per red-team reviewer in place of the roster. The hook's fix
+is one line. AGENTS.md has grown since, so the rule file matters more than it did.
+
 ## Parked
 
 *Parked by MB, 2026-12-12.*
