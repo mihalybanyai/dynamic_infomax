@@ -10,9 +10,9 @@ description: >-
 
 # Manage randomness
 
-> **Status**: v1, written before first use. Expect revisions after the
-> first one or two experiments actually run. See workflow-issues entry
-> "Randomness/reproducibility conventions".
+Every new spec whose algorithm draws random numbers says what issues the randomness can
+cause and how each is handled (`skills/write-math-spec/SKILL.md`, *Algorithm*). The rules
+below cover the code.
 
 ## Why this exists
 
@@ -184,8 +184,7 @@ directory at the start of the run. Minimal contents:
 start of the run, otherwise `dirty` (and a result from a dirty
 repository should be considered a draft result). The
 `spec_commit_hashes` field is the answer to "which version of the spec
-did this run depend on" — see the workflow-issues entry on
-experiment-to-spec-commit traceability.
+did this run depend on".
 
 A small helper for generating this should live in
 `src/infomax/provenance.py` (or wherever — adjust to fit the import
@@ -252,10 +251,10 @@ and the rules are followed. When reviewing code, look for violations
 (`np.random.rand`, `torch.randn` without generator, missing
 provenance.json) as a checklist item.
 
-## v1 limitations
+## Not specified yet
 
-Things this skill does not yet specify, which we'll revise once we've
-hit them:
+Decide these in the spec or experiment that first meets them, then add the
+convention here:
 
 - Torch CUDA non-determinism (which goes beyond seeds: `torch.use_deterministic_algorithms(True)`, etc.).
 - Parallelism: when work is parallelised across processes/workers, each
@@ -264,6 +263,3 @@ hit them:
   through worker pools aren't worked out here.
 - Caching of expensive random computations (so reproducibility coexists
   with not regenerating the same arrays every run).
-
-These are documented as open issues in the corresponding workflow-issues
-entry rather than half-answered here.

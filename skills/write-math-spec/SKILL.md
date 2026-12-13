@@ -74,6 +74,11 @@ to any particular tensor shape convention. It describes the math.
    - **Algorithm** — pseudocode. Use plain numbered steps with mathematical
      notation. If a data-flow or control-flow diagram would clarify the
      algorithm, include one (see [references/visuals.md](references/visuals.md)).
+     If any step draws random numbers (sampling, Monte Carlo, random starts), say what
+     issues that can cause and how each is handled: the estimates' error against the
+     differences the spec reads, whether compared quantities share their draws, and what
+     another seed or another number of workers would change
+     (`skills/manage-randomness/SKILL.md`).
    - **Properties to verify** — what an implementation should satisfy. These
      become the test suite. Be specific: "the loss is invariant under
      permutation of the batch dimension" is good; "it should work" is not.
