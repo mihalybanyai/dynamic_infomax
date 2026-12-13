@@ -1,18 +1,20 @@
 ---
 name: start-session
 description: >-
-  Restore context at the start of a session: read the handoff, skim the open
-  workflow issues, read the named artefact, check a spec's §0.1 against its
-  body, summarise, declare the session type, and wait for the human. Use when
+  Open and close a session. At the start, restore context: read the handoff,
+  skim the open workflow issues, read the named artefact, check a spec's §0.1
+  against its body, summarise, declare the session type, and wait for the human.
+  At the end, file what is left open, rewrite the handoff and commit. Use when
   the human opens a new session, or resumes one after long enough that context
   may have slipped, by naming the artefact to work on (e.g. "Continuing work on
-  dynamic_infomax: specs/003-….md").
-argument-hint: "[artefact to work on]"
+  dynamic_infomax: specs/003-….md"); and when the human says the session is
+  ending.
+argument-hint: "[artefact to work on | end]"
 ---
 
-# Start a session
+# Start a session, and end it
 
-## Procedure
+## Starting
 
 `AGENTS.md` is loaded automatically. Then:
 
@@ -30,14 +32,31 @@ argument-hint: "[artefact to work on]"
 If the human names the model the session must run on, print your declared identity first
 and stop if it differs.
 
-## Why
-
 The summarise-before-acting step is deliberate: it surfaces misalignments between what
 Claude thinks the state is and what it is, before any tool call that might compound a
 misunderstanding.
 
-## The bookend
+## Ending
 
-At the end of a session, `meta/handoff.md` is updated so the next start reads something
-current. The session-end routine is not codified yet (workflow issue "Codify
-session-end routine").
+When the human says the session is ending:
+
+1. **File what is left open**, each item where a later session will look for it: a problem
+   in a closed spec in `specs/known-issues.md`; a change the workflow needs in
+   `meta/workflow-issues.md`; everything else in the handoff.
+2. **Rewrite `meta/handoff.md`** for where the project stands now. Replace the old one (git
+   keeps it), carrying over only what is still open. Its parts:
+   - the title `# Handoff — <date>`, then the session type and what the session did, with
+     anything done in the other territory;
+   - **Where we left off**: the state of the work, with commits; what is running or
+     uncommitted, and how to pick it up;
+   - **Open threads (decisions for the human)**: numbered, including any §0.1 mismatch still open;
+   - **Next session — start here**: the first steps, in order.
+3. **Commit** the session's work and the handoff, in separate commits. Leave the human's own
+   uncommitted changes alone, and name them. Push only if asked.
+4. **Tell the human** in a few lines what was committed, what is not, and what the next
+   session starts with.
+
+A session that changed nothing the next one needs to know leaves the handoff as it is. A
+handoff found stale at the start of a session is rewritten at its end: the one of
+2026-11-29 was still in place after spec 002 closed on 2026-12-07, pointing the next
+session at work long done.

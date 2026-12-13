@@ -12,7 +12,8 @@ that wait for the human.
 
 ## Current skills
 
-- `start-session/` — opening a session: handoff, artefact, §0.1 check, summary, wait
+- `start-session/` — opening a session (handoff, artefact, §0.1 check, summary, wait) and
+  ending it (file what is open, rewrite the handoff, commit)
 - `write-math-spec/` — turning an idea into a specification in `specs/`; the
   section-specific rules (typesetting, visuals, properties to verify, report) are in
   `references/`
