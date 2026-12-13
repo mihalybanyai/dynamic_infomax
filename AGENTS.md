@@ -239,6 +239,33 @@ the arithmetic that exposed it. (3) Add a test that the case now stays finite.
 **Anti-pattern.** "`inf − inf` gives NaN here, so take it as `+inf`." The NaN was the
 symptom; the infinities were the bug, and they went on to break the next consumer.
 
+#### IR-4 — A spec stays small enough to hold in mind
+
+**Rule.** A spec answers one question, with the fewest concepts that can answer it. A
+concept is whatever the reader must keep in mind to judge the rest: a prior, a model, a
+score, a condition, a tier, a definition. Anything the question can be answered without is
+non-essential. It stays out by default, and goes in only when the human decides it is
+worth its cost in the reader's mental capacity. Motivating failure: at some 3,600 lines,
+spec 002 was too large for a review to be useful, because of the number of its concepts
+more than its length (MB, 2026-11-21); it closed at 4,375.
+
+This binds even when the addition is small, cheap to compute, already supported by the
+code, interesting, or asked for by a red-team finding. Each addition looks affordable
+alone; the cost is in the sum, and every later section pays it again.
+
+**Scope.** Specs, and what grows out of them: test suites, experiments, reports. A
+correction to what is already there is not an addition.
+
+**Action.** (1) Before writing, agree the question and the smallest cast with the human,
+and say what each member is needed for. (2) Before adding a concept, say what the question
+loses without it. If nothing, leave it out: give it a line in `notes/parked_ideas.md`, or
+propose a follow-up spec. If it still seems worth having, ask the human, naming what it adds
+to keep in mind and what could go in exchange. (3) When the human can no longer hold the
+spec in mind, stop adding, and propose a cut or a split by question.
+
+**Anti-pattern.** "The code already handles it, so adding one more prior costs almost
+nothing." It costs the reader one more thing to hold, in every comparison from then on.
+
 ## Directory map
 
 - `GLOSSARY.md` — definitions of terms used across the repo; documents link here.

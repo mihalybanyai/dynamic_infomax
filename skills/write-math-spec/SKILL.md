@@ -33,18 +33,22 @@ to any particular tensor shape convention. It describes the math.
    definitions, code or results this one uses, read its entries in
    `specs/known-issues.md` (`AGENTS.md`, *Known issues of closed specs*). Put each that
    could bear on this spec in front of the human before writing the sections it
-   affects, and list it in §0 (step 5): its ID, why it matters here, and how this spec
+   affects, and list it in §0 (step 6): its ID, why it matters here, and how this spec
    handles it (fixes it, works around it, or does not depend on it).
 
-3. **Name the spec.** `specs/NNN-short-name.md`, where NNN is a zero-padded
+3. **Scope it to one question** (`AGENTS.md`, IR-4). Before writing, put to the human the
+   question the spec answers, the smallest cast that can answer it (priors, models,
+   scores, conditions) with what each is needed for, and what was left out.
+
+4. **Name the spec.** `specs/NNN-short-name.md`, where NNN is a zero-padded
    sequence number. Look at the existing files to pick the next number.
 
-4. **Open with a status table.** Every spec begins with a status table
+5. **Open with a status table.** Every spec begins with a status table
    immediately after the title. The table is the single source of truth
    for which sections have been reviewed and what downstream work is
    permitted. See "Status table" below.
 
-5. **Structure the spec with these sections, in order.** Number the
+6. **Structure the spec with these sections, in order.** Number the
    top-level content sections from `0` (`## 0. Context`, `## 1. Setup`,
    …); subsections are `### X.Y` and subsubsections `#### X.Y.Z` (see
    "Numbering and links"). A spec needs at least:
@@ -53,7 +57,7 @@ to any particular tensor shape convention. It describes the math.
      writes and edits (`AGENTS.md`, *Human summary (§0.1)*): in a new spec,
      leave the heading with a one-line placeholder, and check the body
      against it whenever you edit the spec. Then the introduction: at most
-     three lines on what the spec establishes or tests; then what problem
+     three lines on the one question the spec answers (step 3); then what problem
      this solves, what came before, and the known issues it inherits from the
      specs it builds on (step 2).
    - **Setup** — definitions of all symbols. Use a notation table if there are
@@ -98,7 +102,7 @@ to any particular tensor shape convention. It describes the math.
    - **Revision log** — appended below as the spec is revised. See
      "Revision log" below.
 
-6. **Ask before guessing.** If the source is ambiguous on a definition or
+7. **Ask before guessing.** If the source is ambiguous on a definition or
    choice, ask the human collaborator. Do not silently pick a convention.
 
 ## Brevity and provenance
