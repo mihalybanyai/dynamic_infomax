@@ -37,6 +37,12 @@ tests is very likely correct.
      analytically. These are the most valuable tests; spend time finding them.
    - **Consistency tests** — outputs that should agree across different code
      paths (e.g., a vectorized implementation should match a scalar one).
+   - **Promised ranges** — every range the spec promises (a dimension, a sample
+     size, a model family) gets at least one test at its far end, if only a
+     smoke test that the result is finite and valid. Where that costs too much,
+     the gap goes into the properties-to-tests table. Otherwise a stub passes
+     the suite: spec 002 promised a prior at `D ≤ 4` and tested it at `D = 2`,
+     and an implementation that stopped at `D = 2` was logged as done.
 
 4. **Use `pytest`.** Each test is one function `def test_...():`. Group
    related tests in a class if it helps. Use `pytest.fixture` for shared
@@ -88,6 +94,8 @@ Conventions:
 - If multiple tests verify a property, list all of them, comma-separated.
 - If a property is verified only weakly (e.g., on a single input where
   many would be needed), note this: `test_x (single input only)`.
+- If a promised range has no test at its far end, say where the tests stop:
+  `test_x`, then `*no test yet: D = 3, 4*`.
 - If no test verifies a property, write `*no test yet*` in italics. The
   italic markup makes gaps grep-able and visually distinct.
 - If a property is intentionally not testable (e.g., a claim about
