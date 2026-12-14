@@ -16,9 +16,8 @@ use GitHub Issues on the repo.
 
 ## Review cadence
 
-Skim this file at the start of each significant session, particularly
-before starting a new spec or experiment. Quick scan of open items;
-address what's cheap, file what's not.
+None fixed: sessions no longer start by skimming this file
+(`skills/start-session/SKILL.md`). Read the open items when the workflow itself is the work.
 
 ---
 

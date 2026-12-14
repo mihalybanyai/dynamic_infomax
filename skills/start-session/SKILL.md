@@ -2,8 +2,8 @@
 name: start-session
 description: >-
   Open and close a session. At the start, restore context: read the handoff,
-  skim the open workflow issues, read the named artefact, check a spec's §0.1
-  against its body, summarise, declare the session type, and wait for the human.
+  read the named artefact, check a spec's §0.1 against its body, summarise,
+  declare the session type, and wait for the human.
   At the end, file what is left open, rewrite the handoff and commit. Use when
   the human opens a new session, or resumes one after long enough that context
   may have slipped, by naming the artefact to work on (e.g. "Continuing work on
@@ -20,13 +20,12 @@ argument-hint: "[artefact to work on | end]"
 
 1. **Read `meta/handoff.md`**: where the last session left off. Where the human says the
    handoff is stale on a point, rely on the current files, not the handoff.
-2. **Skim `meta/workflow-issues.md`** for open items relevant to today's task.
-3. **Read the artefact** the human names, and the skill(s) that govern today's work.
-4. **If the artefact is a spec**, check its body against its `### 0.1 Human summary` and
+2. **Read the artefact** the human names, and the skill(s) that govern today's work.
+3. **If the artefact is a spec**, check its body against its `### 0.1 Human summary` and
    report any mismatch first (`AGENTS.md`, *Human summary (§0.1)*).
-5. **Summarise** in two short paragraphs: (a) the state of the project, (b) the
+4. **Summarise** in two short paragraphs: (a) the state of the project, (b) the
    immediate task. Declare the session type (`AGENTS.md`, *Session types*).
-6. **Wait** for the human to confirm before taking any action. If the summary is wrong,
+5. **Wait** for the human to confirm before taking any action. If the summary is wrong,
    the human corrects it; re-summarise before proceeding.
 
 If the human names the model the session must run on, print your declared identity first
