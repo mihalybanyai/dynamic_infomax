@@ -91,6 +91,16 @@ report-only mode: it changes nothing and lists every fix or removal as a proposa
   log, the artefact's status, `notes/README.md`); remove those, and list the removals in
   the report. Add nothing: the lists are MB's reminders to self, so work need not appear
   there to be done. *Why:* on 2026-12-11 three of their thirteen items were already done.
+- **M4. The parked ideas are still parked.** For each entry of `notes/parked_ideas.md`, look
+  for work that has overtaken it since its date: a note, a proto-spec, a spec, an experiment's
+  report, or a later entry that answers it, builds it, or contradicts what it assumes. A link
+  from a proto-spec does not count: the stub draws on the entry, which stays. For each one
+  overtaken, name what overtook it and propose one of three: delete it, cut it to what is still
+  open, or replace it by a pointer. MB decides, and links to a deleted entry are repointed
+  (`grep -rn 'parked_ideas.md#'`). *Why:* MB's request, 2026-12-13; that day the entry on
+  particle `p*` still offered spec 002 a Python solver beyond the grid, which spec 002 had
+  built in November.
+
 ## At a spec's close
 
 `bootstrap.py` and the workflow overview are updated once per spec, not weekly (MB,
