@@ -45,9 +45,6 @@ commits and name them in the handoff. An item from the other territory left
 unhandled becomes an entry under "Open" in `meta/workflow-issues.md` (title,
 date, category, one paragraph) or, for science, a GitHub issue or the handoff.
 
-At the start of a substantial session, skim `meta/workflow-issues.md` for
-relevant open items. Address what's cheap inline; note the rest in your plan.
-
 ### Brevity
 
 The ideal is Seb Krier's one-page *On Brevity*
@@ -270,7 +267,8 @@ nothing." It costs the reader one more thing to hold, in every comparison from t
 
 - `GLOSSARY.md` — definitions of terms used across the repo; documents link here.
 - `notes/` — ideas and sketches we develop; `notes/README.md` maps where each came from
-  and what it fed.
+  and what it fed. `notes/proto-specs/` holds a stub for each direction that could become
+  the next spec.
 - `resources/` — pre-existing material: papers, prior drafts, LaTeX sources.
 - `literature/` — map of the field: clusters of prior work, what our claims take from
   each, and what the human should read.
@@ -427,13 +425,14 @@ spawn-configuration gate (§1).
 |---|---|---|---|
 | Claude Fable 5.2 | conceptual — experimental | Max | not included in Pro tier without usage credits |
 | Claude Opus 5.5 | conceptual — primary | Max | all paid tiers (not free) |
-| Claude Opus 4.8 | conceptual — diversity | Max | all paid tiers (not free) |
+| Claude Opus 5 | conceptual — diversity | Max | all paid tiers (not free) |
 
 Mechanical sibling red-teams (tests, implementation) may use a cheaper model
 (the latest Sonnet); the conceptual spec red-team does not.
 
 **Last verified:** 2026-12-11 (human), except Fable 5.2's tier and availability,
-carried over from Fable 5.1. The spawn-configuration gate prints
+carried over from Fable 5.1, and Opus 5's availability, carried over from Opus 4.8
+(row changed 2026-12-14, MB). The spawn-configuration gate prints
 this table at every invocation and refreshes this date on "go", so a stale
 roster (a model shipped, a tier changed) is caught by the human noticing it,
 not by an automated check. Update the cells by direct edit.
