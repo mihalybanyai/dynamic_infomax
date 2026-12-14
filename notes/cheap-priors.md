@@ -12,8 +12,9 @@ under `p*` none more than 0.03
 (*The worst case*). Mass on faces alone does not do it (Jeffreys collapsed onto faces does worse than
 Jeffreys). With the cheap `p*`, an assumed-budget sweep shows the true budget is the minimax
 choice: a larger one gains about 0.06 nats on average and loses up to 0.36 in the worst row.
-**Shelved** (MB, 2026-12-03): spec 002's implementation round closes without `pmp*`; this note
-and its open questions are revisited in the daisy chain spec.
+**Shelved** (MB, 2026-12-03): spec 002's implementation round closed without `pmp*`. This note
+and its open questions now belong to the
+[algorithmic proto-spec](proto-specs/algorithmic-infomax.md) (MB, 2026-12-13).
 
 *Origin: MB's questions in chat, 2026-11-30, after spec 002's priors figures: what does
 discreteness buy, and is there a dumb algorithm that puts mass on faces cheaply and comes close
@@ -263,7 +264,7 @@ up to 0.7 nats of worst case: the averages need atoms in the right regions, the 
 them at the right spots. Discreteness itself buys nothing the averages can see; the net is
 discrete only because Blahut–Arimoto works on a finite support.
 
-## Open, shelved for the daisy chain spec
+## Open
 
 - **The cone with a face-seeded pool**: its faces are a box's, trivial to draw; whether that
   closes the cone's 0.03–0.08 nats as it closed exp-decay's drift.

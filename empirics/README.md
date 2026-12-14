@@ -51,8 +51,8 @@ Each lead below gets its own file once someone works on it.
   position noise of 0.2 of a block's side [read: Battaglia, Hamrick & Tenenbaum 2013].
   That noise is a measured budget, and viewing time is a candidate way to vary it
   [guess]. Geometry and next steps are in
-  [`notes/block-towers.md`](../notes/block-towers.md); parked until spec 002 is
-  finished.
+  [`notes/block-towers.md`](../notes/block-towers.md); a candidate for the next spec
+  ([proto-spec](../notes/proto-specs/block-towers.md)).
 - **Older material**, written for spec 001's betting framing:
   [`real_world_analogues.md`](real_world_analogues.md) covers clinical
   trials, foraging, probability weighting and categorical perception.

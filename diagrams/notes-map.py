@@ -39,7 +39,7 @@ def d(month: int, day: int) -> date:
 # Time axis: May and June at 1.5 units per day, the summer squeezed to GAP units,
 # autumn at 1.1 units per day.
 A0, A1 = d(5, 14), d(6, 13)
-B0, B1 = d(9, 20), d(12, 2)
+B0, B1 = d(9, 20), d(12, 14)
 GAP = 5.0
 SA, SB = 1.5, 1.1
 
@@ -73,7 +73,19 @@ GROUPS = [
              [d(5, 25), d(5, 29), d(5, 30)], "reviewed"),
             ("s002", "002  Does p* predict a foreign q?", "specs/002-foreign-q-prediction.md",
              [d(6, 1), d(6, 3), d(6, 4), d(6, 5), d(6, 6), d(10, 1), d(10, 4), d(10, 5),
-              d(10, 6), d(10, 25), d(10, 26), d(11, 6)], "draft, in review"),
+              d(10, 6), d(10, 25), d(10, 26), d(11, 6), d(11, 10), d(11, 13), d(11, 20),
+              d(11, 21), d(11, 24), d(11, 25), d(11, 26), d(11, 27), d(11, 28), d(11, 29),
+              d(11, 30), d(12, 3), d(12, 4), d(12, 6), d(12, 7)], "closed 7 Dec"),
+        ],
+    ),
+    (
+        "Proto-specs",
+        INK,
+        [
+            ("ptow", "Block towers", "proto-specs/block-towers.md", [d(12, 13)], "probably first"),
+            ("pdai", "Daisy chain", "proto-specs/daisy-chain.md", [d(12, 13)], "candidate"),
+            ("palg", "Algorithmic infomax", "proto-specs/algorithmic-infomax.md", [d(12, 13)],
+             "candidate"),
         ],
     ),
     (
@@ -89,17 +101,18 @@ GROUPS = [
             ("pred", "Held-out log-loss as the score", "prediction_objective_for_priors.md",
              [d(5, 31), d(6, 1)], "merged into 002"),
             ("qfam", "Picturing the natures q", "q-family-visualisation.md",
-             [d(6, 6), d(10, 5)], "open: 002 OQ-2"),
+             [d(6, 6), d(10, 5), d(11, 6)], "background to 002"),
             ("budg", "What knowing the budget is worth", "budget-value-of-information.md",
-             [d(10, 25), d(10, 26)], "in 002; threads open"),
+             [d(10, 25), d(10, 26), d(11, 6)], "in 002; threads open"),
             # parked_ideas.md was created empty on 4 Oct; its entries come from the budget
             # note and from the chat on spec 002's conc04 red-team.
             ("park", "Parked ideas", "parked_ideas.md",
-             [d(10, 4), d(10, 25), d(10, 26), d(11, 9)], "running list"),
+             [d(10, 4), d(10, 25), d(10, 26), d(11, 10), d(11, 13), d(11, 26), d(11, 30), d(12, 6),
+              d(12, 13)], "running list"),
             ("towr", "Block towers: a candidate family", "block-towers.md",
-             [d(11, 10)], "parked until 002 is done"),
+             [d(11, 10), d(12, 13)], "in a proto-spec"),
             ("chp", "Cheap priors that do what p* does", "cheap-priors.md",
-             [d(11, 30)], "open: before 002's tier 2"),
+             [d(11, 30), d(12, 1), d(12, 3), d(12, 13)], "in a proto-spec"),
         ],
     ),
     (
@@ -107,9 +120,9 @@ GROUPS = [
         THREAD_2,
         [
             ("dcd", "Daisy chain: state and derivation gap", "daisy_chain_derivation.md",
-             [d(5, 25), d(6, 3), d(10, 20), d(10, 29)], "active, no spec"),
+             [d(5, 25), d(6, 3), d(10, 20), d(10, 29), d(12, 13)], "in a proto-spec"),
             ("dcc", "Daisy chain as self-made tasks", "daisy_chain_causal_discovery.md",
-             [d(5, 28), d(10, 20)], "speculative, no spec"),
+             [d(5, 28), d(10, 20)], "speculative"),
         ],
     ),
     (
@@ -147,7 +160,7 @@ MOVES = [("rwa", d(10, 4), "moved from notes/")]
 REDTEAMS = {
     "s000": [d(5, 17)],
     "s001": [d(5, 30)],
-    "s002": [d(6, 2), d(6, 4), d(6, 11), d(11, 6)],
+    "s002": [d(6, 2), d(6, 4), d(6, 11), d(11, 6), d(11, 20)],
 }
 
 # The budget note's chat thread ran before the note was committed.
@@ -180,9 +193,13 @@ LINKS = [
     (("budg", d(10, 26)), ("s002", d(10, 26)), INTO, 0.15),
     (("budg", d(10, 26)), ("ant", d(10, 29)), LED, -0.12),
     (("dcd", d(10, 29)), ("ant", d(10, 29)), LED, 0.2),
-    (("s002", d(11, 6)), ("park", d(11, 9)), LED, -0.3),
-    (("park", d(11, 9)), ("towr", d(11, 10)), LED, -0.5),
-    (("s002", d(11, 6)), ("chp", d(11, 30)), LED, -0.2),
+    (("s002", d(11, 6)), ("park", d(11, 10)), LED, -0.3),
+    (("park", d(11, 10)), ("towr", d(11, 10)), LED, -0.5),
+    (("s002", d(11, 30)), ("chp", d(11, 30)), LED, -0.2),
+    (("towr", d(11, 10)), ("ptow", d(12, 13)), LED, 0.2),
+    (("dcd", d(10, 29)), ("pdai", d(12, 13)), LED, 0.2),
+    (("chp", d(12, 3)), ("palg", d(12, 13)), LED, 0.2),
+    (("park", d(12, 6)), ("palg", d(12, 13)), LED, 0.2),
 ]
 
 ROW_H = 1.0
@@ -210,7 +227,7 @@ def build() -> plt.Figure:
     x_end = X(B1)
     x_status = x_end + 3
 
-    fig, ax = plt.subplots(figsize=(16, 11.5))
+    fig, ax = plt.subplots(figsize=(17, 13))
     fig.patch.set_facecolor(SURFACE)
     ax.set_facecolor(SURFACE)
 
@@ -289,7 +306,7 @@ def build() -> plt.Figure:
     y_min = min(ys.values()) - ROW_H / 2
     ax.set_xlim(-41.5, x_status + 18)
     ax.set_ylim(y_min - 0.1, 0.3)
-    ticks = [d(5, 16), d(6, 1), d(10, 1), d(10, 15), d(11, 1)]
+    ticks = [d(5, 16), d(6, 1), d(10, 1), d(10, 15), d(11, 1), d(12, 1)]
     ax.set_xticks([X(t) for t in ticks], [t.strftime("%-d %b") for t in ticks])
     ax.tick_params(axis="x", colors=INK_2, labelsize=8, length=3)
     ax.set_yticks([])

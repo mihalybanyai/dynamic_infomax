@@ -75,6 +75,11 @@ Apply the Markov blanket argument: $\theta$ d-separates $X$ from $\tilde{x}$, so
 Expand the posterior $p(\theta\mid\tilde{x}) = p(\tilde{x}\mid\theta)p(\theta)/p_{new}(\tilde{x})$, where $p_{new}(\tilde{x}) := \sum_\theta p(\tilde{x}\mid\theta) p(\theta)$ uses the **candidate prior $p(\theta)$**, i.e. the variable we are optimising. This gives:
 $$I(\theta; X\mid\tilde{x}) = \sum_{\tilde{x}} p(\tilde{x}) \sum_\theta \frac{p(\tilde{x}\mid\theta)}{p_{new}(\tilde{x})} p(\theta) \sum_X p(X\mid\theta) \log\frac{p(X\mid\theta)}{p(X)}.$$
 
+> **Correction (Claude, 2026-12-13).** Not exact: $p(X\mid\tilde{x})$ is the prediction from the
+> posterior $p(\theta\mid\tilde{x})$, not from the prior, so it is not $p(X)$. With that step the
+> objective double-counts $I(X;\tilde{x})$; see the
+> [daisy-chain proto-spec](proto-specs/daisy-chain.md), *Needed*, step 1.
+
 **Critique:** All correct as exact algebra. But notice the structure already contains the seed of the problem: the outer expectation is under $p(\tilde{x})$ (the **old**-posterior-driven distribution) while the posterior factor $1/p_{new}(\tilde{x})$ is under the **new** candidate prior. These are two different distributions — and the Monte Carlo step that follows entangles them.
 
 ### Step E — The sampling trick
@@ -144,6 +149,11 @@ and Monte Carlo the inner KL using the shared sample set, accepting that the sam
 **Resolution 2 — fix the variance with self-normalised importance sampling.** Keep Decomposition 1, but replace the outer weight $\frac{1}{m}\sum_s \frac{p(\tilde{x}_s\mid\theta)}{p_{new}(\tilde{x}_s)}$ by the **self-normalised** version:
 $$w_s(\theta) = \frac{p(\tilde{x}_s\mid\theta)/p_{new}(\tilde{x}_s)}{\sum_{s'} p(\tilde{x}_{s'}\mid\theta)/p_{new}(\tilde{x}_{s'})}.$$
 This bounds the weights and is biased but consistent. Test whether this reproduces the empirical behaviour. **Cost:** still uses $1/p_{new}$, still potentially fragile when $p_{new}$ is near zero on the support of the samples.
+
+> **Correction to Resolution 3 (Claude, 2026-12-13).** The factor does not disappear. For samples
+> from $p_{new}$, the weight that makes the estimator unbiased is
+> $p(\tilde{x}_s\mid\theta)/p_{new}(\tilde{x}_s)$, the derived form's own. The empirical form's weight
+> $p(\tilde{x}_s\mid\theta)$ is not justified this way.
 
 **Resolution 3 — change the sampling distribution.** Sample $\tilde{x}_s$ from $p_{new}(\tilde{x})$ instead of $p(\tilde{x})$. Then the proper unbiased estimator of Decomposition 1 has outer weight $p(\tilde{x}_s\mid\theta)$ exactly (the $1/p_{new}$ disappears because we are no longer importance-reweighting). **Cost:** $p_{new}$ changes every BA iteration, so we'd need to re-sample synthetic observations every iteration, which kills the appeal of the original construction (reusing a single sample set, plus the connection to episodic memory).
 

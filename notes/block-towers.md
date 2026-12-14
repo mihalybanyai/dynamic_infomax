@@ -1,7 +1,8 @@
 # Block towers: a candidate model family and experiment
 
-> **Status: exploratory note, not a spec. Parked until spec 002 is finished** (MB,
-> 2026-11-10). From a chat on 2026-11-10 about Battaglia, Hamrick & Tenenbaum (2013), in
+> **Status: exploratory note, not a spec.** Its direction has a
+> [proto-spec](proto-specs/block-towers.md), probably the first to be developed (MB,
+> 2026-12-13). From a chat on 2026-11-10 about Battaglia, Hamrick & Tenenbaum (2013), in
 > the session that rewrote the natures of spec 002. It takes up the "reduced models of
 > everyday situations" candidate of [parked ideas](parked_ideas.md), *Benchmark natures*.
 > The script is untrusted. Drafted by Claude; not yet reviewed by MB.
@@ -10,7 +11,7 @@
 design, a [nature](../GLOSSARY.md#nature) we control (the distribution of towers shown),
 and human data. A first check of its geometry is mixed: which direction is stiff varies
 from tower to tower, as hoped, but at the noise level fitted to people there is no
-hierarchy of widths. **MB decides, after spec 002:** whether the mass-learning version
+hierarchy of widths. **MB decides:** whether the mass-learning version
 ([§4](#4-where-a-prior-would-matter)) becomes spec 003, or the idea stays a lead in
 `empirics/`.
 
@@ -119,8 +120,6 @@ Whether the fitted `σ` moves with either is unknown. The paper found no effect 
 or feedback, which is a different manipulation [read: main text, Exp. 1].
 
 ## 6. Next steps, in order
-
-None before spec 002 is finished.
 
 1. The spread of `log det g` across towers, from the same script: is there a co-volume
    gradient at all?
