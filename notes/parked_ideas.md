@@ -7,14 +7,8 @@ is dropped.
 
 Empirical ideas go to [`empirics/`](../empirics/README.md) instead.
 
-*A possible future spec on the algorithmic landscape* (MB, 2026-12-06): which priors an agent
-can build, from what knowledge of its model, at what cost, and how close they come to `p*`.
-Its material: the [cheap priors note](cheap-priors.md) (the dumb algorithms), and four entries
-below: [*Budget-conditioned prior network*](#budget-conditioned-prior-network-2026-11-13) and
-[*Particle or variational `p*`*](#particle-or-variational-p-for-large-d-2026-11-26) (the
-variational ideas), [*What an agent can compute about its
-model*](#what-an-agent-can-compute-about-its-model-2026-11-30), and
-[*Mass on the faces without the budget or the frame*](#mass-on-the-faces-without-the-budget-or-the-frame-2026-12-06).
+Directions meant to become specs have stubs in [`proto-specs/`](proto-specs/README.md), which
+link to the entries below that they would use.
 
 ### Advantage per unit of construction cost (2026-10-24)
 
@@ -90,8 +84,8 @@ is fixed, the prior and the recognition network are learned, and training uses o
 model's own samples. Other context that changes the likelihood could be added to the
 input later.
 
-What it does not address: a solver for large `D` exists already
-(`resources/AtomicPriors.jl`, spec 002 OQ-1). Known hazards:
+What it does not address: a solver for large `D`, which exists already (spec 002's adaptive
+pool, OQ-1, run up to `D = 11`). Known hazards:
 - **Slack in the bound** pulls the prior toward posteriors the recognition network can
   represent. The bound of Nalisnick & Smyth 2017 favoured a prior of two atoms at any
   noise level in Abbott & Machta's models [read: A&M App. A.3]. The Barber–Agakov bound is
@@ -118,8 +112,7 @@ net, whose size grows with the Fisher volume and so fast with `D`. Two steps:
 - **Particle Blahut–Arimoto** [recalled: Dauwels 2005]. Blahut–Arimoto reweights a set of
   particles, and each particle moves uphill on its divergence from the
   [Bayes mixture](../GLOSSARY.md#bayes-mixture). The cost grows with the number of atoms,
-  not with the net. This would give spec 002 an atomic path (OQ-1) in Python, without
-  Julia.
+  not with the net.
 - **Variational, on top.** When the exact posterior over hundreds of atoms in
   high-dimensional data gets expensive, a recognition network replaces it, as in the
   Barber–Agakov bound of Mohamed & Rezende 2015 [read: §4.1–§4.2]. The particles stay as
@@ -131,18 +124,16 @@ Either comes with a certificate. Any output density `q` bounds capacity from abo
 bound from above bracket `C`, and their gap is the worst-case
 [bias pressure](../GLOSSARY.md#bias-pressure) `B` that spec 002's tests already check.
 
-The case for it: AtomicPriors' solver, which the
-[budget-network entry](#budget-conditioned-prior-network-2026-11-13) counts as the existing
-large-`D` solver, scales badly. `nlopt!` on its kernel bound took about 3 hours for 210
-atoms at spec 002's T12(c) cell (`D = 2`, `N = 4`, sharing the machine with other runs);
-the candidate set builds `p*` at `N = 1` in about 7 seconds (spec 002 docs, DD-J3). The
-budget-network entry amortises over budgets; this one is about a single budget at large
-`D`, and the two compose.
+Spec 002 has since built a Python path beyond the net (its OQ-1): an adaptive pool of states
+whose weights are re-solved each round, run up to `D = 11`. Still open are whether atoms that
+move are cheaper, and the variational step. The
+[budget-network entry](#budget-conditioned-prior-network-2026-11-13) amortises over budgets;
+this one is about a single budget at large `D`, and the two compose.
 
 *What would settle it:* particle Blahut–Arimoto at exp-decay, `D = 2, 3` and
 `N = 1, 2, 4`, against the candidate set and the AtomicPriors fixtures of spec 002's
 T12(b) and (c), on the gap in `I`, on `B`, and on wall time as the atoms grow. Then
-`D = 5, 7, 11`, where the candidate sets fail.
+`D = 5, 7, 11`, against the adaptive pool.
 
 ### Deployable priors as `K`-sample agents (2026-11-26)
 
