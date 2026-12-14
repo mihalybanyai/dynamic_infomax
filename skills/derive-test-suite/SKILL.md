@@ -21,8 +21,9 @@ tests is very likely correct.
 1. **Read the spec.** Identify the "Properties to verify" section. Each
    property becomes at least one test.
 
-2. **Name the test file.** `tests/test_NNN_short_name.py`, mirroring the
-   spec filename.
+2. **Name the test files.** `tests/test_NNN_short_name.py`, mirroring the
+   spec filename. A suite too long for one file is split by topic into
+   `tests/test_NNN_<topic>.py` (spec 002: `test_002_models.py`, `test_002_priors.py`, …).
 
 3. **Cover these categories:**
 
@@ -141,10 +142,10 @@ finding to dismiss.
 
 ## Output
 
-A new file at `tests/test_NNN_short_name.py`, with all tests currently
+One or more new files `tests/test_NNN_*.py` (step 2), with all tests currently
 failing. Plus stub files in `src/` if needed so that imports resolve.
 The spec is updated to include the properties-to-tests table; this
-update is committed together with the new test file. The spec status
+update is committed together with the new test files. The spec status
 table is *not* changed by this step — adding a coverage table is not a
 revision to any reviewed section, just an addition reflecting the new
 test artifact.
@@ -152,19 +153,15 @@ test artifact.
 ### Eye test file
 
 The eye test specified in the spec gets its own file:
-`tests/test_NNN_short_name_eyetest.py`, sibling to the main test file
-`tests/test_NNN_short_name.py`. The eye-test file is structurally
-different from the main test file:
+`tests/eye_test_NNN_short_name.py`, sibling to the test files
+`tests/test_NNN_*.py`. The eye-test file is structurally different from them:
 
 - It does *not* contain pytest assertions. It is a standalone script.
-- It is runnable as `python tests/test_NNN_*_eyetest.py` and produces
+- It is runnable as `uv run python tests/eye_test_NNN_short_name.py` and produces
   one or more figures, saved to `tests/figures/NNN_short_name/`.
 - It prints to stdout a short reminder that human approval is required
   before the full test suite runs.
-- It is *not* picked up by pytest in CI. Either name it without the
-  `test_` prefix and use a redirecting filename, or add it to the
-  pytest ignore list — pick whichever is cleaner in the project's
-  current pytest configuration.
+- It is *not* picked up by pytest: the filename has no `test_` prefix.
 
 The eye test file uses the same randomness conventions as the rest of
 the suite (literal hardcoded seed at the top), so reruns are

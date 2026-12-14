@@ -149,7 +149,7 @@ The codegen log is short. A minimal version has three sections, in this order:
 | src/infomax/sufficient_stats.py | pending-tests | (none yet) |
 | ...                                            |
 | tests/test_ba.py            | done           | a3f4d12 |
-| tests/test_eye_ba_m2.py     | done           | a3f4d12 |
+| tests/eye_test_000_static_infomax_fig1.py | done | a3f4d12 |
 
 ## Test status
 
@@ -181,10 +181,10 @@ passes against that commit. For tests, it is filled per test as stage 3 walks th
 For files that have never passed tests yet (the initial codegen), the column reads
 `(none yet)` until the first stage 3 completes.
 
-The status table is small on purpose. It is not a substitute for the git log; it is the
-source of truth for "which version of each file is known to pass each test", the
-bisection breadcrumb. If the table grows past one page, the experiment is probably too
-big and should be split.
+The log is not a substitute for the git log; it is the source of truth for "which version
+of each file is known to pass each test", the bisection breadcrumb. The file table is small
+on purpose: if it grows past one page, the experiment is probably too big and should be
+split. The test table has a row per test and may be long.
 
 ## Stage 2 — Eye test
 
@@ -195,7 +195,7 @@ signature). The human decides whether the figure looks right; there are no quant
 criteria.
 
 **If the spec has an "Eye test" section:** make a separate test file at
-`tests/test_eye_<DESCRIPTOR>.py` implementing it, and run it. Add a row to the codegen
+`tests/eye_test_NNN_short_name.py` implementing it, and run it. Add a row to the codegen
 log's eye-test table with status `pending review` and the path to the figure, and tell
 the human where the figure went. The human replies:
 

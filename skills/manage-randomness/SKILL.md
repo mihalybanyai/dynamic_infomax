@@ -83,9 +83,9 @@ torch.manual_seed(42)  # except at the top of an experiment entry point
 ### Rule 2: One seed per experiment, recorded
 
 Each experiment in `experiments/NNN-*/` has a single top-level seed,
-specified in its `config.yaml` (or equivalent) and recorded in its
-`PLAN.md`. The experiment's `run.py` reads the seed, constructs one
-generator at the top, and threads it through everything:
+recorded in its `PLAN.md` and set once, as a constant in `run.py` or in a
+`config.yaml` if the experiment has one. `run.py` constructs one generator
+from it at the top and threads it through everything:
 
 ```python
 # experiments/000-static-fig1/run.py
@@ -118,7 +118,6 @@ run gets its own subdirectory:
 ```
 experiments/000-static-fig1/
 ├── PLAN.md
-├── config.yaml         # specifies the list of seeds to run
 ├── run.py
 ├── seed-20260518/      # one full set of outputs per seed
 ├── seed-20260519/
@@ -156,35 +155,31 @@ Rules:
 ### Rule 4: Provenance recorded for every experiment run
 
 Every experiment run writes a `provenance.json` file in its output
-directory at the start of the run. Minimal contents:
+directory. Minimal contents, with experiment 002's field names:
 
 ```json
 {
-  "git_commit": "a3f4d12abc...",
-  "git_status": "clean",
-  "python_version": "3.11.5",
-  "numpy_version": "2.0.1",
-  "scipy_version": "1.13.0",
-  "platform": "Darwin-23.4.0-arm64",
-  "hostname": "banyais-macbook-air",
-  "started_at": "2026-05-18T14:32:11Z",
-  "seed": 20260518,
-  "config_path": "experiments/000-static-fig1/config.yaml",
-  "config_hash": "sha256:...",
-  "spec_paths": [
-    "specs/000-static-infomax-fig1.md"
-  ],
-  "spec_commit_hashes": {
-    "specs/000-static-infomax-fig1.md": "8b29ef0..."
-  }
+  "git_head": "a3f4d12abc...",
+  "git_dirty": false,
+  "src_hash": "69db1ec7...",
+  "spec_commit": "d6334281...",
+  "packages": {"numpy": "2.4.5", "scipy": "1.17.1", "numba": "0.68.1"},
+  "python": "3.12.5",
+  "platform": "macOS-13.2.1-arm64-arm-64bit",
+  "workers": 3,
+  "threads_per_worker": 2,
+  "seed": 20260601,
+  "wall_seconds": 5400.0
 }
 ```
 
-`git_status` is `clean` if `git status --porcelain` is empty at the
-start of the run, otherwise `dirty` (and a result from a dirty
-repository should be considered a draft result). The
-`spec_commit_hashes` field is the answer to "which version of the spec
-did this run depend on".
+`git_dirty` is `true` if `git status --porcelain` prints anything; a result
+from a dirty repository is a draft result. `src_hash` hashes the contents of
+`src/infomax/*.py` (`buildcache.source_hash`), so it sees uncommitted edits.
+`spec_commit` is the last commit of the spec the run depends on (one per spec,
+if several). Add the run's own settings (002: draws per row, tier), and a hash
+of any experiment file that fixes what is computed (002: `cell_hash`, of
+`cell.py`).
 
 A small helper for generating this should live in
 `src/infomax/provenance.py` (or wherever — adjust to fit the import
@@ -192,28 +187,21 @@ layout):
 
 ```python
 # Sketch; refine when actually used.
-import json, subprocess, platform, sys, hashlib
+import json, platform, subprocess
 from pathlib import Path
-from datetime import datetime, timezone
+from infomax.buildcache import source_hash
 
-def write_provenance(output_dir: Path, seed: int, config_path: Path,
-                     spec_paths: list[Path]) -> None:
+def write_provenance(output_dir: Path, seed: int, spec_path: Path, **settings) -> None:
     info = {
-        "git_commit": _git("rev-parse", "HEAD"),
-        "git_status": "clean" if not _git("status", "--porcelain") else "dirty",
-        "python_version": sys.version.split()[0],
+        "git_head": _git("rev-parse", "HEAD"),
+        "git_dirty": bool(_git("status", "--porcelain")),
+        "src_hash": source_hash(),
+        "spec_commit": _git("log", "-1", "--format=%H", "--", str(spec_path)),
+        "python": platform.python_version(),
         "platform": platform.platform(),
-        "hostname": platform.node(),
-        "started_at": datetime.now(timezone.utc).isoformat(),
         "seed": seed,
-        "config_path": str(config_path),
-        "config_hash": "sha256:" + hashlib.sha256(config_path.read_bytes()).hexdigest(),
-        "spec_paths": [str(p) for p in spec_paths],
-        "spec_commit_hashes": {
-            str(p): _git("log", "-1", "--format=%H", "--", str(p))
-            for p in spec_paths
-        },
-        # Package versions: import each and read __version__, or use importlib.metadata
+        **settings,  # workers, threads, wall time, the run's own arguments
+        # Package versions: importlib.metadata
     }
     (output_dir / "provenance.json").write_text(json.dumps(info, indent=2))
 
@@ -224,6 +212,33 @@ def _git(*args: str) -> str:
 The actual implementation should also record package versions for every
 package imported in `src/`. Use `importlib.metadata.version()` rather
 than hand-listing.
+
+### Rule 5: Parallel work, one seed stream per unit
+
+When work runs in parallel processes, each unit of work (a cell, not a worker)
+gets its own child stream, so results do not depend on the scheduling or the
+number of workers:
+
+```python
+seeds = dict(zip(cell_names, np.random.SeedSequence(SEED).spawn(len(cell_names))))
+```
+
+- Pass the `SeedSequence` to the worker; it builds its generators there with
+  `np.random.default_rng(seed)`, spawning further children for separate uses.
+- A unit's stream is its place in a fixed enumeration. New units go after the
+  old ones, so that adding them never changes finished draws.
+- Fix and record the threads per worker: the thread count changes the last
+  bits of a sum.
+
+### Rule 6: Stored results are reused only on a matching label
+
+A stored random or expensive computation carries a label of everything that
+produced it: the source hash, package versions, thread settings, and its own
+arguments, seed or stream included. It is reused only while the label equals the
+current one; otherwise it is recomputed. Keeping a value across a mismatch is a
+recorded decision (a *pin*: who, when, why the change cannot move it).
+`src/infomax/buildcache.py` implements this for builds; the full rules are in
+`experiments/002-foreign-q-prediction/PLAN.md`, *Caches and reuse*.
 
 ## When the conventions hurt
 
@@ -257,9 +272,3 @@ Decide these in the spec or experiment that first meets them, then add the
 convention here:
 
 - Torch CUDA non-determinism (which goes beyond seeds: `torch.use_deterministic_algorithms(True)`, etc.).
-- Parallelism: when work is parallelised across processes/workers, each
-  worker needs its own deterministic substream — `rng.spawn(n_workers)`
-  is the right primitive, but the conventions for *passing* spawned RNGs
-  through worker pools aren't worked out here.
-- Caching of expensive random computations (so reproducibility coexists
-  with not regenerating the same arrays every run).

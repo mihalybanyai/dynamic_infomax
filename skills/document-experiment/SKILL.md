@@ -39,14 +39,16 @@ labmate (or future you) can:
    experiments/NNN-short-name/
    ├── PLAN.md
    ├── run.py            # or run.sh — the entry point
-   ├── config.yaml       # or .toml — the configuration
+   ├── config.yaml       # optional: only if the settings are not in PLAN.md and run.py
    ├── output/           # gitignored
    └── REPORT.md         # written after the experiment, see below
    ```
 
 ## Procedure for completing an experiment
 
-After the experiment is run, write a `REPORT.md` in the experiment directory:
+After the experiment is run, write a `REPORT.md` in the experiment directory. Where the
+experiment's spec has a Report section, that section fixes the report's contents and
+order. Otherwise the report has:
 
 - **Result** — one paragraph. What happened.
 - **Figures** — embed or link the key plots.
