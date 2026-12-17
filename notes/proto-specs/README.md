@@ -10,7 +10,7 @@ by MB.*
 
 | Stub | Why it is worth a spec (MB) | First step | Order |
 |---|---|---|---|
-| [Block towers](block-towers.md) | Relevant to the essay MB is writing in parallel | A quick check of the model's geometry: without a [co-volume](../../GLOSSARY.md#co-volume) gradient there is no spec | probably first |
+| [Block towers](block-towers.md) | Relevant to the essay MB is writing in parallel | Choosing the question: the mass-learning version has a [co-volume](../../GLOSSARY.md#co-volume) gradient only in a design chosen for it (check of 2026-12-14) | probably first |
 | [Daisy chain](daisy-chain.md) | Theoretically the most productive | An objective for the model-building step in which past data enter by definition | open |
 | [Algorithmic infomax](algorithmic-infomax.md) | A much more intimate understanding of the theory, with practical benefits | Choosing one question: the direction holds about three | open |
 

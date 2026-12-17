@@ -11,7 +11,9 @@
 design, a [nature](../GLOSSARY.md#nature) we control (the distribution of towers shown),
 and human data. A first check of its geometry is mixed: which direction is stiff varies
 from tower to tower, as hoped, but at the noise level fitted to people there is no
-hierarchy of widths. **MB decides:** whether the mass-learning version
+hierarchy of widths. A second check ([§4.1](#41-second-check-learning-masses-from-towers))
+finds that learning hidden masses gives [Jeffreys](../GLOSSARY.md#jeffreys-prior) a bias only
+if the blocks are always stacked in the same order. **MB decides:** whether the mass-learning version
 ([§4](#4-where-a-prior-would-matter)) becomes spec 003, or the idea stays a lead in
 `empirics/`.
 
@@ -89,6 +91,14 @@ Limits: local spectra, not the manifold's global widths; one ensemble of towers;
 column in 2-D; statics only; eigenvalues below about ten times the Monte-Carlo floor
 (printed per `σ`) are not measured.
 
+### 3.1 The volume varies across towers
+
+`log √det g`, the log volume per unit of position, varies a lot between the 60 towers: by 4.8
+nats at `σ = 0.2` and 15.5 at `σ = 0.1` (5th to 95th percentile; `geometry.py`, step 1). The
+size depends on what counts as the outcome. Here interface `k` fails when the centre of mass
+above it leaves the block below; §3's script also counts it when that centre leaves the block
+above. On twelve of the towers, §3's definition gives about twice the spread.
+
 ## 4. Where a prior would matter
 
 As described, the budget is perceptual noise on block positions. That channel has the same
@@ -113,6 +123,53 @@ is not the channel the observer learns through. Two ways to give a prior work to
   predict the outcome best. That concerns discreteness under a budget, but of a posterior,
   not a prior.
 
+### 4.1 Second check: learning masses from towers
+
+Run on 2026-12-14. `K` blocks have hidden masses, none more than 10 or 100 times another, and
+appear in every tower with random overhangs. The learner sees each tower with position noise
+`σ`, and how it falls: the lowest failing interface and its side. Only mass ratios matter, so
+`D = K − 1`. Outcome probabilities are exact, by a chain of one-dimensional integrals
+(`tower_chain.py`, checked against simulation in `check_engine.py`).
+
+**Whether there is a [co-volume](../GLOSSARY.md#co-volume) gradient depends on the stacking
+order.** At `K = 6`, `σ = 0.2` (fitted to people), losses in nats over `N` towers, Monte-Carlo
+errors at most 0.02:
+
+| Stacking order, mass range | Decades spanned by the eigenvalues | Variation of `log √det g` | `N` | Loss on the uniform nature: `p*` / Jeffreys | Loss on the heavy/light nature: `p*` / Jeffreys / uniform |
+|---|---|---|---|---|---|
+| random, 10× | 0.9 | 1.1 | 30 | 0.43 / 0.01 | 0.16 / 0.19 / 0.15 |
+| | | | 100 | 0.60 / 0.01 | 0.19 / 1.04 / 0.89 |
+| random, 100× | 1.5 | 2.3 | 30 | 0.28 / 0.06 | 0.34 / 0.24 / 0.14 |
+| | | | 100 | 0.30 / 0.08 | 0.87 / 1.43 / 1.20 |
+| fixed, 10× | 1.5 | 3.1 | 30 | 0.54 / 0.15 | 0.24 / 0.39 / 0.20 |
+| | | | 100 | 0.68 / 0.28 | 0.39 / 1.36 / 0.93 |
+| fixed, 100× | 2.7 | 7.3 | 30 | 0.39 / 0.64 | 0.55 / 0.92 / 0.21 |
+| | | | 100 | 0.38 / 0.98 | 1.01 / 2.49 / 1.30 |
+
+The uniform prior and nature are uniform over log masses, so the uniform prior's loss on that
+nature is zero by construction. In the heavy/light nature every block has one of the two
+extreme masses. Variation is the 5th to 95th percentile over mass vectors.
+
+1. **Random order: almost no gradient.** Each block visits every height, which evens out the
+   metric. At 10× the same holds for `K = 3`, 4 and 10 and at finer noise (`geometry.py`, step 2). Jeffreys is
+   then nearly the uniform prior. `p*` still wins on heavy/light masses at `N = 100`, but
+   against the uniform prior as well, so the cause is mass at the corners of the range, not
+   co-volume.
+2. **Fixed order and a wide range: a gradient.** Volume is largest where the lower blocks are
+   heavy and the upper ones light. Jeffreys loses more than `p*` on both natures.
+3. **The uniform prior does as well as `p*` or better**, except on heavy/light masses at
+   `N = 100`. Spec 002 found the same in exp-decay: knowing the right coordinates beats knowing
+   the budget on smooth natures.
+4. **The learner must see how a tower falls.** If it sees only whether the tower stands, 100
+   towers (random order, 10×) carry at most 0.8 nats about six masses, and no prior loses more
+   than 0.1 on either nature.
+5. **The effects are small for an experiment.** In the best case (fixed, 100×, `N = 30`)
+   Jeffreys trails `p*` by 0.25 nats on the uniform nature, under 0.01 per tower.
+
+Limits: one draw of 100 towers per design; priors compared at `K = 6` only; `p*` solved on 1262
+candidate states, where some state exceeds its [capacity](../GLOSSARY.md#channel-capacity) by
+up to 0.34 nats, so `p*` is slightly understated. Script: `priors_masses.py`, 37 min.
+
 ## 5. Human budgets
 
 Limiting viewing time, or how far a tower can be turned, would be the manipulation.
@@ -121,11 +178,9 @@ or feedback, which is a different manipulation [read: main text, Exp. 1].
 
 ## 6. Next steps, in order
 
-1. The spread of `log det g` across towers, from the same script: is there a co-volume
-   gradient at all?
-2. The Fisher geometry of the mass-learning version in the static toy. A hierarchy with a
-   co-volume gradient at a realistic number of towers would make it a spec; without one
-   it is an `empirics/` lead.
+1. Done (§3.1): the spread of `log det g` across towers.
+2. Done (§4.1): the geometry of the mass-learning version. It has a hierarchy with a
+   co-volume gradient only for a fixed stacking order and a wide mass range.
 3. The engine's geometry by the estimator of §2, and whether its stiff directions at
    `σ = 0.2` span the static margins (then the dynamics is sloppy at the human budget).
 4. Only then spec 003, or a file in `empirics/`.
