@@ -5,7 +5,7 @@
 \documentclass[
   11pt,
   a4paper,
-  DIV=10,            % text-block width: roughly 65-75 characters per line
+  %DIV=10,            % text-block width: roughly 65-75 characters per line
   parskip=false,     % indented paragraphs without gaps: best for continuous reading
   headings=small,    % quieter headings than KOMA's default
   footnotes=multiple,
@@ -17,8 +17,10 @@
 \usepackage{newpxtext}             % Palatino-style text face
 \usepackage{newpxmath}             % matching maths (includes the AMS symbols)
 \linespread{1.06}                  % Palatino reads better with a little extra leading
-\recalctypearea                    % recompute the text block for this font and leading
+%\recalctypearea                    % recompute the text block for this font and leading
 \usepackage[final]{microtype}      % margin protrusion and font expansion
+\usepackage[a4paper, top=27mm, bottom=33mm, textwidth=150mm, hcentering,
+            marginparsep=6mm, marginparwidth=30mm]{geometry}
 
 % ---- Headings, captions, footnotes (KOMA-Script commands) -------------
 \setkomafont{disposition}{\rmfamily\bfseries}   % serif headings, not KOMA's sans
@@ -45,9 +47,101 @@
   maxbibnames=8,
   url=false, isbn=false,
 ]{biblatex}
-\addbibresource{references.bib}
+\addbibresource{infomax_refs.bib}
 \DeclareFieldFormat{labelnumberwidth}{#1.}   % list reads "1." like endnotes, not "[1]"
 
+% ---- Meta-text: margin notes and boxes ------------------------------
+%   \metanote{...}                             margin note by me
+%   \metanote[Name]{...}                       margin note by someone else
+%   \begin{metabox} ... \end{metabox}          box in the column, by me
+%   \begin{metabox}[Name] ... \end{metabox}    box by someone else
+% Each commenter gets the next palette colour the first time their name
+% appears; \metacolour{Name}{colour} fixes one by hand (in the preamble).
+\usepackage{xcolor}
+\usepackage{ragged2e}               % ragged right that still hyphenates
+\usepackage{marginfix}              % stacks margin notes, keeps them on the page
+\usepackage[most]{tcolorbox}
+
+\definecolor{metaown}{gray}{0.30}
+\definecolor{metapal1}{HTML}{A23B2A}   % brick
+\definecolor{metapal2}{HTML}{1D6A72}   % teal
+\definecolor{metapal3}{HTML}{6B3F8C}   % plum
+\definecolor{metapal4}{HTML}{8A6500}   % ochre
+\definecolor{metapal5}{HTML}{2F5E9E}   % blue
+\definecolor{metapal6}{HTML}{4B7A2A}   % green
+\newcommand*{\metapalettesize}{6}
+
+\newif\ifshowcomments
+\showcommentstrue                   % \showcommentsfalse hides other people's notes
+
+%\newlength{\metashift}
+%\setlength{\metashift}{26mm}        % how far pages with margin notes move left
+
+\newlength{\metashift}
+\AtBeginDocument{%
+  \setlength{\metashift}{\dimexpr(\marginparsep+\marginparwidth)/2\relax}%
+  \ifdim\dimexpr(\paperwidth-\textwidth-\marginparsep-\marginparwidth)/2\relax<12mm
+    \PackageWarningNoLine{metanote}{Pages with margin notes will have outer
+      margins under 12mm.\MessageBreak Reduce textwidth, marginparsep or
+      marginparwidth}%
+  \fi}
+
+\newcommand*{\metaname}[1]{\textsc{#1}:\enspace}
+\newcommand*{\metanotefont}{\footnotesize\linespread{1}\selectfont\RaggedRight}
+
+\makeatletter
+% -- one colour per commenter
+\newcount\meta@people
+\newcommand*{\metacolour}[2]{%
+  \expandafter\xdef\csname meta@col@\detokenize{#1}\endcsname{#2}}
+\newcommand*{\meta@assign}[1]{%
+  \ifcsname meta@col@\detokenize{#1}\endcsname\else
+    \global\advance\meta@people\@ne
+    \ifnum\meta@people>\metapalettesize\relax\global\meta@people\@ne\fi
+    \metacolour{#1}{metapal\the\meta@people}%
+  \fi}
+\newcommand*{\meta@col}[1]{\csname meta@col@\detokenize{#1}\endcsname}
+
+% -- pages with margin notes: each note records its page in the .aux file;
+%    on the next run those pages are shifted left at shipout
+\newcount\meta@sheet
+\newcommand*{\meta@notepage}[1]{\expandafter\gdef\csname meta@notes@#1\endcsname{}}
+\newcommand*{\meta@margin}[1]{%
+  \marginpar{\metanotefont#1\write\@auxout{\string\meta@notepage{\the\meta@sheet}}}}
+\AddToHook{shipout/before}{%
+  \global\advance\meta@sheet\@ne
+  \ifcsname meta@notes@\the\meta@sheet\endcsname
+    \global\hoffset=-\metashift
+  \else
+    \global\hoffset=\z@
+  \fi}
+
+% -- the user commands
+\NewDocumentCommand{\metanote}{o +m}{%
+  \IfNoValueTF{#1}
+    {\meta@margin{\color{metaown}#2}}%
+    {\ifshowcomments
+       \meta@margin{\meta@assign{#1}\color{\meta@col{#1}}\metaname{#1}#2}%
+     \else\@bsphack\@esphack\fi}%
+}
+
+\tcbset{metabase/.style={enhanced, breakable, frame hidden, sharp corners,
+  boxrule=0pt, left=8pt, right=8pt, top=5pt, bottom=5pt,
+  fontupper=\small, before skip=1.1\baselineskip, after skip=1.1\baselineskip}}
+\newtcolorbox{meta@ownbox}{metabase, colback=black!4,
+  borderline west={1.2pt}{0pt}{black!40}}
+\newtcolorbox{meta@otherbox}[1]{metabase, colback=\meta@col{#1}!6,
+  borderline west={1.2pt}{0pt}{\meta@col{#1}},
+  before upper={\color{\meta@col{#1}}\metaname{#1}}}
+
+\NewDocumentEnvironment{metabox}{o +b}{%
+  \IfNoValueTF{#1}
+    {\begin{meta@ownbox}#2\end{meta@ownbox}}%
+    {\ifshowcomments
+       \meta@assign{#1}\begin{meta@otherbox}{#1}#2\end{meta@otherbox}%
+     \fi}%
+}{}
+\makeatother
 
 % ---- Links and cross-references (load last) --------------------------
 \usepackage[hidelinks]{hyperref}
@@ -98,56 +192,94 @@
 
 \textsc{Solving a problem consists of first realising there is something to be done}, then deciding what exactly is that, then iterating on potential solutions, and finally deciding it's not worth spending more on the issue. 
 
-We can use computational models of learning, inference and decision making, such as Bayesian inference (BI) or reinforcement learning (RL), to describe what agents do once they face a fully formalised problem they ought to solve. This means they enter the picture at a point when a huge part of the process that starts at getting dropped into the situation and ends with a solution being executed has already been implemented.  
+We can use computational models of learning, inference and decision making, such as Bayesian inference (BI) or reinforcement learning (RL), to describe what agents do once they face a fully formalised problem they ought to solve. This means they enter the picture at a point when a huge part of the process that starts at getting dropped into the situation and ends with a solution being executed has already been implemented. Stepping into the process at any earlier point concedes the normative benefits of those existing models - this means that in order to do so, one will need a new principle on the same fundamental level as reward maximisation or likelihood maximisation. This is very hard: those two principles capture basic intuitions about optimality in the decision making and learning settings, going beyond them will require\footnote{It is possible to try to get around this by getting to a sufficiently general basis via hierarchy and deferring to learning to constrain it all. Indeed this is probably the main alternative thrust to address the issue, to be revisited in Section \ref{sec:princ_comp}.} looking at the situation an agent finds itself in before starting to solve a problem more generally.
+
+Indeed, BI intentionally abstracts away everything about the \emph{situation}, and reduces it to the learning problem itself. RL on the other hand does talk about the agent and the environment and how they interact with each other, which is a way to describe a situation. However, it does not attempt\dots
+
+People of course have been thinking about situated agents beyond the RL setting: autopoiesis by Maturana and Varela\autocite{maturana} tries to get at the condition of life itself, and David Abel's information-theoretic approach\autocite{abel2025plasticity} opens the door to algorithmic solutions. I will revisit both in Section \ref{sec:princ_land}.
+
+\begin{metabox}
+Where do I want to get before the first titled section? that is a meta-section that introduces the structure of the whole argument that later sections will follow. So by that point the whole shape of the argument has to be visible, if vaguely. 
+\end{metabox}
+
+\section{The four facets}
+
+We can use computational models of learning, inference and decision making, such as Bayesian inference (BI) or reinforcement learning (RL), to describe what agents do once they face a fully formalised problem they ought to solve. This means they enter the picture at a point when a huge part of the process that starts at getting dropped into the situation and ends with a solution being executed has already been implemented. Stepping into the process at any earlier point concedes the normative benefits of those existing models - this means that in order to do so, one will need a new principle on the same fundamental level as reward maximisation or likelihood maximisation. This is very hard: those two principles capture basic intuitions about optimality in the decision making and learning settings, going beyond them will require\footnote{It is possible to try to get around this by getting to a sufficiently general basis via hierarchy and deferring to learning to constrain it all. Indeed this is probably the main alternative thrust to address the issue, to be revisited in Section \ref{sec:princ_comp}.} looking at the situation an agent finds itself in before starting to solve a problem more generally.\metanote[La Bouche]{what is love, baby don't hurt me, don't hurt me, no more} 
+
+Indeed, BI intentionally abstracts away everything about the \emph{situation}, and reduces it to the learning problem itself. RL on the other hand does talk about the agent and the environment and how they interact with each other, which is a way to describe a situation. However, it does not attempt\dots
+
+People of course have been thinking about situated agents beyond the RL setting: autopoiesis by Maturana and Varela\autocite{maturana} tries to get at the condition of life itself, and David Abel's information-theoretic approach\autocite{abel2025plasticity} opens the door to algorithmic solutions. I will revisit both in Section \ref{sec:princ_land}.
+
+\section{The phenomenon}
+
+\section{The pinciple}
+
+\subsection{The landscape of principles}\label{sec:princ_land}
 
 Large parts of learning theory (both the kind about artifical agents and the kind about human or animal cognition) try to 
 
-\textsc{The opening paragraph} runs straight on from the head, with no
-abstract and no page break. It is set flush left, like the first
-paragraph after a heading, and every later paragraph is indented. An
-aside goes in a footnote,\footnote{Footnotes are marked with symbols, so
-a superscript number in the text always means a reference.} and a
-reference is cited with \verb|\autocite|, which puts its superscript
-number after the punctuation.\autocite{shannon1948}
 
-Several sources cited together are compressed into a
-range.\autocite{barlow1961,linsker1988,tishby1999} The numbers follow the
-order of first citation, so the reference list at the end reads like a
-set of endnotes.
+\subsection{Competing proposals}\label{sec:princ_comp}
 
-\section{A first section}
+\section{The formalisation}
 
-Equations are numbered and cross-referenced as in any paper. The mutual
-information between a stimulus $X$ and a response $Y$ is
-\begin{equation}
-  I(X;Y) = \sum_{x,y} p(x,y)\,\log\frac{p(x,y)}{p(x)\,p(y)},
-  \label{eq:mi}
-\end{equation}
-and \cref{eq:mi} can be maximised under a cost on the response,
-\begin{equation}
-  \max_{p(y\mid x)}\; I(X;Y) - \beta\,\mathbb{E}\bigl[c(Y)\bigr].
-  \label{eq:infomax}
-\end{equation}
+\section{The phenomenon again}
 
-\subsection{A subsection}
+\section{The experiment}
 
-Figures float as usual and are referred to with \verb|\cref|, as in
-\cref{fig:pstar_jeffreys}. Captions are set a size smaller than the text.
+\section{What is to be done}
 
-\begin{figure}[tb]
-  \centering
-  \includegraphics[width=0.7\linewidth]{figures/fig1_jeffreys_bias.pdf}
-  \caption{What the point is.}
-  \label{fig:pstar_jeffreys}
-\end{figure}
+\subsection{The cyclical dynamic of problem solving}
 
-\section{A second section}
+\section*{Appendix}
 
-The text continues for as many sections as the argument needs. A
-citation can also sit mid-sentence, as in Tishby and colleagues'
-formulation\autocite{tishby1999} of the same trade-off, when that reads
-better.\footnote{Footnote symbols restart on every page, so this one is
-marked $\ast$ again; a second footnote on the same page would get $\dagger$.}
+
+% \textsc{The opening paragraph} runs straight on from the head, with no
+% abstract and no page break. It is set flush left, like the first
+% paragraph after a heading, and every later paragraph is indented. An
+% aside goes in a footnote,\footnote{Footnotes are marked with symbols, so
+% a superscript number in the text always means a reference.} and a
+% reference is cited with \verb|\autocite|, which puts its superscript
+% number after the punctuation.\autocite{abel2025plasticity}
+
+% Several sources cited together are compressed into a
+% range.\autocite{barlow1961,linsker1988,tishby1999} The numbers follow the
+% order of first citation, so the reference list at the end reads like a
+% set of endnotes.
+
+% \section{A first section}
+
+% Equations are numbered and cross-referenced as in any paper. The mutual
+% information between a stimulus $X$ and a response $Y$ is
+% \begin{equation}
+%   I(X;Y) = \sum_{x,y} p(x,y)\,\log\frac{p(x,y)}{p(x)\,p(y)},
+%   \label{eq:mi}
+% \end{equation}
+% and \cref{eq:mi} can be maximised under a cost on the response,
+% \begin{equation}
+%   \max_{p(y\mid x)}\; I(X;Y) - \beta\,\mathbb{E}\bigl[c(Y)\bigr].
+%   \label{eq:infomax}
+% \end{equation}
+
+% \subsection{A subsection}
+
+% Figures float as usual and are referred to with \verb|\cref|, as in
+% \cref{fig:pstar_jeffreys}. Captions are set a size smaller than the text.
+
+% \begin{figure}[tb]
+%   \centering
+%   \includegraphics[width=0.7\linewidth]{figures/fig1_jeffreys_bias.pdf}
+%   \caption{What the point is.}
+%   \label{fig:pstar_jeffreys}
+% \end{figure}
+
+% \section{A second section}
+
+% The text continues for as many sections as the argument needs. A
+% citation can also sit mid-sentence, as in Tishby and colleagues'
+% formulation\autocite{tishby1999} of the same trade-off, when that reads
+% better.\footnote{Footnote symbols restart on every page, so this one is
+% marked $\ast$ again; a second footnote on the same page would get $\dagger$.}
 
 \printbibliography[title={References}]
 
