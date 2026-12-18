@@ -1,0 +1,14 @@
+# latexmk settings for this project (VS Code's LaTeX Workshop builds with latexmk)
+
+# Before each build, refresh figures from every Keynote deck in figures/.
+# The script returns at once when a deck hasn't changed since its last export.
+# The status line below appears in every build's output, so you can see that
+# this file was read and which decks it found.
+use Cwd;
+my @decks = glob('figures/*.key');
+print "latexmkrc: Keynote decks in ", getcwd(), "/figures: ",
+      (@decks ? join(', ', @decks) : 'none found'), "\n";
+for my $deck (@decks) {
+  system('bash', 'keynote2figs.sh', $deck) == 0
+    or warn "latexmkrc: keynote2figs failed for $deck; building with the previous figures\n";
+}

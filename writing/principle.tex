@@ -37,6 +37,32 @@
 % ---- Figures ---------------------------------------------------------
 \usepackage{graphicx}
 
+% Figures from Keynote. A slide whose presenter notes contain "fig: name"
+% is included with \keynotefig{name}, or \keynotefig[width=\linewidth]{name}.
+% Without options it is set at \keynotescale, so every slide figure uses
+% the same scale and the same Keynote font size always prints at the same
+% size. scripts/keynote2figs.sh (run by latexmkrc before each build) makes
+% the cropped PDF and the name-to-page map; \keynotedeck reads the map.
+\newcommand*{\keynotescale}{0.2}
+\makeatletter
+\newcommand*{\keynotedeck}[1]{%
+  \InputIfFileExists{#1-map.tex}{}{%
+    \PackageWarningNoLine{keynote}{#1-map.tex not found.\MessageBreak
+      Is #1.key there, and did latexmk run the export?}}}
+\newcommand*{\keynotemap}[3]{% {name}{pdf file}{page}
+  \@ifundefined{kn@page@#1}{}{%
+    \PackageWarningNoLine{keynote}{More than one slide is tagged `fig: #1'}}%
+  \expandafter\gdef\csname kn@file@#1\endcsname{#2}%
+  \expandafter\gdef\csname kn@page@#1\endcsname{#3}}
+\NewDocumentCommand{\keynotefig}{O{scale=\keynotescale} m}{%
+  \@ifundefined{kn@page@#2}%
+    {\PackageWarning{keynote}{No slide is tagged `fig: #2'}%
+     \fbox{\ttfamily fig: \detokenize{#2}?}}%
+    {\includegraphics[page=\csname kn@page@#2\endcsname,#1]%
+       {\csname kn@file@#2\endcsname}}}
+\makeatother
+\keynotedeck{figures/four_facets}       % one line per deck
+
 % ---- Citations: superscript numbers, references collected at the end --
 \usepackage[
   backend=biber,
@@ -73,6 +99,8 @@
 
 \newif\ifshowcomments
 \showcommentstrue                   % \showcommentsfalse hides other people's notes
+\newif\ifvariablecentering
+\variablecenteringtrue              % \variablecenteringfalse: every page is placed as if it had margin notes
 
 %\newlength{\metashift}
 %\setlength{\metashift}{26mm}        % how far pages with margin notes move left
@@ -110,10 +138,14 @@
   \marginpar{\metanotefont#1\write\@auxout{\string\meta@notepage{\the\meta@sheet}}}}
 \AddToHook{shipout/before}{%
   \global\advance\meta@sheet\@ne
-  \ifcsname meta@notes@\the\meta@sheet\endcsname
-    \global\hoffset=-\metashift
+  \ifvariablecentering
+    \ifcsname meta@notes@\the\meta@sheet\endcsname
+      \global\hoffset=-\metashift
+    \else
+      \global\hoffset=\z@
+    \fi
   \else
-    \global\hoffset=\z@
+    \global\hoffset=-\metashift
   \fi}
 
 % -- the user commands
@@ -192,23 +224,32 @@
 
 \textsc{Solving a problem consists of first realising there is something to be done}, then deciding what exactly is that, then iterating on potential solutions, and finally deciding it's not worth spending more on the issue. 
 
-We can use computational models of learning, inference and decision making, such as Bayesian inference (BI) or reinforcement learning (RL), to describe what agents do once they face a fully formalised problem they ought to solve. This means they enter the picture at a point when a huge part of the process that starts at getting dropped into the situation and ends with a solution being executed has already been implemented. Stepping into the process at any earlier point concedes the normative benefits of those existing models - this means that in order to do so, one will need a new principle on the same fundamental level as reward maximisation or likelihood maximisation. This is very hard: those two principles capture basic intuitions about optimality in the decision making and learning settings, going beyond them will require\footnote{It is possible to try to get around this by getting to a sufficiently general basis via hierarchy and deferring to learning to constrain it all. Indeed this is probably the main alternative thrust to address the issue, to be revisited in Section \ref{sec:princ_comp}.} looking at the situation an agent finds itself in before starting to solve a problem more generally.
+We can use computational models of learning, inference and decision making, such as Bayesian inference (BI) or reinforcement learning (RL), to describe what agents do once they face a fully formalised problem they ought to solve. This means they enter the picture at a point when a huge part of the process that starts at getting dropped into the situation and ends with a solution being executed has already been implemented. Stepping into the process at any earlier point concedes the normative benefits of those existing models - this means that in order to do so, one will need a new principle on the same fundamental level as reward maximisation or likelihood maximisation. This is very hard: those two principles capture basic intuitions about optimality in the decision making and learning settings, going beyond them will require\footnote{It is possible to try to get around this by getting to a sufficiently general basis via hierarchy and deferring to learning to constrain it all. Indeed this is probably the main alternative thrust to address the issue, to be revisited in \cref{sec:princ_comp}.} looking at the situation an agent finds itself in before starting to solve a problem more generally.
 
 Indeed, BI intentionally abstracts away everything about the \emph{situation}, and reduces it to the learning problem itself. RL on the other hand does talk about the agent and the environment and how they interact with each other, which is a way to describe a situation. However, it does not attempt\dots
 
-People of course have been thinking about situated agents beyond the RL setting: autopoiesis by Maturana and Varela\autocite{maturana} tries to get at the condition of life itself, and David Abel's information-theoretic approach\autocite{abel2025plasticity} opens the door to algorithmic solutions. I will revisit both in Section \ref{sec:princ_land}.
+People of course have been thinking about situated agents beyond the RL setting: autopoiesis by Maturana and Varela\autocite{maturana} tries to get at the condition of life itself, and David Abel's information-theoretic approach\autocite{abel2025plasticity} opens the door to algorithmic solutions. I will revisit both in \cref{sec:princ_land}.
 
 \begin{metabox}
-Where do I want to get before the first titled section? that is a meta-section that introduces the structure of the whole argument that later sections will follow. So by that point the whole shape of the argument has to be visible, if vaguely. 
+Where do I want to get before the first titled section? that is a meta-section that introduces the structure of the whole argument that later sections will follow. So by that point the whole shape of the argument has to be visible, if vaguely. So the intro will have to get at these points:
+\begin{itemize}
+  \item what the principle of anticipation is
+  \item what is the shape of computational evidence for the principle
+  \item where do we generally stand in terms of empiricism
+\end{itemize}
 \end{metabox}
 
 \section{The four facets}
 
-We can use computational models of learning, inference and decision making, such as Bayesian inference (BI) or reinforcement learning (RL), to describe what agents do once they face a fully formalised problem they ought to solve. This means they enter the picture at a point when a huge part of the process that starts at getting dropped into the situation and ends with a solution being executed has already been implemented. Stepping into the process at any earlier point concedes the normative benefits of those existing models - this means that in order to do so, one will need a new principle on the same fundamental level as reward maximisation or likelihood maximisation. This is very hard: those two principles capture basic intuitions about optimality in the decision making and learning settings, going beyond them will require\footnote{It is possible to try to get around this by getting to a sufficiently general basis via hierarchy and deferring to learning to constrain it all. Indeed this is probably the main alternative thrust to address the issue, to be revisited in Section \ref{sec:princ_comp}.} looking at the situation an agent finds itself in before starting to solve a problem more generally.\metanote[La Bouche]{what is love, baby don't hurt me, don't hurt me, no more} 
+%\metanote[La Bouche]{what is love, baby don't hurt me, don't hurt me, no more} 
 
-Indeed, BI intentionally abstracts away everything about the \emph{situation}, and reduces it to the learning problem itself. RL on the other hand does talk about the agent and the environment and how they interact with each other, which is a way to describe a situation. However, it does not attempt\dots
+\begin{figure}[tb]
+  \centering
+  \keynotefig[width=0.5\linewidth]{four_facets}
+  \caption{What the point is.}
+  \label{fig:four_facets}
+\end{figure}
 
-People of course have been thinking about situated agents beyond the RL setting: autopoiesis by Maturana and Varela\autocite{maturana} tries to get at the condition of life itself, and David Abel's information-theoretic approach\autocite{abel2025plasticity} opens the door to algorithmic solutions. I will revisit both in Section \ref{sec:princ_land}.
 
 \section{The phenomenon}
 
@@ -221,7 +262,32 @@ Large parts of learning theory (both the kind about artifical agents and the kin
 
 \subsection{Competing proposals}\label{sec:princ_comp}
 
-\section{The formalisation}
+\section{The formalism}
+
+\subsection{What makes a prior useful?}
+
+\subsection{The infomax objective}
+
+\subsubsection{The Blahut-Arimoto algorithm}
+
+\subsubsection{Cheaper algorithms}
+
+\subsubsection{The MDL principle}
+
+\subsection{How to evaluate a prior?}
+
+\subsection{What are the model geometries to look at?}
+
+\cref{fig:pstar_jeffreys}.
+
+\begin{figure}[tb]
+  \centering
+  \includegraphics[width=0.7\linewidth]{figures/fig1_jeffreys_bias.pdf}
+  \caption{What the point is.}
+  \label{fig:pstar_jeffreys}
+\end{figure}
+
+\subsection{What drives the differences between priors?}
 
 \section{The phenomenon again}
 

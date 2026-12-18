@@ -29,6 +29,7 @@ env/
 *.fls
 *.bcf
 *.run.xml
+writing/figures/*-map.tex
 
 # Editors
 .vscode/
