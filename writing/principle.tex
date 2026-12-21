@@ -61,7 +61,7 @@
     {\includegraphics[page=\csname kn@page@#2\endcsname,#1]%
        {\csname kn@file@#2\endcsname}}}
 \makeatother
-\keynotedeck{figures/four_facets}       % one line per deck
+\keynotedeck{figures/figures}       % one line per deck
 
 % ---- Citations: superscript numbers, references collected at the end --
 \usepackage[
@@ -222,11 +222,35 @@
 
 \MakeEssayHead
 
-\textsc{Solving a problem consists of first realising there is something to be done}, then deciding what exactly is that, then iterating on potential solutions, and finally deciding it's not worth spending more on the issue. 
+\textsc{Solving a problem consists of first realising there is something to be done}, then deciding what exactly is that, then iterating on potential solutions, and finally deciding to stop. There are excellent ways to handle this process from the third step onwards, and close to none before that --- I propose such a foothold by allowing the agent to reflect on the situation in which it has to learn and act. In particular, the Principle of Anticipation (PoA) ... 
+
+\begin{metabox}
+This is where an example of the phenomenon should be introduced. Not in any great detail, and of course with none of the geometric sophistication of later sections. But it should not contradict them, so it should have:
+
+\begin{itemize}
+  \item an everyday nature
+  \item more than one dimension, but like 2 or 3
+  \item it should not have obviously zero co-volume gradient
+  \item it should have a physically continuous latent space
+  \item there should be an intuition that people would simplify that latent space in their reasoning
+  \item not have any social on multi-agent aspect 
+\end{itemize}
+
+The one thing I should avoid at all costs is the pizza or pasta nonsense. 
+
+One idea: the rock climber looking at footholds on a new rock face.
+\end{metabox}
 
 We can use computational models of learning, inference and decision making, such as Bayesian inference (BI) or reinforcement learning (RL), to describe what agents do once they face a fully formalised problem they ought to solve. This means they enter the picture at a point when a huge part of the process that starts at getting dropped into the situation and ends with a solution being executed has already been implemented. Stepping into the process at any earlier point concedes the normative benefits of those existing models - this means that in order to do so, one will need a new principle on the same fundamental level as reward maximisation or likelihood maximisation. This is very hard: those two principles capture basic intuitions about optimality in the decision making and learning settings, going beyond them will require\footnote{It is possible to try to get around this by getting to a sufficiently general basis via hierarchy and deferring to learning to constrain it all. Indeed this is probably the main alternative thrust to address the issue, to be revisited in \cref{sec:princ_comp}.} looking at the situation an agent finds itself in before starting to solve a problem more generally.
 
 Indeed, BI intentionally abstracts away everything about the \emph{situation}, and reduces it to the learning problem itself. RL on the other hand does talk about the agent and the environment and how they interact with each other, which is a way to describe a situation. However, it does not attempt\dots
+
+\begin{figure}[tb]
+  \centering
+  \keynotefig[width=0.5\linewidth]{agent_environment}
+  \caption{What the point is.}
+  \label{fig:four_facets}
+\end{figure}
 
 People of course have been thinking about situated agents beyond the RL setting: autopoiesis by Maturana and Varela\autocite{maturana} tries to get at the condition of life itself, and David Abel's information-theoretic approach\autocite{abel2025plasticity} opens the door to algorithmic solutions. I will revisit both in \cref{sec:princ_land}.
 

@@ -41,7 +41,7 @@ writing/figures/*-map.tex
 # Environment / secrets
 .env
 .env.local
-*.key
+# *.key
 *.pem
 
 # Experiment outputs (big files we don't want in git)
