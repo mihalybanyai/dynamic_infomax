@@ -33,6 +33,14 @@
 \renewcommand*{\thefootnote}{\fnsymbol{footnote}}
 \usepackage{perpage}
 \MakePerPage{footnote}
+\usepackage{bigfoot}
+\DeclareNewFootnote{default}
+\DeclareNewFootnote{B}[alph]
+\DeclareNewFootnote{C}[roman]
+\MakePerPage{footnoteB}
+\MakePerPage{footnoteC}
+\newcommand{\subfootnote}{\footnoteB}
+\newcommand{\subsubfootnote}{\footnoteC}
 
 % ---- Figures ---------------------------------------------------------
 \usepackage{graphicx}
@@ -222,7 +230,7 @@
 
 \MakeEssayHead
 
-\textsc{Solving a problem consists of first realising there is something to be done}, then deciding what exactly is that, then iterating on potential solutions, and finally deciding to stop. There are excellent ways to handle this process from the third step onwards, and close to none before that --- I propose such a foothold by allowing the agent to reflect on the situation in which it has to learn and act. In particular, the Principle of Anticipation (PoA) ... 
+\textsc{Solving a problem consists of first realising there is something to be done}, then deciding what exactly is that, then iterating on potential solutions, and finally deciding to stop. There are excellent algorithms to handle this process from the third step onwards, and close to none before that\footnote{Arguably, the contrast between the success of problem solving algorithms and problem construction ones shifted the focus of research to situations where construction isn't the bottleneck\subfootnote{With the notable exception of robotics, where this struggle has been quite real.}, creating a vicious loop of not solving the issue.} --- I propose such a foothold by allowing the agent to reflect on the situation in which it has to learn and act. In particular, the Principle of Anticipation (PoA) ... 
 
 \begin{metabox}
 This is where an example of the phenomenon should be introduced. Not in any great detail, and of course with none of the geometric sophistication of later sections. But it should not contradict them, so it should have:
@@ -240,6 +248,8 @@ The one thing I should avoid at all costs is the pizza or pasta nonsense.
 
 One idea: the rock climber looking at footholds on a new rock face.
 \end{metabox}
+
+The paradigmatic example of a situation that 
 
 We can use computational models of learning, inference and decision making, such as Bayesian inference (BI) or reinforcement learning (RL), to describe what agents do once they face a fully formalised problem they ought to solve. This means they enter the picture at a point when a huge part of the process that starts at getting dropped into the situation and ends with a solution being executed has already been implemented. Stepping into the process at any earlier point concedes the normative benefits of those existing models - this means that in order to do so, one will need a new principle on the same fundamental level as reward maximisation or likelihood maximisation. This is very hard: those two principles capture basic intuitions about optimality in the decision making and learning settings, going beyond them will require\footnote{It is possible to try to get around this by getting to a sufficiently general basis via hierarchy and deferring to learning to constrain it all. Indeed this is probably the main alternative thrust to address the issue, to be revisited in \cref{sec:princ_comp}.} looking at the situation an agent finds itself in before starting to solve a problem more generally.
 
