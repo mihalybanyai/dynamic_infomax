@@ -48,6 +48,11 @@
 
 % ---- Figures ---------------------------------------------------------
 \usepackage{graphicx}
+\usepackage{wrapfig}
+\setlength{\columnsep}{1.5em}      % gap between a half figure and the text
+\NewDocumentEnvironment{halffigure}{O{r}}
+  {\wrapfigure{#1}{0.5\textwidth}\centering\setcapindent{0pt}}
+  {\endwrapfigure}
 
 % Figures from Keynote. A slide whose presenter notes contain "fig: name"
 % is included with \keynotefig{name}, or \keynotefig[width=\linewidth]{name}.
@@ -246,28 +251,24 @@
 
 As a paradigmatic example of a situation that involves constructing the problem as well as solving it under a temporal constraint, take a climber on an unknown rock face, going over a series of sections with different material qualities. Every such section is a new learning problem: the climber will have a number or observations he can make about the quality of the holds in that section, and make inferences about properties like the soundness or the friction of the rock.  
 
-To describe how the climber will learn and act once the problem has been fully defined, one can use computational models of learning, inference and decision making, such as Bayesian inference (BI) or reinforcement learning (RL). But the difficulty of the situation lies exactly in choosing what is even a good question to try to answer, or equivalently, choosing how to \emph{represent} the space of latent properties to infer, or also equivalently\footnote{More or less.}, choosing the \emph{model} to do inference or learning in. This is also exactly what BI and RL leave unconstrained, as they start with a model already specified\footnote{Arguably, the contrast between the success of problem solving algorithms and problem construction ones shifted the focus of research to situations where construction isn't the bottleneck\subfootnote{With the notable exception of robotics, where this struggle has been quite real.}, creating a vicious cycle of not solving the issue.}, and in order to make such a choice, the agent will have to consider a source of information they don't\footnote{Such sources of information are mapped by the research program of resource rationality\autocite{lieder2020resource}\subfootnote{Although this is not how it is usually framed; about the exact relationship see \cref{sec:rr}}. It is also possible to try to get around this by building on a sufficiently general basis set of the model space via hierarchy and deferring to learning to constrain it all. Indeed this is probably the main alternative thrust to address the issue, to be revisited in \cref{sec:princ_comp}.}. 
+To describe how the climber will learn and act once the problem has been fully defined, one can use computational models of learning, inference and decision making, such as Bayesian inference (BI) or reinforcement learning (RL). But the difficulty of the situation lies exactly in choosing what is even a good question to try to answer, or equivalently, choosing how to \emph{represent} the space of latent properties to infer, or also equivalently\footnote{More or less.}, choosing the \emph{model} to do inference or learning in. This is also exactly what BI and RL leave unconstrained, as they start with a model already specified\footnote{Arguably, the contrast between the success of problem solving algorithms and problem construction ones shifted the focus of research to situations where construction isn't the bottleneck\subfootnote{With the notable exception of robotics, where this struggle has been quite real.}, creating a vicious cycle of not solving the issue.}, and in order to make such a choice, the agent will have to consider a source of information they don't\footnote{Such sources of information are mapped by the research program of resource rationality\autocite{lieder2020resource}\subfootnote{Although this is not how it is usually framed; about the exact relationship see \cref{sec:rr}}. It is also possible to try to get around this by building on a sufficiently general basis set of the model space via hierarchy and deferring to learning to constrain it all. Indeed this is probably the main alternative thrust to address the issue, to be revisited in \cref{sec:princ_comp}.}. This is where the aforementioned knowledge about urgency or observation budgets comes in handy. 
 
+It stands to reason that the climber will approach an urgent ascent differently from a leisurely one, and this will not only be reflected in his decisions, but also in what representation he starts forming about rock properties: intuitively, when learning urgency is higher, a lower expected observation budget will compell him to try to make only simpler distinctions, like deciding if a hold is serviceable or not, while more leeway in the learning process allows for more fine-grained distinctions, like holds being possible to use in certain ways and not others.\footnote{It's possible to have different intuitions on this. It's useful to consider though that "urgency" here doesn't refer to having to make individual decisions quickly\subfootnote{which would imply a computation bottleneck, the relationship to which I discuss in \cref{sec:comp_obs}}, nor to heightened risk, but to being able to interact with the environment fewer times, thus being able to gather fewer ground truth bits to constrain hypotheses internally.} Since a choice of representation is primarily about what distinction one is ought to be able to make, using the observation budget presents itself as a principle --- of anticipation --- for problem construction.
 
-\begin{metabox}
-  here I need to get back to the example, stating that urgency modulates how the climber will represent the latent properties in differently urgent situations
+% \begin{figure}[htb]
+%   \centering
+%   \keynotefig[width=0.5\linewidth]{agent_environment}
+%   \caption{Indeed, BI intentionally abstracts away everything about the situation, and reduces it to the learning problem itself. RL on the other hand does talk about the agent and the environment and how they interact with each other, which is a way to describe a situation. However, it does not attempt\dots}
+%   \label{fig:agent_environment}
+% \end{figure}
 
-  and refer to the title
-\end{metabox}
-
-The urgency of the climb can \bad{of course also vary enormously for various reasons}. 
-
-
-Indeed, BI intentionally abstracts away everything about the situation\metanote{this can probably live in the caption of \cref{fig:agent_environment}}, and reduces it to the learning problem itself. RL on the other hand does talk about the agent and the environment and how they interact with each other, which is a way to describe a situation. However, it does not attempt\dots
-
-\begin{figure}[tb]
-  \centering
-  \keynotefig[width=0.5\linewidth]{agent_environment}
-  \caption{What the point is.}
+\begin{halffigure}
+  \keynotefig[width=\linewidth]{agent_environment}
+  \caption{Indeed, BI intentionally abstracts away everything about the situation, and reduces it to the learning problem itself. RL on the other hand does talk about the agent and the environment and how they interact with each other, which is a way to describe a situation. However, it does not attempt\dots}
   \label{fig:agent_environment}
-\end{figure}
+\end{halffigure}
 
-People of course have been thinking about situated agents beyond the RL setting: autopoiesis by Maturana and Varela\autocite{maturana2012autopoiesis} tries to get at the condition of life itself, and David Abel's information-theoretic approach\autocite{abel2025plasticity} opens the door to algorithmic solutions. I will revisit both in \cref{sec:princ_land}.
+People of course have been thinking about situated agents beyond the RL setting (see \cref{fig:agent_environment}): autopoiesis by Maturana and Varela\autocite{maturana2012autopoiesis} tries to get at the condition of life itself, and David Abel's information-theoretic approach\autocite{abel2025plasticity} opens the door to algorithmic solutions. I will revisit both in \cref{sec:princ_land}. 
 
 Importantly, choosing too simple a situation can mask the advantages of a more involved solution.\metanote{refer to the climber}
 
@@ -322,6 +323,8 @@ Large parts of learning theory (both the kind about artifical agents and the kin
     \item internal constraints
   \end{itemize}
 \end{metabox}
+
+\subsubsection{Computational and observational constraints}\label{sec:comp_obs}
 
 
 \subsection{Competing proposals}\label{sec:princ_comp}
