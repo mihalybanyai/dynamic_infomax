@@ -229,6 +229,15 @@
 \usepackage[capitalise,noabbrev]{cleveref}
 \urlstyle{same}                    % DOIs and URLs in the text face
 
+% automatic glossary
+\usepackage[abbreviations, nomain, docdef=restricted, section=subsection,
+            nopostdot, nogroupskip, nonumberlist]{glossaries-extra}
+\makenoidxglossaries
+\setabbreviationstyle{long-short}
+\setlength{\LTleft}{0pt}            % acronym table flush left, not centred
+\newcommand{\newac}[2]{\newabbreviation{#1}{#1}{#2}\gls{#1}}
+\newcommand{\Newac}[2]{\newabbreviation{#1}{#1}{#2}\Gls{#1}} 
+
 % ---- Essay metadata --------------------------------------------------
 \newcommand*{\EssayTitle}{The principle of anticipation in constructing learning problems}
 \newcommand*{\EssayAuthor}{Mih\'aly B\'anyai}
@@ -275,7 +284,7 @@
 
 As a paradigmatic example of a situation that involves constructing the problem as well as solving it under a temporal constraint, take a climber on an unknown rock face, going over a series of sections with different material qualities. Every such section is a new learning problem: the climber will have a number or observations he can make about the quality of the holds in that section, and make inferences about properties like the soundness or the friction of the rock.  
 
-To describe how the climber will learn and act once the problem has been fully defined, one can use computational models of learning, inference and decision making, such as Bayesian inference (BI) or reinforcement learning (RL). But the difficulty of the situation lies exactly in choosing what is even a good question to try to answer, or equivalently, choosing how to \emph{represent} the space of latent properties to infer, or also equivalently\footnote{More or less.}, choosing the \emph{model} to do inference or learning in. This is also exactly what BI and RL leave unconstrained, as they start with a model already specified\footnote{Arguably, the contrast between the success of problem solving algorithms and problem construction ones shifted the focus of research to situations where construction isn't the bottleneck\subfootnote{With the notable exception of robotics, where this struggle has been quite real.}, creating a vicious cycle of not solving the issue.}, and in order to make such a choice, the agent will have to consider a source of information they don't\footnote{\label{fn:rr}Such sources of information are mapped by the research program of resource rationality\autocite{lieder2020resource}\subfootnote{Although this is not how it is usually framed; about the exact relationship see \cref{sec:rr}}. It is also possible to try to get around this by building on a sufficiently general basis set of the model space via hierarchy and deferring to learning to constrain it all. Indeed this is probably the main alternative thrust to address the issue, to be revisited in \cref{sec:princ_comp}.}. This is where the aforementioned knowledge about urgency or observation budgets comes in handy. 
+To describe how the climber will learn and act once the problem has been fully defined, one can use computational models of learning, inference and decision making, such as \newac{BI}{Bayesian inference} or \newac{RL}{reinforcement learning}. But the difficulty of the situation lies exactly in choosing what is even a good question to try to answer, or equivalently, choosing how to \emph{represent} the space of latent properties to infer, or also equivalently\footnote{More or less.}, choosing the \emph{model} to do inference or learning in. This is also exactly what BI and RL leave unconstrained, as they start with a model already specified\footnote{Arguably, the contrast between the success of problem solving algorithms and problem construction ones shifted the focus of research to situations where construction isn't the bottleneck\subfootnote{With the notable exception of robotics, where this struggle has been quite real.}, creating a vicious cycle of not solving the issue.}, and in order to make such a choice, the agent will have to consider a source of information they don't\footnote{\label{fn:rr}Such sources of information are mapped by the research program of resource rationality\autocite{lieder2020resource}\subfootnote{Although this is not how it is usually framed; about the exact relationship see \cref{sec:rr}}. It is also possible to try to get around this by building on a sufficiently general basis set of the model space via hierarchy and deferring to learning to constrain it all. Indeed this is probably the main alternative thrust to address the issue, to be revisited in \cref{sec:princ_comp}.}. This is where the aforementioned knowledge about urgency or observation budgets comes in handy. 
 
 It stands to reason that the climber will approach an urgent ascent differently from a leisurely one, and this will not only be reflected in his decisions, but also in what representation he starts forming about rock properties: intuitively, when learning urgency is higher, a lower expected observation budget will compel him to try to make only simpler distinctions, like deciding if a hold is serviceable or not, while more leeway in the learning process allows for more fine-grained distinctions, like holds being possible to use in certain ways and not others.\footnote{It's possible to have different intuitions on this. It's useful to consider though that "urgency" here doesn't refer to having to make individual decisions quickly\subfootnote{which would imply a computation bottleneck, the relationship to which I discuss in \cref{sec:comp_obs}}, nor to heightened risk, but to being able to interact with the environment fewer times, thus being able to gather fewer ground truth bits to constrain hypotheses internally.} Since a choice of representation is primarily about what distinction one is ought to be able to make, using the observation budget presents itself as a principle --- of anticipation --- for problem construction.
 
@@ -287,12 +296,15 @@ It stands to reason that the climber will approach an urgent ascent differently 
 % \end{figure}
 
 \begin{halffigure}
-  \keynotefig[width=\linewidth]{agent_environment}
+  \keynotefig[width=0.8\linewidth]{agent_environment}
   \caption{Indeed, BI intentionally abstracts away everything about the situation, and reduces it to the learning problem itself. RL on the other hand does talk about the agent and the environment and how they interact with each other, which is a way to describe a situation. However, it does not attempt\dots}
   \label{fig:agent_environment}
 \end{halffigure}
 
-The idea of the principle is not new: Abbott and Machta published extensively on the way limited observation leads to simpler theories in science\autocite{mattingly2018, abbott2023far}, resource rationality does technically subsume observation constraints (as mentioned in \cref{fn:rr}, even though it's not its main thrust) and of course RL is built on the idea of a horizon or a discount factor being central to action selection, even though the implications for problem construction are scarcely explored\autocite{shen2023meta}. I believe one of the reasons for this scarcity is the fact that despite being a simple constraint, the observation budget is not a property of the agent alone, nor of the environment in separation, but of the interface between the two; \cref{fig:agent_environment} tries to illustrate this. Of course, people have been thinking about formal treatments of situated agents for a very long time: from the classical work of Maturana and Varela\autocite{maturana2012autopoiesis} on autopoiesis as the process condition of life to David Abel's recent information-theoretic treatment of agent-environment boundaries\autocite{abel2025plasticity}. I will revisit both in \cref{sec:princ_land}. 
+The idea of the principle is not new: Abbott and Machta published extensively on the way limited observation leads to simpler theories in science\autocite{mattingly2018, abbott2023far}, \newac{RR}{resource rationality} does technically subsume observation constraints (as mentioned in \cref{fn:rr}, even though it's not its main thrust) and of course RL is built on the idea of a horizon or a discount factor being central to action selection, even though the implications for problem construction are scarcely explored\autocite{shen2023meta}. I believe one of the reasons for this scarcity is the fact that despite being a simple constraint, the observation budget is not a property of the agent alone, nor of the environment in separation, but of the interface between the two; \cref{fig:agent_environment} tries to illustrate this. Of course, people have been thinking about formal treatments of situated agents for a very long time: from the classical work of Maturana and Varela\autocite{maturana2012autopoiesis} on autopoiesis as the process condition of life to David Abel's recent information-theoretic treatment of agent-environment boundaries\autocite{abel2025plasticity}. What I want to do is to turn these insights into a theory of representational choice. 
+
+
+I will revisit both in \cref{sec:princ_land}. 
 
 Importantly, choosing too simple a situation can mask the advantages of a more involved solution.
 
@@ -309,7 +321,7 @@ Where do I want to get before the first titled section? that is a meta-section t
 \begin{itemize}
   \item what the principle of anticipation is
   \item what are the limitations of the principle, in particular, what problems are too simple for its advantages to show up
-  \item argue about the generality of the setting: why all non-stupif problems are hyperribbons with co-volume gradients; the office as rock climbing
+  \item argue about the generality of the setting: why all non-stupid problems are hyperribbons with co-volume gradients; the office as rock climbing
   \item what is the shape of computational evidence for the principle
   \item where do we generally stand in terms of empiricism
   \item what is the shape of the endgame, or where will I want to take this afterwards
@@ -407,7 +419,11 @@ Large parts of learning theory (both the kind about artifical agents and the kin
 
 \subsection{The cyclical dynamic of problem solving}
 
+\subsubsection{Measurability}
+
 \section*{Appendix}
+
+\printnoidxglossary[type=abbreviations, title={Acronyms}, style=long]
 
 
 % \textsc{The opening paragraph} runs straight on from the head, with no
