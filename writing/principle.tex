@@ -286,7 +286,7 @@ As a paradigmatic example of a situation that involves constructing the problem 
 
 To describe how the climber will learn and act once the problem has been fully defined, one can use computational models of learning, inference and decision making, such as \newac{BI}{Bayesian inference} or \newac{RL}{reinforcement learning}. But the difficulty of the situation lies exactly in choosing what is even a good question to try to answer, or equivalently, choosing how to \emph{represent} the space of latent properties to infer, or also equivalently\footnote{More or less.}, choosing the \emph{model} to do inference or learning in. This is also exactly what BI and RL leave unconstrained, as they start with a model already specified\footnote{Arguably, the contrast between the success of problem solving algorithms and problem construction ones shifted the focus of research to situations where construction isn't the bottleneck\subfootnote{With the notable exception of robotics, where this struggle has been quite real.}, creating a vicious cycle of not solving the issue.}, and in order to make such a choice, the agent will have to consider a source of information they don't\footnote{\label{fn:rr}Such sources of information are mapped by the research program of resource rationality\autocite{lieder2020resource}\subfootnote{Although this is not how it is usually framed; about the exact relationship see \cref{sec:rr}}. It is also possible to try to get around this by building on a sufficiently general basis set of the model space via hierarchy and deferring to learning to constrain it all. Indeed this is probably the main alternative thrust to address the issue, to be revisited in \cref{sec:princ_comp}.}. This is where the aforementioned knowledge about urgency or observation budgets comes in handy. 
 
-It stands to reason that the climber will approach an urgent ascent differently from a leisurely one, and this will not only be reflected in his decisions, but also in what representation he starts forming about rock properties: intuitively, when learning urgency is higher, a lower expected observation budget will compel him to try to make only simpler distinctions, like deciding if a hold is serviceable or not, while more leeway in the learning process allows for more fine-grained distinctions, like holds being possible to use in certain ways and not others.\footnote{It's possible to have different intuitions on this. It's useful to consider though that "urgency" here doesn't refer to having to make individual decisions quickly\subfootnote{which would imply a computation bottleneck, the relationship to which I discuss in \cref{sec:comp_obs}}, nor to heightened risk, but to being able to interact with the environment fewer times, thus being able to gather fewer ground truth bits to constrain hypotheses internally.} Since a choice of representation is primarily about what distinction one is ought to be able to make, using the observation budget presents itself as a principle --- of anticipation --- for problem construction.
+It stands to reason that the climber will approach an urgent ascent differently from a leisurely one, and this will not only be reflected in his decisions, but also in what representation he starts forming about rock properties: intuitively, when learning urgency is higher, a lower expected observation budget will compel him to try to make only simpler distinctions, like deciding if a hold is serviceable or not, while more leeway in the learning process allows for more fine-grained distinctions, like holds being possible to use in certain ways and not others.\footnote{It's possible to have different intuitions on this. It's useful to consider though that "urgency" here doesn't refer to having to make individual decisions quickly\subfootnote{which would imply a computation bottleneck, the relationship to which I discuss in \cref{sec:comp_obs}}, nor to heightened risk, but to being able to interact with the environment fewer times, thus being able to gather fewer ground truth bits to constrain hypotheses internally.} Since a choice of representation is primarily about what distinction one is ought to be able to make, using the observation budget presents itself as a principle (of anticipation) for problem construction.
 
 % \begin{figure}[htb]
 %   \centering
@@ -301,10 +301,7 @@ It stands to reason that the climber will approach an urgent ascent differently 
   \label{fig:agent_environment}
 \end{halffigure}
 
-The idea of the principle is not new: Abbott and Machta published extensively on the way limited observation leads to simpler theories in science\autocite{mattingly2018, abbott2023far}, \newac{RR}{resource rationality} does technically subsume observation constraints (as mentioned in \cref{fn:rr}, even though it's not its main thrust) and of course RL is built on the idea of a horizon or a discount factor being central to action selection, even though the implications for problem construction are scarcely explored\autocite{shen2023meta}. I believe one of the reasons for this scarcity is the fact that despite being a simple constraint, the observation budget is not a property of the agent alone, nor of the environment in separation, but of the interface between the two; \cref{fig:agent_environment} tries to illustrate this. Of course, people have been thinking about formal treatments of situated agents for a very long time: from the classical work of Maturana and Varela\autocite{maturana2012autopoiesis} on autopoiesis as the process condition of life to David Abel's recent information-theoretic treatment of agent-environment boundaries\autocite{abel2025plasticity}. What I want to do is to turn these insights into a theory of representational choice. 
-
-
-I will revisit both in \cref{sec:princ_land}. 
+The idea of the principle is not new: Abbott and Machta published extensively on the way limited observation leads to simpler theories in science\autocite{mattingly2018, abbott2023far}, \newac{RR}{resource rationality} does technically subsume observation constraints (as mentioned in \cref{fn:rr}, even though it's not its main thrust) and of course RL is built on the idea of a horizon or a discount factor being central to action selection, even though the implications for problem construction are scarcely explored\autocite{shen2023meta}. I believe one of the reasons for this scarcity is the fact that despite being a simple constraint, the observation budget is not a property of the agent alone, nor of the environment in separation, but of the interface between the two; \cref{fig:agent_environment} tries to illustrate this. Of course, people have been thinking about formal treatments of situated agents for a very long time: from the classical work of Maturana and Varela\autocite{maturana2012autopoiesis} on autopoiesis as the process condition of life to David Abel's recent information-theoretic treatment of agent-environment boundaries\autocite{abel2025plasticity}. What I want to do is to turn these insights into a normative theory of representational choice with empirically testable predictions; an hence will turn to the mundane task of evaluating the principle of anticipation --- together with a particular, information-theoretic implementation for it --- in terms of utility to a situated agent, before revisiting how it fits into the landscape of ideas in \cref{sec:princ_land}. 
 
 Importantly, choosing too simple a situation can mask the advantages of a more involved solution.
 
@@ -314,6 +311,8 @@ Importantly, choosing too simple a situation can mask the advantages of a more i
   this is the reason we have to check in computational experiments what actually ends up being useful
 
   There is an analogy here with high-energy physics: the simple experiments pertain to low-energy limits that obfuscate the differences - or is it the other way around? in any case high energies reveal the principles more, but then the analogy has to be explored a little further
+
+  Also explain that instead of just corroborating a specific idea, I want to see it's boundaries in terms of applicability, hints of the mechanisms that make it work, the causal structure in the space of alternatives. So basically staking out the possible ways to use it going forward.
 \end{metabox}
 
 \begin{metabox}
@@ -328,9 +327,9 @@ Where do I want to get before the first titled section? that is a meta-section t
 \end{itemize}
 \end{metabox}
 
-\section{The four facets}
+\section{The four facets of inquiry}
 
-\begin{figure}[tb]
+\begin{figure}[htb]
   \centering
   \keynotefig[width=0.5\linewidth]{four_facets}
   \caption{What the point is.}
@@ -348,6 +347,15 @@ Where do I want to get before the first titled section? that is a meta-section t
   This is way too much diversion before getting to the main point. There should probably be a relatively brief statement of the principle here, and then getting back to all this after the formalism section (or maybe after like half of it, and then we can get back to even more formalism)
 
   is there a useful spiral-shaped writing style where you circularly revisit a small set of interconnected topics going deeper in the rabbit hole with every iteration?
+
+  yeah I'll have to rethink the section structure here: 
+  
+  \begin{itemize}
+    \item the phenomenon has basically been introduced, so that's a sentence, not a section.
+    \item maybe the argumentation about the generality of the phenomenon, like office = climbing can go here instead of the intro
+    \item the principle has been somewhat introduced as well, and all the contextualisation is probably better to come after some formalism and results.
+    \item question is what should still remain here. 
+  \end{itemize}  
 \end{metabox}
 
 Large parts of learning theory (both the kind about artifical agents and the kind about human or animal cognition) try to 
@@ -387,6 +395,12 @@ Large parts of learning theory (both the kind about artifical agents and the kin
 \section{The formalism}
 
 \subsection{What makes a prior useful?}
+
+\begin{metabox}
+  one could argue that utility is not the right concept for evaluating an embodied agent. indeed many do, and they might even be right: the ergodicity people, the homeostasis people, the autopoiesis people, the risk aversion people, the population dynamics people, and probably others too. nevertheless, let's look at this for now. 
+
+  is there actually some argument for this other than it being simple, and it being somewhat irksome behaviour to say that your simple test is inadequate, the only valid one is something no one can do
+\end{metabox}
 
 \subsection{The infomax objective}
 
