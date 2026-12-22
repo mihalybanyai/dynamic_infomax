@@ -54,6 +54,18 @@
   {\wrapfigure{#1}{0.5\textwidth}\centering\setcapindent{0pt}}
   {\endwrapfigure}
 
+% \clearhalffigure moves down past a half figure that text is still
+% flowing round, then goes back to full width. Metaboxes call it themselves;
+% use it by hand before a list or a heading that comes too soon after one.
+\makeatletter
+\newcommand*{\clearhalffigure}{%
+  \par
+  \ifnum\c@WF@wrappedlines>\@ne
+    \vspace{\dimexpr\baselineskip*\numexpr\c@WF@wrappedlines-1\relax\relax}%
+  \fi
+  \WFclear}
+\makeatother
+
 % Figures from Keynote. A slide whose presenter notes contain "fig: name"
 % is included with \keynotefig{name}, or \keynotefig[width=\linewidth]{name}.
 % Without options it is set at \keynotescale, so every slide figure uses
@@ -185,8 +197,9 @@
 
 \NewDocumentEnvironment{metabox}{o +b}{%
   \IfNoValueTF{#1}
-    {\begin{meta@ownbox}#2\end{meta@ownbox}}%
+    {\clearhalffigure\begin{meta@ownbox}#2\end{meta@ownbox}}%
     {\ifshowcomments
+       \clearhalffigure
        \meta@assign{#1}\begin{meta@otherbox}{#1}#2\end{meta@otherbox}%
      \fi}%
 }{}
@@ -212,7 +225,7 @@
 \newcommand*{\EssayCollaborators}{J\'ozsef Fiser}
 \newcommand*{\EssayPlace}{the Center for Cognitive Computation, Central European University, Budapest}
 \newcommand{\EssayNote}{%
-  Correspondence: with any comment contact me at \href{mihaly.s.banyai@gmail.com}{mihaly.s.banyai@gmail.com}. \\
+  Correspondence: with any comment contact me at \href{mailto:mihaly.s.banyai@gmail.com}{mihaly.s.banyai@gmail.com}. \\
   I would like to acknowledge the contribution of ÁK, TS, ND, PD and KS. \\
   Neither the computational work nor finding large parts of the relevant literature would have been possible in a reasonable time frame without various Claude agents.}
 
@@ -274,6 +287,8 @@ Importantly, choosing too simple a situation can mask the advantages of a more i
 
 \begin{metabox}
   this is the reason we have to check in computational experiments what actually ends up being useful
+
+  There is an analogy here with high-energy physics: the simple experiments pertain to low-energy limits that obfuscate the differences - or is it the other way around? in any case high energies reveal the principles more, but then the analogy has to be explored a little further
 \end{metabox}
 
 \begin{metabox}
