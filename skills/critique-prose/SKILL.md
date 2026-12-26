@@ -126,6 +126,59 @@ would trade an argument for a paradox, and Russell is brisk with what he finds w
 they disagree, the note says so and the author decides. The first reading belongs to the
 reader the text is written for, who is none of the four.
 
+## Reading for sound
+
+Faults show up sentence by sentence; cadence, flow and enjoyment live between sentences. A
+critic hunting faults misses them, as the first critique of the introduction did (MB,
+2026-12-26). So they get a reading of their own, footnotes and notes left out, with nothing
+else to look for:
+
+- **Breath.** Where could you stop? Count the words per sentence, paragraph by paragraph: the
+  count only shows where to listen, it is not a target. A long sentence that carries you is
+  fine; four in a row of the same length are a march.
+- **Last words.** What does each sentence end on, and each paragraph? The stress falls there,
+  so the best image or the point should too, rather than a cross-reference.
+- **Something happening.** When did somebody last do something? Look for noun stacks where a
+  verb was wanted, and for people in examples who only "have" and "make".
+- **Pleasure.** Where did you enjoy yourself, where did you skim, and what changed between
+  the two?
+
+Measure against the author's own best sentences, in the text and in chat, where they are
+explaining something to someone: they show the voice the draft should have. Passages the
+author loves, their own or others', will be collected here as further reference points.
+
+Notes from this reading open with "Sound:". They may mark what works, so that a revision
+doesn't smooth it away.
+
+**The opposite ditch.** Caring about cadence can end in creative-writing-class prose: every
+technique in place and the whole thing fake. It is the PR disease again, with the writer as the
+product. Two tests, for the text and for Claude's own suggestions:
+- Take the colourful bit out. If the argument doesn't limp, it was decoration. Jokes are
+  exempt, since they don't pretend to be anything else.
+- Would the author say it to a colleague? Workshop prose fails this as surely as the
+  committee's report does.
+
+The questions above are for listening, not rules for writing. "End on the best image", applied
+everywhere, is how the fake sound is made.
+
+**Jokes.** The author can't hear whether anyone laughs, and won't mark their jokes in advance.
+So each critique ends with a list, in chat, of everything Claude took for humour, a few words
+each: landed, or seen but fell flat, or not sure it was one. What is missing from the list
+wasn't noticed, which tells the author the most. Don't explain the jokes, and don't be polite.
+
+## When a passage is stuck
+
+The author often says it better in chat than in the draft, and not only more vividly: the
+missing step of the argument tends to turn up there too (three times in the first critique,
+2026-12-26). In chat somebody has asked; in the draft every sentence is defended against
+everyone. So:
+
+1. Ask the author one plain question about what the passage is for, or why it is there.
+2. Hand their answer back verbatim, pointing at the part the draft lacks. Do the same when
+   they say it unasked.
+3. Leave the rest to them. The words stay theirs, to be edited for truth and not for dignity.
+   Claude doesn't polish the answer or work it into the text.
+
 ## Unfinished drafts
 
 - Headings and meta-notes say, incompletely, where the text is going. Nothing they promise
@@ -144,12 +197,13 @@ reader the text is written for, who is none of the four.
    included, before making any note. Remember where you got lost, bored or stopped
    believing it; those are the findings no checklist gives.
 3. **Read it again as the critic**, with the sections above and the borrowed ears.
-4. **Ask** what has to be known before the critique can be fair, in one go, and wait.
-5. **Place the notes** that are about one spot (next section).
-6. **Say the rest in chat**: the throughline and whatever concerns the whole text, the most
+4. **Read it a third time for sound alone** (*Reading for sound*).
+5. **Ask** what has to be known before the critique can be fair, in one go, and wait.
+6. **Place the notes** that are about one spot (next section).
+7. **Say the rest in chat**: the throughline and whatever concerns the whole text, the most
    consequential thing first. Say what works where a revision might break it, and nothing
    more by way of praise. Don't repeat the notes; say how many there are and where the
-   important ones sit.
+   important ones sit. End with the list of jokes.
 
 The diseases apply to the critique too. A note is not there to show how closely Claude read.
 If something is a matter of taste, say it is taste. If you are not sure it is a problem, say
@@ -167,6 +221,8 @@ For LaTeX drafts with the essay's preamble:
   "Float(s) lost". Put it in the running text beside the footnote mark, or in the paragraph
   after the figure, and open with what it is about ("On the caption: …"). Answer a metabox
   with a metabox after it.
+- Don't put a note between a citation and the punctuation after it, or the superscript lands
+  on the wrong side; put it a word earlier.
 - Typos and slips of grammar get a margin note starting "Typo:". Several in one paragraph
   share a note.
 
@@ -175,7 +231,9 @@ just before adding notes, add them by exact match, and never write back an older
 Afterwards, check that `git diff` shows only added notes, and build a copy of the whole
 folder in the scratchpad with `latexmk -norc -pdf -f`, which leaves the author's PDF and
 Keynote export alone. (`-f` because a build without `.aux` files stops at "Counter too large":
-until the second run, the footnote symbols don't restart on each page and run out.)
+until the second run, the footnote symbols don't restart on each page and run out.) Look at
+the pages: a metabox that starts exactly at a page boundary leaves a nearly blank page, which
+rewording a note cures.
 
 In other formats, agree with the author how notes are marked before adding any.
 
