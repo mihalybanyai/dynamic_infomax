@@ -297,23 +297,21 @@ It stands to reason that the climber will approach an urgent ascent differently 
 
 \begin{halffigure}
   \keynotefig[width=0.8\linewidth]{agent_environment}
-  \caption{Indeed, BI intentionally abstracts away everything about the situation, and reduces it to the learning problem itself. RL on the other hand does talk about the agent and the environment and how they interact with each other, which is a way to describe a situation. However, it does not attempt\dots}
-  \label{fig:agent_environment}
+  \caption{\bad{Indeed, BI intentionally abstracts away everything about the situation, and reduces it to the learning problem itself. RL on the other hand does talk about the agent and the environment and how they interact with each other, which is a way to describe a situation. However, it does not attempt\dots}
+  \label{fig:agent_environment}}
 \end{halffigure}
 
-The idea of the principle is not new: Abbott and Machta published extensively on the way limited observation leads to simpler theories in science\autocite{mattingly2018, abbott2023far}, \newac{RR}{resource rationality} does technically subsume observation constraints (as mentioned in \cref{fn:rr}, even though it's not its main thrust) and of course RL is built on the idea of a horizon or a discount factor being central to action selection, even though the implications for problem construction are scarcely explored\autocite{shen2023meta}. I believe one of the reasons for this scarcity is the fact that despite being a simple constraint, the observation budget is not a property of the agent alone, nor of the environment in separation, but of the interface between the two; \cref{fig:agent_environment} tries to illustrate this. Of course, people have been thinking about formal treatments of situated agents for a very long time: from the classical work of Maturana and Varela\autocite{maturana2012autopoiesis} on autopoiesis as the process condition of life to David Abel's recent information-theoretic treatment of agent-environment boundaries\autocite{abel2025plasticity}. What I want to do is to turn these insights into a normative theory of representational choice with empirically testable predictions; an hence will turn to the mundane task of evaluating the principle of anticipation --- together with a particular, information-theoretic implementation for it --- in terms of utility to a situated agent, before revisiting how it fits into the landscape of ideas in \cref{sec:princ_land}. 
+The idea of the principle is not new: Abbott and Machta published extensively on the way limited observation leads to simpler theories in science\autocite{mattingly2018, abbott2023far}, \newac{RR}{resource rationality} does technically subsume observation constraints (as mentioned in \cref{fn:rr}, even though it's not RR's main thrust) and of course RL is built on the idea of a horizon or a discount factor being central to action selection, even though the implications for problem construction are scarcely explored\autocite{shen2023meta}. I believe one of the reasons for this scarcity is the fact that despite being a simple constraint, the observation budget is not a property of the agent alone, nor of the environment in separation, but of the interface between the two; \cref{fig:agent_environment} tries to illustrate this. Of course, people have been thinking about formal treatments of situated agents for a very long time: from the classical work of Maturana and Varela\autocite{maturana2012autopoiesis} on autopoiesis as the process condition of life to David Abel's recent information-theoretic treatment of agent-environment boundaries\autocite{abel2025plasticity}. What I want to do is to turn these insights into a normative theory of representational choice with empirically testable predictions; an hence will turn to the mundane task of evaluating the principle of anticipation --- together with a particular, information-theoretic implementation for it --- in terms of utility to a situated agent, before revisiting how it fits into the landscape of ideas in \cref{sec:princ_land}. 
 
-Importantly, choosing too simple a situation can mask the advantages of a more involved solution.
+Importantly, if we want to be able to see the differences between competing theories of problem construction (or just between a theory and a suitable baseline), the situations in which we test them need to exhibit a certain complexity. Take too simple a learning problem, and all vaguely reasonable theories will predict the same outcomes\footnote{This issue is by no means limited to problem construction theories.}. One can see the same phenomenon in physics, where in order to discern candidate theories one needs to get the possibility of certain simplifications out of the way: Galileo couldn't have worked out the universal law of gravity by hurling fist-sized balls at Earth, that needed a situation where the gravitational field isn't usefully approximated as a constant, i.e. celestial motion\footnote{Or consider having to break out of the low-energy limit regime of particle theories in order to spot the real governing symmetries.}. Similarly, climbers employing various problem construction algorithms will end up with much the same representations of a two-strung kitchen stepladder at any level of urgency. Consequently, I will devote much of this tract to establish the types of problems in which the principle of anticipation is useful for the agent. This will give us an idea about how far can this one idea take us in terms of a normative representational theory, where its limits lie, and what algorithmic aspects of the implementation will actually matter when we later want to build upon it.
 
-\begin{metabox}
-  referring back to the climber: on a kitchen stepladder no urgency will change the representaiton
-  
-  this is the reason we have to check in computational experiments what actually ends up being useful
+The computational experiments I set up to explore the joint landscape of learning situations, problem construction strategies and implementation algorithms resulted in a 
 
-  There is an analogy here with high-energy physics: the simple experiments pertain to low-energy limits that obfuscate the differences - or is it the other way around? in any case high energies reveal the principles more, but then the analogy has to be explored a little further
-
-  Also explain that instead of just corroborating a specific idea, I want to see it's boundaries in terms of applicability, hints of the mechanisms that make it work, the causal structure in the space of alternatives. So basically staking out the possible ways to use it going forward.
-\end{metabox}
+- show the advantage of discretised representations 
+- hint at the important aspects - this I already said
+- shoot for experimental verification
+- place the choice in a larger machinery of dynamic updates
+- but first, how I think about the internal logic of component interactions in the project
 
 \begin{metabox}
 Where do I want to get before the first titled section? that is a meta-section that introduces the structure of the whole argument that later sections will follow. So by that point the whole shape of the argument has to be visible, if vaguely. So the intro will have to get at these points:
@@ -341,6 +339,10 @@ Where do I want to get before the first titled section? that is a meta-section t
     \item they will know what information theory is
     \item they will know what it means for a theory or model to be normative
     \item they will be able to handle seeing "utility" without going full Benthamite or anti-Benthamite crusader
+    \item they will know what a basis set means, as well as degrees of generality in a function space
+    \item they will be able to handle a vague notion of hierarchy in relation to a function space
+    \item some awareness of the relationship between Galileo and Newton and what they did
+    \item a very vague awareness of how particle physics operates
   \end{itemize}
 \end{metabox}
 
