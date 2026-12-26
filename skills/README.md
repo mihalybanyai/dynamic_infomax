@@ -28,6 +28,8 @@ that wait for the human.
   annotation, deciding, spec edits, red marking, routing); `spec.md` (with its
   conceptual variant), `tests.md`, `implementation.md` and `result.md` hold what each
   stage attacks and how its decisions are applied
+- `critique-prose/` — reading the human's own prose as a literary critic: notes in the margin
+  and in chat, never an edit
 - `check-consistency/` — the rules that keep the repo's parts in step, and the script
   that checks them
 
