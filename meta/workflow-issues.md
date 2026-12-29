@@ -35,6 +35,21 @@ and a test that a fully reviewed spec holds no red marking; moving the code-only
 code; and one agent definition per red-team reviewer in place of the roster. The hook's fix
 is one line. AGENTS.md has grown since, so the rule file matters more than it did.
 
+### The consistency check takes the Keynote deck for a secret key [tooling]
+
+*Opened 2026-12-30*
+
+Rule C11 of `skills/check-consistency/` fails on `writing/figures/figures.key`, the Keynote
+deck the essay's figures are exported from: it reads the `.key` ending as a private key. The
+deck belongs in the repo, so it needs an entry in `EXCEPTIONS` in the script.
+
+### AGENTS.md doesn't mention the essay [conventions]
+
+*Opened 2026-12-30*
+
+`writing/` holds the essay and its figures but is missing from the directory map, and
+`skills/critique-prose/` governs it. One line in the map would do.
+
 ## Parked
 
 *Parked by MB, 2026-12-12.*

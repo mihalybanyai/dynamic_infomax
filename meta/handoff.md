@@ -1,46 +1,68 @@
-# Handoff — 2026-12-13
+# Handoff — 2026-12-30
 
-One long session since 2026-11-29. It began as **science**: spec 002's tiers, report and
-result red-team. It ended as **meta-science**: an audit of the workflow and the changes that
-followed. The previous handoff (2026-11-29) is in git history (`73f925f`); everything it
-asked for is done, except what is listed below.
+**Science** session, 2026-12-26 to 30: Claude acting as literary critic of MB's essay,
+`writing/principle.tex`. Along the way, in **meta-science**, the skill for it was written with
+MB: `skills/critique-prose/`.
 
 ## Where we left off
 
-- **Spec 002 is closed** (MB, 2026-12-07): every section reviewed, tiers 0, 1, 2a and 2b run
-  up to `D = 4`, the result red-team processed. `experiments/002-foreign-q-prediction/REPORT.md`
-  opens with a summary in Claude's words and its open questions. The report stays as it is;
-  the next spec gets a better one (MB, 2026-12-12).
-- **The workflow changed** (2026-12-11 to 13). What a new session should know:
-  - skills load by themselves and can be called by name (`/start-session`, `/write-math-spec`, …);
-  - **IR-4**: a spec answers one question with the fewest concepts (`AGENTS.md`);
-  - problems found in closed specs are in `specs/known-issues.md`, read before building on one;
-  - the consistency check runs on Mondays and only reports. `bootstrap.py` and
-    `meta/workflow-overview.md` are brought up to date at a spec's close, so `bootstrap.py` is
-    behind the skills until then, on purpose.
-- **Uncommitted, MB's own:** `writing/principle.tex` and its PDF, the essay. Its four figures are
-  committed, in `writing/figures/`; most of the text is still the template's.
-- Nothing is running.
+- **The essay.** The introduction's first half, down to "\cref{fig:agent_environment} tries to
+  illustrate this", has been rewritten by MB over several rounds and needs no further polish
+  unless MB asks. MB is now rewriting the next part, from "Of course, people have been
+  thinking" through the amoeba paragraph (at present a metabox). From "Importantly" to the end
+  of the introduction the text is still the first draft, with Claude's notes of 2026-12-26
+  unanswered in it. After that come headings and MB's meta-notes.
+- **The skill** is committed (9547544). `references/cases.md` in it holds the notes MB disagreed
+  with, and why; read it before criticising the introduction again.
+- **Uncommitted, MB's own:** `writing/principle.tex` and its PDF. Nothing is running. Nothing of
+  this session's end is pushed.
+
+### What was settled about the text, in chat
+
+- **The prior.** Choosing a prior is choosing "the kind of distinctions one can make in the
+  latent space" (MB). The relation between observables and latents is given, not chosen. The
+  introduction glosses over that on purpose ("More or less"); the formalism section has to say
+  it once.
+- **Discreteness** is what drew MB in, and can't be its own justification: "you can't be an
+  amoeba thinking how many fancy symbolic computations you'll be able to do once you get your
+  representations discretised - there has to be another justification first, that operates
+  purely on task-efficiency grounds" (MB). So: motive, then usefulness, then symbols as the
+  payoff at the end. "Mundane task" is a joke that needs the amoeba before it.
+- **Spandrels** (Gould & Lewontin 1979) may come in as an aside. Chomsky's case is recursion;
+  ours is a mechanism for discreteness, at most a first step towards it.
+- **Maturana, Varela and Abel** are there because MB finds their systematising way of thinking
+  about agents largely missing from algorithmic frameworks. That sentence isn't in the text yet.
+  The two hooks Claude offered for them don't convince MB, nor, on reflection, Claude.
+- **Marr.** Replace "implementation" with "formalism" everywhere; a footnote maps principle and
+  formalism to his computational level, and algorithm to the algorithmic one.
+- **Arumugam & Van Roy** are the nearest rivals: they take a prior as given and decide how much
+  of it to learn; we choose the prior. MB leaves them unnamed in the introduction on purpose.
+  Claude suggested naming them in the landscape section.
+- **The results paragraph claims more than experiment 002 found.** Claude's box under it says
+  what, checked against `experiments/002-foreign-q-prediction/REPORT.md`. "Discretised" has to go
+  from it: no comparison tests discreteness alone. Not yet revised.
 
 ## Open threads (decisions for MB)
 
-1. **What comes next.** Candidates: block towers as spec 003 (`notes/block-towers.md`, parked until
-   spec 002 finished, so now free; not yet reviewed by MB), the two daisy-chain notes
-   (`README.md`, *Artifacts in need of action*), and the essay.
-2. **Two notes planned in November, never written.** Write them, or drop them?
-   - Concentration of measure hurts a prior only where its mass over the unresolved directions
-     varies along the resolved ones.
-   - The frame against the budget: how much each kind of knowledge is worth to an agent, from the
-     coordinates down through the ordering and the budget to the likelihood.
-3. **Spec 002's unrun part**: tier 2c, `D ≥ 5`. The report's open question 4 (do the trends hold
-   beyond `D = 4`?) and the spec's OQ-14 (estimates where a sampled prior is thin) wait on it.
-   Only if spec 002 is reopened.
-4. **Placeholders only MB can fill**: *What this project is* in `AGENTS.md`, and the first line of
-   `README.md`.
-5. **The audit's remaining proposals**: the one open entry in `meta/workflow-issues.md`.
+1. **The order of sections.** The introduction says the landscape of principles comes after the
+   evaluation; it is section 3.1, before it. MB's box there weighs the move; Claude is for it.
+2. **Passages MB loves,** their own or others', to be added to the skill as reference points for
+   sound. MB is looking for them.
+3. **What the first section settles.** The introduction ends by promising an outline of "moving
+   parts". "The four facets of inquiry" has only its figure so far.
+4. **Two small workflow fixes,** in `meta/workflow-issues.md`: the consistency check's false alarm
+   about `figures.key`, and `writing/` missing from the directory map.
+5. **Carried over from 2026-12-13,** untouched by this session: block towers as spec 003
+   (`notes/block-towers.md`, geometry check added 2026-12-17); two notes planned in November and
+   never written, on concentration of measure and on the frame against the budget (write or
+   drop?); spec 002's unrun tier 2c, only if it is reopened; the placeholders in `AGENTS.md`
+   (*What this project is*) and the first line of `README.md`; the audit's remaining proposals.
 
 ## Next session — start here
 
-1. MB names the artefact (thread 1).
-2. If it becomes a spec: agree the one question and the smallest cast first (IR-4), and read spec
-   002's entries in `specs/known-issues.md` if it uses 002's definitions, code or results.
+1. Load `/critique-prose` and its cases. Claude adds notes only, never edits the text, and may
+   suggest words or turns of phrase but not sentences.
+2. Read the introduction from the top as its reader, then ask MB whether the
+   Maturana–amoeba part is ready to be read. MB may be editing: re-read the file before adding
+   notes.
+3. Then the part from "Importantly" on, starting with the results paragraph.
