@@ -196,7 +196,8 @@ everyone. So:
 2. **Read it through as the reader**, from the top, footnotes, captions and figures
    included, before making any note. Remember where you got lost, bored or stopped
    believing it; those are the findings no checklist gives.
-3. **Read it again as the critic**, with the sections above and the borrowed ears.
+3. **Read it again as the critic**, with the sections above and the borrowed ears. Know the
+   [past cases](references/cases.md), but don't let them decide.
 4. **Read it a third time for sound alone** (*Reading for sound*).
 5. **Ask** what has to be known before the critique can be fair, in one go, and wait.
 6. **Place the notes** that are about one spot (next section).
@@ -239,10 +240,16 @@ In other formats, agree with the author how notes are marked before adding any.
 
 ## Refining this skill
 
-The author's answers to the notes are what this skill learns from. When a note is rejected,
-or a problem the author cares about was missed, say which criterion was wrong, vague or
-absent, and propose the change to this file. Change it once the author agrees. Prefer
-sharpening a criterion to adding one, and an example from the text to a definition.
+The author's answers to the notes are what this skill learns from, and most of them are about
+one passage only. When a note is rejected, or something the author cares about was missed,
+add a brief entry to [references/cases.md](references/cases.md), with both sides in it, and
+tell the author. That is a memory, not a rule: turning every answer into a rule overgeneralises
+(MB, 2026-12-29).
+
+Propose a change to the criteria in this file only when one of them is plainly wrong, or when
+several cases point the same way, and make it once the author agrees. Prefer sharpening a
+criterion to adding one, and an example from the text to a definition. Drop cases that no
+longer tell anyone anything.
 
 ## Related
 
