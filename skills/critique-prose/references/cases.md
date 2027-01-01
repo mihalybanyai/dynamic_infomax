@@ -42,3 +42,18 @@ really hadn't been stated anywhere.
 - *"Abbott and Machta have published".* Claude asked for "and colleagues", since the first
   author of the 2018 paper is Mattingly. The author: they are in the citation, if someone
   misses them. *What was in it:* a matter of courtesy, and the author's to decide.
+
+## 2027-01-01 — Abel as an inspiration (same introduction)
+
+Claude read "one of the original inspirations … came from information theory as well" as
+making Abel's 2025 paper an original inspiration, and asked whether it was one. The author:
+not chronologically, but it is right to name it as an inspiration. *What was in it:* little.
+"Original" already sets the other inspiration apart from Abel's.
+
+## 2027-01-01 — Who carries the passage on the interface (same introduction)
+
+To give Maturana, Varela and Abel a job, Claude proposed building the passage on Jaeger et al.
+(2024), then on the frame problem as a name the reader knows. The author: Jaeger is too marginal
+for an introduction, and the frame problem no better known than autopoiesis. It ended with the
+frame problem in a footnote, Abel in a sentence, and the others in the landscape section. *What
+was in it:* the limit of the claim, a slice of the frame problem and not all of it, is now stated.
