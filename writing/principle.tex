@@ -325,7 +325,7 @@
 
 As a paradigmatic example, take a climber on an unknown rock face. Going over a series of sections with different material qualities, he is in a situation that involves constructing the problem as well as solving it under a temporal constraint. Every section is a new learning problem: the climber will have a limited number of observations he can make about the quality of the holds in that section. So he can choose what latent properties of the rock --- like soundness or friction --- to infer. Then he can try out holds in different ways, some will crumble, some will hold. And he will have the answers to the questions he allowed himself to ask.
 
-To describe how the climber will learn and act once the problem has been fully defined, one can use computational models of learning, inference and decision making, such as \newac{BI}{Bayesian inference} or \newac{RL}{reinforcement learning}. But the difficulty of the situation lies exactly in choosing what even is a good question to try to answer, or equivalently, choosing how to \emph{represent} the space of latent properties to infer, or also equivalently\footnote{More or less.}, choosing a \emph{prior distribution} over the same. This is also exactly what BI and RL leave unconstrained\footnote{There are prior constructions for BI, like those of Jeffreys or Bernardo, that do not make a representational choice in terms of distinctions retained. They will serve as excellent foils for our protagonists though.}, as they start with a model already specified, and in order to make such a choice, the agent will have to consider a source of information they don't\footnote{\label{fn:hier}It is also possible to try to get around having to construct the specific problem at all by building on a sufficiently general basis set in the model space via hierarchy and deferring to learning to constrain it all. Indeed this is probably the main alternative thrust to address the issue, to be revisited in \cref{sec:princ_comp}.}. This is where the aforementioned knowledge about urgency or observation budgets comes in handy.
+To describe how the climber will learn and act once the problem has been fully defined, one can use computational models of learning, inference and decision making, such as \newac{BI}{Bayesian inference} or \newac{RL}{reinforcement learning}. But the difficulty of the situation lies exactly in choosing what even is a good question to try to answer, or equivalently, choosing how to \emph{represent} the space of latent properties to infer, or also equivalently\footnote{More or less.}, choosing a \emph{prior distribution} over the same\footnote{This is a slice of the frame problem, but by no means all of it.}. This is also exactly what BI and RL leave unconstrained\footnote{There are prior constructions for BI, like those of Jeffreys or Bernardo, that do not make a representational choice in terms of distinctions retained. They will serve as excellent foils for our protagonists though.}, as they start with a model already specified, and in order to make such a choice, the agent will have to consider a source of information they don't\footnote{\label{fn:hier}It is also possible to try to get around having to construct the specific problem at all by building on a sufficiently general basis set in the model space via hierarchy and deferring to learning to constrain it all. Indeed this is probably the main alternative thrust to address the issue, to be revisited in \cref{sec:princ_comp}.}. This is where the aforementioned knowledge about urgency or observation budgets comes in handy.
 
 \begin{halffigure}
   %\keynotefig[width=0.8\linewidth]{agent_environment}
@@ -336,69 +336,20 @@ To describe how the climber will learn and act once the problem has been fully d
 
 It stands to reason that the climber will approach an urgent ascent differently from a leisurely one, and this will not only be reflected in his decisions, but also in what representation he starts forming about rock properties: intuitively, when learning urgency is higher, a lower expected observation budget will compel him to try to make only simpler distinctions, like deciding if a hold is serviceable or not. More leeway in the learning process allows for more fine-grained distinctions, like holds being usable in certain ways and not others.\footnote{It's possible to have different intuitions on this. It's useful to consider though that `urgency' here doesn't refer to having to make individual decisions quickly\subfootnote{which would imply a computation bottleneck, the relationship to which I discuss in \cref{sec:comp_obs}}, nor to heightened risk, but to being able to interact with the environment fewer times, thus being able to gather fewer ground truth bits to constrain hypotheses internally.} Since a choice of representation is primarily about what distinctions one can make, the climber should optimise the coarse-graining of his priors by reflecting on the observation budget he expects. This is what I call the principle of anticipation. 
 
-The idea of the principle is not new: Abbott and Machta have published extensively on the way limited observation leads to simpler theories in science\autocite{mattingly2018, abbott2023far}, \newac{RR}{resource rationality}\autocite{lieder2020resource} does technically subsume observation constraints (even though it's not RR's main thrust). And of course RL is built on the idea of a horizon or a discount factor being central to action selection, even though the implications for problem construction are scarcely explored (one could say `hardly' but for my own earlier efforts\autocite{shen2023meta}). I believe one of the reasons for this scarcity is the fact that despite being a simple constraint, the observation budget is not a property of the agent alone, nor of the environment in isolation, but of the interface between the two\footnote{Arguably another is that the contrast between the success of problem solving algorithms and problem construction ones shifted the focus of research to situations where construction isn't the bottleneck\subfootnote{With the notable exception of robotics, where this struggle has been quite real.}, creating a vicious cycle of not solving the issue.}; \cref{fig:agent_environment} tries to illustrate this. 
+The idea of the principle is not new: Abbott and Machta have published extensively on the way limited observation leads to simpler theories in science\autocite{mattingly2018, abbott2023far}, \newac{RR}{resource rationality}\autocite{lieder2020resource} does technically subsume observation constraints (even though it's not RR's main thrust). And of course RL is built on the idea of a horizon or a discount factor being central to action selection, even though the implications for problem construction are scarcely explored (one could say `hardly' but for my own earlier efforts\autocite{shen2023meta}). I believe one of the reasons for this scarcity is the fact that despite being a simple constraint, the observation budget is not a property of the agent alone, nor of the environment in isolation, but of the interface between the two\footnote{Arguably another is that the contrast between the success of problem solving algorithms and problem construction ones shifted the focus of research to situations where construction isn't the bottleneck\subfootnote{With the notable exception of robotics, where this struggle has been quite real.}, creating a vicious cycle of not solving the issue.} (\cref{fig:agent_environment} tries to illustrate this). Attempts to characterise the interface do exists however: one is David Abel's comprehensive information-theoretic treatment of systems where agents actively influence their environments and vice versa\autocite{abel2025plasticity}. I take inspiration from this picture, even if my situations of interest are simpler due to being passive.  
 
-Of course, people have been thinking about formal treatments of situated agents for a very long time\metanote[Claude]{What do Maturana, Varela and Abel lend the argument? `These insights', below, needs them to have said something, and we aren't told what. As it stands, this shows what you have read.}: from the classical work of Maturana and Varela\autocite{maturana2012autopoiesis} on autopoiesis as the process condition of life to David Abel's recent information-theoretic treatment of agent-environment boundaries\autocite{abel2025plasticity}. What I want to do is to turn these insights into a normative theory of representational choice with empirically testable predictions;\metanote[Claude]{Sound: this is the ambition of the whole essay, and the sentence runs on for forty words, to a section number. Stop here?} and hence I will turn to the mundane task\metanote{This should come after the amoeba} of evaluating the principle of anticipation --- together with a particular, information-theoretic implementation for it --- in terms of utility to a situated agent, before revisiting how it fits into the landscape of ideas in \cref{sec:princ_land}\metanote[Claude]{In the present order that section comes \emph{before} the evaluation. The sentence already assumes the reshuffle your box there is weighing.}. 
+In fact, one of the original inspirations for this project came from information theory as well: the observation that priors optimising a limited-budget informational objective are often discrete\autocite{mattingly2018}. This promised an angle for why symbolic computation would emerge from continuous-subsymbolic low-level sensory processing. Symbolic computation of course confers enormous advantages, but reasoning that because of this discretised representations would be evolved is causally backwards: you can't be an amoeba thinking how many fancy symbolic computations you'll be able to do once you get your representations discretised. But budget-aware information theory offers a justification as a result of optimisation\footnote{There is an amusing connection here to Chomsky's spandrel, where he proposes symbolic language appears as a post facto utilisation of discretisation that came about due to increasing brain complexity for vague unconvincing reasons. Here we have a non-vague reason, but about language hypotheses omnino non fingo.}. What I want to do is to turn this insight into a normative theory of representational choice with empirically testable predictions about task efficiency.  
 
-\begin{metabox}
-  From here on I have 4 paragraphs left, and it's not very obvious how they fit together:
-  \begin{itemize}
-    \item the systematic thinking about the boundary one - arguably part of the previous paragraph
-    \item the one about me getting the idea in the first place via discretisation, the amoeba and Chomsky
-    \item the complexity-Galileo paragraph
-    \item the computational experiments + spoiling the ending one
-  \end{itemize}
-\end{metabox}
+If we want to be able to see the differences between competing theories of problem construction (or just between a theory and a suitable baseline), the situations in which we test them need to exhibit an irreducible complexity. Take a learning problem with too many symmetries, and all vaguely reasonable theories will predict the same outcomes, as one can see in physics\footnote{Vast swathes of experimental cognitive science not actually discerning theories are Exhibit B.}: Galileo couldn't have worked out the universal law of gravity by hurling fist-sized balls at Earth; that needed a situation where the gravitational field isn't usefully approximated as a constant, i.e. celestial motion. Similarly, climbers employing various problem construction algorithms will end up with much the same representations of a two-rung kitchen stepladder at any level of urgency. Consequently, I will devote much of this tract to establishing the types of problems in which the principle of anticipation is useful for the agent. This will give us an idea about how far this one idea can take us in terms of a normative representational theory, where its limits lie, and what algorithmic aspects of the implementation will actually matter when we later want to build upon it.
 
-\begin{metabox}
-  Maturana, Varela and Abel are sort of just sitting there on a branch of nothing. I wanted to bring them in as they are examples of the kind of thinking that is very systematising in a way that I think is largely missing from algorithmic frameworks, and instructive about how think about agents in general and inform and contextualise the thinking here. But they don't go down on the algorithmic level (well Abel does in other papers but not this one). But I agree that they are just name-dropped now.
-
-  Claude thinks: "this systematic way of thinking about agents is largely absent from algorithmic frameworks. That's an opinion, and it's the reason they're there. I'd also put the idea first and the name second, with one job each, both supporting your claim that the budget belongs to the interface:
-
-Maturana and Varela: the environment can trigger a change in a system but not determine what it is.
-Abel: plasticity and empowerment are the same measure, with the direction of influence reversed. An observation budget would then limit how much the world can shape the agent [guess]."
-
-not sure those hooks make a ton of sense though
-
-\end{metabox}
-
-\begin{metabox}
-  Here should be a paragraph about the discreteness thing, but given as it is: as a motivation, and a provenance of the thinking here via the amoeba line. 
-  
-  "you can't be an amoeba thinking how many fancy symbolic computations you'll be able to do once you get your representations discretised - there has to be another justification first, that operates purely on task-efficiency grounds"
-  
-  Also, the spandrel thing is actually interesting, as Chomsky gave language as an example with a very vague and unconvincing mechanism, and we have exactly what he didn't - at least structurally, as in the structure of an argument. whether it's convincing is anyone's guess, but it's also not what we are trying to be, so it's a colorful aside. non fingo.
-
-  Also somewhere in a footnote: the Marrian mapping:
-  for those Marred by the three levels
-  \begin{itemize}
-    \item principle + formalism = computational level
-    \item algorithm = algorithmic level
-    \item replace implementation with formalism everywhere
-  \end{itemize}
-\end{metabox}
-
-If we want to be able to see the differences between competing theories of problem construction (or just between a theory and a suitable baseline), the situations in which we test them need to exhibit a certain complexity\metanote[Claude]{Which kind? The next paragraph leans on `the kind of complexity this requires', and we haven't been told. A phrase would do.}. Take too simple a learning problem, and all vaguely reasonable theories will predict the same outcomes\footnote{This issue is by no means limited to problem construction theories.}\metanote[Claude]{On the footnote: your next sentence says it better. Cut?}\metanote{this meant to be an indictment of the experimental practices of cog.sci, not saying that science is hard for everyone}. One can see the same phenomenon in physics, where in order to discern candidate theories one needs to get the possibility of certain simplifications out of the way: Galileo couldn't have worked out the universal law of gravity by hurling fist-sized balls at Earth,\metanote[Claude]{Sound: keep. Somebody does something. The clause before Galileo is fog by comparison.}\metanote[Claude]{Typo: comma splice.} that needed a situation where the gravitational field isn't usefully approximated as a constant, i.e. celestial motion. Similarly, climbers employing various problem construction algorithms will end up with much the same representations of a two-rung kitchen stepladder at any level of urgency. Consequently, I will devote much of this tract to establishing the types of problems in which the principle of anticipation is useful for the agent. This will give us an idea about how far this one idea can take us in terms of a normative representational theory, where its limits lie, and what algorithmic aspects of the implementation will actually matter when we later want to build upon it.
-
-The computational experiments I set up to explore the joint landscape of learning situations, problem construction strategies and implementation algorithms\metanote[Claude]{Sound: three noun stacks in a row, and no verb until `show'.} show\metanote[Claude]{Up to here the sentence says how much you did. What did you ask?} that the kind of discretised representations that fall out of the information-theoretic formalisation of the principle confer tangible advantages in specific situations, the kind that is illustrated by the climber on the unknown rock face --- and I will argue that the kind of complexity this requires is actually representative of everyday complexity faced by people\footnote{Think of e.g. office politics as climbing, and you'll see that there are more cliffhangers than on a stepladder.}. This will allow me to discuss how to aim for empirical verification of the principle as a theory about humans, and how one could use it as one component of a more complete theory of adaptive behaviour. But first, I need to outline\metanote[Claude]{The third announcement of plans in three paragraphs, and it could open the second section of any paper. What will the next section settle?} how all these moving parts described above and the logic of their interactions shape the conclusions we can draw from the results.\metanote[Claude]{Sound: the introduction's last words are `from the results'. The amoeba, or the climber, would make me turn the page.}
-
-\begin{metabox}[Claude]
-  The paragraph above claims more than the experiments found. I checked it against the report of experiment 002:
-  \begin{itemize}
-    \item \emph{`Discretised representations confer\dots'} The report says that no comparison tests discreteness alone. The closest rival, $p_{\mathrm{proj}}$, is a weighted cloud that also sits on the simpler sub-models (the faces), and on cumulative loss $p^*$ only ties with it or trails it. What pays is mass on the simpler sub-models. If that is what you mean by `discretised', it is the wrong word.
-    \item \emph{`Tangible advantages'} Over whom, and at what price? $p^*$ mostly beats Jeffreys in the tapering cones, and in exponential decay at fine resolution; at coarse resolution Jeffreys mostly leads. $p^*$ is insurance: its loss has a ceiling in every world tested, and it pays a premium where the world is benign. There, a uniform prior in the right coordinates often does better. That is a more interesting story than `tangible advantages'.
-    \item \emph{`The kind that is illustrated by the climber'}, \emph{`actually representative'} No experiment links the climber or everyday life to the models tested. How often real situations sit where the insurance pays is an open question in the report. You will argue it, so `actually' can wait for the argument.
-    \item All this is for at most four parameters. Whether the trends go on is open.
-  \end{itemize}
-  None of this needs numbers here. It needs the condition in the same sentence as the claim.
-\end{metabox}
+So we set up computational experiments to evaulate how much of a tangible advantage adhering to the principle of anticipation confers to an agent in terms of utility (jointly with particular formalisms\footnote{For those Marred by the three levels of analysis: the principle together with the formalism live on the computational level, and the algorithm doing the optimisation on the algorithmic level. Implementation I do not discuss.} for it and an array of learning situations as well as competing problem construction strategies). The results paint an intricate picture --- \cref{sec:res} will go through some details, but I'll spoil the ending here: using the anticipating priors is advantageous over no-extra-information priors in situations where latent properties influence each other's observability. These situations are the unkown rock faces of life, not the stepladders; I argue though that people encounter these regularly\footnote{Think of e.g. office politics as climbing, and you'll see that there are more cliffhangers than on a stepladder.}. On top of this basic comparison the results go into a lot of detail about priors using other sources of information and the conclusions we can draw about mechanisms driving advantages, specifically about discretisation being central or not (unfortunately inconclusive). I also suggest very cheap algorithms that capture the bulk of advantage in a practical way. In my eyes, these results establish the principle of anticipation as one that can be built upon: I will discuss how to aim for empirical verification of the principle as a theory about humans, and how one could use it as one component of a more complete theory of adaptive behaviour in \cref{sec:future}. But first, in order to dig deeper into the details, let's see how the climber fits together with information theory.
 
 \begin{metabox}
   The assumptions I'm making about the reader:
   \begin{itemize}
     \item they will know that "agent" is the abstraction of the adaptive component of any learning situation, can be a piece of software, a robot, a rat, a human, or even a collective.
     \item they will not be thrown off by talking about the "task" in the abstract
-    \item they will know that computational is the same as algorithmic
+    \item they will know that `computational' often refers to algorithmic descriptions, even though the `computational level of anaslysis' emphatically doesn't
     \item they will generally know about BI and RL, and what their main components are and roughly how they work on the algorithmic level
     \item they are not thrown off by "representation" due to assigning it some very different meaning than I, like mathematicians or brooksians
     \item thy know what "latent" means in terms of BI
@@ -410,17 +361,15 @@ The computational experiments I set up to explore the joint landscape of learnin
     \item they will know what a basis set means, as well as degrees of generality in a function space
     \item they will be able to handle a vague notion of hierarchy in relation to a function space
     \item some awareness of the relationship between Galileo and Newton and what they did
+    \item they know what the frame problem is
+    \item they know what the prior distribution is
+    \item understand the physical meaning of symmetry
+    \item know who chomsky is
+    \item not thrown off by a latin half-sentence
+    \item know what symbolic computation is, and what its opposite is
+    \item will recognise David Marr's name in a pun
   \end{itemize}
 \end{metabox} 
-
-\begin{metabox}[Claude]
-  On the list above. The reader exists, somewhere between computational cognitive science and learning theory, and your first page signals them well: `agent', `latent' and the two frameworks go by without explanation.
-  \begin{itemize}
-    \item \emph{Wrong:} `computational is the same as algorithmic'. A cognitive scientist raised on Marr has learnt the opposite, with `implementation' as a third level. The introduction uses all three words in your sense, once as `algorithmic aspects of the implementation'. This reader will stumble there.
-    \item \emph{Needed but not listed:} what a prior is, and that choosing one can be a modelling decision; what resource rationality is; and, if they stay, `situated agent' and `autopoiesis'.
-   \end{itemize}
-\end{metabox}
-
 
 \section{The four facets of inquiry}
 
@@ -455,6 +404,8 @@ I have been talking about the climber, and will talk about hypercones, and by my
 \end{metabox}
 
 Large parts of learning theory (both the kind about artifical agents and the kind about human or animal cognition) try to 
+
+Maturana and Varela\autocite{maturana2012autopoiesis} on autopoiesis as the process condition of life, together with Jaeger\autocite{jaeger2024naturalizing}
 
 \subsubsection{Resource rationality} \label{sec:rr}
 
@@ -510,6 +461,8 @@ Large parts of learning theory (both the kind about artifical agents and the kin
 
 \subsection{What are the model geometries to look at?}
 
+\subsection{Results}
+\label{sec:res}
 \cref{fig:pstar_jeffreys}.
 
 \begin{figure}[tb]
@@ -526,14 +479,18 @@ Large parts of learning theory (both the kind about artifical agents and the kin
 \section{The experiment}
 
 \section{What is to be done}
+\label{sec:future}
 
 \subsection{The cyclical dynamic of problem solving}
+\label{sec:daisy}
 
 \subsubsection{Measurability}
+\label{sec:measure}
 
 \section*{Appendix}
 
 \printnoidxglossary[type=abbreviations, title={Acronyms}, style=long]
+
 
 % \textsc{The opening paragraph} runs straight on from the head, with no
 % abstract and no page break. It is set flush left, like the first
