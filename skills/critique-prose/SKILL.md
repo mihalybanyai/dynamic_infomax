@@ -79,6 +79,17 @@ steadily? If the text spirals through its components, does each return go deeper
 repeat, and does the end tie them together? Sometimes the answer is to rebuild the whole
 thing. Say so, with an outline and what the change would cost.
 
+Then read it backwards. The logic of a text starts from its thesis and runs back to what the
+thesis needs; the text runs the other way, and its quality is in how the two meet (MB,
+2027-01-01). So name the thesis, "that one artless truth that could sit at the heart of a
+thing" ([@troofzero](https://x.com/troofzero/status/1167858062188666880), on Hemingway's "one
+true sentence"). If it can't be said plainly, it hasn't been found yet, and the rest is facade.
+Then say what would have counted against it, list what it needs, and find where the text
+supplies that. A passage in the flow but not in the skeleton reads as a detour, as Maturana did
+in the essay's introduction. One in the skeleton but not in the flow reads as a list. The best
+passages are in both. Living in the flow alone is no fault: jokes do, and so do traces of how
+the thing was found. But the author should know which passages those are.
+
 **The reader.** Two ways to miss: explaining what no reader of this text needs explained
 (nobody learns the basics here instead of from a textbook), and writing for copies of the
 author. The opening should use the assumed vocabulary without explaining it, so that the
@@ -185,6 +196,12 @@ everyone. So:
   counts as missing.
 - When a criticism depends on an unwritten part, ask the author where it is going instead of
   guessing.
+- The two-way structure is the form in which the solution is sought, as with a differential
+  equation; what fills it is found by drafting, and may take a version or two (MB, 2027-01-01).
+  Darwin wrote the *Origin* with his answer in hand, Stewart Brand found his by writing ([Michael
+  Nielsen](https://michaelnotebook.com/dci/index.html)); ask which kind of draft this is. In
+  the second kind, a missing or shifting thesis is no fault. Ask what it is at the moment.
+  When a passage that matters to the author won't fit, it may be the thesis that has to give.
 - Meta-notes are part of the draft and of the critique. They are tools, so they have to be
   right: check them, and answer the questions the author asks in them.
 - Text marked `\bad` is already condemned. Comment on what it has to do, not on its wording.
